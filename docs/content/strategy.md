@@ -1,0 +1,165 @@
+# protoLabs.studio — Content Strategy
+
+> How we turn the work into a feed. Channels, pillars, cadence, pipeline, constraints. Ladders up to the brand foundation; the foundation is the source of truth for *voice*, this doc is the source of truth for *what we ship and where*.
+
+**Status legend:** `[draft]` = best inference · `[needs input]` = blocking · `[locked]` = decided.
+
+---
+
+## 1. North star `[locked]`
+
+**Build → deploy → engage → repeat.** Audience-first. No monetization until there's an audience to monetize.
+
+Content is the funnel; the experiments are the substance; open-sourced byproducts are the credibility. We are not running a marketing operation — we are running a build operation that publishes.
+
+Operating mantra (from the founding brand thread):
+> "Front-load a shit ton of content, drip-feed over the next few weeks intermittently with the work happening in real-time."
+
+---
+
+## 2. Channels — priority and role `[draft]`
+
+Listed in **creation priority**, not distribution volume. This is an inversion of the old Automaker brand doc (which led with Twitter). The new model: YouTube is where the work *lives*, everything else is distribution.
+
+| Priority | Channel       | Role                                                                                                          |
+| -------- | ------------- | ------------------------------------------------------------------------------------------------------------- |
+| 1        | **YouTube**   | Hero channel. Icoso-style experiment breakdowns. Every shipped experiment gets one.                           |
+| 2        | **GitHub**    | Releases *are* content. Every open-source byproduct ships with a real README. Repos are billboards.           |
+| 3        | **Reddit**    | Comment volume > post volume. Be present in relevant subs (r/MachineLearning, r/LocalLLaMA, r/gamedev, r/IndieDev, r/programming, r/agi, r/ChatGPTCoding, …). |
+| 4        | **Discord**   | Community gravity. Already provisioned. Real-time, peer register.                                              |
+| 5        | **Twitter/X** | Distribution surface, not creation surface. One specific claim + one image or repo link per post. Threads only when the thesis earns them. |
+| 6        | **LinkedIn**  | Minimal. Cross-post substantive long-form. Skip if it'd require LinkedIn-flavored rewrite.                    |
+
+> `[needs input]` Add `bluesky`, `mastodon`, `Hacker News` as creation surfaces? Or treat HN as a distribution play for major releases only?
+
+---
+
+## 3. Content pillars `[draft]`
+
+Five pillars. Every piece of content fits one — if it doesn't, it shouldn't ship.
+
+### P1. Experiment breakdowns
+*What we built, why, how it works, where it breaks.* Hero pillar. Format: long-form YouTube + blog cross-post + GitHub repo + Twitter teaser. Reference: Icoso, Sebastian Lague.
+
+### P2. Show the work
+*Architecture decisions, agent design patterns, system breakdowns, failure modes.* Builders talking to builders. Format: blog + Twitter threads + occasional YouTube deep dive. Reference: Steve Yegge, Nate B Jones.
+
+### P3. Open-source byproducts
+*Releases of dev tools that fell out of building the experiments.* Every release ships with: real README, Discord embed, Twitter post, occasional dedicated blog post. Tools like `release-tools`, `SVGVal`, `rabbit-hole`, `create-protolab`.
+
+### P4. Tournaments / showmatches
+*Recurring AI-model benchmark content.* Idea-stage right now — PilotProtocol replay viewer + curated matchups. Eventually a branded property; currently parked. `[needs input]` — is this a named recurring property, or just episodic content?
+
+### P5. Antifragile takes (occasional)
+*What's broken with the discourse, with receipts.* The "non-douche people who like technology" angle, applied to specific industry moments. Use sparingly — drift toward this pillar = drift toward the thing we explicitly don't want to be. Cap at maybe 1 piece per month.
+
+---
+
+## 4. Cadence targets `[draft]`
+
+These are *floors*, not ceilings. The cadence matters more than the polish.
+
+| Channel       | Target                                                                |
+| ------------- | --------------------------------------------------------------------- |
+| YouTube       | **1–2 breakdowns / month** (more during heavy ship phases, frontloaded) |
+| GitHub        | **Every release** gets release notes + Discord embed                  |
+| Blog / docs   | **1–2 long-form / month** (often the script for the YouTube video)    |
+| Reddit        | **Daily presence** in 2–3 priority subs (comment-driven)              |
+| Discord       | Real-time, no quota                                                   |
+| Twitter/X     | **2–3 substantive posts / week** (cross-posted from breakdowns)       |
+| LinkedIn      | **As earned** — cross-post anything that survives a LinkedIn lens     |
+
+**Frontload + drip model:** during heavy build phases, bank a backlog of content drafts. Release at steady cadence even when in deep work. The work itself is the source material — don't try to write evergreen content disconnected from what's actually shipping.
+
+---
+
+## 5. Pipeline `[draft]`
+
+One effort, many surfaces. A single piece of work fans out to channel-specific cuts.
+
+```
+Work shipped
+    ↓
+Breakdown drafted (script / blog post / changelog)
+    ↓
+Cross-channel cuts:
+    • YouTube video (full breakdown)
+    • Blog post (often = video script)
+    • GitHub release (notes + repo updates)
+    • Twitter thread (3–5 posts, one specific claim per)
+    • Reddit submission (where genuinely relevant — never spam)
+    • Discord announcement (community-friendly, terse)
+    • LinkedIn (if it survives the lens)
+    ↓
+Schedule (drip across days/weeks, not a launch-day burst)
+    ↓
+Engage (Josh + partner monitor responses, answer in-thread)
+```
+
+> `[needs input]` Tooling for cross-posting/scheduling — Buffer, Hootsuite, Hypefury, custom on top of `release-tools`?
+
+> `[needs input]` Where does AI-assisted drafting fit? The old Automaker content pipeline (`libs/flows/src/content/`) is a real piece of software that already does multi-format content gen with antagonistic review. Do we adopt it, evolve it, or treat it as inspiration for a lighter studio-brand tool?
+
+---
+
+## 6. Production constraints `[locked]`
+
+Hard guidelines for any content we produce.
+
+- **No in-house 3D animation.** Game/experiment content uses 2D pixel art.
+- **Educational substance > production polish.** Icoso-style is the model. We don't compete on render fidelity.
+- **Real screenshots > stock illustrations.** Real terminals, real PRs, real Kanban boards.
+- **No founder-influencer voice.** No piece-to-camera "what's up guys." Demo + explanation + receipts.
+- **No emoji as decoration.** Discord chat and one-off community moments excepted.
+- **Open-source what we can.** If the repo can be public, default to public.
+
+Voice rules and lexicon: see `docs/brand/foundation.md` §§5–8.
+
+---
+
+## 7. Editorial calendar `[needs input]`
+
+The mechanism for tracking what's drafted, scheduled, and shipped. To be defined.
+
+Candidates:
+- Lightweight markdown files in `docs/content/calendar/YYYY-MM.md`
+- A linked Linear project (matches the existing "Linear as high-level planning" pattern)
+- A `beads_rust` task graph if we adopt it (matches Chukz's stated direction)
+- A `studio-brand` Python tool that we build (most aligned with the monorepo's reason to exist)
+
+> `[needs input]` Pick a mechanism. Recommendation: ship the smallest thing now (markdown in-repo), upgrade to a built tool as a future package once the workflow is real.
+
+---
+
+## 8. Reference shelf
+
+Creators and formats worth studying, copying, or evolving.
+
+| Reference | What to take                                              |
+| --------- | --------------------------------------------------------- |
+| **Icoso** — *I Made an Evolution Simulator* | Tone, length, "I built a thing, here's how" framing. Hero reference for P1. |
+| **Nate B Jones** — *5 Levels of AI Coding* | How to land a thesis in a video without being didactic. |
+| **Sebastian Lague** — game/sim breakdowns   | Production approach for technical demos.                |
+| **Steve Yegge** — long-form developer blogging | Voice / length for P2 written breakdowns.            |
+| **Linear changelog**                        | The bar for release-notes-as-content.                  |
+| **shadcn** — README and announcements       | Operator-tone, no-hype release voice.                  |
+
+Add to the shelf as we find more.
+
+---
+
+## 9. Open questions
+
+- [ ] Add Bluesky, Mastodon, HN to channel list? (§2)
+- [ ] Tournament / showmatch — branded recurring property or episodic content? (§3 P4)
+- [ ] Cross-posting / scheduling tool of choice (§5)
+- [ ] Adopt/evolve/replace the existing Automaker content pipeline? (§5)
+- [ ] Editorial calendar mechanism — markdown, Linear, beads, custom tool? (§7)
+- [ ] Discord channel structure for community vs. internal — provisioned but layout TBD
+- [ ] First three breakdowns to seed the YouTube channel — what's shippable now?
+
+---
+
+## Changelog
+
+- **2026-05-19** — v1. Initial strategy doc. Pulls forward "show the work," "one effort many surfaces," and the open-source-first revenue philosophy from the legacy Automaker brand bible. Inverts Twitter/YouTube priority. De-personifies the pipeline (no Cindi/Jon at the strategy level).
