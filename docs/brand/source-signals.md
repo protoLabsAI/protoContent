@@ -96,7 +96,7 @@ Lands the autonomous + self-improving angle. Recursive structure mirrors the wor
 See `products.md` for the running inventory. New names surfaced here:
 
 - **PilotProtocol** — mech-vs-mech agent battling, hex grid, reasoning panels. Pre-alpha. Click-through replay viewer is the new direction.
-- **MythxEngine** — world/story generator. Pivot: AI-driven TTRPG ships first, players added later as agents refine gameplay.
+- **MythXEngine** — world/story generator. Pivot: AI-driven TTRPG ships first, players added later as agents refine gameplay.
 - **AGI-4X** — repo mentioned in PRs.
 - **release-tools** — reusable release-notes generator + GitHub Action.
 - **protoLedger** — mentioned (write access granted).
@@ -136,5 +136,5 @@ Casual register has: lowercase starts, "fk" softenings, dry humor, partner-energ
 - Tagline phrasing — "we build systems that build themselves" or refine?
 - protolabs.studio vs proto-labs.ai naming — same brand, two domains, or two brands?
 - Is Gnostic Humor a co-founder / partner role? Should they be named on the brand? (`needs input`)
-- Does the brand foreground the games (PilotProtocol, MythxEngine) or the dev infra (Automaker)?
+- Does the brand foreground the games (PilotProtocol, MythXEngine) or the dev infra (protoMaker)?
 - Tournament / benchmark series — branded property? Recurring content?

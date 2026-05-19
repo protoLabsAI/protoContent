@@ -28,7 +28,7 @@
 
 > **We build systems that build themselves.** `[locked — pending wordsmith pass]`
 
-Lands the autonomous + self-improving angle without saying "AI." Recursive structure mirrors the work. Works as a literal description of Automaker, MythxEngine, PilotProtocol — every flagship project is something that *generates more of itself*.
+Lands the autonomous + self-improving angle without saying "AI." Recursive structure mirrors the work. Works as a literal description of protoMaker, MythXEngine, PilotProtocol — every flagship project is something that *generates more of itself*.
 
 **Use:** signoff line on marketing surfaces, homepage hero, social bios, video outros.
 **Don't use:** as a tagline-of-the-week. This is the line. If we change it, we change it everywhere.
@@ -45,8 +45,8 @@ Lands the autonomous + self-improving angle without saying "AI." Recursive struc
 
 The purpose has three legs:
 
-1. **Build the experiments.** Games and agent-driven novelties — PilotProtocol, MythxEngine, the survival game, the tournaments.
-2. **Open-source the byproducts.** Dev infrastructure (Automaker, release-tools, etc.) is what we *use* to build the experiments — we publish it because it's useful, not because it's the product.
+1. **Build the experiments.** Games and agent-driven novelties — PilotProtocol, MythXEngine, the survival game, the tournaments.
+2. **Open-source the byproducts.** Dev infrastructure (protoMaker, release-tools, etc.) is what we *use* to build the experiments — we publish it because it's useful, not because it's the product.
 3. **Educate, in public.** YouTube breakdowns, code, replay viewers, design docs — show the work.
 
 > `[needs input]` Lock in this purpose statement or sharpen.
@@ -191,7 +191,7 @@ Same voice, different registers.
 
 ### Spelling & style
 - Oxford comma: **yes**
-- Title case for product names (`Automaker`, `PilotProtocol`, `MythxEngine`, `Quinn`, `AVA`); sentence case for headlines.
+- Title case for product names (`protoMaker`, `PilotProtocol`, `MythXEngine`); sentence case for headlines.
 - Repo-style names stay lowercase, hyphenated (`release-tools`, `studio-brand`).
 - Numbers: spell out one through nine, numerals for 10+. Exceptions for version numbers and metrics.
 - Em dash: `—` (no spaces around it). We use them; they're part of the voice.
@@ -247,6 +247,7 @@ Non-negotiables. If a piece of content violates one of these, kill it.
 6. **The wordmark is sacred.** `protoLabs.studio` — never deformed for design convenience.
 7. **The audience is a peer.** We talk *with* them, not *at* them.
 8. **Byproducts are gifts.** When we open-source a tool, the README assumes the reader is smart and busy.
+9. **De-center the founder.** The brand foregrounds the work, the team, and the community — not founder mythology. "I" voice fits operator-tone breakdowns; founder-influencer narratives ("Three years deep in agentic AI, 10x'd my workflow…") do not.
 
 ---
 
@@ -277,16 +278,17 @@ Hard constraints that shape what we ship and how. Lock-in rate is high — these
 See `products.md` for the running inventory of experiments, dev tools, and their naming conventions.
 
 Cross-references commonly needed in content:
-- **Automaker** — internal codename for the autonomous-engineering engine. Used in code (`@protolabsai/*` packages, `.automaker/` directories). Not used in external marketing.
-- **PilotProtocol**, **MythXEngine**, **AGI-4X**, **release-tools**, **SVGVal**, **rabbit-hole** — public-facing experiments and tools.
+- **protoMaker** — public name for our autonomous-engineering engine. Use this in marketing, docs, content, social, READMEs.
+- **Automaker** — internal codename for the same thing. Lives in code only (`@protolabsai/*` packages, `.automaker/` directories, internal docs). **Never appears externally.**
+- **PilotProtocol**, **MythXEngine**, **AGI-4X**, **release-tools**, **rabbit-hole** — public-facing experiments and tools.
 
-> Agent personas (Quinn, AVA, Jon, Cindi, etc.) exist internally in the Automaker engine but are explicitly **out of scope** for this brand overhaul. Don't lead with them in external content.
+> Agent personas (Quinn, AVA, Jon, Cindi, etc.) live inside the engine internals but are explicitly **out of scope** for this brand overhaul. Don't lead with them in external content.
 
 ---
 
 ## 13. Visual identity
 
-Carried over from the Automaker design system (`~/dev/automaker/docs/internal/dev/design-philosophy.md`). Studio-brand is now the source of truth; that doc is upstream reference only.
+Carried over from the legacy design system doc (`~/dev/automaker/docs/internal/dev/design-philosophy.md` — same OKLCH + Geist + restraint system protoMaker's UI uses). Studio-brand is now the source of truth; that doc is upstream reference only.
 
 ### North stars
 **Linear** for restraint, **Vercel** for clean monochrome + Geist typography, **shadcn/ui** for the token discipline. Competence through restraint. The content is the hero, not the chrome.
@@ -364,13 +366,11 @@ Living list. As things get answered, move the answer into the relevant section a
 - [ ] Confirm positioning one-liner and category framing (§4)
 - [ ] Confirm five personality adjectives (§5)
 - [ ] Logo / wordmark design (§0, §13) — visual identity above the token system
-- [ ] Founder positioning — the old Automaker brand doc had a heavy founder-centric narrative ("Three years deep in agentic AI…"). Keep, soften, or scrap for the rebrand?
-- [ ] Does "Automaker" stay as the engine codename in external content, or does the engine get a public-facing name during the rebrand?
 - [ ] Tournament / benchmark series — branded recurring property eventually, but parked until there's something to brand.
 
 ---
 
-## Rebrand notes (what's changing from the old Automaker brand bible)
+## Rebrand notes (what's changing from the legacy brand bible)
 
 For traceability. The previous brand source-of-truth at `~/dev/automaker/docs/internal/protolabs/brand.md` is now legacy reference; studio-brand supersedes it. Key shifts:
 
@@ -379,8 +379,9 @@ For traceability. The previous brand source-of-truth at `~/dev/automaker/docs/in
 | "protoLabs is the AI-native development agency" — agency + tool + methodology rolled into one | **protoLabs.studio** — a build studio for AI-agent experiments; dev tools are byproducts |
 | "intelligent product engine" as the category                                                 | indie studio with an open-source habit                                                   |
 | Twitter/X primary, YouTube secondary                                                         | YouTube experiment breakdowns lead; Twitter is distribution, not creation                |
-| Founder-positioning central ("Three years deep in agentic AI, 10x'd workflow…")              | De-centered. Team + work + community > founder mythology                                 |
-| Persona roster (Cindi, Jon, AVA) named at the brand level                                    | Personas are internal Automaker concerns; brand stays persona-free                       |
+| Founder-positioning central ("Three years deep in agentic AI, 10x'd workflow…")              | **De-centered** (locked, §10 P9). The brand foregrounds work + team + community over founder mythology |
+| Persona roster (Cindi, Jon, AVA) named at the brand level                                    | Personas are internal protoMaker concerns; brand stays persona-free                      |
+| `protoMaker` was repo-slug-only ("lineage, never a product name")                            | **`protoMaker` is the public name** for the engine; `Automaker` is internal-only codename |
 | `protoLabs` (no dot) as primary mark                                                         | **`protoLabs.studio`** — the dot is part of the wordmark                                 |
 | No tagline                                                                                   | **"We build systems that build themselves."**                                            |
 
@@ -395,6 +396,7 @@ What we kept:
 
 ## Changelog
 
-- **2026-05-19** — v3. Visual identity §13 fully populated from Automaker design-philosophy.md. Domain split (§0) clarified: proto-labs.ai is internal infra, never public. Personas removed from foundation per scope decision. Rebrand-notes section added documenting deltas from the legacy Automaker brand bible. Tagline confirmed locked.
+- **2026-05-19** — v3.2. Founder-positioning question resolved: **de-centered** (added as north-star principle §10 P9). Engine rebrand locked: **protoMaker** is the public name (was repo-only in the legacy bible); **Automaker** becomes internal-codename only. SVGVal removed (abandoned). Stray `MythxEngine` typos fixed to `MythXEngine`.
+- **2026-05-19** — v3. Visual identity §13 fully populated from the legacy design-philosophy.md. Domain split (§0) clarified: proto-labs.ai is internal infra, never public. Personas removed from foundation per scope decision. Rebrand-notes section added documenting deltas from the legacy Automaker brand bible. Tagline confirmed locked.
 - **2026-05-19** — v2. Rewritten from source-signals.md (Discord brand thread). Tagline locked. Audience reframed. Operating guidelines added.
 - **2026-05-19** — v1. Initial scaffold draft with working hypotheses across all sections.
