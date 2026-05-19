@@ -1,0 +1,19 @@
+[project]
+name = "studio-content"
+version = "0.0.0"
+description = "Content & branding strategy hub for protoLabs.studio — docs, decisions, and the Python packages that act on them."
+requires-python = ">=3.12"
+readme = "README.md"
+
+[tool.uv]
+package = false
+
+[tool.uv.workspace]
+members = ["packages/*", "apps/*"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
