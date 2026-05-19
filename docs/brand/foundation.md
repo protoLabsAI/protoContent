@@ -8,13 +8,19 @@
 
 ## 0. The wordmark
 
-- **protoLabs.studio** `[draft]`
+- **protoLabs.studio** `[locked]`
 - Lowercase `p`, capital `L`, lowercase `.studio` — the dot is part of the wordmark, not punctuation.
 - Never: `Protolabs`, `ProtoLabs Studio`, `protolabs.studio`, `Protolabs.Studio`.
 - Short form: **protoLabs** acceptable in second reference. Full `.studio` at first mention and in any standalone reference (logos, signoffs, social handles).
 - Possessive: `protoLabs.studio's` — yes, the dot stays.
 
-> `[needs input]` Logo lockup to reference? Relationship between `protolabs.studio` (brand) and `proto-labs.ai` (infra) — same brand, two domains, or two brands?
+### Domain split `[locked]`
+
+- **`protolabs.studio`** — public brand domain. Website, social bios, email.
+- **`proto-labs.ai`** — internal infrastructure (model API at `api.proto-labs.ai`, services at `ai.proto-labs.ai`, etc.). **Not public-facing.** Never appears in marketing, never linked from the brand site, never referenced in external content.
+- **`protoLabsAI`** — GitHub org slug. Repos live here.
+
+> `[needs input]` Logo lockup to reference?
 
 ---
 
@@ -266,26 +272,86 @@ Hard constraints that shape what we ship and how. Lock-in rate is high — these
 
 ---
 
-## 12. Products & personas
+## 12. Products
 
-See `products.md` for the running inventory of experiments, dev tools, and agent personas, plus their naming conventions.
+See `products.md` for the running inventory of experiments, dev tools, and their naming conventions.
 
 Cross-references commonly needed in content:
-- **Automaker** — the autonomous-engineering platform (internal-facing for now).
-- **PilotProtocol**, **MythxEngine**, **AGI-4X**, **release-tools** — the public-facing experiments and tools.
-- **Quinn**, **AVA** — agent personas with character-level identity.
+- **Automaker** — internal codename for the autonomous-engineering engine. Used in code (`@protolabsai/*` packages, `.automaker/` directories). Not used in external marketing.
+- **PilotProtocol**, **MythXEngine**, **AGI-4X**, **release-tools**, **SVGVal**, **rabbit-hole** — public-facing experiments and tools.
+
+> Agent personas (Quinn, AVA, Jon, Cindi, etc.) exist internally in the Automaker engine but are explicitly **out of scope** for this brand overhaul. Don't lead with them in external content.
 
 ---
 
 ## 13. Visual identity
 
-Placeholder — visual identity decisions live in `docs/assets/`, but they should ladder up to:
+Carried over from the Automaker design system (`~/dev/automaker/docs/internal/dev/design-philosophy.md`). Studio-brand is now the source of truth; that doc is upstream reference only.
 
-- **Operator + Genuine + Dry + Anti-douche** suggests: monospaced typography accents, restrained palette, no gradients, no rounded-everything, real screenshots over illustrations, no stock photos.
-- The dot in `.studio` is a design hook — could be a recurring visual element (a single accent dot, a status indicator, a cursor).
-- 2D pixel-art aesthetic from the games can bleed into brand surfaces if it doesn't get cute.
+### North stars
+**Linear** for restraint, **Vercel** for clean monochrome + Geist typography, **shadcn/ui** for the token discipline. Competence through restraint. The content is the hero, not the chrome.
 
-> `[needs input]` Existing brand assets — logo, colors, typeface? Or is this also greenfield?
+### Typography `[locked]`
+- **Geist Sans** — body, UI, headings (variable, `--font-geist-sans`)
+- **Geist Mono** — code, accents, metric tags (`--font-geist-mono`)
+- Base size **14px** (`0.875rem`). Tools-grade density.
+- Weights: 400 body, 500 labels/nav, 600 headings.
+
+### Color philosophy `[locked]`
+**One accent, maximum restraint.** Everything else is gray.
+
+- **Color space:** OKLCH (perceptually uniform, predictable mixing).
+- **Brand accent:** violet, hue **265** (`oklch(0.55 0.25 265)` ≈ `#5E6AD2`). Used only for primary actions, active/selected states, running indicators, brand elements.
+- **Neutrals:** chroma 0.005–0.01 — a subtle cool undertone, never visibly tinted.
+- **Status colors** (low chroma, 0.12–0.16 — never neon):
+  - Success — hue 145
+  - Warning — hue 75
+  - Error — hue 25
+  - Info — hue 230
+
+### Surface hierarchy (Studio Dark) `[locked]`
+Dark mode first. Light mode is a fully-designed alternative, not an afterthought.
+
+| Surface    | Lightness | Purpose                             |
+| ---------- | --------- | ----------------------------------- |
+| Background | 0.13      | Canvas — warm charcoal, not black   |
+| Sidebar    | 0.11      | Recessed, solid — no glass morphism |
+| Card       | 0.16      | Slight lift above background        |
+| Popover    | 0.19      | Floating, clear separation          |
+| Input      | 0.14      | Inset, slightly darker than card    |
+| Muted      | 0.20      | Subtle backgrounds, badges          |
+
+Primary foreground is `oklch(0.93 0 0)`, never pure white (eye strain).
+
+### Geometry `[locked]`
+- **Border radius:** 6px base (`--radius: 0.375rem`). Reads as "engineered." Never 0 (harsh), never 12px+ (bubbly).
+- **Spacing:** 4px grid — 4, 8, 12, 16, 24, 32, 48.
+- **Borders:** 1px solid, low contrast (`oklch(0.22 0.005 260)`). Borders for structure; shadows reserved for popovers, command palette, toasts.
+- **Density target:** compact — rows 32–36px, card padding 12–16px. We build tools for power users.
+
+### Motion `[locked]`
+- Hover: 150ms ease
+- Page/dropdown: 200ms ease
+- Theme switch: 400ms ease
+- **No bounce, no spring, no overshoot.** Professional tools don't bounce.
+- `prefers-reduced-motion: reduce` disables non-essential animation.
+
+### What we do NOT do
+- No gradients on UI surfaces (gradients reserved for brand moments — logo, landing-page hero).
+- No glass morphism.
+- No high-chroma neutrals — gray means gray.
+- No decorative shadows on flat content.
+- No rounded-full on rectangles (pills are for badges/avatars only).
+- No color for color's sake — every non-gray pixel must communicate meaning.
+
+### Brand hooks (greenfield, not locked)
+The dot in `.studio` is the design opportunity — a recurring single accent dot (status indicator, cursor, separator). 2D pixel-art from the games can bleed into brand surfaces *if it stays operator-dry, not cute*.
+
+> `[needs input]` Logo design, hero illustration approach, social-card template. The token system is locked; the brand mark on top of it is greenfield.
+
+### Reference quote
+From the design philosophy doc, worth keeping as a north-star principle for visual decisions:
+> **"When in doubt, make it grayer and smaller."**
 
 ---
 
@@ -293,20 +359,42 @@ Placeholder — visual identity decisions live in `docs/assets/`, but they shoul
 
 Living list. As things get answered, move the answer into the relevant section and delete from here.
 
-- [ ] Confirm/sharpen tagline phrasing (§1)
 - [ ] Lock the purpose statement (§2)
 - [ ] Sharpen primary audience ICP one-liner (§3)
 - [ ] Confirm positioning one-liner and category framing (§4)
 - [ ] Confirm five personality adjectives (§5)
-- [ ] Relationship between `protolabs.studio` (brand) and `proto-labs.ai` (infra) (§0)
-- [ ] Gnostic Humor's named role on the brand — co-founder, partner, contributor? (referenced in source-signals)
-- [ ] Visual identity — existing assets to reference? (§13)
-- [ ] Tournament / benchmark series — is this a branded recurring property?
-- [ ] Full agent-persona roster with one-line descriptions (Quinn, AVA, ...) — see `products.md`
+- [ ] Logo / wordmark design (§0, §13) — visual identity above the token system
+- [ ] Founder positioning — the old Automaker brand doc had a heavy founder-centric narrative ("Three years deep in agentic AI…"). Keep, soften, or scrap for the rebrand?
+- [ ] Does "Automaker" stay as the engine codename in external content, or does the engine get a public-facing name during the rebrand?
+- [ ] Tournament / benchmark series — branded recurring property eventually, but parked until there's something to brand.
+
+---
+
+## Rebrand notes (what's changing from the old Automaker brand bible)
+
+For traceability. The previous brand source-of-truth at `~/dev/automaker/docs/internal/protolabs/brand.md` is now legacy reference; studio-brand supersedes it. Key shifts:
+
+| Old framing                                                                                  | New framing                                                                              |
+| -------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| "protoLabs is the AI-native development agency" — agency + tool + methodology rolled into one | **protoLabs.studio** — a build studio for AI-agent experiments; dev tools are byproducts |
+| "intelligent product engine" as the category                                                 | indie studio with an open-source habit                                                   |
+| Twitter/X primary, YouTube secondary                                                         | YouTube experiment breakdowns lead; Twitter is distribution, not creation                |
+| Founder-positioning central ("Three years deep in agentic AI, 10x'd workflow…")              | De-centered. Team + work + community > founder mythology                                 |
+| Persona roster (Cindi, Jon, AVA) named at the brand level                                    | Personas are internal Automaker concerns; brand stays persona-free                       |
+| `protoLabs` (no dot) as primary mark                                                         | **`protoLabs.studio`** — the dot is part of the wordmark                                 |
+| No tagline                                                                                   | **"We build systems that build themselves."**                                            |
+
+What we kept:
+- Voice direction (technical, direct, pragmatic, authentic, opinionated)
+- Open-source-first revenue philosophy
+- MIT license
+- Visual identity system (Linear+Vercel+shadcn inspirations, OKLCH, Geist, hue 265)
+- "Show the work" as a north-star principle
 
 ---
 
 ## Changelog
 
-- **2026-05-19** — v2. Rewritten from source-signals.md (Discord brand thread). Tagline locked: *"We build systems that build themselves."* Audience reframed to "non-douche people who like technology." Operating guidelines section added (no in-house 3D, 2D pixel art default, build-deploy-engage-repeat). Products & personas split to `products.md`.
+- **2026-05-19** — v3. Visual identity §13 fully populated from Automaker design-philosophy.md. Domain split (§0) clarified: proto-labs.ai is internal infra, never public. Personas removed from foundation per scope decision. Rebrand-notes section added documenting deltas from the legacy Automaker brand bible. Tagline confirmed locked.
+- **2026-05-19** — v2. Rewritten from source-signals.md (Discord brand thread). Tagline locked. Audience reframed. Operating guidelines added.
 - **2026-05-19** — v1. Initial scaffold draft with working hypotheses across all sections.
