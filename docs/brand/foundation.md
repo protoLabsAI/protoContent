@@ -1,111 +1,136 @@
 # protoLabs.studio — Brand Foundation
 
-> The source-of-truth document for who **protoLabs.studio** is, who we serve, how we sound, and what we stand for. Every downstream content decision, agent prompt, and asset should be traceable back to this.
+> The source-of-truth document for who **protoLabs.studio** is, who we serve, how we sound, and what we stand for. Every downstream content decision, agent prompt, and asset should be traceable back to this. Quotes and signals cited from `source-signals.md`.
 
-**Status legend:** `[draft]` = my best inference, edit freely · `[needs input]` = blocking question for Josh · `[locked]` = decided, change with intent.
+**Status legend:** `[draft]` = best inference, edit freely · `[needs input]` = blocking question · `[locked]` = decided, change with intent.
 
 ---
 
 ## 0. The wordmark
 
 - **protoLabs.studio** `[draft]`
-- Lowercase `p`, capital `L`, lowercase `.studio` as part of the wordmark (the dot is not punctuation — it's part of the name).
+- Lowercase `p`, capital `L`, lowercase `.studio` — the dot is part of the wordmark, not punctuation.
 - Never: `Protolabs`, `ProtoLabs Studio`, `protolabs.studio`, `Protolabs.Studio`.
-- Short form: **protoLabs** is acceptable in second-reference within a piece of content. The full `.studio` should appear at first mention and in any standalone reference (logos, signoffs, social handles).
+- Short form: **protoLabs** acceptable in second reference. Full `.studio` at first mention and in any standalone reference (logos, signoffs, social handles).
 - Possessive: `protoLabs.studio's` — yes, the dot stays.
 
-> `[needs input]` Confirm wordmark rules above. Is there a logo lockup we should reference here?
+> `[needs input]` Logo lockup to reference? Relationship between `protolabs.studio` (brand) and `proto-labs.ai` (infra) — same brand, two domains, or two brands?
 
 ---
 
-## 1. Purpose
+## 1. Tagline
 
-**Why protoLabs.studio exists.** `[needs input]`
+> **We build systems that build themselves.** `[locked — pending wordsmith pass]`
 
-Working hypothesis `[draft]`:
-> protoLabs.studio exists to make autonomous software engineering boringly reliable — turning multi-agent coordination from a research demo into the default way small teams ship.
+Lands the autonomous + self-improving angle without saying "AI." Recursive structure mirrors the work. Works as a literal description of Automaker, MythxEngine, PilotProtocol — every flagship project is something that *generates more of itself*.
 
-Replace or sharpen. The purpose statement should be true *today* and aspirational enough to hold for ~3 years.
+**Use:** signoff line on marketing surfaces, homepage hero, social bios, video outros.
+**Don't use:** as a tagline-of-the-week. This is the line. If we change it, we change it everywhere.
 
----
-
-## 2. Audience
-
-### Primary `[needs input]`
-Working hypothesis `[draft]`:
-- **Founder-engineers and small product teams** running ahead of headcount, who already trust LLM coding tools and want orchestration, not autocomplete.
-- They've felt the ceiling of single-agent IDE flows. They want a board, a fleet, and verification — not a chat window.
-
-### Secondary `[draft]`
-- **Engineering leaders at growth-stage companies** evaluating where autonomous agents fit in their delivery pipeline.
-- **Tooling-curious developers** who follow the agent space and form opinions in public (Twitter/X, HN, Discord).
-
-### Not our audience
-- Non-technical buyers looking for no-code app builders.
-- Enterprises requiring procurement cycles and on-prem deployments (yet).
-- Anyone shopping for an "AI assistant" replacement.
-
-> `[needs input]` Sharpen primary audience. ICP one-liner?
+`[needs input]` Confirm phrasing — "We build systems that build themselves" vs. "we build systems that build themselves" (sentence case) vs. variants.
 
 ---
 
-## 3. Positioning
+## 2. Purpose
 
-### One-liner `[needs input]`
-Working draft `[draft]`:
-> **The autonomous engineering studio.** A fleet of AI agents, an orchestration board, and the workflows to ship real software without a human in every loop.
+**Why protoLabs.studio exists.** `[draft]`
+
+> protoLabs.studio is a small build studio for novel, fun, and weird applications of LLM agents — games, simulators, tournaments, autonomous engineering. We open-source the dev tools that fall out, publish the breakdowns, and grow a community of non-douche people who like technology. Monetization comes later, through the audience, not before it.
+
+The purpose has three legs:
+
+1. **Build the experiments.** Games and agent-driven novelties — PilotProtocol, MythxEngine, the survival game, the tournaments.
+2. **Open-source the byproducts.** Dev infrastructure (Automaker, release-tools, etc.) is what we *use* to build the experiments — we publish it because it's useful, not because it's the product.
+3. **Educate, in public.** YouTube breakdowns, code, replay viewers, design docs — show the work.
+
+> `[needs input]` Lock in this purpose statement or sharpen.
+
+---
+
+## 3. Audience
+
+### Who we're for `[draft]`
+
+**"Non-douche people who like technology."** Direct quote from the brand thread, and it's load-bearing — it describes both who we serve and who we are.
+
+Concretely:
+
+- **Hackers, devs, technical hobbyists** who follow the AI/agent space and form opinions in public — the audience that watches Icoso make an evolution simulator and Nate B Jones break down AI coding levels.
+- **Developers tired of techbro marketing** who want substance, source code, and someone showing the work.
+- **Engineering-curious creators** who'd fork our stuff, play our games, and write about both.
+
+### Who we're not for `[draft]`
+
+- Non-technical buyers shopping for an AI assistant.
+- Enterprises requiring procurement cycles.
+- Anyone responsive to "supercharged," "revolutionary," or countdown timers.
+- The Peter Steinberger marketing aesthetic. Explicitly.
+
+`[needs input]` — Sharpen the ICP one-liner.
+
+---
+
+## 4. Positioning
+
+### One-liner `[draft]`
+
+> **protoLabs.studio is a build studio for AI-agent experiments.** We ship games, simulators, and the open-source tools that build them. Watch the work in public.
 
 ### What we are
-`[draft]`
-- An **opinionated system** for multi-agent software delivery.
-- A **studio** — implying craft, taste, and a small team behind the work. Not a platform, not a cloud.
-- **Composable** — agents, skills, and workflows are pieces our users assemble.
+- A **studio** — small team, real taste, a portfolio of weird things.
+- A **build-deploy-engage-repeat** operation — release first, monetize later, audience-funded eventually.
+- A producer of **experiments + breakdowns + open source**, in that bundle.
 
 ### What we are not
-`[draft]`
-- Not a chat-based AI assistant.
-- Not a no-code builder.
+- Not a SaaS platform.
 - Not a model lab — we orchestrate frontier models, we don't train them.
-- Not an IDE extension.
+- Not a "founder content" account that pretends shipping screenshots are insights.
+- Not an IDE extension or a chat-based assistant.
 
-### Category we're trying to define
-`[needs input]` — "autonomous engineering," "agent orchestration," "AI software studio" — pick one and commit, or coin a new term.
+### Category framing
+We're not chasing an existing category. The closest neighbors:
+- **AI experimentation channels** (Icoso, Sebastian Lague-adjacent) — but we ship products too.
+- **Independent dev studios** — but our products are LLM-native, not just "indie games."
+- **Open-source agent toolkits** — but we lead with games, not the toolkit.
+
+The honest framing: **an AI-native indie studio with an open-source habit.**
 
 ---
 
-## 4. Personality
+## 5. Personality
 
-Five adjectives that describe protoLabs.studio as if it were a person. `[draft — confirm or replace]`
+Five adjectives describing protoLabs.studio as a person. `[draft]`
 
-1. **Operator** — speaks from experience running things, not from theory.
-2. **Precise** — chooses the exact word; resists hand-waving.
-3. **Dry** — wit lives in understatement, not in punchlines or emoji.
-4. **Generous** — shows the work, names the tradeoffs, doesn't hoard knowledge.
-5. **Confident-without-bravado** — has opinions, holds them lightly when challenged with evidence.
+1. **Operator** — speaks from running things, not from theory. Specific over general.
+2. **Genuine** — never manufactured-excited, never founder-thirst. If we say we like something, we like it.
+3. **Dry** — wit lives in understatement. Lowercase starts and "fk" in chat; cleaner-but-still-dry on the site.
+4. **Generous** — shows the work, names tradeoffs, open-sources the byproducts.
+5. **Anti-douche** — explicit value. We are *for* the people the techbros aren't talking to.
 
-Anti-personality (what we are NOT):
+**Anti-personality (what we are NOT):**
 - Hypey, breathless, "game-changing"
-- Cute / mascot-driven / over-emoji'd
+- Cute / mascot-driven
 - Apologetic, hedging, "just" / "simply" / "maybe"
 - Corporate-formal
+- Founder-influencer
 
 ---
 
-## 5. Voice principles
+## 6. Voice principles
 
-Voice is the **constant**. Tone shifts; voice doesn't. `[draft]`
+Voice is the **constant.** Tone shifts; voice doesn't.
 
 ### V1. Show the work
-We name the tradeoff, the failure mode, the version number. Vague claims ("faster," "better") are weaker than specific ones ("merges 3× more PRs than a single-agent loop, fails on monorepos with submodules").
+Name the tradeoff, the failure mode, the version number. Vague claims ("faster") are weaker than specific ones ("median feature-to-merge dropped from 14m to 9m on the reference repo"). When something breaks, say so.
 
 ### V2. Verbs over adjectives
-"Ships," "merges," "verifies," "blocks" — verbs do the heavy lifting. Adjectives are taxed.
+"Ships," "merges," "verifies," "generates," "fails." Verbs do the work; adjectives are taxed.
 
 ### V3. One idea per sentence
 Long sentences signal we haven't found the point yet. Short sentences signal confidence.
 
 ### V4. Earned jargon only
-Technical terms are fine when the audience uses them. Buzzwords are not. "Multi-agent orchestration" is earned. "Synergy" is not.
+"Multi-agent orchestration" is earned. "Synergy" is not. If our audience uses the term, we use the term.
 
 ### V5. Plain over clever
 If the clever phrasing slows comprehension, kill it. Cleverness is a bonus, never the goal.
@@ -113,61 +138,70 @@ If the clever phrasing slows comprehension, kill it. Cleverness is a bonus, neve
 ### V6. The reader is a peer
 Never talk down. Never explain what they already know. Assume they've shipped before.
 
----
+### V7. Honesty about limits is a feature
+"Where it breaks" goes in the README, not in the bug tracker. Limitations stated up front make the working parts more believable.
 
-## 6. Tone spectrum
-
-Same voice, different registers. `[draft]`
-
-| Context              | Register        | Example feel                                                 |
-| -------------------- | --------------- | ------------------------------------------------------------ |
-| Marketing site       | Confident, terse | "A fleet of agents. A board. Ship without a human in every loop." |
-| Long-form / blog     | Operator, generous | "We tried single-agent loops for six months. Here's where they broke." |
-| Docs / reference     | Precise, neutral | "Returns the feature's current Kanban column. Raises `FeatureNotFound` if unknown." |
-| Release notes        | Dry, factual   | "Fixed: agents no longer create PRs against deleted branches." |
-| Social (X, LinkedIn) | Operator, dry  | One specific claim + one image or repo link. No threads-of-platitudes. |
-| Discord / community  | Peer, casual   | First-name energy. Direct answers. No corporate moderator voice. |
-| Support / failure    | Honest, owning | "That's on us. Here's what happened and what we changed."    |
+### V8. No manufactured enthusiasm
+"We're excited to announce" is banned. If the thing is good, the thing being good is the announcement.
 
 ---
 
-## 7. Lexicon
+## 7. Tone spectrum
 
-### Use `[draft]`
-- **agent** (not "AI" alone, not "bot")
-- **fleet** (the set of agents working a project)
-- **board** (Kanban / orchestration surface)
-- **ship** / **merge** / **verify**
-- **autonomous** (used sparingly — claim it when it's true)
-- **studio** (the brand, the ethos)
-- **workflow**, **skill**, **handoff**
+Same voice, different registers.
 
-### Avoid `[draft]`
+| Context              | Register           | Example feel                                                                 |
+| -------------------- | ------------------ | ---------------------------------------------------------------------------- |
+| Marketing site       | Confident, terse   | "We build systems that build themselves. Watch the work in public."          |
+| Long-form / blog     | Operator, generous | "We tried single-agent loops for six months. Here's where they broke."       |
+| Docs / reference     | Precise, neutral   | "Returns the feature's Kanban column. Raises `FeatureNotFound` if unknown."  |
+| Release notes        | Dry, factual       | "Fixed: agents no longer open PRs against deleted branches."                 |
+| YouTube breakdowns   | Curious, explainer | "Here's a thing I built. Here's why it's interesting. Here's where it breaks." |
+| Social (X, LinkedIn) | Operator, dry      | One specific claim + one image or repo link. No threads-of-platitudes.       |
+| Discord / community  | Peer, casual       | First-name energy. Direct answers. No moderator voice.                       |
+| Support / failure    | Honest, owning     | "That's on us. Here's what happened and what we changed."                    |
+
+---
+
+## 8. Lexicon
+
+### Use
+- **build** / **ship** / **merge** / **verify** — verbs that mean something
+- **agent**, **fleet**, **board**, **workflow**, **handoff**, **skill**
+- **autonomous** — used when it's true, not as a brand prefix
+- **studio**, **experiment**, **breakdown**, **replay**
+- **byproduct** — for our open-source dev tools relative to the experiments
+- **open source** (two words, no hyphen)
+
+### Avoid
 - "AI-powered," "AI-driven," "AI-first" — empty signal
-- "Revolutionary," "game-changing," "next-gen"
+- "Revolutionary," "game-changing," "next-gen," "cutting-edge," "state-of-the-art"
 - "Just," "simply," "easily" — these lie about effort
-- "Synergy," "leverage" (as a verb), "unlock," "supercharge"
-- "Cutting-edge" / "state-of-the-art" — show, don't claim
-- Emoji as punctuation. Reserved for very specific community contexts.
-- "We're excited to announce…" — start with the thing, not the feeling
+- "Synergy," "leverage" (verb), "unlock," "supercharge," "10x"
+- Emoji as decoration (community Discord context excepted, and even there: sparingly)
+- "We're excited to announce…" — start with the thing
+- "Founder-led," "the future of X," "transforming Y"
+- Countdown timers, fake scarcity, FOMO drops
 
-### Spelling & style `[draft]`
+### Spelling & style
 - Oxford comma: **yes**
-- Title case for product names (Automaker, Quinn, AVA), sentence case for everything else (headlines, section titles).
+- Title case for product names (`Automaker`, `PilotProtocol`, `MythxEngine`, `Quinn`, `AVA`); sentence case for headlines.
+- Repo-style names stay lowercase, hyphenated (`release-tools`, `studio-brand`).
 - Numbers: spell out one through nine, numerals for 10+. Exceptions for version numbers and metrics.
 - Em dash: `—` (no spaces around it). We use them; they're part of the voice.
+- The wordmark `protoLabs.studio` is *always* styled that way, even at the start of a sentence.
 
 ---
 
-## 8. Voice in action
+## 9. Voice in action
 
-Short before/after snippets that show the voice working. `[draft — replace with real examples once site copy exists]`
+Short before/after snippets.
 
-**Off-voice:**
-> We're excited to announce the launch of our revolutionary AI-powered platform that will transform how your team builds software!
+**Off-voice (marketing):**
+> 🚀 We're excited to announce protoLabs.studio — a revolutionary AI-powered platform that's transforming how teams build software!
 
-**On-voice:**
-> protoLabs.studio runs a fleet of agents against a Kanban board. They pick up features, write code, open PRs, and verify each other. You watch.
+**On-voice (marketing):**
+> protoLabs.studio. We build systems that build themselves. Agents that ship games. Games that get refined by agents. The open-source tools fall out along the way.
 
 ---
 
@@ -175,59 +209,104 @@ Short before/after snippets that show the voice working. `[draft — replace wit
 > Simply install the package and you'll be up and running in minutes!
 
 **On-voice (docs):**
-> Install with `uv add protolabs-studio`. The CLI expects an API key in `PROTOLABS_API_KEY`. First run scans the repo and reports missing prerequisites.
+> Install with `uv add automaker`. Set `AUTOMAKER_API_KEY` in your env. First run scans the repo and reports missing prerequisites.
 
 ---
 
 **Off-voice (release notes):**
-> 🚀 Exciting news! We've supercharged the agent orchestrator with cutting-edge improvements! 🎉
+> 🎉 Exciting news! We've supercharged the orchestrator with cutting-edge improvements!
 
 **On-voice (release notes):**
-> Orchestrator now batches agent handoffs. Median feature-to-merge time dropped from 14m to 9m on the reference repo.
+> Orchestrator now batches agent handoffs. Median feature-to-merge time dropped from 14m to 9m on the reference repo. Known issue: monorepos with submodules still fail on first init.
 
 ---
 
-## 9. North-star principles
+**Off-voice (YouTube intro):**
+> Hey guys, what's up, welcome back to the channel, today we're going to be talking about an AMAZING new AI tool that will absolutely BLOW YOUR MIND...
 
-The non-negotiables. If a piece of content violates one of these, kill it. `[draft]`
+**On-voice (YouTube intro):**
+> I made a thing where AI agents fight each other on a hex grid. Here's how it works, here's where it broke twice, here's the code.
+
+---
+
+## 10. North-star principles
+
+Non-negotiables. If a piece of content violates one of these, kill it.
 
 1. **Specific beats abstract.** A number, a name, a repo link. Always.
-2. **Don't explain feelings, explain mechanics.** "Excited" is forbidden; "shipped" is required.
-3. **Honesty about limits is a feature.** Where it breaks, what it can't do — say it first.
-4. **The wordmark is sacred.** `protoLabs.studio` — never deformed for design convenience.
-5. **No emoji as decoration.** Reserved for specific community contexts only.
-6. **Show the seams.** Open source what we can; document what we can't.
+2. **Show the work.** Open source what we can. Document what we can't. Breakdowns over reveals.
+3. **Don't explain feelings, explain mechanics.** "Excited" is forbidden; "shipped" is required.
+4. **Honesty about limits is a feature.** Where it breaks, what it can't do — say it first.
+5. **No race to the bottom.** No FOMO, no countdowns, no manufactured hype, no founder-thirst posts.
+6. **The wordmark is sacred.** `protoLabs.studio` — never deformed for design convenience.
+7. **The audience is a peer.** We talk *with* them, not *at* them.
+8. **Byproducts are gifts.** When we open-source a tool, the README assumes the reader is smart and busy.
 
 ---
 
-## 10. Visual identity hooks
+## 11. Operating guidelines
 
-Placeholder section — visual identity decisions belong in `docs/assets/` but should ladder up to the personality above. `[needs input]`
+Hard constraints that shape what we ship and how. Lock-in rate is high — these are decisions we've made because we want momentum, not paralysis.
 
-Working notes:
-- **Operator + Dry + Precise** suggests: monospaced typography accents, restrained palette, no gradients, no rounded everything, real screenshots over illustrations.
-- The dot in `.studio` is a design hook — could be a recurring visual element (a single accent dot, a status indicator).
+### Production
+- **No in-house 3D animation.** `[locked]` Voxels reserved for one specific case (physics game). Otherwise, no.
+- **2D pixel art is the default visual register** for games and game-like experiments.
+- **Stack lightness > production fidelity.** If a heavier tool would look slightly nicer but slows us 2×, skip it.
+- **Educational content > production polish.** Icoso-style breakdowns, not Beeple-grade renders.
 
-> `[needs input]` Do we have existing brand assets to reference? Logo, colors, typeface?
+### Release & community
+- **Build → deploy → engage → repeat.** Cadence matters more than launch theatrics.
+- **No monetization until there's an audience to monetize.** We will *not* gate early work behind paid tiers to fake traction.
+- **Open-source the byproducts.** Dev tools we use to build the experiments get published with real READMEs.
+- **Front-load content; drip-feed releases.** Bank a backlog, ship steadily.
+
+### Reference shelf
+- `[reference]` Icoso — *I Made an Evolution Simulator* — model for what a "breakdown" video feels like.
+- `[reference]` Nate B Jones — *The 5 Levels of AI Coding* — model for how to land a thesis in a video.
 
 ---
 
-## 11. Open questions
+## 12. Products & personas
 
-Living list. As they get answered, move the answer into the relevant section and delete from here.
+See `products.md` for the running inventory of experiments, dev tools, and agent personas, plus their naming conventions.
 
-- [ ] Confirm purpose statement (§1)
-- [ ] Sharpen primary audience ICP (§2)
-- [ ] Pick the one-liner positioning (§3)
-- [ ] Name the category we're defining (§3)
-- [ ] Confirm or replace the five personality adjectives (§4)
-- [ ] Existing visual identity assets to reference? (§10)
-- [ ] Tagline / signoff line for marketing surfaces?
-- [ ] How does the **Automaker** product name relate to the **protoLabs.studio** brand? (Product-of vs. equivalent vs. former name)
-- [ ] Are agent personas (Quinn, AVA, etc.) brand-level or product-level?
+Cross-references commonly needed in content:
+- **Automaker** — the autonomous-engineering platform (internal-facing for now).
+- **PilotProtocol**, **MythxEngine**, **AGI-4X**, **release-tools** — the public-facing experiments and tools.
+- **Quinn**, **AVA** — agent personas with character-level identity.
+
+---
+
+## 13. Visual identity
+
+Placeholder — visual identity decisions live in `docs/assets/`, but they should ladder up to:
+
+- **Operator + Genuine + Dry + Anti-douche** suggests: monospaced typography accents, restrained palette, no gradients, no rounded-everything, real screenshots over illustrations, no stock photos.
+- The dot in `.studio` is a design hook — could be a recurring visual element (a single accent dot, a status indicator, a cursor).
+- 2D pixel-art aesthetic from the games can bleed into brand surfaces if it doesn't get cute.
+
+> `[needs input]` Existing brand assets — logo, colors, typeface? Or is this also greenfield?
+
+---
+
+## 14. Open questions
+
+Living list. As things get answered, move the answer into the relevant section and delete from here.
+
+- [ ] Confirm/sharpen tagline phrasing (§1)
+- [ ] Lock the purpose statement (§2)
+- [ ] Sharpen primary audience ICP one-liner (§3)
+- [ ] Confirm positioning one-liner and category framing (§4)
+- [ ] Confirm five personality adjectives (§5)
+- [ ] Relationship between `protolabs.studio` (brand) and `proto-labs.ai` (infra) (§0)
+- [ ] Gnostic Humor's named role on the brand — co-founder, partner, contributor? (referenced in source-signals)
+- [ ] Visual identity — existing assets to reference? (§13)
+- [ ] Tournament / benchmark series — is this a branded recurring property?
+- [ ] Full agent-persona roster with one-line descriptions (Quinn, AVA, ...) — see `products.md`
 
 ---
 
 ## Changelog
 
-- **2026-05-19** — Initial draft scaffolded. Working hypotheses across §1–§9; visual identity (§10) parked pending input.
+- **2026-05-19** — v2. Rewritten from source-signals.md (Discord brand thread). Tagline locked: *"We build systems that build themselves."* Audience reframed to "non-douche people who like technology." Operating guidelines section added (no in-house 3D, 2D pixel art default, build-deploy-engage-repeat). Products & personas split to `products.md`.
+- **2026-05-19** — v1. Initial scaffold draft with working hypotheses across all sections.
