@@ -19,7 +19,7 @@ Operating mantra (from the founding brand thread):
 
 ## 2. Channels — priority and role `[draft]`
 
-Listed in **creation priority**, not distribution volume. This is an inversion of the old Automaker brand doc (which led with Twitter). The new model: YouTube is where the work *lives*, everything else is distribution.
+Listed in **creation priority**, not distribution volume. This is an inversion of the legacy brand bible (which led with Twitter). The new model: YouTube is where the work *lives*, everything else is distribution.
 
 | Priority | Channel       | Role                                                                                                          |
 | -------- | ------------- | ------------------------------------------------------------------------------------------------------------- |
@@ -45,7 +45,7 @@ Five pillars. Every piece of content fits one — if it doesn't, it shouldn't sh
 *Architecture decisions, agent design patterns, system breakdowns, failure modes.* Builders talking to builders. Format: blog + Twitter threads + occasional YouTube deep dive. Reference: Steve Yegge, Nate B Jones.
 
 ### P3. Open-source byproducts
-*Releases of dev tools that fell out of building the experiments.* Every release ships with: real README, Discord embed, Twitter post, occasional dedicated blog post. Tools like `release-tools`, `SVGVal`, `rabbit-hole`, `create-protolab`.
+*Releases of dev tools that fell out of building the experiments.* Every release ships with: real README, Discord embed, Twitter post, occasional dedicated blog post. Tools like `release-tools`, `rabbit-hole`, `create-protolab`.
 
 ### P4. Tournaments / showmatches
 *Recurring AI-model benchmark content.* Idea-stage right now — PilotProtocol replay viewer + curated matchups. Eventually a branded property; currently parked. `[needs input]` — is this a named recurring property, or just episodic content?
@@ -96,9 +96,9 @@ Schedule (drip across days/weeks, not a launch-day burst)
 Engage (Josh + partner monitor responses, answer in-thread)
 ```
 
-> `[needs input]` Tooling for cross-posting/scheduling — Buffer, Hootsuite, Hypefury, custom on top of `release-tools`?
+**Scheduling / cross-posting tool:** likely **[Postiz](https://postiz.com)** (`[draft]` — pending validation). Open-source, multi-channel, fits the "open-source the byproducts" ethos better than Buffer/Hootsuite/Hypefury. Worth a real evaluation before commit.
 
-> `[needs input]` Where does AI-assisted drafting fit? The old Automaker content pipeline (`libs/flows/src/content/`) is a real piece of software that already does multi-format content gen with antagonistic review. Do we adopt it, evolve it, or treat it as inspiration for a lighter studio-brand tool?
+> `[needs input]` Where does AI-assisted drafting fit? The existing protoMaker content pipeline (`libs/flows/src/content/` inside the engine) is a real piece of software that already does multi-format content gen with antagonistic review. Do we adopt it, evolve it, or treat it as inspiration for a lighter studio-brand tool?
 
 ---
 
@@ -152,14 +152,15 @@ Add to the shelf as we find more.
 
 - [ ] Add Bluesky, Mastodon, HN to channel list? (§2)
 - [ ] Tournament / showmatch — branded recurring property or episodic content? (§3 P4)
-- [ ] Cross-posting / scheduling tool of choice (§5)
-- [ ] Adopt/evolve/replace the existing Automaker content pipeline? (§5)
+- [ ] Validate **Postiz** as the scheduling tool — self-host or hosted? (§5)
+- [ ] Adopt/evolve/replace the existing protoMaker content pipeline? (§5)
 - [ ] Editorial calendar mechanism — markdown, Linear, beads, custom tool? (§7)
 - [ ] Discord channel structure for community vs. internal — provisioned but layout TBD
-- [ ] First three breakdowns to seed the YouTube channel — what's shippable now?
+- [ ] First three breakdowns to seed the YouTube channel — *parked, Josh working out thoughts*
 
 ---
 
 ## Changelog
 
-- **2026-05-19** — v1. Initial strategy doc. Pulls forward "show the work," "one effort many surfaces," and the open-source-first revenue philosophy from the legacy Automaker brand bible. Inverts Twitter/YouTube priority. De-personifies the pipeline (no Cindi/Jon at the strategy level).
+- **2026-05-19** — v1.1. Postiz noted as likely scheduling tool (pending validation). First-three-breakdowns question parked. SVGVal removed (abandoned).
+- **2026-05-19** — v1. Initial strategy doc. Pulls forward "show the work," "one effort many surfaces," and the open-source-first revenue philosophy from the legacy brand bible. Inverts Twitter/YouTube priority. De-personifies the pipeline (no Cindi/Jon at the strategy level).

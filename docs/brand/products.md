@@ -4,14 +4,14 @@ Running list of what we're building. Source-of-truth for how products are *named
 
 Status: `concept` · `pre-alpha` · `alpha` · `released` · `paused` · `archived`
 
-## Engine (internal)
+## Engine
 
-| Name           | Type                     | Status         | One-liner                                                                                                                              |
-| -------------- | ------------------------ | -------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
-| **Automaker**  | Engine codename          | Internal       | Autonomous-engineering orchestrator. Fleet of agents, Kanban board, self-improving loops. **Codename only — not used in external marketing.** |
-| **protoMaker** | GitHub repo slug         | Active         | `protoLabsAI/protoMaker` — repo name preserves lineage to the original Automaker project. **Never use as a product name in content.**       |
+| Name           | Type                | Status   | One-liner                                                                                                                                            |
+| -------------- | ------------------- | -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **protoMaker** | Engine — public name | Active   | Autonomous-engineering orchestrator. Fleet of agents, Kanban board, self-improving loops. **This is the external name** — use in marketing, docs, content. |
+| **Automaker**  | Internal codename   | Internal | What we call protoMaker *in code* — `@protolabsai/*` packages, `.automaker/` directory, internal code references. **Never used externally.**           |
 
-> `[needs input]` Does the engine get a public-facing name during this rebrand, or does it stay codename-only and we lead with the experiments?
+**Rule:** internally we say Automaker (in code, internal docs, agent contexts). Externally — anything user-facing, marketing, blog, social, README headers — we say **protoMaker**. The GitHub repo slug `protoLabsAI/protoMaker` matches the external name.
 
 ## Experiments (public-facing)
 
@@ -28,7 +28,6 @@ Status: `concept` · `pre-alpha` · `alpha` · `released` · `paused` · `archiv
 | Name                | Type                   | Status   | One-liner                                                                              |
 | ------------------- | ---------------------- | -------- | -------------------------------------------------------------------------------------- |
 | **release-tools**   | GitHub Action / library | Released | Reusable release-notes generator + Discord embed action, used across protoLabs repos.  |
-| **SVGVal**          | Validation toolkit      | Released | SVG validation toolkit. Portfolio proof of methodology.                                |
 | **create-protolab** | npx CLI                 | Released | Scaffolds new projects with protoLabs methodology.                                     |
 | **studio-brand**    | Internal repo           | Bootstrapping | This repo — brand & content strategy hub.                                          |
 
@@ -48,8 +47,8 @@ Status: `concept` · `pre-alpha` · `alpha` · `released` · `paused` · `archiv
 
 ## Naming conventions
 
-- **camelCase / mixed-case product names** (`PilotProtocol`, `MythXEngine`, `AGI-4X`, `Automaker`, `SVGVal`) — first letter follows the case pattern *even at sentence start*. Never lowercase.
+- **camelCase / mixed-case product names** (`protoMaker`, `PilotProtocol`, `MythXEngine`, `AGI-4X`) — first letter follows the case pattern *even at sentence start*. Never lowercase.
 - **lowercase tool / repo names** (`release-tools`, `studio-brand`, `protoMaker`, `rabbit-hole`, `create-protolab`) — these are repo-style names, stay lowercase, hyphenated where multi-word.
 - The brand itself — **protoLabs.studio** — see `foundation.md` §0 for wordmark rules.
 
-> Agent personas (Quinn, AVA, Jon, Cindi, etc.) live inside the Automaker engine and are explicitly **out of scope for the brand**. They are not surfaced in external content at the brand level — if you encounter them, treat as internal-only.
+> Agent personas (Quinn, AVA, Jon, Cindi, etc.) live inside the engine internals and are explicitly **out of scope for the brand**. They are not surfaced in external content at the brand level — if you encounter them, treat as internal-only.
