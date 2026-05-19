@@ -1,6 +1,8 @@
-# studio-content
+# studio-brand
 
 Content & branding strategy hub for **protoLabs.studio**.
+
+> Local checkout path may be `studio-content/` (historical); the project name and GitHub repo are `studio-brand`.
 
 Two things live here:
 
@@ -10,7 +12,7 @@ Two things live here:
 ## Layout
 
 ```
-studio-content/
+studio-brand/
 ├── docs/
 │   ├── brand/         brand foundation, voice, positioning
 │   ├── content/       content strategy, pillars, cadence

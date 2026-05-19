@@ -1,5 +1,5 @@
 [project]
-name = "studio-content"
+name = "studio-brand"
 version = "0.0.0"
 description = "Content & branding strategy hub for protoLabs.studio — docs, decisions, and the Python packages that act on them."
 requires-python = ">=3.12"
