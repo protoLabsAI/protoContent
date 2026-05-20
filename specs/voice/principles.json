@@ -64,6 +64,14 @@
     "status": "locked"
   },
   {
+    "id": "V9",
+    "slug": "assume-competence",
+    "title": "Assume competence",
+    "kind": "voice",
+    "body": "The reader is operating where we operate — they know what context windows and tokens are, they read CLI output and JSON without UI handholding, they fork code and hack it to do what they need. Don't define terms the audience uses. Don't explain mechanics they already operate. \"For those unfamiliar…,\" \"If you're new to…,\" \"Let's start with the basics,\" \"Imagine you're a developer who…\" — all delete and find a different way in. V9 is the §3 audience filter enforced at sentence level.",
+    "status": "locked"
+  },
+  {
     "id": "P1",
     "slug": "show-the-work",
     "title": "Show the work",
