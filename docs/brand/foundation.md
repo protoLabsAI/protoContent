@@ -46,7 +46,7 @@ Lands the autonomous + self-improving angle without saying "AI." Recursive struc
 The purpose has three legs:
 
 1. **Build the experiments.** Games and agent-driven novelties — PilotProtocol, MythXEngine, the survival game, the tournaments. The work that walks out the front door.
-2. **Run the dark factory.** **protoMaker** is the dark factory — a fleet of agents running autonomously to ship the experiments above. It is a **byproduct + production line**, not a product. We open-source it (and `release-tools`, etc.) because it's useful, not because it's the brand.
+2. **Run the dark factory.** **protoMaker** is the dark factory — a fleet of agents running autonomously to ship the experiments above. It is a **byproduct + production line**, not a product. We open-source it (and `release-tools`, etc.) as **a pattern**, not as a product — our audience builds its own productivity tools; we share the working demonstration. See north-star P7.
 3. **Educate, in public.** YouTube breakdowns, code, replay viewers, design docs — show the work.
 
 The dark-factory framing matters: when people see the experiments, the natural question is "how did two people ship that?" The answer is protoMaker. We let the work pull the curtain back instead of leading with the toolkit.
@@ -113,12 +113,14 @@ This is the line. Existing category (indie studio), AI-native modifier, open-sou
 
 ### One-liner
 
-> **protoLabs.studio is a build studio for AI-agent experiments.** We ship games, simulators, and the open-source tools that build them. Watch the work in public.
+> **protoLabs.studio is a build studio for AI-agent experiments.** We ship games, simulators, and the open-source patterns that build them. Watch the work in public.
+
+We ship **experiences as products** and **infrastructure as patterns** — never the other way around (north-star P7).
 
 ### What we are
 - A **studio** — small team, real taste, a portfolio of weird things.
 - A **build-deploy-engage-repeat** operation — release first, monetize later, audience-funded eventually.
-- A producer of **experiments + breakdowns + open source**, in that bundle.
+- A producer of **experiments + breakdowns + open-source patterns**, in that bundle.
 
 ### What we are not
 - Not a SaaS platform.
@@ -283,6 +285,7 @@ Brand commitments — not writing rules. Where the voice principles (§6) govern
 4. **The wordmark is sacred.** `protoLabs.studio` — never deformed for design convenience.
 5. **Byproducts are gifts.** When we open-source a tool, the README assumes the reader is smart and busy.
 6. **De-center the founder.** The brand foregrounds the work, the team, and the community — not founder mythology. "I" voice fits operator-tone breakdowns; founder-influencer narratives ("Three years deep in agentic AI, 10x'd my workflow…") do not.
+7. **Patterns over products.** Two kinds of output: **experiences** (games, simulators) ship as products to be consumed; **infrastructure** (protoMaker, voice-as-code, the dark factory) ships as **patterns** to be studied and stolen — never as products to be used. Our audience builds their own productivity tools; what they want from us is a working demonstration, not a tool they have to wait on us to improve. No roadmaps for fork users; no smoothing for newcomers; no feature requests from people who haven't read the docs.
 
 ---
 
@@ -428,6 +431,7 @@ What we kept:
 
 ## Changelog
 
+- **2026-05-20** — v3.8. **Patterns over products** locked as north-star **P7** (now 7 north-stars: P1–P7). Two kinds of output: experiences (games, simulators) ship as products; infrastructure (protoMaker, voice-as-code, the dark factory) ships as patterns to study and steal, never as products to be used. The audience builds its own productivity tools; we provide the working demonstration. §2 leg 2 and §4 one-liner updated to thread the same framing. Total principles now 16 (9 voice V1–V9, 7 north-star P1–P7).
 - **2026-05-20** — v3.7. **Audience filter locked.** §3 now leads with the filter statement: *"people who are ready for where we are at in it"* + three concrete tests (substrate knowledge, code/docs as primary interface, raw-output evaluation). Open-source carve-out explicit — anyone can fork the code; the brand and content are filtered; forks are expected to hack to fit. New voice principle **V9 Assume competence** — sentence-level enforcement of the §3 filter (15 principles now: 9 voice V1–V9, 6 north-star P1–P6). Personality §5 #5 tightened: Independent is now explicitly "doesn't court the unready." Lexicon adds the **explainer-preface** category — bans on "For those unfamiliar…," "If you're new to…," "Let's start with the basics," "Before we dive in," "A quick primer on," "Imagine you're a developer who…"
 - **2026-05-20** — v3.6. Brand-identity decision pass — §§2–5 all moved from `[draft]` to `[locked]`. §2 Purpose: protoMaker is the **dark factory + production line** (byproduct, not product); the experiments are what walks out the front door. §3 Audience: split into the *content audience* (deep-in-the-space, today) and the *monetization audience* (new users entering the space, later). §4 Positioning: locked as **"AI-native indie studio with an open-source habit"** — sit in an existing category, don't try to coin a new one. §5 Personality: replaced "Anti-douche" (defined by negation) with **Independent** (the positive form). Open-questions list trimmed accordingly; tagline-capitalization moved into it as the small remaining fork.
 - **2026-05-20** — v3.5. Style mechanics and pattern-bans from §8 are now machine-readable in `specs/voice/style.json` (new `style-rule` schema), so the voice tooling composes them into every system prompt. Brand, product, and persona naming added to `specs/voice/lexicon.json`. Added optional `status` to principles/lexicon/surfaces and `register`/`length` to surfaces (audit finding C).
