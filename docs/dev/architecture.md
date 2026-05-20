@@ -96,7 +96,7 @@ Each entry carries `prompt`, `output`, `surface`, `origin` (human-written / ai-d
 ## What's not built yet
 
 - **Benchmarks runner.** Scaffold is in `benchmarks/`, but no runner ships a graded comparison yet. Coming once we have two surfaces and at least one consumer agent.
-- **More surfaces.** Only `twitter-single` is migrated. The voice-playbook has ~10 — they're easy to port.
+- **Remaining surfaces.** 6 of ~10 surfaces from the voice-playbook are now in specs (twitter-single, twitter-thread, release-notes, youtube-intro, blog-opening, readme-hero). Still to port: youtube-outro, discord-announcement, reddit-comment, reddit-submission, linkedin.
 - **Streaming responses** on notes-server. Plain JSON today; SSE is the obvious upgrade if/when a UI needs token-by-token rendering.
 - **Persistent pending-drafts stash.** In-memory today; SQLite or Redis when a UI starts generating volume.
 - **Auth, rate limits, observability.** Servers are Tailscale-protected; explicit auth is out of scope until a public surface exists.

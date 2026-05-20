@@ -1,0 +1,27 @@
+{
+  "id": "readme-hero",
+  "name": "README — hero & install",
+  "channel": "github",
+  "role": "The README is a billboard. The first 200 words decide whether someone forks. The hero is what they see above the fold.",
+  "rules": [
+    "First line under the H1: a one-line description — what it is, who it's for, the specific verb.",
+    "2-3 bullets of actual capabilities. Verbs, no adjectives.",
+    "An install block — the actual command, copy-pasteable.",
+    "A quickstart — the smallest useful example. Real code, not pseudocode.",
+    "No emoji in the H1 or the hero description. The repo title is not the place.",
+    "Use the wordmark `protoLabs.studio` and product names (`protoMaker`, etc.) verbatim."
+  ],
+  "skeleton": "# [name]\n\n[one-line description — what it is, who it's for, the specific verb]\n\n- [capability 1 — verb-led]\n- [capability 2]\n- [capability 3]\n\n## Install\n\n```\n[the actual command]\n```\n\n## Quickstart\n\n```[lang]\n[the smallest useful example]\n```",
+  "examples": {
+    "on_voice": [
+      "# release-tools\n\nReusable release-notes generator and Discord embed action for protoLabs repos.\n\n- Generates changelog markdown from conventional commits between two refs.\n- Posts the formatted release to Discord via webhook.\n- Drops into any repo as a single GitHub Action step.\n\n## Install\n\nAdd to `.github/workflows/release.yml`:\n\n```yaml\n- uses: protoLabsAI/release-tools@v1\n  with:\n    discord-webhook: ${{ secrets.DISCORD_WEBHOOK }}\n```",
+      "# rabbit-hole\n\nMulti-source research agent that builds a knowledge graph from a topic and a budget.\n\n- Crawls web sources, PDFs, audio transcripts, and structured docs.\n- Extracts entities + relations into a queryable graph.\n- Stops when the budget runs out or the marginal information rate drops below threshold.\n\n## Install\n\n```bash\nuv add rabbit-hole\n```"
+    ],
+    "off_voice": [
+      {
+        "text": "# release-tools 🚀\n\nThe ultimate, next-generation release-notes solution for modern development teams! Built with cutting-edge AI, this revolutionary tool will transform your release workflow forever. Save hours of manual work and unlock unprecedented productivity!",
+        "diagnosis": "'Ultimate / next-generation / cutting-edge / revolutionary / transform / unlock / unprecedented' — six banned words in 30 words of copy. Says what the writer wants the reader to feel ('save hours, transform workflow') instead of what the tool actually does. A developer would close the tab."
+      }
+    ]
+  }
+}
