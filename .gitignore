@@ -33,3 +33,6 @@ Thumbs.db
 corpus/data/
 corpus/**/*.jsonl
 !corpus/example.jsonl
+
+# Notes workspace — live drafts written by notes-server.
+corpus/drafts/

@@ -20,6 +20,15 @@ Training data shape — separate concern from voice config. See [`corpus/README.
 | --- | --- | --- |
 | [`corpus/entry.schema.json`](corpus/entry.schema.json) | `corpus/data/<run>/entries.jsonl` (git-ignored) | TBD — capture pipeline not yet built |
 
+## Notes
+
+The drafting surface — work-in-progress content paired with voice surfaces. Adapted from the protoMaker notes panel pattern (markdown content, snake_case, surface-binding instead of personas). See [`notes/README.md`](notes/README.md).
+
+| Schema | Concrete instances live at | Owner of writes |
+| --- | --- | --- |
+| [`notes/tab.schema.json`](notes/tab.schema.json) | One tab inside the workspace JSON | `notes-server` |
+| [`notes/workspace.schema.json`](notes/workspace.schema.json) | `corpus/drafts/workspace.json` (git-ignored) | `notes-server` |
+
 ## Conventions
 
 - **Draft-07.** Match protoLedger and decision-record. Don't mix drafts within a project.

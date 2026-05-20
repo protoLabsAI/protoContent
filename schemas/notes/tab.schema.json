@@ -1,0 +1,55 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://github.com/protoLabsAI/studio-brand/schemas/notes/tab.schema.json",
+  "title": "NoteTab",
+  "description": "A single tab in the notes workspace. Holds markdown content + voice-surface binding. Adapted from protoMaker's NoteTab; differences: markdown not TipTap HTML, snake_case fields, optional `surface` ties the tab to a voice surface so AI calls auto-pull the right context.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "name", "content", "permissions", "metadata"],
+  "properties": {
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Stable identifier. UUID or kebab-case slug."
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Human-readable tab name."
+    },
+    "content": {
+      "type": "string",
+      "description": "Tab body in markdown. Empty string for new tabs."
+    },
+    "surface": {
+      "type": "string",
+      "description": "Voice surface ID this tab is drafting for (e.g. 'twitter-single'). AI endpoints use this to pull the right voice context. Null/missing means generic voice."
+    },
+    "permissions": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["agent_read", "agent_write"],
+      "properties": {
+        "agent_read": { "type": "boolean" },
+        "agent_write": { "type": "boolean" }
+      }
+    },
+    "metadata": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["created_at", "updated_at"],
+      "properties": {
+        "created_at": {
+          "type": "integer",
+          "description": "Unix milliseconds."
+        },
+        "updated_at": {
+          "type": "integer",
+          "description": "Unix milliseconds."
+        },
+        "word_count": { "type": "integer", "minimum": 0 },
+        "character_count": { "type": "integer", "minimum": 0 }
+      }
+    }
+  }
+}
