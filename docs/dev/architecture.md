@@ -7,42 +7,48 @@ Pattern adapted from [`protoLabsAI/protoLedger`](https://github.com/protoLabsAI/
 ## Layers
 
 ```
-┌──────────────────────────────────────────────────────────────────────┐
-│  Consumers                                                           │
-│  benchmarks · harnesses · agents · CLIs · third-party · UIs          │
-└──────────────────────┬───────────────────────────────────────────────┘
-                       │  HTTP (default) — or direct Python import
+┌──────────────────────────────────────────────────────────────────────────┐
+│  Consumers                                                               │
+│  Claude Code · OpenCode · benchmarks · harnesses · agents · CLIs · UIs   │
+└──────────────────────┬───────────────────────────────────────────────────┘
+                       │   stdio (MCP)   |   HTTP   |   in-process import
                        │
-       ┌───────────────┴───────────────────┐
-       │                                   │
-┌──────▼────────────────────────┐  ┌───────▼──────────────────────────┐
-│  packages/voice-server        │  │  packages/notes-server           │
-│  (FastAPI)                    │  │  (FastAPI)                       │
-│  Voice config over HTTP.      │  │  Drafting surface — workspace +  │
-│                               │  │  tabs + voice-aware AI rewrite.  │
-│                               │  │  Calls OpenAI SDK → LiteLLM      │
-│                               │  │  gateway for LLM ops.            │
-└──────────────────┬────────────┘  └────────────┬─────────────────────┘
-                   │                            │
-                   │     ┌──────────────────────┘  (in-process import)
-                   ▼     ▼
-┌─────────────────────────────────────────────────────────────────────┐
-│  packages/voice-core  (Python lib)                                  │
-│  Pydantic models · loader · renderers (system_prompt, markdown)     │
-└──────────────────────┬──────────────────────────────────────────────┘
-                       │
-┌──────────────────────▼──────────────────────────────────────────────┐
-│  specs/  (concrete data)                                            │
-│  voice/principles.json · voice/lexicon.json · voice/surfaces/<id>   │
-│  corpus/drafts/workspace.json (git-ignored — written by notes-server)│
-└──────────────────────┬──────────────────────────────────────────────┘
+   ┌───────────────────┼───────────────────────────────┐
+   │                   │                               │
+┌──▼─────────────┐  ┌──▼──────────────────┐  ┌─────────▼─────────────────┐
+│  mcp-server    │  │  voice-server       │  │  notes-server             │
+│  (stdio MCP)   │  │  (FastAPI HTTP)     │  │  (FastAPI HTTP)           │
+│  voice + corpus│  │  voice config       │  │  workspace + AI rewrite/  │
+│  as MCP tools  │  │                     │  │  generate/complete +      │
+│                │  │                     │  │  accept-ai-draft capture  │
+└────────┬───────┘  └─────────┬───────────┘  └────────────┬──────────────┘
+         │                    │                           │
+         │   ┌────────────────┘                           │
+         │   │            ┌───────────────────────────────┘
+         │   │            │                          (calls OpenAI SDK →
+         ▼   ▼            ▼                            LiteLLM gateway
+┌─────────────────────────────────────────┐            for LLM ops)
+│  packages/voice-core   (Python lib)     │            ┌──────────────────┐
+│  Pydantic models · loader · renderers   │            │  corpus-core     │
+└──────────────────┬──────────────────────┘            │  (Python lib)    │
+                   │                                   │  CorpusEntry +   │
+                   │                                   │  JSONL appender  │
+                   │            ┌──────────────────────┴──────────────────┘
+                   ▼            ▼
+┌──────────────────────────────────────────────────────────────────────────┐
+│  specs/  (concrete data)                                                 │
+│  voice/principles.json · voice/lexicon.json · voice/surfaces/<id>        │
+│  corpus/data/<voice_spec_revision>/entries.jsonl (git-ignored, written   │
+│  by mcp-server and notes-server)                                         │
+│  corpus/drafts/workspace.json (git-ignored, written by notes-server)     │
+└──────────────────────┬───────────────────────────────────────────────────┘
                        │  validated by
-┌──────────────────────▼──────────────────────────────────────────────┐
-│  schemas/  (JSON Schema draft-07 — source of truth)                 │
-│  voice/{principle, lexicon-entry, surface-template}                 │
-│  notes/{tab, workspace}                                             │
-│  corpus/entry                                                       │
-└─────────────────────────────────────────────────────────────────────┘
+┌──────────────────────▼───────────────────────────────────────────────────┐
+│  schemas/  (JSON Schema draft-07 — source of truth)                      │
+│  voice/{principle, lexicon-entry, surface-template}                      │
+│  notes/{tab, workspace}                                                  │
+│  corpus/entry                                                            │
+└──────────────────────────────────────────────────────────────────────────┘
 ```
 
 Read it bottom-up:
@@ -52,7 +58,8 @@ Read it bottom-up:
 3. **`packages/voice-core/`** is the Python view of voice config. Pydantic models mirror the schemas; the loader reads specs from disk; renderers compose into LLM system prompts and human-readable markdown.
 4. **`packages/voice-server/`** is the HTTP transport for voice config. Most consumers should talk to this; it stays stable across implementation changes underneath.
 5. **`packages/notes-server/`** is the drafting surface. Tab-based workspace + voice-aware AI rewrite endpoint. Imports voice-core in-process (no HTTP hop to voice-server). LLM ops call OpenAI Python SDK → LiteLLM gateway. Adapted from the protoMaker notes panel pattern; key change: tabs declare `surface` and AI calls auto-pull the right voice context (no persona keyword matching).
-6. **Consumers** — benchmarks, harnesses, agents, drafting tools, future UIs — call the HTTP APIs (or import voice-core directly when in-process). They never touch `specs/` or `schemas/` directly.
+6. **`packages/mcp-server/`** is the Claude Code / OpenCode plugin. Stdio MCP server that exposes voice + corpus as tools. In-process via voice-core and corpus-core — no separate server processes needed. AI ops are deliberately NOT exposed here; agents fetch voice_context and call their own LLM (see `packages/mcp-server/README.md` for the rationale).
+7. **Consumers** — Claude Code agents, OpenCode agents, benchmarks, harnesses, drafting tools, future UIs — call the MCP tools (stdio), HTTP APIs, or import voice-core directly when in-process. They never touch `specs/` or `schemas/` directly.
 
 ## Why HTTP for the transport
 

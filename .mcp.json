@@ -1,0 +1,14 @@
+{
+  "mcpServers": {
+    "studio-brand": {
+      "command": "uv",
+      "args": [
+        "run",
+        "--directory",
+        "${CLAUDE_PLUGIN_ROOT}",
+        "studio-brand-mcp"
+      ],
+      "env": {}
+    }
+  }
+}
