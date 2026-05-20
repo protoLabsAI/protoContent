@@ -132,7 +132,7 @@ def complete(request: Request, body: CompleteRequest) -> CompleteResponse:
 
     No surface-specific voice context — the existing text establishes the voice
     pattern the model should match, and the lean banned-word list catches the
-    most common protocol violations without paying for full V1-V8 in tokens.
+    most common protocol violations without paying for full V1-V9 in tokens.
     Per-completion drafts are not stashed (too noisy for corpus capture).
     """
     if not body.context and not body.current_line:

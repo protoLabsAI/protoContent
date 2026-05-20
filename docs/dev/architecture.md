@@ -54,7 +54,7 @@ Pattern adapted from [`protoLabsAI/protoLedger`](https://github.com/protoLabsAI/
 Read it bottom-up:
 
 1. **`schemas/`** is the contract. Hand-written JSON Schemas. Language-agnostic. The canonical artifact a third party would pin against.
-2. **`specs/`** is the data. Concrete instances of the schemas. The actual brand voice — V1–V8, the use/avoid lexicon, the per-surface templates. Also where the notes-server writes its workspace JSON (under `corpus/drafts/`, git-ignored).
+2. **`specs/`** is the data. Concrete instances of the schemas. The actual brand voice — V1–V9, the use/avoid lexicon, the per-surface templates. Also where the notes-server writes its workspace JSON (under `corpus/drafts/`, git-ignored).
 3. **`packages/voice-core/`** is the Python view of voice config. Pydantic models mirror the schemas; the loader reads specs from disk; renderers compose into LLM system prompts and human-readable markdown.
 4. **`packages/voice-server/`** is the HTTP transport for voice config. Most consumers should talk to this; it stays stable across implementation changes underneath.
 5. **`packages/notes-server/`** is the drafting surface. Tab-based workspace + voice-aware AI rewrite endpoint. Imports voice-core in-process (no HTTP hop to voice-server). LLM ops call OpenAI Python SDK → LiteLLM gateway. Adapted from the protoMaker notes panel pattern; key change: tabs declare `surface` and AI calls auto-pull the right voice context (no persona keyword matching).

@@ -4,7 +4,7 @@ Tools (all in-process; no servers required):
 
 - `voice_context(surface?)`   — composed system prompt for an LLM
 - `voice_surfaces()`           — list of available surfaces (id/name/channel/role)
-- `voice_principles(kind?)`    — V1-V8 voice + P1-P6 north-star principles
+- `voice_principles(kind?)`    — V1-V9 voice + P1-P6 north-star principles
 - `voice_lexicon(rule?)`       — use/avoid lexical rules
 - `voice_validate_surface(id)` — confirm a surface ID is registered
 - `corpus_capture(...)`        — bank a training-data entry to JSONL
@@ -70,7 +70,7 @@ def voice_context(surface: str | None = None) -> str:
                  See voice_surfaces() for the registered list.
 
     Returns:
-        Multi-section markdown system prompt — tagline, V1-V8 voice principles,
+        Multi-section markdown system prompt — tagline, V1-V9 voice principles,
         P1-P6 north-star principles, lexicon (use/avoid), style rules, surface specifics.
     """
     cfg = _cfg()
@@ -102,7 +102,7 @@ def voice_principles(kind: str | None = None) -> list[dict[str, str]]:
     """List voice or north-star principles.
 
     Args:
-        kind: 'voice' for V1-V8 voice principles, 'north-star' for P1-P6
+        kind: 'voice' for V1-V9 voice principles, 'north-star' for P1-P6
               non-negotiables. Omit for both.
 
     Returns:

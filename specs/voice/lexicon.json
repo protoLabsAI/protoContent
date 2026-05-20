@@ -46,6 +46,13 @@
   { "rule": "avoid", "term": "smash that subscribe button", "category": "youtube-cliche" },
   { "rule": "avoid", "term": "in this video / post we'll", "replacement": "Just start.", "category": "filler" },
 
+  { "rule": "avoid", "term": "For those unfamiliar", "replacement": "Just start. The audience operates here already.", "rationale": "V9 violation — we don't write for newcomers. Signals the wrong audience and patronizes the right one.", "category": "explainer-preface" },
+  { "rule": "avoid", "term": "If you're new to", "replacement": "Just start. The audience isn't new.", "rationale": "V9 violation. The §3 filter rejects this reader.", "category": "explainer-preface" },
+  { "rule": "avoid", "term": "Let's start with the basics", "replacement": "Skip the basics. Get to the new thing.", "rationale": "V9 violation. Our audience knows the basics.", "category": "explainer-preface" },
+  { "rule": "avoid", "term": "Before we dive in", "replacement": "Dive in. The preamble is the dive.", "rationale": "Preview-of-the-post filler. V9 — peer audience doesn't need warming up.", "category": "explainer-preface" },
+  { "rule": "avoid", "term": "A quick primer on", "replacement": "Either it's worth a real treatment or it's worth assuming. Primers are for newcomers; we don't write for newcomers.", "category": "explainer-preface" },
+  { "rule": "avoid", "term": "Imagine you're a developer who", "replacement": "If they're our audience, they don't need to imagine — they are that developer.", "category": "explainer-preface" },
+
   { "rule": "use", "term": "protoLabs.studio", "category": "brand-name", "rationale": "The wordmark — lowercase p, capital L, and the dot is part of it. Never deformed, even at the start of a sentence." },
   { "rule": "use", "term": "protoMaker", "category": "product-name", "rationale": "Public name for the engine. Use in all external content." },
   { "rule": "avoid", "term": "Automaker", "replacement": "protoMaker", "rationale": "Internal codename for the engine — code and internal docs only. Never appears in external content.", "category": "internal-codename" },

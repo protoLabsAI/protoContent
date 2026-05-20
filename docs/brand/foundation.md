@@ -55,35 +55,49 @@ The dark-factory framing matters: when people see the experiments, the natural q
 
 ## 3. Audience `[locked]`
 
-Two audiences in sequence. The first is who we make for now; the second is who we eventually sell to. We serve the first to attract the second.
+We're in this space for **people who are ready for where we are at in it.** Not the AI-curious. Not the technical hobbyist wanting a walk-through. Not the decision-maker evaluating "what AI looks like" through a demo reel. We are done hand-holding.
+
+### The filter — three tests
+
+- **If we have to explain context or tokens to them — not our audience.** They already understand the substrate.
+- **If they need more than the quickstart, example code, and docs to figure something out — not our audience.** They read code and docs as the primary interface.
+- **If they can't read the experience via CLI output and the data the system generates — not our audience.** They evaluate artifacts in raw form; no UI required to see what's there.
+
+This filter is the single most important thing in this document. Every downstream decision — what surfaces we publish on, what register we write in, what we never produce — derives from it.
+
+### Open-source carve-out
+
+The filter applies to **who we make brand and content for** — the README hero, the breakdown video, the blog post, the docs. **The open-source code itself has no audience filter.** Anyone can fork `protoMaker` or `studio-brand`. The understanding around forks:
+
+- We document **the pattern**, not your specific use case. If you want it to do something different, you bring your own hacking.
+- The quickstart + example code + docs is the entire onramp. If that isn't enough, this isn't your tool yet.
+- We don't take feature requests from people who haven't worked through the docs first.
 
 ### The content audience — today
 
-**"Non-douche people who like technology."** Direct quote from the brand thread, and it's load-bearing — it describes both who we serve and who we are.
+Two audiences in sequence. This one is first.
 
-Concretely:
+**Practitioners already operating in the LLM-agent space.** Specifically:
 
-- **Hackers, devs, technical hobbyists** who follow the AI/agent space and form opinions in public — the audience that watches Icoso make an evolution simulator and Nate B Jones break down AI coding levels.
-- **Developers tired of techbro marketing** who want substance, source code, and someone showing the work.
-- **Engineering-curious creators** who'd fork our stuff, play our games, and write about both.
+- **Builders shipping LLM-agent work** — they recognize the dark-factory bottleneck because they're hitting it.
+- **Operators running their own agent loops or dev systems** — they read `voice-server`'s endpoints and immediately get what's interesting about spec-driven voice, no walkthrough needed.
+- **People forming opinions in public** in the AI/agent space — already deep, not surveying.
 
-This is the audience we ship breakdowns and open source for. They're already in the space; they don't need to be convinced AI is interesting. We earn their trust by being a peer with taste.
+We earn their trust by being a peer with taste. Not by being patient with where they're not yet.
 
 ### The monetization audience — later
 
-**New users entering the agent space.** When monetization kicks in, it's aimed here — people getting curious about LLM agents *now*, drawn in by the work, with money to spend on tools that lower the entry barrier. They are *not* the content audience.
+**New users entering the agent space.** When monetization kicks in, it's aimed here — people getting curious about LLM agents *now*, drawn in by the work, with money to spend on tools that lower the entry barrier.
 
-The relationship between the two:
-- The content audience makes us credible.
-- The credibility pulls in newcomers.
-- The newcomers are the buyers when the time comes.
-
-We never re-tune the content for the buyer; that would alienate the audience that earned the credibility in the first place.
+The filter does **not** soften for them. They are the buyers, not the audience we re-tune content for. The content audience makes us credible; credibility pulls in newcomers; newcomers become buyers. We never re-tune the content for the buyer; that would alienate the audience that earned the credibility in the first place.
 
 ### Who we're not for — ever
 
-- Non-technical buyers shopping for an AI assistant.
-- Enterprises requiring procurement cycles.
+- **The AI-curious developer** still asking what a context window is.
+- **The technical hobbyist** wanting hand-holding through the basics.
+- **The decision-maker** evaluating AI through demo reels instead of repos.
+- **Non-technical buyers** shopping for "an AI assistant."
+- **Enterprises** requiring procurement cycles.
 - Anyone responsive to "supercharged," "revolutionary," or countdown timers.
 - The Peter Steinberger marketing aesthetic. Explicitly.
 
@@ -127,7 +141,7 @@ Five adjectives describing protoLabs.studio as a person.
 2. **Genuine** — never manufactured-excited, never founder-thirst. If we say we like something, we like it.
 3. **Dry** — wit lives in understatement. Lowercase starts and "fk" in chat; cleaner-but-still-dry on the site.
 4. **Generous** — shows the work, names tradeoffs, open-sources the byproducts.
-5. **Independent** — runs by its own taste. Not running with the techbro herd, not chasing the hype cycle, not asking permission. The anti-douche stance from negative to positive — what we *are*, not what we're against.
+5. **Independent** — runs by its own taste. Not running with the techbro herd, not chasing the hype cycle, not asking permission. **Doesn't court the unready** — never trades sharpness for accessibility (§3 filter). The anti-douche stance from negative to positive — what we *are*, not what we're against.
 
 **Anti-personality (what we are NOT):**
 - Hypey, breathless, "game-changing"
@@ -141,7 +155,7 @@ Five adjectives describing protoLabs.studio as a person.
 
 ## 6. Voice principles
 
-Voice is the **constant** — how every sentence sounds, whatever the surface or register. Tone shifts; voice doesn't. These eight rules govern the writing itself; the brand commitments behind them live in §10.
+Voice is the **constant** — how every sentence sounds, whatever the surface or register. Tone shifts; voice doesn't. These nine rules govern the writing itself; the brand commitments behind them live in §10.
 
 ### V1. Specific over abstract
 A number, a name, a repo link, a version. Vague claims are weak — "faster" loses to "median feature-to-merge dropped from 14m to 9m on the reference repo." Always reach for the specific.
@@ -166,6 +180,9 @@ Don't perform emotion — describe the thing. "We're excited to announce" is ban
 
 ### V8. Ground every abstraction
 An abstraction stated plainly is still abstract. Ground it — in a worked example, a step-by-step walkthrough, or an analogy that does real explanatory work. A conveyor belt for an automation pipeline earns its place because it makes the idea graspable in one image. The test is V5's test: if the device speeds comprehension, keep it; if it's only a flourish, cut it.
+
+### V9. Assume competence
+The reader is operating where we operate — they know what context windows and tokens are, they read CLI output and JSON without UI handholding, they fork code and hack it to do what they need. Don't define terms the audience uses. Don't explain mechanics they already operate. *"For those unfamiliar…," "If you're new to…," "Let's start with the basics," "Imagine you're a developer who…"* — all delete and find a different way in. V9 is the §3 audience filter enforced at sentence level.
 
 ---
 
@@ -205,6 +222,8 @@ Same voice, different registers.
 - "We're excited to announce…" — start with the thing
 - "Founder-led," "the future of X," "transforming Y"
 - Countdown timers, fake scarcity, FOMO drops
+- "For those unfamiliar…," "If you're new to…," "Let's start with the basics" — V9 violations (we don't write for newcomers)
+- "Before we dive in," "A quick primer on," "Imagine you're a developer who…" — same family
 
 ### Spelling & style
 - Oxford comma: **yes**
@@ -409,6 +428,7 @@ What we kept:
 
 ## Changelog
 
+- **2026-05-20** — v3.7. **Audience filter locked.** §3 now leads with the filter statement: *"people who are ready for where we are at in it"* + three concrete tests (substrate knowledge, code/docs as primary interface, raw-output evaluation). Open-source carve-out explicit — anyone can fork the code; the brand and content are filtered; forks are expected to hack to fit. New voice principle **V9 Assume competence** — sentence-level enforcement of the §3 filter (15 principles now: 9 voice V1–V9, 6 north-star P1–P6). Personality §5 #5 tightened: Independent is now explicitly "doesn't court the unready." Lexicon adds the **explainer-preface** category — bans on "For those unfamiliar…," "If you're new to…," "Let's start with the basics," "Before we dive in," "A quick primer on," "Imagine you're a developer who…"
 - **2026-05-20** — v3.6. Brand-identity decision pass — §§2–5 all moved from `[draft]` to `[locked]`. §2 Purpose: protoMaker is the **dark factory + production line** (byproduct, not product); the experiments are what walks out the front door. §3 Audience: split into the *content audience* (deep-in-the-space, today) and the *monetization audience* (new users entering the space, later). §4 Positioning: locked as **"AI-native indie studio with an open-source habit"** — sit in an existing category, don't try to coin a new one. §5 Personality: replaced "Anti-douche" (defined by negation) with **Independent** (the positive form). Open-questions list trimmed accordingly; tagline-capitalization moved into it as the small remaining fork.
 - **2026-05-20** — v3.5. Style mechanics and pattern-bans from §8 are now machine-readable in `specs/voice/style.json` (new `style-rule` schema), so the voice tooling composes them into every system prompt. Brand, product, and persona naming added to `specs/voice/lexicon.json`. Added optional `status` to principles/lexicon/surfaces and `register`/`length` to surfaces (audit finding C).
 - **2026-05-20** — v3.4. Voice/north-star taxonomy re-sorted (audit finding B). §6 now states the boundary: voice principles govern how a sentence sounds; north-stars (§10) govern brand commitments. Merged four duplicate pairs — old V1+P1 → V1 (Specific over abstract); old V8+P3 → V7 (Mechanics over feelings); old V6+P7 → V6 (The reader is a peer); old V7+P4 → P2 (Honesty about limits, now a north-star). Result: 8 voice (V1–V8), 6 north-star (P1–P6), down from 9+9. North-stars renumbered — de-center-the-founder is now P6 (was P9). Replaced the §9 docs example that used the internal codename `automaker` (audit finding A2).
