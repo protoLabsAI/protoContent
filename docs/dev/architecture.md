@@ -7,39 +7,52 @@ Pattern adapted from [`protoLabsAI/protoLedger`](https://github.com/protoLabsAI/
 ## Layers
 
 ```
-┌────────────────────────────────────────────────────────────┐
-│  Consumers                                                 │
-│  benchmarks · harnesses · agents · CLIs · third-party      │
-└──────────────────────┬─────────────────────────────────────┘
+┌──────────────────────────────────────────────────────────────────────┐
+│  Consumers                                                           │
+│  benchmarks · harnesses · agents · CLIs · third-party · UIs          │
+└──────────────────────┬───────────────────────────────────────────────┘
                        │  HTTP (default) — or direct Python import
-┌──────────────────────▼─────────────────────────────────────┐
-│  packages/voice-server  (FastAPI)                          │
-│  Transport — wraps voice-core, exposes JSON + text/plain.  │
-└──────────────────────┬─────────────────────────────────────┘
                        │
-┌──────────────────────▼─────────────────────────────────────┐
-│  packages/voice-core  (Python lib)                         │
-│  Pydantic models · loader · renderers (system prompt, …)   │
-└──────────────────────┬─────────────────────────────────────┘
+       ┌───────────────┴───────────────────┐
+       │                                   │
+┌──────▼────────────────────────┐  ┌───────▼──────────────────────────┐
+│  packages/voice-server        │  │  packages/notes-server           │
+│  (FastAPI)                    │  │  (FastAPI)                       │
+│  Voice config over HTTP.      │  │  Drafting surface — workspace +  │
+│                               │  │  tabs + voice-aware AI rewrite.  │
+│                               │  │  Calls OpenAI SDK → LiteLLM      │
+│                               │  │  gateway for LLM ops.            │
+└──────────────────┬────────────┘  └────────────┬─────────────────────┘
+                   │                            │
+                   │     ┌──────────────────────┘  (in-process import)
+                   ▼     ▼
+┌─────────────────────────────────────────────────────────────────────┐
+│  packages/voice-core  (Python lib)                                  │
+│  Pydantic models · loader · renderers (system_prompt, markdown)     │
+└──────────────────────┬──────────────────────────────────────────────┘
                        │
-┌──────────────────────▼─────────────────────────────────────┐
-│  specs/  (concrete data — the actual voice)                │
-│  principles.json · lexicon.json · surfaces/<id>.json       │
-└──────────────────────┬─────────────────────────────────────┘
+┌──────────────────────▼──────────────────────────────────────────────┐
+│  specs/  (concrete data)                                            │
+│  voice/principles.json · voice/lexicon.json · voice/surfaces/<id>   │
+│  corpus/drafts/workspace.json (git-ignored — written by notes-server)│
+└──────────────────────┬──────────────────────────────────────────────┘
                        │  validated by
-┌──────────────────────▼─────────────────────────────────────┐
-│  schemas/  (JSON Schema draft-07 — source of truth)        │
-│  principle · lexicon-entry · surface-template              │
-└────────────────────────────────────────────────────────────┘
+┌──────────────────────▼──────────────────────────────────────────────┐
+│  schemas/  (JSON Schema draft-07 — source of truth)                 │
+│  voice/{principle, lexicon-entry, surface-template}                 │
+│  notes/{tab, workspace}                                             │
+│  corpus/entry                                                       │
+└─────────────────────────────────────────────────────────────────────┘
 ```
 
 Read it bottom-up:
 
 1. **`schemas/`** is the contract. Hand-written JSON Schemas. Language-agnostic. The canonical artifact a third party would pin against.
-2. **`specs/`** is the data. Concrete instances of the schemas. The actual brand voice — V1–V8, the use/avoid lexicon, the per-surface templates.
-3. **`packages/voice-core/`** is the Python view. Pydantic models mirror the schemas; the loader reads specs from disk; renderers compose them into useful formats (today: an LLM system prompt).
-4. **`packages/voice-server/`** is the transport. FastAPI on top of voice-core. The HTTP API is what most consumers should talk to — it stays stable across implementation changes underneath.
-5. **Consumers** — benchmarks, harnesses, agents, content drafting tools — call the HTTP API (or import voice-core directly when in-process). They never touch `specs/` or `schemas/` directly.
+2. **`specs/`** is the data. Concrete instances of the schemas. The actual brand voice — V1–V8, the use/avoid lexicon, the per-surface templates. Also where the notes-server writes its workspace JSON (under `corpus/drafts/`, git-ignored).
+3. **`packages/voice-core/`** is the Python view of voice config. Pydantic models mirror the schemas; the loader reads specs from disk; renderers compose into LLM system prompts and human-readable markdown.
+4. **`packages/voice-server/`** is the HTTP transport for voice config. Most consumers should talk to this; it stays stable across implementation changes underneath.
+5. **`packages/notes-server/`** is the drafting surface. Tab-based workspace + voice-aware AI rewrite endpoint. Imports voice-core in-process (no HTTP hop to voice-server). LLM ops call OpenAI Python SDK → LiteLLM gateway. Adapted from the protoMaker notes panel pattern; key change: tabs declare `surface` and AI calls auto-pull the right voice context (no persona keyword matching).
+6. **Consumers** — benchmarks, harnesses, agents, drafting tools, future UIs — call the HTTP APIs (or import voice-core directly when in-process). They never touch `specs/` or `schemas/` directly.
 
 ## Why HTTP for the transport
 
@@ -83,8 +96,9 @@ Each entry carries `prompt`, `output`, `surface`, `origin` (human-written / ai-d
 ## What's not built yet
 
 - **Benchmarks runner.** Scaffold is in `benchmarks/`, but no runner ships a graded comparison yet. Coming once we have two surfaces and at least one consumer agent.
-- **Additional renderers.** Today there's only `system_prompt`. A markdown/CLAUDE.md renderer is the obvious next one.
 - **More surfaces.** Only `twitter-single` is migrated. The voice-playbook has ~10 — they're easy to port.
-- **Corpus capture pipeline.** Schema is in place; producers and storage aren't.
-- **Auth, rate limits, observability.** Trivial when we need them; intentionally absent now.
+- **`/v1/ai/complete` and `/v1/ai/generate`** on notes-server. Only `/v1/ai/rewrite` ships in slice one. The other two are mechanical to add.
+- **Corpus capture wiring.** Schema in place; the pairing logic that writes a corpus entry whenever a `notes-server` rewrite is accepted by a human edit isn't wired yet.
+- **Streaming responses** on notes-server. Plain JSON today; SSE is the obvious upgrade if/when a UI needs token-by-token rendering.
+- **Auth, rate limits, observability.** Servers are Tailscale-protected; explicit auth is out of scope until a public surface exists.
 - **MCP shim.** Layered on top of the FastAPI app when a consumer needs it.
