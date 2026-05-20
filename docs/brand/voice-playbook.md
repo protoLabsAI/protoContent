@@ -449,7 +449,7 @@ This playbook is meant to be a reference, not a checklist. When drafting:
 2. **Write a first pass without the template.** The template constrains revision, not creation. If you start with the skeleton you'll write skeleton-shaped copy.
 3. **Apply the cheat sheet.** Run §2's translations and litmus test on the draft.
 4. **Cut, don't pad.** A shorter version of an on-voice draft is almost always closer to on-voice.
-5. **For AI drafts** — load this doc + `foundation.md` §§5–9 + `products.md` into the agent's context. The agent context files (Step 2 deliverable, coming next) will derive system prompts from this playbook.
+5. **For AI drafts** — use the agent prompts in `agents/`. Load order: `agents/voice-system.md` (always), then the role prompt (e.g. `agents/content-drafter.md`), then the brief as the user message. The agent prompts compress this playbook into instruction-tuned model context; when the playbook changes, the agent prompts must be reviewed for drift.
 
 ---
 
@@ -465,4 +465,5 @@ This playbook is meant to be a reference, not a checklist. When drafting:
 
 ## Changelog
 
+- **2026-05-19** — v1.1. §5 updated to point at the new `agents/` prompts (Step 2 landed).
 - **2026-05-19** — v1. Initial playbook. Covers Twitter (post + thread), YouTube (intro + outro), blog opening, release notes, README, Discord, Reddit (commenting + submitting), LinkedIn. Plus cheat sheet, litmus test, extra before/after pairs, drafting workflow.
