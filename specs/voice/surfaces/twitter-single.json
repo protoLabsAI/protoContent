@@ -1,0 +1,25 @@
+{
+  "id": "twitter-single",
+  "name": "Twitter / X — single post",
+  "channel": "twitter",
+  "role": "Distribution. One specific claim + one image or link. Threads only when the thesis earns them.",
+  "rules": [
+    "280 characters max (Twitter Blue: 4000, but the post should still read as one specific claim).",
+    "One specific claim per post — names a thing, includes a number or a name or a verb.",
+    "One image OR link. Not zero, rarely both.",
+    "No emoji as decoration. No 'we're excited to announce.' No hype superlatives."
+  ],
+  "skeleton": "[specific claim — names a thing, includes a number or a name or a verb]\n[link OR image — repo, video, screenshot, never a stock illustration]",
+  "examples": {
+    "on_voice": [
+      "PilotProtocol's replay viewer now steps through reasoning + action per turn.\nClick-through, not auto-play — the matches were too fast to follow.\ngithub.com/protoLabsAI/pilotprotocol",
+      "Single-agent loops broke for us at the 14-feature-per-day mark.\nWrote up why and what we changed: [blog link]"
+    ],
+    "off_voice": [
+      {
+        "text": "🚀 We're SO excited to share that we've just shipped some MAJOR improvements to PilotProtocol that are going to totally change the agent battling game! Can't wait for you all to try it! 🔥",
+        "diagnosis": "Four banned moves stacked — manufactured excitement ('SO excited'), unspecific claim ('major improvements'), hype superlative ('totally change'), emoji as decoration. Says nothing. Could be about any product."
+      }
+    ]
+  }
+}

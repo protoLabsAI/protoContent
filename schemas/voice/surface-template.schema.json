@@ -1,0 +1,62 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://github.com/protoLabsAI/studio-brand/schemas/voice/surface-template.schema.json",
+  "title": "SurfaceTemplate",
+  "description": "A per-surface drafting template — Twitter single post, YouTube intro, README hero, etc. Mirrors entries in docs/brand/voice-playbook.md §3.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "name", "channel", "role"],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]{0,62}[a-z0-9]$",
+      "description": "Kebab-case slug — 'twitter-single', 'youtube-intro', 'readme-hero', etc."
+    },
+    "name": {
+      "type": "string",
+      "description": "Human-readable name."
+    },
+    "channel": {
+      "type": "string",
+      "description": "Channel slug — twitter, youtube, blog, github, discord, reddit, linkedin, etc."
+    },
+    "role": {
+      "type": "string",
+      "description": "One-line description of what this surface is for."
+    },
+    "rules": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "Hard rules specific to this surface."
+    },
+    "skeleton": {
+      "type": "string",
+      "description": "Template with [slot] placeholders. Optional — some surfaces are too varied for a single skeleton."
+    },
+    "examples": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "on_voice": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "off_voice": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["text", "diagnosis"],
+            "properties": {
+              "text": { "type": "string" },
+              "diagnosis": {
+                "type": "string",
+                "description": "Why this example fails the voice — for calibration and benchmark grading."
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

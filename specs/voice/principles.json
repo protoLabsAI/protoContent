@@ -1,0 +1,121 @@
+[
+  {
+    "id": "V1",
+    "slug": "show-the-work",
+    "title": "Show the work",
+    "kind": "voice",
+    "body": "Name the tradeoff, the failure mode, the version number. Vague claims (\"faster\") are weaker than specific ones (\"median feature-to-merge dropped from 14m to 9m on the reference repo\"). When something breaks, say so."
+  },
+  {
+    "id": "V2",
+    "slug": "verbs-over-adjectives",
+    "title": "Verbs over adjectives",
+    "kind": "voice",
+    "body": "\"Ships,\" \"merges,\" \"verifies,\" \"generates,\" \"fails.\" Verbs do the work; adjectives are taxed."
+  },
+  {
+    "id": "V3",
+    "slug": "one-idea-per-sentence",
+    "title": "One idea per sentence",
+    "kind": "voice",
+    "body": "Long sentences signal we haven't found the point yet. Short sentences signal confidence."
+  },
+  {
+    "id": "V4",
+    "slug": "earned-jargon-only",
+    "title": "Earned jargon only",
+    "kind": "voice",
+    "body": "\"Multi-agent orchestration\" is earned. \"Synergy\" is not. If our audience uses the term, we use the term."
+  },
+  {
+    "id": "V5",
+    "slug": "plain-over-clever",
+    "title": "Plain over clever",
+    "kind": "voice",
+    "body": "If the clever phrasing slows comprehension, kill it. Cleverness is a bonus, never the goal."
+  },
+  {
+    "id": "V6",
+    "slug": "reader-is-a-peer",
+    "title": "The reader is a peer",
+    "kind": "voice",
+    "body": "Never talk down. Never explain what they already know. Assume they've shipped before."
+  },
+  {
+    "id": "V7",
+    "slug": "honesty-about-limits",
+    "title": "Honesty about limits is a feature",
+    "kind": "voice",
+    "body": "\"Where it breaks\" goes in the README, not in the bug tracker. Limitations stated up front make the working parts more believable."
+  },
+  {
+    "id": "V8",
+    "slug": "no-manufactured-enthusiasm",
+    "title": "No manufactured enthusiasm",
+    "kind": "voice",
+    "body": "\"We're excited to announce\" is banned. If the thing is good, the thing being good is the announcement."
+  },
+  {
+    "id": "P1",
+    "slug": "specific-beats-abstract",
+    "title": "Specific beats abstract",
+    "kind": "north-star",
+    "body": "A number, a name, a repo link. Always."
+  },
+  {
+    "id": "P2",
+    "slug": "show-the-work-public",
+    "title": "Show the work",
+    "kind": "north-star",
+    "body": "Open source what we can. Document what we can't. Breakdowns over reveals."
+  },
+  {
+    "id": "P3",
+    "slug": "mechanics-not-feelings",
+    "title": "Don't explain feelings, explain mechanics",
+    "kind": "north-star",
+    "body": "\"Excited\" is forbidden; \"shipped\" is required."
+  },
+  {
+    "id": "P4",
+    "slug": "honest-about-limits",
+    "title": "Honesty about limits is a feature",
+    "kind": "north-star",
+    "body": "Where it breaks, what it can't do — say it first."
+  },
+  {
+    "id": "P5",
+    "slug": "no-race-to-bottom",
+    "title": "No race to the bottom",
+    "kind": "north-star",
+    "body": "No FOMO, no countdowns, no manufactured hype, no founder-thirst posts."
+  },
+  {
+    "id": "P6",
+    "slug": "wordmark-is-sacred",
+    "title": "The wordmark is sacred",
+    "kind": "north-star",
+    "body": "protoLabs.studio — never deformed for design convenience."
+  },
+  {
+    "id": "P7",
+    "slug": "audience-is-a-peer",
+    "title": "The audience is a peer",
+    "kind": "north-star",
+    "body": "We talk *with* them, not *at* them."
+  },
+  {
+    "id": "P8",
+    "slug": "byproducts-are-gifts",
+    "title": "Byproducts are gifts",
+    "kind": "north-star",
+    "body": "When we open-source a tool, the README assumes the reader is smart and busy."
+  },
+  {
+    "id": "P9",
+    "slug": "decenter-the-founder",
+    "title": "De-center the founder",
+    "kind": "north-star",
+    "body": "The brand foregrounds the work, the team, and the community — not founder mythology. \"I\" voice fits operator-tone breakdowns; founder-influencer narratives (\"Three years deep in agentic AI, 10x'd my workflow…\") do not."
+  }
+]
