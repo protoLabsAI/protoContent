@@ -286,6 +286,7 @@ Brand commitments — not writing rules. Where the voice principles (§6) govern
 5. **Byproducts are gifts.** When we open-source a tool, the README assumes the reader is smart and busy.
 6. **De-center the founder.** The brand foregrounds the work, the team, and the community — not founder mythology. "I" voice fits operator-tone breakdowns; founder-influencer narratives ("Three years deep in agentic AI, 10x'd my workflow…") do not.
 7. **Patterns over products.** Two kinds of output: **experiences** (games, simulators) ship as products to be consumed; **infrastructure** (protoMaker, voice-as-code, the dark factory) ships as **patterns** to be studied and stolen — never as products to be used. Our audience builds their own productivity tools; what they want from us is a working demonstration, not a tool they have to wait on us to improve. No roadmaps for fork users; no smoothing for newcomers; no feature requests from people who haven't read the docs.
+8. **Money is voluntary.** Audience-facing monetization is **opt-in, never gated**. Pay-what-you-want and donations are the only paths protoLabs.studio offers the audience to support the work. No microtransactions, no paid tiers, no subscriptions, no premium-feature ladders, no waitlists used as scarcity theater. The work earns interest; interest converts on terms the audience picks, when they pick. Professional services (consulting, contract work, paid speaking) are a separate channel — the business buying expertise, not the audience supporting the work.
 
 ---
 
@@ -301,9 +302,29 @@ Hard constraints that shape what we ship and how. Lock-in rate is high — these
 
 ### Release & community
 - **Build → deploy → engage → repeat.** Cadence matters more than launch theatrics.
-- **No monetization until there's an audience to monetize.** We will *not* gate early work behind paid tiers to fake traction.
-- **Open-source the byproducts.** Dev tools we use to build the experiments get published with real READMEs.
+- **Open-source the byproducts.** Dev tools we use to build the experiments get published with real READMEs (see P7).
 - **Front-load content; drip-feed releases.** Bank a backlog, ship steadily.
+
+### Monetization `[locked]`
+The only audience-facing monetization paths protoLabs.studio offers are **pay-what-you-want** and **donations** (see P8). They double as **interest gauges** — voluntary support tells us which work people value, without us having to invent compulsion to measure it.
+
+- **Microtransactions are out.** Not a feature roadmap, not a stretch goal, not a "maybe later." Out.
+- **Paid tiers, subscriptions, premium content, gated features** — all out.
+- **Waitlists** as scarcity theater — out. (Waitlists used because we genuinely can't admit everyone yet are fine; the difference is whether we engineer the scarcity.)
+- **Professional services** (consulting, contract work, paid speaking) are a separate channel and outside this constraint.
+
+### What we reject `[locked]`
+When new strategies or content ideas surface, we test them against the locked brand (§§2–10) before anything else. The following classes of idea are **explicit rejections** — don't re-litigate without flagging a foundation change first.
+
+- **Compulsion monetization.** Microtransactions, paid tiers, subscriptions, gated features, "premium" anything, scarcity-theater waitlists (see P8).
+- **Sponsored content.** Paid product placement in breakdowns or videos. The credibility we earn isn't for rent.
+- **Hand-holding content.** Intro-to pieces, "AI for beginners" tutorials, "what's a token?" explainers (see §3 audience filter and V9).
+- **Founder-thirst content.** Selfies, "my AI journey," "I built a fleet of agents in a weekend" reels (see P6).
+- **Algorithm chasing.** SEO-first content, listicles tuned to search, trending-topic chasing, hot-take arbitrage (see P3).
+- **Influencer-loop tactics.** Follow-for-follow, drama-bait, ragebait, parasocial cultivation.
+- **Mascots and personas in brand.** Internal agent personas stay internal (see `products.md`).
+
+If a proposal doesn't appear in this list but doesn't clearly fit the locked brand, default to **no**. The brand is locked enough that the next decision pass is closing open questions (§14), not adding new strategies on top.
 
 ### Reference shelf
 - `[reference]` Icoso — *I Made an Evolution Simulator* — model for what a "breakdown" video feels like.
@@ -431,6 +452,7 @@ What we kept:
 
 ## Changelog
 
+- **2026-05-20** — v3.9. **Monetization model locked: pay-what-you-want + donations only.** Microtransactions explicitly out (no roadmap, no maybe). New north-star **P8 Money is voluntary** — audience-facing monetization is opt-in, never gated; PWYW + donations are the only paths; professional services are a separate channel. §11 gains a **Monetization** subsection codifying the method and a **What we reject** subsection codifying the classes of idea that default to "no" without further debate (compulsion monetization, sponsored content, hand-holding, founder-thirst, algorithm-chasing, influencer-loop tactics, mascots). Total principles now 17 (9 voice V1–V9, 8 north-star P1–P8).
 - **2026-05-20** — v3.8. **Patterns over products** locked as north-star **P7** (now 7 north-stars: P1–P7). Two kinds of output: experiences (games, simulators) ship as products; infrastructure (protoMaker, voice-as-code, the dark factory) ships as patterns to study and steal, never as products to be used. The audience builds its own productivity tools; we provide the working demonstration. §2 leg 2 and §4 one-liner updated to thread the same framing. Total principles now 16 (9 voice V1–V9, 7 north-star P1–P7).
 - **2026-05-20** — v3.7. **Audience filter locked.** §3 now leads with the filter statement: *"people who are ready for where we are at in it"* + three concrete tests (substrate knowledge, code/docs as primary interface, raw-output evaluation). Open-source carve-out explicit — anyone can fork the code; the brand and content are filtered; forks are expected to hack to fit. New voice principle **V9 Assume competence** — sentence-level enforcement of the §3 filter (15 principles now: 9 voice V1–V9, 6 north-star P1–P6). Personality §5 #5 tightened: Independent is now explicitly "doesn't court the unready." Lexicon adds the **explainer-preface** category — bans on "For those unfamiliar…," "If you're new to…," "Let's start with the basics," "Before we dive in," "A quick primer on," "Imagine you're a developer who…"
 - **2026-05-20** — v3.6. Brand-identity decision pass — §§2–5 all moved from `[draft]` to `[locked]`. §2 Purpose: protoMaker is the **dark factory + production line** (byproduct, not product); the experiments are what walks out the front door. §3 Audience: split into the *content audience* (deep-in-the-space, today) and the *monetization audience* (new users entering the space, later). §4 Positioning: locked as **"AI-native indie studio with an open-source habit"** — sit in an existing category, don't try to coin a new one. §5 Personality: replaced "Anti-douche" (defined by negation) with **Independent** (the positive form). Open-questions list trimmed accordingly; tagline-capitalization moved into it as the small remaining fork.
