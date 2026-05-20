@@ -97,8 +97,7 @@ Each entry carries `prompt`, `output`, `surface`, `origin` (human-written / ai-d
 
 - **Benchmarks runner.** Scaffold is in `benchmarks/`, but no runner ships a graded comparison yet. Coming once we have two surfaces and at least one consumer agent.
 - **More surfaces.** Only `twitter-single` is migrated. The voice-playbook has ~10 — they're easy to port.
-- **`/v1/ai/complete` and `/v1/ai/generate`** on notes-server. Only `/v1/ai/rewrite` ships in slice one. The other two are mechanical to add.
-- **Corpus capture wiring.** Schema in place; the pairing logic that writes a corpus entry whenever a `notes-server` rewrite is accepted by a human edit isn't wired yet.
 - **Streaming responses** on notes-server. Plain JSON today; SSE is the obvious upgrade if/when a UI needs token-by-token rendering.
+- **Persistent pending-drafts stash.** In-memory today; SQLite or Redis when a UI starts generating volume.
 - **Auth, rate limits, observability.** Servers are Tailscale-protected; explicit auth is out of scope until a public surface exists.
 - **MCP shim.** Layered on top of the FastAPI app when a consumer needs it.

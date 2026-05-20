@@ -26,45 +26,88 @@ uv run notes-server               # default 127.0.0.1:8766
 ```
 GET    /healthz
 
-GET    /v1/notes/workspace          # whole workspace
-POST   /v1/notes/workspace          # replace whole workspace
-POST   /v1/notes/tabs               # create tab → 201 + new tab
-GET    /v1/notes/tabs/{id}          # get one tab (403 if agent_read=false)
-PATCH  /v1/notes/tabs/{id}          # partial update (name, content, surface, permissions)
-DELETE /v1/notes/tabs/{id}          # → 204
+GET    /v1/notes/workspace                          # whole workspace
+POST   /v1/notes/workspace                          # replace whole workspace
+POST   /v1/notes/tabs                               # create tab → 201 + new tab
+GET    /v1/notes/tabs/{id}                          # get one tab (403 if agent_read=false)
+PATCH  /v1/notes/tabs/{id}                          # partial update
+DELETE /v1/notes/tabs/{id}                          # → 204
+POST   /v1/notes/tabs/{id}/accept-ai-draft          # pair a draft → write corpus entry
 
-POST   /v1/ai/rewrite               # voice-aware rewrite
+POST   /v1/ai/rewrite                               # voice-aware rewrite  (returns draft_id)
+POST   /v1/ai/generate                              # slash-command generation (returns draft_id)
+POST   /v1/ai/complete                              # short autocomplete (no draft_id)
 ```
 
 OpenAPI docs at `/docs`.
 
-## `/v1/ai/rewrite` — the hero endpoint
+## The AI endpoints
+
+### `/v1/ai/rewrite` — given text + instruction, return on-voice rewrite
 
 ```json
 POST /v1/ai/rewrite
 {
   "text": "We're excited to announce protoMaker 0.7!",
   "instruction": "Make it on-voice.",
-  "surface": "twitter-single",
-  "model": "claude-sonnet-4-6"        // optional
+  "surface": "twitter-single"
 }
-
 → 200
 {
   "output": "protoMaker 0.7 ships. Batches agent handoffs; …",
   "model": "claude-sonnet-4-6",
-  "surface": "twitter-single"
+  "surface": "twitter-single",
+  "draft_id": "draft-<uuid>"     // pass to accept-ai-draft to capture
 }
 ```
 
-What happens on the server:
+System prompt = full voice context for the surface + REWRITE coda. Surface unknown → 404.
 
-1. Pull the voice context for `surface` from voice-core (in-process — not over HTTP).
-2. Append a REWRITE-mode coda to it.
-3. Send `{system: voice_context, user: instruction + text}` to the LLM via OpenAI SDK.
-4. Return the model's response.
+### `/v1/ai/generate` — slash-command style generation
 
-The system prompt is **the full voice context** for the surface — tagline, V1–V8, P1–P9, lexicon (use/avoid), per-surface rules + examples — followed by a hard "follow the rules above as constraints" coda. Surface unknown → 404.
+```json
+POST /v1/ai/generate
+{
+  "command": "Continue writing",
+  "context": "protoMaker 0.7 ships today.",
+  "surface": "twitter-single",
+  "selection": "optional selected text"
+}
+→ 200 { output, model, surface, draft_id }
+```
+
+System prompt = full voice context + GENERATE coda. Use for "summarize", "expand", "continue writing", "fix grammar" — any command-shaped operation on a body of text.
+
+### `/v1/ai/complete` — ghost-text autocomplete
+
+```json
+POST /v1/ai/complete
+{
+  "context": "preceding text…",
+  "current_line": "what they're typing",
+  "max_tokens": 60
+}
+→ 200 { output, model }
+```
+
+Latency-tuned. Lean system prompt (banned words inline; no full V1–V9 dump), fast model by default (Haiku tier via `NOTES_COMPLETE_MODEL`), `temperature=0.3`. **No `draft_id`** — per-keystroke pairing is too noisy to be useful training signal.
+
+## Capture flow — banking ai-draft-human-edited pairs
+
+```
+1. POST /v1/ai/rewrite             → { output: "AI version", draft_id: "draft-…" }
+2. (Human edits the output to taste in their UI / notes tab.)
+3. POST /v1/notes/tabs/{id}/accept-ai-draft
+       { draft_id: "draft-…", final_content: "Human version" }
+   → tab content updated + corpus entry written:
+       previous_output = "AI version"
+       output          = "Human version"
+       origin          = "ai-draft-human-edited"
+```
+
+Corpus entries land at `corpus/data/<voice_spec_revision>/entries.jsonl` (git-ignored). All entries written against the same voice spec cluster together — easy to slice the corpus by "what voice was in force when captured."
+
+Drafts stash is **in-memory and ephemeral** — server restart drops pending drafts. Acceptable because drafts are typically accepted shortly after generation, and missing entries are missing signal (not data corruption).
 
 ## Storage
 
@@ -76,10 +119,9 @@ OpenCode is TypeScript-only and runs as an HTTP server; the SDK is a TS client. 
 
 ## What's not built yet
 
-- `POST /v1/ai/complete` (Haiku autocomplete) and `POST /v1/ai/generate` (slash-command generation).
 - Tab reorder route.
-- Corpus capture — when a tab content changes after a rewrite, write a `corpus/data/<run>/entries.jsonl` entry pairing `previous_output` (the AI rewrite) with `output` (the human-edited final). Schema is in place (`schemas/corpus/entry.schema.json`); the pairing logic isn't.
 - WebSocket events for live UI sync. Add when we have a UI.
 - MCP shim. Layer on top of the HTTP API.
-- Streaming responses (currently plain JSON).
+- Streaming responses (currently plain JSON; OK for stateless backend use).
 - Permissions enforcement on `write` paths — only `read` (`get_tab`) checks `agent_read`. Mostly fine for now since there's no agent-vs-human distinction in callers yet.
+- Persistent pending-drafts stash. Today in-memory; restart drops drafts. Move to SQLite or Redis when a UI starts generating volume.
