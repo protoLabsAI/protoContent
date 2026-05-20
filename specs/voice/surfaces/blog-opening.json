@@ -3,6 +3,8 @@
   "name": "Blog post — opening",
   "channel": "blog",
   "role": "The first paragraph decides whether they read the second. Don't preview the post — start it.",
+  "tone_register": "Operator, generous",
+  "length": "2–5 sentences",
   "rules": [
     "No 'in this post we'll explore.' No 'today I want to talk about.' Just begin.",
     "Lead with a specific moment, observation, or claim. The reader should know in two sentences what concrete thing this post is about.",

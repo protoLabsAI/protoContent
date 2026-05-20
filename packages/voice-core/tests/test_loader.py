@@ -13,11 +13,15 @@ def test_loads_real_specs():
     voice = cfg.principles_by_kind("voice")
     north_star = cfg.principles_by_kind("north-star")
     assert len(voice) >= 8
-    assert len(north_star) >= 9
+    assert len(north_star) >= 6
 
     # Every principle has a unique id.
     ids = [p.id for p in cfg.principles]
     assert len(ids) == len(set(ids))
+
+    # Style rules loaded — mechanics and pattern-bans.
+    assert len(cfg.style) >= 5
+    assert {s.kind for s in cfg.style} == {"mechanics", "pattern-ban"}
 
     # Lexicon has both rules.
     assert any(e.rule == "use" for e in cfg.lexicon)

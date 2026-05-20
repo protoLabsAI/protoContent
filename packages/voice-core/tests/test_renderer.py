@@ -10,12 +10,13 @@ def test_renderer_includes_principles():
     prompt = render_system_prompt(cfg)
 
     # The system prompt should at minimum carry the tagline and the strongest
-    # voice signals — V1 (show the work), the banned 'AI-powered' lexicon entry,
+    # voice signals — "Show the work", the banned 'AI-powered' lexicon entry,
     # and the 'We're excited to announce' ban.
     assert "We build systems that build themselves" in prompt
     assert "Show the work" in prompt
     assert "AI-powered" in prompt
     assert "We're excited to announce" in prompt
+    assert "Oxford comma" in prompt
 
 
 def test_renderer_surface_specific():

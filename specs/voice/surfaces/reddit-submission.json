@@ -1,0 +1,26 @@
+{
+  "id": "reddit-submission",
+  "name": "Reddit — submission",
+  "channel": "reddit",
+  "role": "Your own post to a subreddit. Lead with the work, not the brand. Earn the right to post by commenting far more than you submit.",
+  "tone_register": "Peer, casual",
+  "length": "A title plus a short body",
+  "rules": [
+    "Sub-appropriate. Read the rules. Don't be the person who gets removed.",
+    "Lead with the work, not the brand. The title names what was built and one specific thing about it.",
+    "Self-promotion ratio: at most 1 in 10 submissions. Comment 9x more than you post.",
+    "Be ready to answer specifics in the comments — a submission starts a conversation, it isn't a billboard."
+  ],
+  "skeleton": "[title — names the work and one specific, concrete thing about it; not the brand]\n[body — the design decisions, the numbers, and what it still gets wrong]",
+  "examples": {
+    "on_voice": [
+      "Built a TTRPG world generator that produces map + factions + NPCs from a prompt. Sharing the design decisions and what it still gets wrong."
+    ],
+    "off_voice": [
+      {
+        "text": "Just launched my AI startup! Check it out and let me know what you think!",
+        "diagnosis": "'Just launched my X' plus a generic ask is a downvote magnet. No specifics, no value to the reader, transparent promo."
+      }
+    ]
+  }
+}

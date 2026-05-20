@@ -19,10 +19,11 @@ def test_markdown_includes_principles_and_lexicon():
     assert "## Lexicon — use" in md
 
     # Specific principle and lexicon entries land.
-    assert "V1. Show the work" in md
-    assert "P9. De-center the founder" in md
+    assert "V1. Specific over abstract" in md
+    assert "P6. De-center the founder" in md
     assert "AI-powered" in md
     assert "supercharge" in md
+    assert "Oxford comma" in md
 
 
 def test_markdown_surface_specific():

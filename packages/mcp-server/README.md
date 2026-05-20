@@ -22,7 +22,7 @@ All tools are **in-process** — they import `voice-core` and `corpus-core` dire
 |---|---|
 | `voice_context(surface?)` | Composed system prompt for an LLM. The hero tool. |
 | `voice_surfaces()` | List of registered surfaces (id, name, channel, role) |
-| `voice_principles(kind?)` | Voice (V1-V8) or north-star (P1-P9) principles |
+| `voice_principles(kind?)` | Voice (V1-V8) or north-star (P1-P6) principles |
 | `voice_lexicon(rule?)` | Use/avoid lexicon entries |
 | `voice_validate_surface(id)` | Confirm a surface ID is registered |
 

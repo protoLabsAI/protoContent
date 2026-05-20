@@ -1,0 +1,28 @@
+{
+  "id": "discord-announcement",
+  "name": "Discord — announcement",
+  "channel": "discord",
+  "role": "Community first. Terse, peer register. Announce what shipped or what's happening, link out, don't recap.",
+  "tone_register": "Peer, casual",
+  "length": "One paragraph max",
+  "rules": [
+    "One paragraph max.",
+    "No @everyone unless the world is on fire.",
+    "Skip the salutation. Start with the thing.",
+    "Casual is fine ('just shipped', 'this one was annoying'); marketing-flavored is not.",
+    "Link out. The announcement points at the work; it doesn't reproduce it."
+  ],
+  "skeleton": "[what shipped / happened] — [one specific thing about it].\n[link]",
+  "examples": {
+    "on_voice": [
+      "Shipped PilotProtocol 0.3 — the replay viewer steps through reasoning + action per turn now, click-through instead of auto-play. Took two weekends, mostly because the animation system fought me. https://github.com/protoLabsAI/pilotprotocol/releases/tag/v0.3",
+      "Heads up: pushing a protoMaker engine restart in ~10 min. Anyone running agents will see queued features pause for a minute or two. Will post here when it's back."
+    ],
+    "off_voice": [
+      {
+        "text": "@everyone 🎉🎉🎉 BIG NEWS! We just dropped an INCREDIBLE update for PilotProtocol that is going to absolutely blow your mind! 🤯 You're not going to believe what we've built! Make sure to check it out and let us know what you think! 🚀🔥💪",
+        "diagnosis": "Every rule for this surface broken at once. The @everyone for a non-emergency is the worst part — it trains the community to mute the server. No specific claim, emoji as decoration, manufactured excitement."
+      }
+    ]
+  }
+}

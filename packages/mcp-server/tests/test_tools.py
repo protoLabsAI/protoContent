@@ -27,8 +27,8 @@ from studio_brand_mcp.server import (
 def test_voice_context_universal():
     out = voice_context()
     assert "We build systems that build themselves" in out
-    assert "V1. Show the work" in out
-    assert "P9. De-center the founder" in out
+    assert "V1. Specific over abstract" in out
+    assert "P6. De-center the founder" in out
 
 
 def test_voice_context_with_surface():

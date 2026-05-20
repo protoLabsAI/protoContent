@@ -17,7 +17,7 @@
   { "rule": "use", "term": "byproduct", "category": "brand", "rationale": "For our open-source dev tools relative to the experiments." },
   { "rule": "use", "term": "open source", "category": "domain", "rationale": "Two words, no hyphen." },
 
-  { "rule": "avoid", "term": "AI-powered", "replacement": "Just describe the thing.", "rationale": "Empty signal; assumes the reader cares about the substrate over the substance.", "category": "marketing-jargon" },
+  { "rule": "avoid", "term": "AI-powered", "replacement": "Just describe the thing.", "rationale": "Empty signal; assumes the reader cares about the substrate over the substance. The ban is on 'AI-' as a hype prefix — 'AI-agent,' the literal category we build, is fine.", "category": "marketing-jargon" },
   { "rule": "avoid", "term": "AI-driven", "replacement": "Just describe the thing.", "category": "marketing-jargon" },
   { "rule": "avoid", "term": "AI-first", "replacement": "Just describe the thing.", "category": "marketing-jargon" },
   { "rule": "avoid", "term": "revolutionary", "replacement": "A specific claim with a number or a name.", "category": "hype" },
@@ -25,7 +25,7 @@
   { "rule": "avoid", "term": "next-gen", "category": "hype" },
   { "rule": "avoid", "term": "cutting-edge", "rationale": "Show, don't claim.", "category": "hype" },
   { "rule": "avoid", "term": "state-of-the-art", "category": "hype" },
-  { "rule": "avoid", "term": "just", "rationale": "Lies about effort.", "category": "filler" },
+  { "rule": "avoid", "term": "just", "rationale": "As an effort-minimizer (\"just install it\") — lies about effort. Not the temporal sense (\"shipped just now\"), which is fine in casual registers.", "category": "filler" },
   { "rule": "avoid", "term": "simply", "rationale": "Lies about effort.", "category": "filler" },
   { "rule": "avoid", "term": "easily", "rationale": "Lies about effort.", "category": "filler" },
   { "rule": "avoid", "term": "synergy", "category": "corporate-jargon" },
@@ -44,5 +44,12 @@
   { "rule": "avoid", "term": "Hey guys", "replacement": "Start with the actual thing.", "category": "youtube-cliche" },
   { "rule": "avoid", "term": "what's up everyone", "category": "youtube-cliche" },
   { "rule": "avoid", "term": "smash that subscribe button", "category": "youtube-cliche" },
-  { "rule": "avoid", "term": "in this video / post we'll", "replacement": "Just start.", "category": "filler" }
+  { "rule": "avoid", "term": "in this video / post we'll", "replacement": "Just start.", "category": "filler" },
+
+  { "rule": "use", "term": "protoLabs.studio", "category": "brand-name", "rationale": "The wordmark — lowercase p, capital L, and the dot is part of it. Never deformed, even at the start of a sentence." },
+  { "rule": "use", "term": "protoMaker", "category": "product-name", "rationale": "Public name for the engine. Use in all external content." },
+  { "rule": "avoid", "term": "Automaker", "replacement": "protoMaker", "rationale": "Internal codename for the engine — code and internal docs only. Never appears in external content.", "category": "internal-codename" },
+  { "rule": "avoid", "term": "ProtoLabs Studio", "replacement": "protoLabs.studio", "rationale": "Wordmark deformation — the dot is part of the mark, not a space.", "category": "brand-name" },
+  { "rule": "avoid", "term": "Protolabs", "replacement": "protoLabs.studio", "rationale": "Wordmark deformation — capital L, and keep the .studio.", "category": "brand-name" },
+  { "rule": "avoid", "term": "Quinn, AVA, Jon, Cindi", "replacement": "Name the team or the work, not the agent persona.", "rationale": "Engine-internal agent personas. Out of scope for the brand — never named in external content. See products.md.", "category": "persona-name" }
 ]

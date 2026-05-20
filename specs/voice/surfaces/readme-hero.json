@@ -3,6 +3,8 @@
   "name": "README — hero & install",
   "channel": "github",
   "role": "The README is a billboard. The first 200 words decide whether someone forks. The hero is what they see above the fold.",
+  "tone_register": "Confident, terse",
+  "length": "The first 200 words, above the fold",
   "rules": [
     "First line under the H1: a one-line description — what it is, who it's for, the specific verb.",
     "2-3 bullets of actual capabilities. Verbs, no adjectives.",

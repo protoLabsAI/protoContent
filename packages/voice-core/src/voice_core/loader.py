@@ -10,7 +10,7 @@ import json
 import os
 from pathlib import Path
 
-from voice_core.models import LexiconEntry, Principle, SurfaceTemplate, VoiceConfig
+from voice_core.models import LexiconEntry, Principle, StyleRule, SurfaceTemplate, VoiceConfig
 
 
 def repo_root() -> Path:
@@ -54,4 +54,11 @@ def load_voice_config(root: Path | None = None) -> VoiceConfig:
                 raise ValueError(f"duplicate surface id {surface.id!r} in {path}")
             surfaces[surface.id] = surface
 
-    return VoiceConfig(principles=principles, lexicon=lexicon, surfaces=surfaces)
+    style_path = base / "style.json"
+    style = (
+        [StyleRule.model_validate(s) for s in json.loads(style_path.read_text())]
+        if style_path.exists()
+        else []
+    )
+
+    return VoiceConfig(principles=principles, lexicon=lexicon, surfaces=surfaces, style=style)

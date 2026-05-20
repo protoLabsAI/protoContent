@@ -1,0 +1,51 @@
+[
+  {
+    "id": "oxford-comma",
+    "title": "Oxford comma",
+    "kind": "mechanics",
+    "rule": "Use the Oxford comma — \"map, factions, and NPCs,\" not \"map, factions and NPCs.\"",
+    "status": "locked"
+  },
+  {
+    "id": "number-style",
+    "title": "Number style",
+    "kind": "mechanics",
+    "rule": "Spell out one through nine; use numerals for 10 and up. Version numbers and metrics always use numerals (0.7, 14m).",
+    "status": "locked"
+  },
+  {
+    "id": "em-dash",
+    "title": "Em dash",
+    "kind": "mechanics",
+    "rule": "The em dash is — , with no spaces around it. Use it freely; it is part of the voice.",
+    "status": "locked"
+  },
+  {
+    "id": "product-casing",
+    "title": "Product-name casing",
+    "kind": "mechanics",
+    "rule": "Product names keep their casing even at the start of a sentence (protoMaker, PilotProtocol, MythXEngine). Repo-style names stay lowercase and hyphenated (release-tools, studio-brand).",
+    "status": "locked"
+  },
+  {
+    "id": "sentence-case-headlines",
+    "title": "Sentence case for headlines",
+    "kind": "mechanics",
+    "rule": "Headlines and headings are sentence case. Title case is reserved for product names.",
+    "status": "locked"
+  },
+  {
+    "id": "no-emoji-decoration",
+    "title": "No emoji as decoration",
+    "kind": "pattern-ban",
+    "rule": "Emoji are not decoration. Community Discord is the only exception, and even there: sparingly. Never emoji bullets, never emoji in headings or release notes.",
+    "status": "locked"
+  },
+  {
+    "id": "no-countdown-fomo",
+    "title": "No countdowns or FOMO",
+    "kind": "pattern-ban",
+    "rule": "No countdown timers, no fake scarcity, no FOMO drops. Manufactured urgency is banned outright — see north-star P3.",
+    "status": "locked"
+  }
+]

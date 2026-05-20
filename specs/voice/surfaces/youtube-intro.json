@@ -3,6 +3,8 @@
   "name": "YouTube — video intro (first 30 seconds)",
   "channel": "youtube",
   "role": "The most important 30 seconds. The viewer decides whether to keep watching. We don't earn that by being charismatic — we earn it by being interesting in the first sentence.",
+  "tone_register": "Curious, explainer",
+  "length": "~75 words, about 30 seconds spoken",
   "rules": [
     "No 'hey guys, what's up, welcome back.' No piece-to-camera-mugging.",
     "No piece-to-camera before the demo. Show the thing first if you can — demo footage runs in parallel with the voiceover.",

@@ -90,7 +90,7 @@ POST /v1/ai/complete
 → 200 { output, model }
 ```
 
-Latency-tuned. Lean system prompt (banned words inline; no full V1–V9 dump), fast model by default (Haiku tier via `NOTES_COMPLETE_MODEL`), `temperature=0.3`. **No `draft_id`** — per-keystroke pairing is too noisy to be useful training signal.
+Latency-tuned. Lean system prompt (banned words inline; no full V1–V8 dump), fast model by default (Haiku tier via `NOTES_COMPLETE_MODEL`), `temperature=0.3`. **No `draft_id`** — per-keystroke pairing is too noisy to be useful training signal.
 
 ## Capture flow — banking ai-draft-human-edited pairs
 

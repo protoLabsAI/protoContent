@@ -18,9 +18,9 @@ Status: `concept` · `pre-alpha` · `alpha` · `released` · `paused` · `archiv
 | Name              | Type                | Status     | One-liner                                                                                |
 | ----------------- | ------------------- | ---------- | ---------------------------------------------------------------------------------------- |
 | **PilotProtocol** | Game / experiment   | Pre-alpha  | Mech-vs-mech agent battling on a hex grid; reasoning panels; click-through replay viewer. |
-| **MythXEngine**   | Game / generator    | In progress | AI-driven TTRPG world & story generator; ships agent-driven, players added later.        |
+| **MythXEngine**   | Game / generator    | In progress | TTRPG world & story generator; ships agent-driven, players added later.        |
 | **AGI-4X**        | Repo / experiment   | Active     | `[needs input]` — 4X / strategy direction?                                                |
-| **rabbit-hole**   | Research platform   | Released   | AI-powered research platform. Portfolio proof of methodology.                            |
+| **rabbit-hole**   | Research platform   | Released   | Multi-source research agent that builds a knowledge graph from a topic and a budget.                            |
 | **survival game** | Game / experiment   | Concept    | Survival sim, work-in-progress. Working title.                                           |
 
 ## Open-source dev tools (byproducts)

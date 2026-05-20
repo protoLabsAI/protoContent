@@ -27,7 +27,12 @@
     },
     "category": {
       "type": "string",
-      "description": "Free-form grouping — 'marketing-jargon', 'hype', 'filler', 'persona-name', etc."
+      "description": "Free-form grouping — 'marketing-jargon', 'hype', 'filler', 'persona-name', 'brand-name', etc."
+    },
+    "status": {
+      "type": "string",
+      "enum": ["draft", "stable", "locked"],
+      "description": "Maturity. 'draft' = working version; 'stable' = in use; 'locked' = decided, change with intent. Optional."
     }
   }
 }

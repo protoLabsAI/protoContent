@@ -16,7 +16,7 @@ Tagline: *We build systems that build themselves.* Pattern adapted from [`protoL
 | | | |
 |---|---|---|
 | [`schemas/`](schemas/) | JSON Schema (draft-07) | The contract — voice, notes, corpus shapes |
-| [`specs/`](specs/) | Concrete data | 17 voice principles, 45 lexicon entries, 6 surfaces (Twitter ×2, release-notes, YouTube intro, blog opening, README hero) |
+| [`specs/`](specs/) | Concrete data | 14 principles (8 voice, 6 north-star), 51 lexicon entries, 7 style rules, 11 surfaces (Twitter ×2, YouTube intro + outro, blog opening, release-notes, README hero, Discord, Reddit ×2, LinkedIn) |
 | [`packages/voice-core/`](packages/voice-core/) | Python lib | Pydantic models + loader + renderers (system prompt, markdown) + `voice-validate` CLI |
 | [`packages/voice-server/`](packages/voice-server/) | FastAPI | HTTP transport for voice — principles, lexicon, surfaces, composed context |
 | [`packages/notes-server/`](packages/notes-server/) | FastAPI | Drafting surface — workspace + tabs + voice-aware AI endpoints (`/rewrite`, `/generate`, `/complete`) |
@@ -24,7 +24,7 @@ Tagline: *We build systems that build themselves.* Pattern adapted from [`protoL
 | [`packages/mcp-server/`](packages/mcp-server/) | MCP (stdio) | Claude Code / OpenCode plugin — exposes voice + corpus as MCP tools |
 | [`corpus/`](corpus/) | JSONL captures | Where notes-server writes `ai-draft-human-edited` pairs. Data dir is git-ignored. |
 | [`benchmarks/`](benchmarks/) | Drift detection | Scaffold + one example; runner not yet built |
-| [`docs/brand/`](docs/brand/) | Human docs | Foundation, voice playbook, products, source signals |
+| [`docs/brand/`](docs/brand/) | Human docs | Foundation, voice playbook, voice lineage, voice audit, products, source signals |
 | [`docs/content/`](docs/content/) | Content strategy | Channels, pillars, cadence, pipeline sketch |
 | [`docs/dev/architecture.md`](docs/dev/architecture.md) | Architecture | The layering rationale; read this first if you're new |
 | [`handoffs/`](handoffs/) | Transition docs | Numbered handoff documents for picking up on another host |
@@ -34,11 +34,11 @@ Tagline: *We build systems that build themselves.* Pattern adapted from [`protoL
 ```
 studio-brand/
 ├── schemas/                    JSON Schema (draft-07)
-│   ├── voice/                  principle, lexicon-entry, surface-template
+│   ├── voice/                  principle, lexicon-entry, surface-template, style-rule
 │   ├── notes/                  tab, workspace
 │   └── corpus/                 entry
 ├── specs/                      Concrete data
-│   └── voice/                  principles.json, lexicon.json, surfaces/*.json
+│   └── voice/                  principles.json, lexicon.json, style.json, surfaces/*.json
 ├── packages/                   uv workspace members
 │   ├── voice-core/             Python lib
 │   ├── voice-server/           HTTP transport for voice
@@ -65,7 +65,7 @@ uv run voice-validate specs/voice/principles.json
 uv run voice-validate specs/voice/surfaces/twitter-single.json
 
 # 2. Run tests
-uv run --with pytest --with httpx pytest packages/        # 46 tests
+uv run --with pytest --with httpx pytest packages/        # 61 tests
 
 # 3. Boot voice-server (default :8765)
 uv run voice-server &
@@ -106,10 +106,11 @@ Every AI rewrite/generate call returns a `draft_id`. Once a human edits and fina
 
 1. **[`docs/dev/architecture.md`](docs/dev/architecture.md)** — how the layers fit together.
 2. **[`docs/brand/foundation.md`](docs/brand/foundation.md)** — the brand source-of-truth in prose.
-3. **[`docs/brand/voice-playbook.md`](docs/brand/voice-playbook.md)** — per-surface templates (10 in markdown; 6 in specs).
-4. **[`packages/voice-core/README.md`](packages/voice-core/README.md)** — how the Python lib loads specs and renders system prompts.
-5. **[`packages/notes-server/README.md`](packages/notes-server/README.md)** — endpoint reference + the AI capture loop.
-6. **[`handoffs/`](handoffs/)** — chronological transition snapshots.
+3. **[`docs/brand/voice-lineage.md`](docs/brand/voice-lineage.md)** — where the voice comes from; the craft it keeps and the posture it drops.
+4. **[`docs/brand/voice-playbook.md`](docs/brand/voice-playbook.md)** — per-surface templates (10 in markdown; 11 in specs).
+5. **[`packages/voice-core/README.md`](packages/voice-core/README.md)** — how the Python lib loads specs and renders system prompts.
+6. **[`packages/notes-server/README.md`](packages/notes-server/README.md)** — endpoint reference + the AI capture loop.
+7. **[`handoffs/`](handoffs/)** — chronological transition snapshots.
 
 ## Tooling
 
