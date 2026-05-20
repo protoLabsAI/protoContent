@@ -21,6 +21,7 @@ Tagline: *We build systems that build themselves.* Pattern adapted from [`protoL
 | [`packages/voice-server/`](packages/voice-server/) | FastAPI | HTTP transport for voice — principles, lexicon, surfaces, composed context |
 | [`packages/notes-server/`](packages/notes-server/) | FastAPI | Drafting surface — workspace + tabs + voice-aware AI endpoints (`/rewrite`, `/generate`, `/complete`) |
 | [`packages/corpus-core/`](packages/corpus-core/) | Python lib | Training-data corpus — `CorpusEntry` model + JSONL appender bucketed by voice spec revision |
+| [`packages/mcp-server/`](packages/mcp-server/) | MCP (stdio) | Claude Code / OpenCode plugin — exposes voice + corpus as MCP tools |
 | [`corpus/`](corpus/) | JSONL captures | Where notes-server writes `ai-draft-human-edited` pairs. Data dir is git-ignored. |
 | [`benchmarks/`](benchmarks/) | Drift detection | Scaffold + one example; runner not yet built |
 | [`docs/brand/`](docs/brand/) | Human docs | Foundation, voice playbook, products, source signals |
@@ -42,11 +43,15 @@ studio-brand/
 │   ├── voice-core/             Python lib
 │   ├── voice-server/           HTTP transport for voice
 │   ├── notes-server/           Drafting surface + AI endpoints
-│   └── corpus-core/            Corpus model + appender
+│   ├── corpus-core/            Corpus model + appender
+│   └── mcp-server/             Claude Code / OpenCode MCP plugin (stdio)
 ├── corpus/                     Drafts (git-ignored) + example + capture target
 ├── benchmarks/                 Voice drift detection (scaffold)
 ├── docs/                       Brand, content strategy, dev architecture
 ├── handoffs/                   Numbered transition documents
+├── .claude-plugin/             Plugin manifest (plugin.json)
+├── .mcp.json                   Claude Code MCP server registration
+├── CLAUDE.md                   Agent context (auto-loaded by Claude Code)
 └── apps/                       Future internal scripts (empty)
 ```
 
@@ -82,6 +87,16 @@ curl -s -X POST http://127.0.0.1:8766/v1/ai/rewrite \
   }'
 # → { output, model, surface, draft_id }
 ```
+
+### Using from Claude Code (MCP)
+
+This repo ships as a Claude Code plugin. Opening it auto-registers the MCP server (`.mcp.json`); any agent can then call:
+
+- `mcp__studio_brand__voice_context(surface='release-notes')` → system prompt
+- `mcp__studio_brand__voice_surfaces()` → discover what's available
+- `mcp__studio_brand__corpus_capture(output=…, origin='ai-draft-human-edited', previous_output=…, …)` → bank training signal
+
+See [`CLAUDE.md`](CLAUDE.md) for the agent-focused orientation and [`packages/mcp-server/README.md`](packages/mcp-server/README.md) for the full tool surface.
 
 ### The capture loop
 

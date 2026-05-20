@@ -1,0 +1,13 @@
+{
+  "name": "studio-brand",
+  "description": "protoLabs.studio brand & content system as a Claude Code plugin. Exposes spec-driven brand voice + corpus capture as MCP tools. Agents pull voice context per surface, generate on-brand content, and bank ai-draft-human-edited pairs for future distribution fine-tuning.",
+  "author": {
+    "name": "Josh Mabry",
+    "email": "josh@protolabs.studio",
+    "url": "https://protolabs.studio"
+  },
+  "homepage": "https://github.com/protoLabsAI/studio-brand",
+  "repository": "https://github.com/protoLabsAI/studio-brand",
+  "license": "MIT",
+  "version": "0.1.0"
+}

@@ -1,0 +1,31 @@
+[project]
+name = "studio-brand-mcp"
+version = "0.1.0"
+description = "MCP server exposing studio-brand voice + corpus tools. Stdio transport for Claude Code, OpenCode, and any MCP-compatible client."
+requires-python = ">=3.12"
+readme = "README.md"
+license = { text = "MIT" }
+dependencies = [
+  "voice-core",
+  "corpus-core",
+  "mcp>=1.2",
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=8.0",
+]
+
+[project.scripts]
+studio-brand-mcp = "studio_brand_mcp.server:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/studio_brand_mcp"]
+
+[tool.uv.sources]
+voice-core = { workspace = true }
+corpus-core = { workspace = true }
