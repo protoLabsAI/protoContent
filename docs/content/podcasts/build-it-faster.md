@@ -1,116 +1,132 @@
 # Build It Faster — podcast talking points
 
-> Technical audience. Productivity / AI / tech / project management. Draft is voice-aligned; keep tight, lead with specifics, no manufactured enthusiasm.
+> Technical audience. Productivity / AI / tech / project management. **Framing:** we talk about *patterns* we use, not products we ship. The demo is a walkthrough of how we work and the repo behind it — not a product clip. Products only appear as evidence the pattern produces things.
 
 ---
 
-## The 30-second pitch (use when asked "what do you do?")
+## The 30-second pitch
 
-> protoLabs.studio is a two-person indie studio building AI-agent experiments — games, simulators, tournaments. We ship them using a fleet of agents we built to handle our own dev work. The agent fleet is open source. The experiments are what we sell.
+> protoLabs.studio is a two-person studio that builds patterns for shipping LLM-agent experiments. We use them ourselves — agent fleets running on a Kanban board, voice as code, antagonistic review, capture-for-fine-tuning. The patterns are open source. The experiments are what comes out of them.
 
-Variant if they want the productivity hook up front:
-
-> Two people. We ship more projects than two people normally can because we built ourselves a dark factory — a fleet of LLM agents running on a Kanban board, picking up features, opening PRs, reviewing each other. The factory is open source. The games are the product.
+The frame: **we're not here to pitch a product. We're here to show how we work and let you steal what's useful.**
 
 ---
 
-## Anchor stories (lead with these — concrete + numbers)
+## Pattern #1 — Antagonistic review
 
-### 1. The single-agent ceiling — 14m → 9m, but only after a split
+**The lever**: split your agent's writer + reviewer into two separate processes. Same model, different system prompts, no shared state.
 
-We started with the obvious setup: one agent writes the code and reviews its own PR. Median feature-to-merge time was 14 minutes — fast. The failure mode was invisible: about a third of merged PRs had defects the same agent had been asked to catch. The writer and reviewer shared blind spots because they shared a process.
+**Why it matters**: a single agent writing and reviewing its own work shares blind spots with itself. We measured this — about a third of merged PRs from a single-agent loop carried defects the same agent had been asked to catch. Splitting the roles pushed our median feature time up ~30% but cut silent failures by ~4×. Net throughput went up because we stopped cleaning up after invisible problems.
 
-Fix was antagonistic review: split the roles into two agent processes. Same underlying model, different system prompts, no shared state. Median time went *up* to 19 minutes per feature. Failed-review rate dropped from ~30% to ~8%. Net throughput went up because we stopped having to clean up after silent failures.
-
-**Takeaway for the audience**: if your agent loop has a self-review step, split it. The cost is 30% more agent time; the win is 4× fewer silent failures.
-
-### 2. The dark factory — making 2 people ship like 5
-
-protoMaker is our dev loop. Kanban board, agent fleet, auto-mode that picks up features off the backlog and merges them. It runs nights, weekends, and during meetings. Two flagship experiments shipping in parallel: **PilotProtocol** (mechs on a hex grid, moves chosen by LLM agents reasoning in real time, with a click-through replay viewer) and **MythXEngine** (AI-driven TTRPG world generator — map, factions, NPCs, hooks from a prompt).
-
-Neither would exist on a 2-person team without the dark factory. The reframe: **the bottleneck on small teams isn't talent, it's coverage** — somebody has to be in the loop for every PR. Agents are good at coverage; humans are good at taste. Let each do what they're good at.
-
-### 3. Voice as code — turning a brand voice into a system prompt
-
-Every piece of content we ship needs to sound like protoLabs.studio. Old answer: write a long style guide, hope people read it. New answer: voice principles, lexicon, surface-specific templates all live in JSON schemas. A Python server composes them into a system prompt per surface — Twitter post, release notes, blog opening. Agent calls one endpoint, gets the voice rules, drafts on-brand.
-
-Three commits to take it from idea to working: schemas, specs, FastAPI server. 17 voice principles, 51 lexicon entries, 11 surfaces, all queryable over HTTP. Side benefit: brand drift becomes a `git diff` of a JSON file, not a vibe.
-
-**Pattern to steal**: anything you'd write as a "style guide" can be a spec-driven system prompt the same way. The schema disciplines the prose; the API lets every consumer pull the live version.
+**Steal it**: anywhere you've got "an agent that checks its own output" — split it. The implementation is two processes, two prompts, a queue between them. Half a day of work.
 
 ---
 
-## Positions (defendable, specific — these are debate hooks)
+## Pattern #2 — Spec-driven everything
 
-- **Single-agent loops have a ceiling around the writer-reviews-its-own-PR mark.** If you haven't split your agent processes, you're hitting it whether you've noticed or not. The failure mode is silent merges, not visible errors.
+**The lever**: anything you'd write as a "config file" or "style guide" or "policy doc" — express it as a JSON Schema + concrete instances + a small typed library that loads them + an HTTP API that serves them. Then every consumer (agents, tools, harnesses) reads the live version.
 
-- **The right shape for AI-native products is the indie studio, not the SaaS startup.** A small team with taste and a portfolio of weird things beats a venture-funded "AI X" platform for the next few years. The platforms will win their corner of the market; the studios will define what the technology is *for*.
+**Why it matters**: prose docs drift, code embeds assumptions, and "the source of truth" becomes whoever asked last. A schema is testable, version-controlled, diffable. The API means every consumer always reads the current version. Brand drift, policy drift, config drift — all become `git diff` instead of vibes.
 
-- **Open source the tools, sell the experiences.** Selling dev tools in 2026 means competing with the foundation labs. Selling things built with dev tools — games, simulators, content — means competing with people who don't have the dev tools.
-
-- **Bank every on-brand draft as training data, from day one.** Whether or not you ever fine-tune, the cost of capture is near-zero and the cost of *re-creating* the training data later is the months you spent producing it. We capture every AI-drafted-then-human-edited piece as a preference pair.
-
-- **"Voice as a vibe" doesn't scale past one person.** The moment a second person — or an agent — produces content, undocumented voice becomes drift. Schemas and tests aren't overkill for brand; they're the only way brand survives team growth.
+**Steal it**: it's a four-layer pattern. `schemas/` → `specs/` → `<domain>-core` (Python lib mirroring schemas via Pydantic) → `<domain>-server` (FastAPI). We adopted it from decision-record / protoLedger; works for voice, products, content templates, anything where "configuration wants to be testable."
 
 ---
 
-## Patterns the audience can steal
+## Pattern #3 — Voice as code
 
-- **Schemas → specs → core lib → server.** JSON Schema (the contract) → JSON instances (the data) → a small typed library (Pydantic models + loader) → an HTTP API the rest of the system reads. Works for voice, for decision records, for product taxonomies — anywhere "configuration" wants to be testable and version-controlled.
+**The lever**: brand voice and tone aren't a Notion doc — they're a queryable system. Voice principles, lexicon, per-surface templates all in JSON. Composes into a system prompt your agent loads before drafting.
 
-- **Antagonistic review for any agent self-review step.** Two processes, two system prompts, no shared state. ~30% more compute; ~4× fewer silent failures.
+**Why it matters**: "voice as a vibe" doesn't survive a team of more than one person, let alone agents. The moment a second contributor (or a fleet of them) drafts copy, undocumented voice becomes drift. Schemas + a renderer + an API mean every consumer pulls the live voice; brand updates ship like code, with diffs.
 
-- **Capture-as-default.** Every drafting endpoint returns a `draft_id`. When the human edits and finalizes, post the final + draft_id back; server pairs them into a `previous_output` + `output` record with the voice config revision attached. Banking signal *while you work* is much cheaper than going back to extract it.
+**Concrete number**: our voice-as-code system has 14 principles, 51 lexicon entries, 11 surface-specific templates. Any tool calling our server gets a fully-composed system prompt back in one HTTP call. The system prompt for a Twitter post and the one for a release note differ automatically based on the `surface` parameter.
 
-- **One MCP server per project domain.** Don't write code your agents need to invoke — expose it as MCP tools and let agents call them. We added a 200-line MCP server that gives every Claude Code agent in the studio access to voice and corpus capture; no boilerplate per agent.
-
----
-
-## "What do you mean by…" — quick-reference defs (in case host pushes)
-
-- **Dark factory** — industrial term for a lights-out, fully-automated factory. We use it for protoMaker: agents running unattended on a Kanban board, shipping features for human review. Production line, not a product.
-- **Voice as code** — voice rules (principles, lexicon, templates) stored as schemas/specs/JSON and served over HTTP. Composes into a system prompt per surface.
-- **Antagonistic review** — splitting writer + reviewer into separate agent processes with the same model but different system prompts; reviewer is instructed to *find problems*, not validate.
-- **Corpus capture / DFT** — banking on-brand (AI-draft + human-final) pairs as preference data. Eventual target is *distribution fine-tuning* — training the output distribution to match human, not per-sample matching, which kills SFT tells like the em-dash and "it's not X, it's Y."
-- **Surface** — a content type with its own rules: Twitter post, release notes, YouTube intro. Each has a JSON spec; the AI knows which to use.
+**Steal it**: literally any organization with a brand or a style guide. The implementation took us about a day and a half once the schema was right.
 
 ---
 
-## Things you could demo / link
+## Pattern #4 — Capture-as-default
 
-- **`/v1/voice/context?surface=release-notes`** — live curl, show the composed system prompt come back as plain text. Best 30-second demo of the whole voice-as-code idea.
-- **PilotProtocol replay viewer** — if you can drop a 10-second clip, do.
-- **The MCP server in Claude Code** — open the studio-brand repo, show the tools registering. "This is how every agent in our studio gets the voice."
-- **The board with auto-mode running** — if you've got a short clip of agents picking features off the backlog overnight, that's a productivity-money-shot.
+**The lever**: every AI drafting endpoint returns a `draft_id`. When the human edits and accepts the final version, post the final + `draft_id` back. The server pairs them into a training-data record: `previous_output` (AI draft) + `output` (human-final), with the voice config revision attached.
 
-Post-show, drop in show notes:
-- `github.com/protoLabsAI/studio-brand` — the voice + content system
-- `github.com/protoLabsAI/protoMaker` — the dark factory (engine)
-- `rosmine.ai/2026/05/18/fixing-llm-writing-with-distribution-fine-tuning/` — the DFT thesis we're banking corpus for
+**Why it matters**: every on-brand draft we ship is potential fine-tuning signal. Capture cost is near-zero; re-creation cost later is the months you spent producing the content. The DFT thesis (distribution fine-tuning vs SFT) needs distribution-level data — and you only get distribution if you bank as you work.
+
+**Steal it**: it's the same shape as analytics events, but for content. Producer emits an event, server appends a JSONL line, you slice it later. Don't wait until you "need to fine-tune" — by then you've lost six months of signal.
 
 ---
 
-## Questions to bounce back to the host (keeps it conversational)
+## Pattern #5 — The dark factory
 
-- "What are *you* seeing across the indie/small-team builders right now — is multi-agent making it through, or is it still single-agent + better prompts?"
-- "Where do *you* think the line is between agents that ship work and agents that just simulate productivity? We've got our take, but I'd love yours."
-- "If you had to pick one practice that separates teams getting real lift from AI vs the ones just running in place — what is it?"
+**The lever**: a Kanban board, an agent fleet that runs continuously, and auto-mode that pulls features off the backlog. Agents write code, open PRs, review each other, merge. The humans set direction and ship taste; the agents handle coverage.
+
+**Why it matters**: the bottleneck on small teams isn't talent — it's *coverage*. Someone has to be in the loop for every PR. Agents are good at coverage; humans are good at taste. The dark factory framing is borrowed from industrial engineering — lights-out manufacturing where the work happens without humans in the room. Apply it to a dev loop and a two-person team can ship at the pace of a five-person team.
+
+**Steal it**: this one is bigger — a real agent orchestration system. We open-sourced ours (`protoMaker`). If you don't want to adopt that, the pattern is reproducible with any agent framework: a queue, a board, two roles (writer + antagonistic reviewer), and a merge gate.
+
+---
+
+## Defendable positions (debate hooks)
+
+- **The indie studio is the right shape for AI-native products in 2026.** Not the SaaS startup, not the lone creator. A team of 2–4 with taste and a portfolio of weird things beats a venture-funded "AI X" platform for the next few years. The platforms win their niche; the studios define what the technology is *for*.
+
+- **Single-agent loops have a ceiling and most people are already at it.** If you haven't split your writer and reviewer into separate agent processes, you're capping your throughput on silent failures. The failure mode is invisible — that's the worst kind.
+
+- **Open source the tools, sell the things you build with the tools.** Selling agent toolkits in 2026 means competing with the foundation labs. Selling things you can only build because you have the toolkit means competing with people who don't.
+
+- **Voice as a vibe doesn't scale past one person.** The moment you have a co-founder, a contributor, or an agent producing content, voice drifts. Make it testable.
+
+- **Capture training data from day one, even if you'll never fine-tune.** The cost of capture is near-zero. The cost of re-creating signal later is months of work you can't get back.
+
+---
+
+## The "what do you mean by…" reference (in case the host pushes)
+
+- **Pattern, not product** — we're talking about *how* we build, not *what* we ship. The repo is the artifact; the experiments are evidence the pattern works.
+- **Antagonistic review** — splitting writer and reviewer into two agent processes with the same model but different system prompts. Reviewer is instructed to *find problems*, not validate.
+- **Dark factory** — industrial term for a lights-out, fully-automated factory. We use it for the agent fleet running the dev loop.
+- **Voice as code** — brand voice stored as JSON schemas + concrete specs + an HTTP API. Composes into a system prompt per content surface.
+- **Surface** — a content type with its own rules: Twitter post, release notes, YouTube intro. Each has a JSON spec; an agent calls `/v1/voice/context?surface=…` and gets the right voice rules back.
+- **Capture-as-default / DFT** — banking AI-draft + human-final pairs as preference data, every time. Distribution fine-tuning is the eventual target: training the *distribution* of model outputs to match human, not per-sample matching, which kills SFT tells like the em-dash and "it's not X, it's Y."
+- **Spec-driven monorepo** — `schemas/` (JSON Schema), `specs/` (concrete instances), `<domain>-core` (Python lib), `<domain>-server` (FastAPI). Adopted from the decision-record / protoLedger pattern.
+
+---
+
+## The walkthrough — what to show if there's screen-share
+
+**The repo IS the demo.** No product clips.
+
+1. **Open the studio-brand repo.** Show the four directories that tell the whole story: `schemas/`, `specs/`, `packages/`, `docs/`. "These four directories are the entire pattern."
+2. **Open `schemas/voice/principle.schema.json`.** 30 seconds: "This is the contract — what shape a voice principle must take. Hand-written JSON Schema, draft-07. Every consumer in any language validates against this."
+3. **Open `specs/voice/principles.json`.** "Concrete data. 14 voice principles right now. Editing this is how the brand voice changes — diff this file and you see the brand drift."
+4. **`uv run voice-server`** in a terminal pane. **`curl /v1/voice/context?surface=release-notes`** → the composed system prompt comes back as plain text. "This is what an agent loads before drafting a release note. The whole voice — principles, lexicon, surface-specific rules — in one request."
+5. **Open the repo in Claude Code.** Show the MCP server registering. Ask Claude: "What voice surfaces do we have?" Watch it call `mcp__studio_brand__voice_surfaces`. "Every agent in the studio gets this for free. Voice in, content out, signal banked."
+6. **Open `protoMaker` (if there's time).** Show the Kanban board. If auto-mode has run overnight, show the agents picking features off the backlog. "This is the dark factory. Two people did not do this."
+
+**Total walkthrough: ~5–7 minutes if pressed, can stretch to 15 with discussion.**
+
+---
+
+## Questions to bounce back to the host
+
+- "What patterns are *you* seeing land for the indie/small-team builders right now? We've got our four; I'd love yours."
+- "Where do you draw the line between agents that ship work and agents that just simulate productivity? We've got a take, but I'm curious yours."
+- "If you had to name one practice that separates teams getting real lift from AI vs the ones running in place — what is it?"
 
 ---
 
 ## Off-limits / be careful
 
-- **Don't say `Automaker`** in external context. It's the internal codename; public name is **`protoMaker`**.
-- **Don't reference `proto-labs.ai`** — internal infra domain, not public.
-- **Don't lead with agent personas** (Quinn, AVA, etc.). They're internal protoMaker concerns, deliberately out of scope for the brand. If asked, "the engine has internal agent personas but we don't lead with them."
-- **Banned phrases under any pressure**: "AI-powered," "supercharge," "10x," "revolutionary," "cutting-edge," "next-gen," "the future of," "we're excited to announce." If you catch yourself reaching for one, the sentence underneath needs a number.
-- **Don't found-er-cosplay**: no "three years deep in agentic AI," no "I built a fleet of agents in a weekend." De-center the founder is locked (north-star P6). The work is the lead, not the bio.
-- **No "anyone can do this with AI now"** type lines — that's the techbro trap, even when accidentally true. The interesting claim is *how* we did it, not that AI lets anyone do anything.
-- **Gnostic Humor** is Josh's partner — name them if relevant, but don't speak for them. If they're on the show too, defer to them on their own work.
+- **Don't pitch products.** Mention PilotProtocol or MythXEngine only as *evidence the pattern produces things*, never as a thing to try. If asked "what should I check out?" → "fork the studio-brand repo and steal the patterns." Repo > product.
+- **Don't say `Automaker`** externally. Internal codename; the public name is **`protoMaker`**.
+- **Don't reference `proto-labs.ai`** — internal infra, not public.
+- **Don't lead with agent personas** (Quinn, AVA, etc.) — internal protoMaker concerns, deliberately out of scope for the brand.
+- **Banned phrases under any pressure**: "AI-powered," "supercharge," "10x," "revolutionary," "cutting-edge," "next-gen," "the future of," "we're excited to announce." If you catch yourself reaching for one, the sentence underneath needs a number or a name.
+- **No founder-cosplay**: no "three years deep in agentic AI," no "I built a fleet of agents in a weekend." De-center the founder is locked (north-star P6). The work is the lead; the bio is not.
+- **No "anyone can do this with AI now"** — techbro trap even when accidentally true. The interesting claim is *how* we did it, not that AI lets anyone do anything.
+- **Gnostic Humor** is Josh's partner. Name them if relevant; don't speak for them.
 
 ---
 
-## Tagline (for closer / signoff)
+## Tagline (closer)
 
 > **We build systems that build themselves.**
 
@@ -120,10 +136,19 @@ Sentence-leading capitalization, period at the end. Don't deform it.
 
 ## If the host asks "what's next?"
 
-> Next four things we're trying to ship:
-> 1. PilotProtocol replay viewer to public release — make it a thing people can fork.
+> Four things in flight:
+> 1. PilotProtocol replay viewer to public release — make it forkable.
 > 2. MythXEngine generating worlds end-to-end from a prompt.
 > 3. Open-sourcing the studio-brand voice system as a plugin pattern other studios can adopt.
-> 4. A first attempt at distribution fine-tuning on our banked corpus.
+> 4. A first attempt at distribution fine-tuning on the corpus we've been banking.
 
-Don't promise dates. The honest "couple weeks, couple months" is fine; "by next quarter" is a trap.
+Honest "couple weeks, couple months" only. "By next quarter" is a trap.
+
+---
+
+## Show notes — drop these in afterward
+
+- `github.com/protoLabsAI/studio-brand` — the voice + content system (Patterns #2, #3, #4 live here)
+- `github.com/protoLabsAI/protoMaker` — the dark factory (Pattern #5)
+- `github.com/protoLabsAI/protoLedger` — the decision-record pattern we adapted (Pattern #2's lineage)
+- `rosmine.ai/2026/05/18/fixing-llm-writing-with-distribution-fine-tuning/` — the DFT thesis Pattern #4 banks for
