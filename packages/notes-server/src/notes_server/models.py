@@ -97,3 +97,20 @@ class RewriteResponse(BaseModel):
     output: str
     model: str
     surface: str | None = None
+    draft_id: str = Field(description="Stash key — pass to POST /v1/notes/tabs/{id}/accept-ai-draft to bank this output as a corpus entry once the human finalizes it.")
+
+
+class AcceptAIDraftRequest(BaseModel):
+    model_config = _STRICT
+
+    draft_id: str
+    final_content: str = Field(min_length=1, description="The human's final version of the content. Paired with the stashed AI draft to form an ai-draft-human-edited corpus entry.")
+    tags: list[str] = Field(default_factory=list)
+
+
+class AcceptAIDraftResponse(BaseModel):
+    model_config = _STRICT
+
+    tab: NoteTab
+    corpus_entry_id: str
+    corpus_entry_path: str
