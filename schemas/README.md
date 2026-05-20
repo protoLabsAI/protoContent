@@ -1,0 +1,36 @@
+# Schemas
+
+JSON Schema (draft-07) definitions for the data emitted and consumed by the studio-brand pipeline. These are the **source of truth** for the data model; the Pydantic models in `packages/voice-core/src/voice_core/models.py` mirror them by hand.
+
+The schemas live here so that any consumer — Python, TypeScript, an OpenCode agent, an MCP client, a benchmark runner — validates against the same contract.
+
+## Voice
+
+| Schema | Concrete instances live at | Owner of writes |
+| --- | --- | --- |
+| [`voice/principle.schema.json`](voice/principle.schema.json) | `specs/voice/principles.json` (array) | Brand foundation §6 + §10 → manually curated |
+| [`voice/lexicon-entry.schema.json`](voice/lexicon-entry.schema.json) | `specs/voice/lexicon.json` (array) | Brand foundation §8 → manually curated |
+| [`voice/surface-template.schema.json`](voice/surface-template.schema.json) | `specs/voice/surfaces/<id>.json` (one per surface) | Voice playbook §3 → manually curated |
+
+## Conventions
+
+- **Draft-07.** Match protoLedger and decision-record. Don't mix drafts within a project.
+- **`additionalProperties: false`** on objects unless we have a real reason to allow extras. Strictness > flexibility for hand-curated specs.
+- **`$id` URLs** point at the GitHub canonical location, even if the file is never fetched from there. The URL is the identifier, not the fetch path.
+- **Slugs** are kebab-case, `^[a-z0-9][a-z0-9-]{0,62}[a-z0-9]$`. Anchor the regex on both ends to forbid leading/trailing hyphens.
+- **Mirror in markdown.** Every spec has a human-readable counterpart in `docs/brand/*.md`. When they diverge, the spec is authoritative; the markdown is regenerated or hand-updated to match.
+
+## Validating a spec
+
+```bash
+uv run python -m voice_core.validate specs/voice/principles.json
+```
+
+(The CLI lives in `packages/voice-core/`. See its README for details.)
+
+## When to bump a schema
+
+- **Add an optional field** → no version bump; existing instances stay valid.
+- **Add a required field, change an enum, rename a property** → breaking change. Update all existing specs in the same commit, and search consumers for the old shape.
+
+There's no `schema_version` field today — the schemas are small enough that "the commit hash is the version" suffices. Add one if/when external consumers start pinning.
