@@ -62,10 +62,29 @@ Read it bottom-up:
 5. Update the human-readable mirror in `docs/brand/` if affected.
 6. Run the benchmark suite to detect drift on the consumer side.
 
+## Corpus — training data for future fine-tuning
+
+A parallel concern to the voice config: **bank every piece of on-brand output we produce, so a future fine-tune has training signal**. Direction informed by the rosmine.ai DFT thesis (distribution fine-tuning matches the *distribution* of human outputs, killing the per-sample tells SFT produces).
+
+```
+corpus/
+├── example.jsonl       (tracked — format demo)
+└── data/               (git-ignored — actual captured entries)
+    └── <run-id>/entries.jsonl
+
+schemas/corpus/
+└── entry.schema.json   (the format)
+```
+
+Each entry carries `prompt`, `output`, `surface`, `origin` (human-written / ai-draft / ai-draft-human-edited / published), and optional `outline`, `target_length_tokens`, `em_dash_allowed`, `previous_output` (for preference pairs), `voice_spec_revision` (the commit short-hash of the voice specs in force when the entry was produced).
+
+**Today: just the schema.** The capture surface is unbuilt — see `corpus/README.md` §"Capturing entries" for the open questions. The point of landing the schema now is that we know what to capture as soon as a producer exists.
+
 ## What's not built yet
 
 - **Benchmarks runner.** Scaffold is in `benchmarks/`, but no runner ships a graded comparison yet. Coming once we have two surfaces and at least one consumer agent.
 - **Additional renderers.** Today there's only `system_prompt`. A markdown/CLAUDE.md renderer is the obvious next one.
 - **More surfaces.** Only `twitter-single` is migrated. The voice-playbook has ~10 — they're easy to port.
+- **Corpus capture pipeline.** Schema is in place; producers and storage aren't.
 - **Auth, rate limits, observability.** Trivial when we need them; intentionally absent now.
 - **MCP shim.** Layered on top of the FastAPI app when a consumer needs it.

@@ -12,6 +12,14 @@ The schemas live here so that any consumer — Python, TypeScript, an OpenCode a
 | [`voice/lexicon-entry.schema.json`](voice/lexicon-entry.schema.json) | `specs/voice/lexicon.json` (array) | Brand foundation §8 → manually curated |
 | [`voice/surface-template.schema.json`](voice/surface-template.schema.json) | `specs/voice/surfaces/<id>.json` (one per surface) | Voice playbook §3 → manually curated |
 
+## Corpus
+
+Training data shape — separate concern from voice config. See [`corpus/README.md`](corpus/README.md) for the rationale (we bank now so we can fine-tune later — DFT direction).
+
+| Schema | Concrete instances live at | Owner of writes |
+| --- | --- | --- |
+| [`corpus/entry.schema.json`](corpus/entry.schema.json) | `corpus/data/<run>/entries.jsonl` (git-ignored) | TBD — capture pipeline not yet built |
+
 ## Conventions
 
 - **Draft-07.** Match protoLedger and decision-record. Don't mix drafts within a project.
