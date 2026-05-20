@@ -126,5 +126,13 @@
     "kind": "north-star",
     "body": "Two kinds of output: experiences (games, simulators) ship as products to be consumed; infrastructure (protoMaker, voice-as-code, the dark factory) ships as patterns to be studied and stolen — never as products to be used. Our audience builds their own productivity tools; what they want from us is a working demonstration, not a tool they wait on us to improve. No roadmaps for fork users, no smoothing for newcomers, no feature requests from people who haven't read the docs.",
     "status": "locked"
+  },
+  {
+    "id": "P8",
+    "slug": "money-is-voluntary",
+    "title": "Money is voluntary",
+    "kind": "north-star",
+    "body": "Audience-facing monetization is opt-in, never gated. Pay-what-you-want and donations are the only paths protoLabs.studio offers the audience to support the work. No microtransactions, no paid tiers, no subscriptions, no premium-feature ladders, no waitlists used as scarcity theater. The work earns interest; interest converts on terms the audience picks, when they pick. Professional services (consulting, contract work, paid speaking) are a separate channel — the business buying expertise, not the audience supporting the work.",
+    "status": "locked"
   }
 ]
