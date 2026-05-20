@@ -1,0 +1,81 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://github.com/protoLabsAI/studio-brand/schemas/corpus/entry.schema.json",
+  "title": "CorpusEntry",
+  "description": "One unit of voice training data — a prompt/output pair plus the metadata a future distribution fine-tuning (DFT) or SFT/DPO pipeline needs. Format informed by https://rosmine.ai/2026/05/18/fixing-llm-writing-with-distribution-fine-tuning/.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "created_at", "output", "origin"],
+  "properties": {
+    "id": {
+      "type": "string",
+      "description": "Stable identifier. UUID or content-hash both fine."
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When the entry was captured."
+    },
+    "surface": {
+      "type": "string",
+      "description": "Surface ID — matches a surface in specs/voice/surfaces/. This is the 'use case label' from the DFT pipeline. Null/missing for ungrounded corpus material."
+    },
+    "prompt": {
+      "type": "string",
+      "description": "What was asked. For human-written entries this may be reconstructed after the fact ('what would someone have asked to produce this?'). Optional but strongly encouraged."
+    },
+    "output": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The actual content. The thing we're training to reproduce the distribution of."
+    },
+    "outline": {
+      "type": "string",
+      "description": "Structured outline of the output — bullets, facts, quotes, key claims. The DFT paper notes 75% of effective samples include this. Optional."
+    },
+    "style": {
+      "type": "string",
+      "description": "Writing-style label. Usually 'protoLabs.studio' for our corpus, but kept explicit so multi-style corpora are possible later."
+    },
+    "target_length_tokens": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Approximate target length in tokens — useful conditioning signal during training."
+    },
+    "em_dash_allowed": {
+      "type": "boolean",
+      "description": "Binary flag from the DFT paper. Did this output use em-dashes intentionally? Studio voice uses them — most entries will be true."
+    },
+    "origin": {
+      "type": "string",
+      "enum": [
+        "human-written",
+        "ai-draft",
+        "ai-draft-human-edited",
+        "published"
+      ],
+      "description": "Where the output came from. 'ai-draft-human-edited' is the most valuable — pair with previous_output for preference data."
+    },
+    "previous_output": {
+      "type": "string",
+      "description": "For origin='ai-draft-human-edited' entries: the AI draft before the human revision. Together (previous_output, output) form a preference pair."
+    },
+    "voice_spec_revision": {
+      "type": "string",
+      "description": "Git commit short hash of the voice specs that produced this output. Lets us correlate spec changes with output drift over time."
+    },
+    "model": {
+      "type": "string",
+      "description": "Model id used to produce this output (e.g., 'claude-opus-4-5', 'claude-sonnet-4-6'). Null for human-written."
+    },
+    "notes": {
+      "type": "string",
+      "description": "Free-form notes — context, why this was captured, edge-case flag, etc."
+    },
+    "tags": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "Free-form labels for filtering/slicing later. Examples: 'release-note', 'thread-first-post', 'reddit-comment-tech', 'incident-response'."
+    }
+  }
+}

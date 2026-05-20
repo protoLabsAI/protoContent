@@ -26,3 +26,10 @@ Thumbs.db
 # Local env
 .env
 .env.local
+
+# Corpus — captured training data lives under corpus/data/ and is large,
+# sometimes personal, and includes unpublished drafts. Schema + example
+# stay tracked; actual data does not.
+corpus/data/
+corpus/**/*.jsonl
+!corpus/example.jsonl
