@@ -118,5 +118,13 @@
     "kind": "north-star",
     "body": "The brand foregrounds the work, the team, and the community — not founder mythology. \"I\" voice fits operator-tone breakdowns; founder-influencer narratives (\"Three years deep in agentic AI, 10x'd my workflow…\") do not.",
     "status": "locked"
+  },
+  {
+    "id": "P7",
+    "slug": "patterns-over-products",
+    "title": "Patterns over products",
+    "kind": "north-star",
+    "body": "Two kinds of output: experiences (games, simulators) ship as products to be consumed; infrastructure (protoMaker, voice-as-code, the dark factory) ships as patterns to be studied and stolen — never as products to be used. Our audience builds their own productivity tools; what they want from us is a working demonstration, not a tool they wait on us to improve. No roadmaps for fork users, no smoothing for newcomers, no feature requests from people who haven't read the docs.",
+    "status": "locked"
   }
 ]
