@@ -114,3 +114,43 @@ class AcceptAIDraftResponse(BaseModel):
     tab: NoteTab
     corpus_entry_id: str
     corpus_entry_path: str
+
+
+class CompleteRequest(BaseModel):
+    """Ghost-text style autocomplete — returns a short continuation."""
+
+    model_config = _STRICT
+
+    context: str = Field(default="", description="Preceding text to continue from.")
+    current_line: str = Field(default="", description="The line currently being typed.")
+    surface: str | None = None
+    max_tokens: int = Field(default=60, ge=1, le=200)
+    model: str | None = None
+
+
+class CompleteResponse(BaseModel):
+    model_config = _STRICT
+
+    output: str
+    model: str
+
+
+class GenerateRequest(BaseModel):
+    """Slash-command style generation — 'summarize', 'expand', 'continue writing', etc."""
+
+    model_config = _STRICT
+
+    command: str = Field(min_length=1, description="The action verb — 'summarize', 'expand', 'continue writing', 'fix grammar', etc.")
+    context: str = Field(min_length=1, description="What to generate from.")
+    selection: str | None = Field(default=None, description="Optional selected text the command operates on (if subset of context).")
+    surface: str | None = None
+    model: str | None = None
+
+
+class GenerateResponse(BaseModel):
+    model_config = _STRICT
+
+    output: str
+    model: str
+    surface: str | None = None
+    draft_id: str
