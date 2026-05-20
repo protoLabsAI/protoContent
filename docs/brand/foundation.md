@@ -37,25 +37,27 @@ Lands the autonomous + self-improving angle without saying "AI." Recursive struc
 
 ---
 
-## 2. Purpose
+## 2. Purpose `[locked]`
 
-**Why protoLabs.studio exists.** `[draft]`
+**Why protoLabs.studio exists.**
 
-> protoLabs.studio is a small build studio for novel, fun, and weird applications of LLM agents — games, simulators, tournaments, autonomous engineering. We open-source the dev tools that fall out, publish the breakdowns, and grow a community of non-douche people who like technology. Monetization comes later, through the audience, not before it.
+> protoLabs.studio is a small build studio for novel, fun, and weird applications of LLM agents — games, simulators, tournaments. We open-source the dev tools that fall out, publish the breakdowns, and grow a community of non-douche people who like technology. Monetization comes later, aimed at new users entering the space — never funded by inflating the early work.
 
 The purpose has three legs:
 
-1. **Build the experiments.** Games and agent-driven novelties — PilotProtocol, MythXEngine, the survival game, the tournaments.
-2. **Open-source the byproducts.** Dev infrastructure (protoMaker, release-tools, etc.) is what we *use* to build the experiments — we publish it because it's useful, not because it's the product.
+1. **Build the experiments.** Games and agent-driven novelties — PilotProtocol, MythXEngine, the survival game, the tournaments. The work that walks out the front door.
+2. **Run the dark factory.** **protoMaker** is the dark factory — a fleet of agents running autonomously to ship the experiments above. It is a **byproduct + production line**, not a product. We open-source it (and `release-tools`, etc.) because it's useful, not because it's the brand.
 3. **Educate, in public.** YouTube breakdowns, code, replay viewers, design docs — show the work.
 
-> `[needs input]` Lock in this purpose statement or sharpen.
+The dark-factory framing matters: when people see the experiments, the natural question is "how did two people ship that?" The answer is protoMaker. We let the work pull the curtain back instead of leading with the toolkit.
 
 ---
 
-## 3. Audience
+## 3. Audience `[locked]`
 
-### Who we're for `[draft]`
+Two audiences in sequence. The first is who we make for now; the second is who we eventually sell to. We serve the first to attract the second.
+
+### The content audience — today
 
 **"Non-douche people who like technology."** Direct quote from the brand thread, and it's load-bearing — it describes both who we serve and who we are.
 
@@ -65,20 +67,37 @@ Concretely:
 - **Developers tired of techbro marketing** who want substance, source code, and someone showing the work.
 - **Engineering-curious creators** who'd fork our stuff, play our games, and write about both.
 
-### Who we're not for `[draft]`
+This is the audience we ship breakdowns and open source for. They're already in the space; they don't need to be convinced AI is interesting. We earn their trust by being a peer with taste.
+
+### The monetization audience — later
+
+**New users entering the agent space.** When monetization kicks in, it's aimed here — people getting curious about LLM agents *now*, drawn in by the work, with money to spend on tools that lower the entry barrier. They are *not* the content audience.
+
+The relationship between the two:
+- The content audience makes us credible.
+- The credibility pulls in newcomers.
+- The newcomers are the buyers when the time comes.
+
+We never re-tune the content for the buyer; that would alienate the audience that earned the credibility in the first place.
+
+### Who we're not for — ever
 
 - Non-technical buyers shopping for an AI assistant.
 - Enterprises requiring procurement cycles.
 - Anyone responsive to "supercharged," "revolutionary," or countdown timers.
 - The Peter Steinberger marketing aesthetic. Explicitly.
 
-`[needs input]` — Sharpen the ICP one-liner.
-
 ---
 
-## 4. Positioning
+## 4. Positioning `[locked]`
 
-### One-liner `[draft]`
+### Category
+
+> **An AI-native indie studio with an open-source habit.**
+
+This is the line. Existing category (indie studio), AI-native modifier, open-source habit as the differentiator. We're not trying to coin a new category — we're being a great citizen in one that already exists, with our own angle.
+
+### One-liner
 
 > **protoLabs.studio is a build studio for AI-agent experiments.** We ship games, simulators, and the open-source tools that build them. Watch the work in public.
 
@@ -93,25 +112,22 @@ Concretely:
 - Not a "founder content" account that pretends shipping screenshots are insights.
 - Not an IDE extension or a chat-based assistant.
 
-### Category framing
-We're not chasing an existing category. The closest neighbors:
+### Closest neighbors (not us, but the company we keep)
 - **AI experimentation channels** (Icoso, Sebastian Lague-adjacent) — but we ship products too.
 - **Independent dev studios** — but our products are LLM-native, not just "indie games."
 - **Open-source agent toolkits** — but we lead with games, not the toolkit.
 
-The honest framing: **an AI-native indie studio with an open-source habit.**
-
 ---
 
-## 5. Personality
+## 5. Personality `[locked]`
 
-Five adjectives describing protoLabs.studio as a person. `[draft]`
+Five adjectives describing protoLabs.studio as a person.
 
 1. **Operator** — speaks from running things, not from theory. Specific over general.
 2. **Genuine** — never manufactured-excited, never founder-thirst. If we say we like something, we like it.
 3. **Dry** — wit lives in understatement. Lowercase starts and "fk" in chat; cleaner-but-still-dry on the site.
 4. **Generous** — shows the work, names tradeoffs, open-sources the byproducts.
-5. **Anti-douche** — explicit value. We are *for* the people the techbros aren't talking to.
+5. **Independent** — runs by its own taste. Not running with the techbro herd, not chasing the hype cycle, not asking permission. The anti-douche stance from negative to positive — what we *are*, not what we're against.
 
 **Anti-personality (what we are NOT):**
 - Hypey, breathless, "game-changing"
@@ -119,6 +135,7 @@ Five adjectives describing protoLabs.studio as a person. `[draft]`
 - Apologetic, hedging, "just" / "simply" / "maybe"
 - Corporate-formal
 - Founder-influencer
+- Joining-the-techbro-herd
 
 ---
 
@@ -360,12 +377,9 @@ From the design philosophy doc, worth keeping as a north-star principle for visu
 
 Living list. As things get answered, move the answer into the relevant section and delete from here.
 
-- [ ] Lock the purpose statement (§2)
-- [ ] Sharpen primary audience ICP one-liner (§3)
-- [ ] Confirm positioning one-liner and category framing (§4)
-- [ ] Confirm five personality adjectives (§5)
 - [ ] Logo / wordmark design (§0, §13) — visual identity above the token system
 - [ ] Tournament / benchmark series — branded recurring property eventually, but parked until there's something to brand.
+- [ ] Tagline capitalization (§1) — "We build systems that build themselves." (title-leading) is the de facto rule everywhere; lock formally if confirmed.
 
 ---
 
@@ -395,6 +409,7 @@ What we kept:
 
 ## Changelog
 
+- **2026-05-20** — v3.6. Brand-identity decision pass — §§2–5 all moved from `[draft]` to `[locked]`. §2 Purpose: protoMaker is the **dark factory + production line** (byproduct, not product); the experiments are what walks out the front door. §3 Audience: split into the *content audience* (deep-in-the-space, today) and the *monetization audience* (new users entering the space, later). §4 Positioning: locked as **"AI-native indie studio with an open-source habit"** — sit in an existing category, don't try to coin a new one. §5 Personality: replaced "Anti-douche" (defined by negation) with **Independent** (the positive form). Open-questions list trimmed accordingly; tagline-capitalization moved into it as the small remaining fork.
 - **2026-05-20** — v3.5. Style mechanics and pattern-bans from §8 are now machine-readable in `specs/voice/style.json` (new `style-rule` schema), so the voice tooling composes them into every system prompt. Brand, product, and persona naming added to `specs/voice/lexicon.json`. Added optional `status` to principles/lexicon/surfaces and `register`/`length` to surfaces (audit finding C).
 - **2026-05-20** — v3.4. Voice/north-star taxonomy re-sorted (audit finding B). §6 now states the boundary: voice principles govern how a sentence sounds; north-stars (§10) govern brand commitments. Merged four duplicate pairs — old V1+P1 → V1 (Specific over abstract); old V8+P3 → V7 (Mechanics over feelings); old V6+P7 → V6 (The reader is a peer); old V7+P4 → P2 (Honesty about limits, now a north-star). Result: 8 voice (V1–V8), 6 north-star (P1–P6), down from 9+9. North-stars renumbered — de-center-the-founder is now P6 (was P9). Replaced the §9 docs example that used the internal codename `automaker` (audit finding A2).
 - **2026-05-20** — v3.3. Added voice principle V9 (Ground every abstraction) to §6, derived from the pre-rebrand essay craft documented in `docs/brand/voice-lineage.md`. Archived the three pre-rebrand Substack essays in `docs/brand/reference/`.
