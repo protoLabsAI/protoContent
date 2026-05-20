@@ -10,6 +10,7 @@ from fastapi import FastAPI
 
 from voice_core import load_voice_config
 
+from notes_server.capture import PendingDraftStash
 from notes_server.llm import OpenAIChatClient
 from notes_server.routes.ai import router as ai_router
 from notes_server.routes.notes import router as notes_router
@@ -22,6 +23,7 @@ async def lifespan(app: FastAPI):
     root = Path(root_override) if root_override else None
     app.state.voice_config = load_voice_config(root)
     app.state.workspace_path = workspace_path()
+    app.state.pending_drafts = PendingDraftStash()
     # Late-bind the LLM client — tests substitute via app.state before requests.
     if not hasattr(app.state, "llm_client"):
         app.state.llm_client = OpenAIChatClient()

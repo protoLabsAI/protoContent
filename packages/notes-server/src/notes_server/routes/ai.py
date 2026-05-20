@@ -1,7 +1,8 @@
 """AI endpoints — voice-aware text operations.
 
-Slice 1 ships only `/rewrite`. `/complete` (autocomplete) and `/generate`
-(slash-command generation) come in subsequent slices.
+Slice 1 ships `/rewrite`. Each rewrite returns a `draft_id` that the caller
+can later pass to `POST /v1/notes/tabs/{id}/accept-ai-draft` to bank the
+result as a corpus entry once the human finalizes it.
 """
 
 from __future__ import annotations
@@ -10,6 +11,7 @@ from fastapi import APIRouter, HTTPException, Request
 
 from voice_core import render_system_prompt
 
+from notes_server.capture import PendingDraft, new_draft_id
 from notes_server.llm import default_model
 from notes_server.models import RewriteRequest, RewriteResponse
 
@@ -41,4 +43,18 @@ def rewrite(request: Request, body: RewriteRequest) -> RewriteResponse:
     client = request.app.state.llm_client
     output = client.chat_complete(model=model, system=system, user=user)
 
-    return RewriteResponse(output=output, model=model, surface=body.surface)
+    # Stash so the human's eventual final edit can be paired into a
+    # corpus entry via /v1/notes/tabs/{id}/accept-ai-draft.
+    draft_id = new_draft_id()
+    request.app.state.pending_drafts.stash(
+        PendingDraft(
+            draft_id=draft_id,
+            surface=body.surface,
+            model=model,
+            instruction=body.instruction,
+            original_text=body.text,
+            ai_output=output,
+        )
+    )
+
+    return RewriteResponse(output=output, model=model, surface=body.surface, draft_id=draft_id)

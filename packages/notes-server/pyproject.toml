@@ -7,6 +7,7 @@ readme = "README.md"
 license = { text = "MIT" }
 dependencies = [
   "voice-core",
+  "corpus-core",
   "fastapi>=0.117",
   "uvicorn[standard]>=0.32",
   "openai>=1.50",
@@ -30,3 +31,4 @@ packages = ["src/notes_server"]
 
 [tool.uv.sources]
 voice-core = { workspace = true }
+corpus-core = { workspace = true }
