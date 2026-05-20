@@ -124,10 +124,10 @@ Five adjectives describing protoLabs.studio as a person. `[draft]`
 
 ## 6. Voice principles
 
-Voice is the **constant.** Tone shifts; voice doesn't.
+Voice is the **constant** — how every sentence sounds, whatever the surface or register. Tone shifts; voice doesn't. These eight rules govern the writing itself; the brand commitments behind them live in §10.
 
-### V1. Show the work
-Name the tradeoff, the failure mode, the version number. Vague claims ("faster") are weaker than specific ones ("median feature-to-merge dropped from 14m to 9m on the reference repo"). When something breaks, say so.
+### V1. Specific over abstract
+A number, a name, a repo link, a version. Vague claims are weak — "faster" loses to "median feature-to-merge dropped from 14m to 9m on the reference repo." Always reach for the specific.
 
 ### V2. Verbs over adjectives
 "Ships," "merges," "verifies," "generates," "fails." Verbs do the work; adjectives are taxed.
@@ -142,13 +142,13 @@ Long sentences signal we haven't found the point yet. Short sentences signal con
 If the clever phrasing slows comprehension, kill it. Cleverness is a bonus, never the goal.
 
 ### V6. The reader is a peer
-Never talk down. Never explain what they already know. Assume they've shipped before.
+Never talk down. Never explain what they already know — assume they've shipped before. We write with the reader, not at them.
 
-### V7. Honesty about limits is a feature
-"Where it breaks" goes in the README, not in the bug tracker. Limitations stated up front make the working parts more believable.
+### V7. Mechanics over feelings
+Don't perform emotion — describe the thing. "We're excited to announce" is banned; "excited" is forbidden, "shipped" is required. If the thing is good, the thing being good is the announcement.
 
-### V8. No manufactured enthusiasm
-"We're excited to announce" is banned. If the thing is good, the thing being good is the announcement.
+### V8. Ground every abstraction
+An abstraction stated plainly is still abstract. Ground it — in a worked example, a step-by-step walkthrough, or an analogy that does real explanatory work. A conveyor belt for an automation pipeline earns its place because it makes the idea graspable in one image. The test is V5's test: if the device speeds comprehension, keep it; if it's only a flourish, cut it.
 
 ---
 
@@ -197,6 +197,8 @@ Same voice, different registers.
 - Em dash: `—` (no spaces around it). We use them; they're part of the voice.
 - The wordmark `protoLabs.studio` is *always* styled that way, even at the start of a sentence.
 
+> The mechanical rules in this section are also machine-readable in `specs/voice/style.json` (new `style-rule` schema), so the voice tooling composes them into every system prompt. Brand, product, and persona naming lives in `specs/voice/lexicon.json`.
+
 ---
 
 ## 9. Voice in action
@@ -215,7 +217,7 @@ Short before/after snippets.
 > Simply install the package and you'll be up and running in minutes!
 
 **On-voice (docs):**
-> Install with `uv add automaker`. Set `AUTOMAKER_API_KEY` in your env. First run scans the repo and reports missing prerequisites.
+> First run scans the repo, reports any missing prerequisites, and exits without writing changes. Re-run with `--apply` once the prerequisites are met.
 
 ---
 
@@ -237,17 +239,14 @@ Short before/after snippets.
 
 ## 10. North-star principles
 
-Non-negotiables. If a piece of content violates one of these, kill it.
+Brand commitments — not writing rules. Where the voice principles (§6) govern how a sentence sounds, these govern what protoLabs.studio does and doesn't do. Non-negotiable: if a piece of content violates one of these, kill it.
 
-1. **Specific beats abstract.** A number, a name, a repo link. Always.
-2. **Show the work.** Open source what we can. Document what we can't. Breakdowns over reveals.
-3. **Don't explain feelings, explain mechanics.** "Excited" is forbidden; "shipped" is required.
-4. **Honesty about limits is a feature.** Where it breaks, what it can't do — say it first.
-5. **No race to the bottom.** No FOMO, no countdowns, no manufactured hype, no founder-thirst posts.
-6. **The wordmark is sacred.** `protoLabs.studio` — never deformed for design convenience.
-7. **The audience is a peer.** We talk *with* them, not *at* them.
-8. **Byproducts are gifts.** When we open-source a tool, the README assumes the reader is smart and busy.
-9. **De-center the founder.** The brand foregrounds the work, the team, and the community — not founder mythology. "I" voice fits operator-tone breakdowns; founder-influencer narratives ("Three years deep in agentic AI, 10x'd my workflow…") do not.
+1. **Show the work.** Open source what we can. Document what we can't. Breakdowns over reveals.
+2. **Honesty about limits is a feature.** Where it breaks, what it can't do — say it first. "Where it breaks" goes in the README, not the bug tracker; limitations stated up front make the working parts more believable.
+3. **No race to the bottom.** No FOMO, no countdowns, no manufactured hype, no founder-thirst posts.
+4. **The wordmark is sacred.** `protoLabs.studio` — never deformed for design convenience.
+5. **Byproducts are gifts.** When we open-source a tool, the README assumes the reader is smart and busy.
+6. **De-center the founder.** The brand foregrounds the work, the team, and the community — not founder mythology. "I" voice fits operator-tone breakdowns; founder-influencer narratives ("Three years deep in agentic AI, 10x'd my workflow…") do not.
 
 ---
 
@@ -379,7 +378,7 @@ For traceability. The previous brand source-of-truth at `~/dev/automaker/docs/in
 | "protoLabs is the AI-native development agency" — agency + tool + methodology rolled into one | **protoLabs.studio** — a build studio for AI-agent experiments; dev tools are byproducts |
 | "intelligent product engine" as the category                                                 | indie studio with an open-source habit                                                   |
 | Twitter/X primary, YouTube secondary                                                         | YouTube experiment breakdowns lead; Twitter is distribution, not creation                |
-| Founder-positioning central ("Three years deep in agentic AI, 10x'd workflow…")              | **De-centered** (locked, §10 P9). The brand foregrounds work + team + community over founder mythology |
+| Founder-positioning central ("Three years deep in agentic AI, 10x'd workflow…")              | **De-centered** (locked, §10 P6). The brand foregrounds work + team + community over founder mythology |
 | Persona roster (Cindi, Jon, AVA) named at the brand level                                    | Personas are internal protoMaker concerns; brand stays persona-free                      |
 | `protoMaker` was repo-slug-only ("lineage, never a product name")                            | **`protoMaker` is the public name** for the engine; `Automaker` is internal-only codename |
 | `protoLabs` (no dot) as primary mark                                                         | **`protoLabs.studio`** — the dot is part of the wordmark                                 |
@@ -396,6 +395,9 @@ What we kept:
 
 ## Changelog
 
+- **2026-05-20** — v3.5. Style mechanics and pattern-bans from §8 are now machine-readable in `specs/voice/style.json` (new `style-rule` schema), so the voice tooling composes them into every system prompt. Brand, product, and persona naming added to `specs/voice/lexicon.json`. Added optional `status` to principles/lexicon/surfaces and `register`/`length` to surfaces (audit finding C).
+- **2026-05-20** — v3.4. Voice/north-star taxonomy re-sorted (audit finding B). §6 now states the boundary: voice principles govern how a sentence sounds; north-stars (§10) govern brand commitments. Merged four duplicate pairs — old V1+P1 → V1 (Specific over abstract); old V8+P3 → V7 (Mechanics over feelings); old V6+P7 → V6 (The reader is a peer); old V7+P4 → P2 (Honesty about limits, now a north-star). Result: 8 voice (V1–V8), 6 north-star (P1–P6), down from 9+9. North-stars renumbered — de-center-the-founder is now P6 (was P9). Replaced the §9 docs example that used the internal codename `automaker` (audit finding A2).
+- **2026-05-20** — v3.3. Added voice principle V9 (Ground every abstraction) to §6, derived from the pre-rebrand essay craft documented in `docs/brand/voice-lineage.md`. Archived the three pre-rebrand Substack essays in `docs/brand/reference/`.
 - **2026-05-19** — v3.2. Founder-positioning question resolved: **de-centered** (added as north-star principle §10 P9). Engine rebrand locked: **protoMaker** is the public name (was repo-only in the legacy bible); **Automaker** becomes internal-codename only. SVGVal removed (abandoned). Stray `MythxEngine` typos fixed to `MythXEngine`.
 - **2026-05-19** — v3. Visual identity §13 fully populated from the legacy design-philosophy.md. Domain split (§0) clarified: proto-labs.ai is internal infra, never public. Personas removed from foundation per scope decision. Rebrand-notes section added documenting deltas from the legacy Automaker brand bible. Tagline confirmed locked.
 - **2026-05-19** — v2. Rewritten from source-signals.md (Discord brand thread). Tagline locked. Audience reframed. Operating guidelines added.

@@ -3,6 +3,8 @@
   "name": "Twitter / X — single post",
   "channel": "twitter",
   "role": "Distribution. One specific claim + one image or link. Threads only when the thesis earns them.",
+  "tone_register": "Operator, dry",
+  "length": "280 characters for the main claim",
   "rules": [
     "280 characters max (Twitter Blue: 4000, but the post should still read as one specific claim).",
     "One specific claim per post — names a thing, includes a number or a name or a verb.",
@@ -13,7 +15,7 @@
   "examples": {
     "on_voice": [
       "PilotProtocol's replay viewer now steps through reasoning + action per turn.\nClick-through, not auto-play — the matches were too fast to follow.\ngithub.com/protoLabsAI/pilotprotocol",
-      "Single-agent loops broke for us at the 14-feature-per-day mark.\nWrote up why and what we changed: [blog link]"
+      "Single-agent dev loops held up fine — until we tried to scale past one project.\nWrote up where they broke and what we changed: github.com/protoLabsAI/protoMaker"
     ],
     "off_voice": [
       {

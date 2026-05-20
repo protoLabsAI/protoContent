@@ -52,6 +52,21 @@ def render_system_prompt(cfg: VoiceConfig, surface_id: str | None = None) -> str
         parts.append(terms)
         parts.append("")
 
+    if cfg.style:
+        parts.append("## Style")
+        mechanics = cfg.style_by_kind("mechanics")
+        if mechanics:
+            parts.append("Mechanical rules — apply to every surface:")
+            for s in mechanics:
+                parts.append(f"- **{s.title}** — {s.rule}")
+            parts.append("")
+        bans = cfg.style_by_kind("pattern-ban")
+        if bans:
+            parts.append("Banned patterns:")
+            for s in bans:
+                parts.append(f"- **{s.title}** — {s.rule}")
+            parts.append("")
+
     if surface_id:
         if surface_id not in cfg.surfaces:
             raise KeyError(

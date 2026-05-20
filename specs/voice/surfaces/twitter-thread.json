@@ -3,6 +3,8 @@
   "name": "Twitter / X — thread",
   "channel": "twitter",
   "role": "Earned long-form on a single platform. Use when a piece of work has more than one specific claim that lands separately.",
+  "tone_register": "Operator, dry",
+  "length": "3–7 posts, one idea each",
   "rules": [
     "Each post: one idea. Self-contained — readable without the previous post.",
     "First post: the thesis or the hook (a specific moment or claim).",

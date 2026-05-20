@@ -24,6 +24,19 @@
       "type": "string",
       "description": "One-line description of what this surface is for."
     },
+    "tone_register": {
+      "type": "string",
+      "description": "Tone register from docs/brand/foundation.md §7 — e.g. 'Operator, dry', 'Peer, casual', 'Dry, factual'. Optional."
+    },
+    "length": {
+      "type": "string",
+      "description": "Target length for this surface. Free text, since the unit varies by channel (characters, words, sentences). Optional."
+    },
+    "status": {
+      "type": "string",
+      "enum": ["draft", "stable", "locked"],
+      "description": "Maturity. 'draft' = working version; 'stable' = in use; 'locked' = decided, change with intent. Optional."
+    },
     "rules": {
       "type": "array",
       "items": { "type": "string" },

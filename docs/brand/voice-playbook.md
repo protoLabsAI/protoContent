@@ -12,7 +12,7 @@
 
 We sound like an operator showing a builder what we built. Specific over abstract — names, numbers, repo links. Dry over performative — no manufactured excitement, no founder mythology, no "I want to share something incredible." Generous — we explain mechanics, name tradeoffs, and surface where things break. Anti-douche — never the techbro register, never countdowns or fake scarcity, never punching down. The reader is a peer; talk *with* them. When in doubt: cut the adjectives, name the thing, link the repo.
 
-For the full rules see `foundation.md` §§5–9. Tagline: **"We build systems that build themselves."**
+For the full rules see `foundation.md` §§5–10. Tagline: **"We build systems that build themselves."**
 
 ---
 
@@ -65,8 +65,8 @@ Each surface gets: skeleton with `[slots]`, two worked on-voice examples, one of
 > github.com/protoLabsAI/pilotprotocol
 
 **On-voice — observation**
-> Single-agent loops broke for us at the 14-feature-per-day mark.
-> Wrote up why and what we changed: [blog link]
+> Single-agent dev loops held up fine — until we tried to scale past one project.
+> Wrote up where they broke and what we changed: github.com/protoLabsAI/protoMaker
 
 **Off-voice**
 > 🚀 We're SO excited to share that we've just shipped some MAJOR improvements to PilotProtocol that are going to totally change the agent battling game! Can't wait for you all to try it! 🔥
@@ -107,7 +107,7 @@ Each surface gets: skeleton with `[slots]`, two worked on-voice examples, one of
 >
 > 4/ Median time went up to 19 minutes per feature. Failed-review rate dropped from ~30% to ~8%. Net throughput went up because we stopped having to clean up after silent failures.
 >
-> 5/ Code + system prompts are in the repo. Antagonistic review pattern is generic — works for any agent loop that has a self-review step. github.com/protoLabsAI/[repo]
+> 5/ Code + system prompts are in the repo. Antagonistic review pattern is generic — works for any agent loop that has a self-review step. github.com/protoLabsAI/protoMaker
 
 **Off-voice — first post**
 > 🧵 1/ Hey everyone! I wanted to share some incredible learnings from our journey building autonomous agent systems. Buckle up - this thread is going to blow your mind! 🤯
@@ -449,7 +449,7 @@ This playbook is meant to be a reference, not a checklist. When drafting:
 2. **Write a first pass without the template.** The template constrains revision, not creation. If you start with the skeleton you'll write skeleton-shaped copy.
 3. **Apply the cheat sheet.** Run §2's translations and litmus test on the draft.
 4. **Cut, don't pad.** A shorter version of an on-voice draft is almost always closer to on-voice.
-5. **For AI drafts** — load this doc + `foundation.md` §§5–9 + `products.md` into the agent's context. The agent context files (Step 2 deliverable, coming next) will derive system prompts from this playbook.
+5. **For AI drafts** — load this doc + `foundation.md` §§5–10 + `products.md` into the agent's context. The agent context files (Step 2 deliverable, coming next) will derive system prompts from this playbook.
 
 ---
 
@@ -465,4 +465,5 @@ This playbook is meant to be a reference, not a checklist. When drafting:
 
 ## Changelog
 
+- **2026-05-20** — v1.1. Synced drifted examples with the surface specs (audit findings E1–E3): the Twitter thread example links the real repo; the single-agent-loop example no longer overloads the number 14. Fixed the `foundation.md` §§5–10 citation so it includes the north-star principles.
 - **2026-05-19** — v1. Initial playbook. Covers Twitter (post + thread), YouTube (intro + outro), blog opening, release notes, README, Discord, Reddit (commenting + submitting), LinkedIn. Plus cheat sheet, litmus test, extra before/after pairs, drafting workflow.

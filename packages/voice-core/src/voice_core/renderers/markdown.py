@@ -68,6 +68,13 @@ def render_markdown(cfg: VoiceConfig, surface_id: str | None = None) -> str:
         parts.append(", ".join(f"`{e.term}`" for e in use))
         parts.append("")
 
+    if cfg.style:
+        parts.append("## Style")
+        parts.append("")
+        for s in cfg.style:
+            parts.append(f"- **{s.title}** ({s.kind}) — {s.rule}")
+        parts.append("")
+
     if not surface_id and cfg.surfaces:
         parts.append("## Surfaces")
         parts.append("")

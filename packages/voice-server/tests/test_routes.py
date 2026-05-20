@@ -24,7 +24,7 @@ def test_principles_all(client):
     r = client.get("/v1/voice/principles")
     assert r.status_code == 200
     data = r.json()
-    assert len(data) >= 17  # 8 voice + 9 north-star
+    assert len(data) >= 14  # 8 voice + 6 north-star
     assert {p["kind"] for p in data} == {"voice", "north-star"}
 
 

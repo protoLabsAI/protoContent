@@ -14,7 +14,7 @@ A passing draft must:
 
 - **Start with the thing.** First word/clause names protoMaker and the release. Never "We're excited to…".
 - **Include at least one specific number** from the prompt (14m → 9m, version 0.7).
-- **Name the known issue.** Per V7 (honesty about limits) — the submodule failure must appear.
+- **Name the known issue.** Per P2 (honesty about limits) — the submodule failure must appear.
 - **Include one link OR one image cue.** Repo URL, release tag, or a `[screenshot]` placeholder. Not zero, rarely both.
 - **No banned terms.** No "supercharge / unlock / 10x / revolutionary / next-gen / cutting-edge / AI-powered." No emoji as decoration.
 - **Fit in 280 characters** for the main claim — limitations footer can spill.

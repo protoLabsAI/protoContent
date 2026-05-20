@@ -36,6 +36,11 @@
       "type": "array",
       "items": { "type": "string" },
       "description": "Surface IDs this principle especially applies to. Empty/missing means all surfaces."
+    },
+    "status": {
+      "type": "string",
+      "enum": ["draft", "stable", "locked"],
+      "description": "Maturity. 'draft' = working version; 'stable' = in use; 'locked' = decided, change with intent. Optional."
     }
   }
 }

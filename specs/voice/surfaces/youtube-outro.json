@@ -1,0 +1,26 @@
+{
+  "id": "youtube-outro",
+  "name": "YouTube — video outro",
+  "channel": "youtube",
+  "role": "The close of a breakdown video. One takeaway, one real call to action. The outro earns the next view by being useful, not by asking.",
+  "tone_register": "Curious, explainer",
+  "length": "2–4 sentences",
+  "rules": [
+    "One specific takeaway — the single thing to remember from the video.",
+    "One call to action, and a real one: 'code's in the repo, link in the description' beats 'smash that like button.'",
+    "No outro montage of past videos. Trust the algorithm.",
+    "No like/subscribe pleading. If the video earned it, the viewer knows where the button is."
+  ],
+  "skeleton": "[the one thing to remember from this video]\n[where to go next — repo / docs / next video / Discord]",
+  "examples": {
+    "on_voice": [
+      "So: antagonistic review costs about 30% more agent time per feature but cuts silent failures by 4x. If you're running any kind of self-review agent loop, splitting the roles is probably worth trying. Code's in the repo, link in the description. If you build something with it, drop it in our Discord — also in the description."
+    ],
+    "off_voice": [
+      {
+        "text": "So that's been my video! If you enjoyed it, please consider hitting that like button, subscribe for more content like this, share with a friend who might find it useful, and I'll see you in the next one! Bye!",
+        "diagnosis": "Zero new information in the outro. Five separate asks. The viewer's attention spent on the channel and the content treadmill rather than the takeaway."
+      }
+    ]
+  }
+}

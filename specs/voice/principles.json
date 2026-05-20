@@ -1,121 +1,114 @@
 [
   {
     "id": "V1",
-    "slug": "show-the-work",
-    "title": "Show the work",
+    "slug": "specific-over-abstract",
+    "title": "Specific over abstract",
     "kind": "voice",
-    "body": "Name the tradeoff, the failure mode, the version number. Vague claims (\"faster\") are weaker than specific ones (\"median feature-to-merge dropped from 14m to 9m on the reference repo\"). When something breaks, say so."
+    "body": "A number, a name, a repo link, a version. Vague claims are weak — \"faster\" loses to \"median feature-to-merge dropped from 14m to 9m on the reference repo.\" Always reach for the specific.",
+    "status": "locked"
   },
   {
     "id": "V2",
     "slug": "verbs-over-adjectives",
     "title": "Verbs over adjectives",
     "kind": "voice",
-    "body": "\"Ships,\" \"merges,\" \"verifies,\" \"generates,\" \"fails.\" Verbs do the work; adjectives are taxed."
+    "body": "\"Ships,\" \"merges,\" \"verifies,\" \"generates,\" \"fails.\" Verbs do the work; adjectives are taxed.",
+    "status": "locked"
   },
   {
     "id": "V3",
     "slug": "one-idea-per-sentence",
     "title": "One idea per sentence",
     "kind": "voice",
-    "body": "Long sentences signal we haven't found the point yet. Short sentences signal confidence."
+    "body": "Long sentences signal we haven't found the point yet. Short sentences signal confidence.",
+    "status": "locked"
   },
   {
     "id": "V4",
     "slug": "earned-jargon-only",
     "title": "Earned jargon only",
     "kind": "voice",
-    "body": "\"Multi-agent orchestration\" is earned. \"Synergy\" is not. If our audience uses the term, we use the term."
+    "body": "\"Multi-agent orchestration\" is earned. \"Synergy\" is not. If our audience uses the term, we use the term.",
+    "status": "locked"
   },
   {
     "id": "V5",
     "slug": "plain-over-clever",
     "title": "Plain over clever",
     "kind": "voice",
-    "body": "If the clever phrasing slows comprehension, kill it. Cleverness is a bonus, never the goal."
+    "body": "If the clever phrasing slows comprehension, kill it. Cleverness is a bonus, never the goal.",
+    "status": "locked"
   },
   {
     "id": "V6",
     "slug": "reader-is-a-peer",
     "title": "The reader is a peer",
     "kind": "voice",
-    "body": "Never talk down. Never explain what they already know. Assume they've shipped before."
+    "body": "Never talk down. Never explain what they already know — assume they've shipped before. We write with the reader, not at them.",
+    "status": "locked"
   },
   {
     "id": "V7",
-    "slug": "honesty-about-limits",
-    "title": "Honesty about limits is a feature",
+    "slug": "mechanics-over-feelings",
+    "title": "Mechanics over feelings",
     "kind": "voice",
-    "body": "\"Where it breaks\" goes in the README, not in the bug tracker. Limitations stated up front make the working parts more believable."
+    "body": "Don't perform emotion — describe the thing. \"We're excited to announce\" is banned; \"excited\" is forbidden, \"shipped\" is required. If the thing is good, the thing being good is the announcement.",
+    "status": "locked"
   },
   {
     "id": "V8",
-    "slug": "no-manufactured-enthusiasm",
-    "title": "No manufactured enthusiasm",
+    "slug": "ground-every-abstraction",
+    "title": "Ground every abstraction",
     "kind": "voice",
-    "body": "\"We're excited to announce\" is banned. If the thing is good, the thing being good is the announcement."
+    "body": "An abstraction stated plainly is still abstract. Ground it — in a worked example, a step-by-step walkthrough, or an analogy that does real explanatory work. A conveyor belt for an automation pipeline earns its place because it makes the idea graspable in one image. The test is V5's test: if the device speeds comprehension, keep it; if it's only a flourish, cut it.",
+    "status": "locked"
   },
   {
     "id": "P1",
-    "slug": "specific-beats-abstract",
-    "title": "Specific beats abstract",
+    "slug": "show-the-work",
+    "title": "Show the work",
     "kind": "north-star",
-    "body": "A number, a name, a repo link. Always."
+    "body": "Open source what we can. Document what we can't. Breakdowns over reveals.",
+    "status": "locked"
   },
   {
     "id": "P2",
-    "slug": "show-the-work-public",
-    "title": "Show the work",
+    "slug": "honesty-about-limits",
+    "title": "Honesty about limits is a feature",
     "kind": "north-star",
-    "body": "Open source what we can. Document what we can't. Breakdowns over reveals."
+    "body": "Where it breaks, what it can't do — say it first. \"Where it breaks\" goes in the README, not the bug tracker. Limitations stated up front make the working parts more believable.",
+    "status": "locked"
   },
   {
     "id": "P3",
-    "slug": "mechanics-not-feelings",
-    "title": "Don't explain feelings, explain mechanics",
-    "kind": "north-star",
-    "body": "\"Excited\" is forbidden; \"shipped\" is required."
-  },
-  {
-    "id": "P4",
-    "slug": "honest-about-limits",
-    "title": "Honesty about limits is a feature",
-    "kind": "north-star",
-    "body": "Where it breaks, what it can't do — say it first."
-  },
-  {
-    "id": "P5",
     "slug": "no-race-to-bottom",
     "title": "No race to the bottom",
     "kind": "north-star",
-    "body": "No FOMO, no countdowns, no manufactured hype, no founder-thirst posts."
+    "body": "No FOMO, no countdowns, no manufactured hype, no founder-thirst posts.",
+    "status": "locked"
   },
   {
-    "id": "P6",
+    "id": "P4",
     "slug": "wordmark-is-sacred",
     "title": "The wordmark is sacred",
     "kind": "north-star",
-    "body": "protoLabs.studio — never deformed for design convenience."
+    "body": "protoLabs.studio — never deformed for design convenience.",
+    "status": "locked"
   },
   {
-    "id": "P7",
-    "slug": "audience-is-a-peer",
-    "title": "The audience is a peer",
-    "kind": "north-star",
-    "body": "We talk *with* them, not *at* them."
-  },
-  {
-    "id": "P8",
+    "id": "P5",
     "slug": "byproducts-are-gifts",
     "title": "Byproducts are gifts",
     "kind": "north-star",
-    "body": "When we open-source a tool, the README assumes the reader is smart and busy."
+    "body": "When we open-source a tool, the README assumes the reader is smart and busy.",
+    "status": "locked"
   },
   {
-    "id": "P9",
+    "id": "P6",
     "slug": "decenter-the-founder",
     "title": "De-center the founder",
     "kind": "north-star",
-    "body": "The brand foregrounds the work, the team, and the community — not founder mythology. \"I\" voice fits operator-tone breakdowns; founder-influencer narratives (\"Three years deep in agentic AI, 10x'd my workflow…\") do not."
+    "body": "The brand foregrounds the work, the team, and the community — not founder mythology. \"I\" voice fits operator-tone breakdowns; founder-influencer narratives (\"Three years deep in agentic AI, 10x'd my workflow…\") do not.",
+    "status": "locked"
   }
 ]

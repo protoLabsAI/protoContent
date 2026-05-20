@@ -3,10 +3,12 @@
   "name": "Release notes",
   "channel": "github",
   "role": "Changelog quality is brand quality. Linear and shadcn set the bar. Each release tells builders what changed, by how much, and what's still broken.",
+  "tone_register": "Dry, factual",
+  "length": "As long as the changelog needs; one line per change",
   "rules": [
     "Past tense, third person about the system: 'Orchestrator now batches…' not 'We've improved the orchestrator!'",
     "Numbers when you have them. If the metric is real, include it. 'Faster' is not a release note; '14m → 9m median' is.",
-    "Known issues belong here, not buried in the tracker. Honesty about limits is a feature (V7).",
+    "Known issues belong here, not buried in the tracker. Honesty about limits is a feature (P2).",
     "Group changes: Added / Changed / Fixed / Removed. Skip any group that's empty.",
     "Use the wordmark `protoLabs.studio` and product names (`protoMaker`, `PilotProtocol`, `MythXEngine`) verbatim.",
     "No emoji headers. No 🎉. The release is the celebration."

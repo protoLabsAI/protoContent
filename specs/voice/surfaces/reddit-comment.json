@@ -1,0 +1,25 @@
+{
+  "id": "reddit-comment",
+  "name": "Reddit — comment",
+  "channel": "reddit",
+  "role": "Be the helpful person in the thread, not the brand showing up to advertise. Comment volume beats post volume.",
+  "tone_register": "Peer, casual",
+  "length": "A short paragraph — as long as it takes to answer",
+  "rules": [
+    "Answer the question first. Brand reference second, if at all.",
+    "Never lead with 'we built X.' Lead with what works, then — only if relevant — 'FWIW we built X.'",
+    "If you can't be useful, don't comment.",
+    "Link out only when the link genuinely answers the question better than the comment can."
+  ],
+  "examples": {
+    "on_voice": [
+      "The pattern that worked for us was splitting writer and reviewer into separate agent processes with no shared state — same underlying model, different system prompts. The shared-state version had the reviewer skip the same defects the writer made about 30% of the time. Details and code are here if you want the long version: github.com/protoLabsAI/protoMaker. Happy to answer specifics."
+    ],
+    "off_voice": [
+      {
+        "text": "Hey check out our project protoMaker, we solve this problem and a lot more! Would love your feedback. github.com/protoLabsAI/protoMaker",
+        "diagnosis": "Drive-by promo. Doesn't answer the question. The community recognizes this pattern instantly and downvotes accordingly."
+      }
+    ]
+  }
+}

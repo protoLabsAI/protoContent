@@ -14,7 +14,7 @@ You are working in the **brand & content system for protoLabs.studio**. Read [`R
 - `mcp__studio_brand__voice_surfaces()` → discoverability — list of registered surfaces.
 
 Available surfaces (see `specs/voice/surfaces/*.json`):
-`twitter-single`, `twitter-thread`, `release-notes`, `youtube-intro`, `blog-opening`, `readme-hero`.
+`twitter-single`, `twitter-thread`, `youtube-intro`, `youtube-outro`, `blog-opening`, `release-notes`, `readme-hero`, `discord-announcement`, `reddit-comment`, `reddit-submission`, `linkedin`.
 
 ## Voice — the load-bearing rules
 
@@ -38,7 +38,7 @@ Every on-brand piece of content is signal for eventual distribution fine-tuning.
 
 Entries land in `corpus/data/<voice_spec_revision>/entries.jsonl`. Git-ignored. Don't try to read or write the JSONL directly — use the MCP tool.
 
-## Adding a new spec (voice surface, lexicon entry, principle)
+## Adding a new spec (voice surface, lexicon entry, principle, style rule)
 
 1. Find the schema in `schemas/<domain>/<thing>.schema.json`.
 2. Drop the JSON in `specs/<domain>/`.
@@ -59,7 +59,7 @@ Entries land in `corpus/data/<voice_spec_revision>/entries.jsonl`. Git-ignored. 
 ```bash
 uv sync --all-packages                                            # install everything
 uv run voice-validate specs/voice/<thing>.json                    # validate a spec
-uv run --with pytest --with httpx pytest packages/                # run all tests (46 passing)
+uv run --with pytest --with httpx pytest packages/                # run all tests (61 passing)
 
 uv run voice-server                                               # voice HTTP API :8765
 uv run notes-server                                               # drafting + AI :8766
@@ -80,5 +80,6 @@ uv run studio-brand-mcp                                           # MCP server (
 - [`docs/dev/architecture.md`](docs/dev/architecture.md) — layering rationale
 - [`docs/brand/foundation.md`](docs/brand/foundation.md) — brand source-of-truth (prose)
 - [`docs/brand/voice-playbook.md`](docs/brand/voice-playbook.md) — per-surface drafting templates
+- [`docs/brand/voice-lineage.md`](docs/brand/voice-lineage.md) — what the voice inherits from the pre-rebrand essays, and what it drops
 - [`packages/*/README.md`](packages/) — package-specific docs
 - [`handoffs/`](handoffs/) — chronological transition snapshots

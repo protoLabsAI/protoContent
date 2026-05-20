@@ -20,6 +20,7 @@ from voice_core.loader import repo_root
 _SCHEMA_MAP = {
     "principles.json": "voice/principle.schema.json",
     "lexicon.json": "voice/lexicon-entry.schema.json",
+    "style.json": "voice/style-rule.schema.json",
 }
 
 

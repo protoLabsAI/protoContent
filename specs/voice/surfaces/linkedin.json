@@ -1,0 +1,25 @@
+{
+  "id": "linkedin",
+  "name": "LinkedIn — post",
+  "channel": "linkedin",
+  "role": "Cross-post substantive long-form only. If a post needs LinkedIn-flavored rewriting to work here, it shouldn't be posted here.",
+  "tone_register": "Operator, dry",
+  "length": "2–4 short paragraphs",
+  "rules": [
+    "Same voice as everywhere else. Don't translate into LinkedIn-corporate.",
+    "No 'I'm humbled to announce.' No one-sentence-per-line broetry formatting.",
+    "If it would embarrass you on Twitter, it should embarrass you here.",
+    "Lead with the interesting problem, not the milestone."
+  ],
+  "examples": {
+    "on_voice": [
+      "protoLabs.studio released PilotProtocol's new replay viewer this week. The interesting design problem wasn't the UI — it was deciding which parts of the agent's reasoning to surface and which to summarize, given that some thoughts run 800 tokens and some run 12.\n\nWrote up how we landed on a tiered disclosure approach: github.com/protoLabsAI/pilotprotocol"
+    ],
+    "off_voice": [
+      {
+        "text": "🙏 I'm absolutely humbled and grateful to announce that our incredible team has accomplished something truly remarkable…",
+        "diagnosis": "The 'humbled / grateful / remarkable' opener is the LinkedIn equivalent of 'we're excited to announce' — performing humility while making the post about yourself. It also says nothing specific."
+      }
+    ]
+  }
+}
