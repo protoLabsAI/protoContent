@@ -1,0 +1,26 @@
+{
+  "id": "blog-opening",
+  "name": "Blog post — opening",
+  "channel": "blog",
+  "role": "The first paragraph decides whether they read the second. Don't preview the post — start it.",
+  "rules": [
+    "No 'in this post we'll explore.' No 'today I want to talk about.' Just begin.",
+    "Lead with a specific moment, observation, or claim. The reader should know in two sentences what concrete thing this post is about.",
+    "The thesis can be implicit if the first paragraph is good enough.",
+    "Length target: 2-5 sentences. The opening is a paragraph, not an introduction section.",
+    "No 'TL;DR' as the first thing — TL;DRs can come second if at all. The opening should be a hook, not a summary."
+  ],
+  "skeleton": "[a specific moment, observation, or claim — one paragraph, 2-4 sentences]\n[the thesis or the question the post answers — one sentence]",
+  "examples": {
+    "on_voice": [
+      "Six months ago we ran every feature through a single LLM agent that wrote the code and reviewed its own PR. The setup was fast — 14 minutes from feature ticket to merged code — and the failure mode was invisible. Roughly a third of merged PRs had defects the same agent had been asked to catch, because the writer and the reviewer shared the same blind spots.\n\nThis post is about what happened when we stopped asking one agent to do both jobs.",
+      "protoLabs.studio is two people and a fleet of agents. The fleet is louder than the people. This is a post about how we keep the people in charge anyway — and where, specifically, we've decided to let go."
+    ],
+    "off_voice": [
+      {
+        "text": "In today's blog post, I want to take you on a journey through our experience building autonomous AI agent systems and share some valuable insights we've learned along the way. Hopefully you'll find this content interesting!",
+        "diagnosis": "Previews the post instead of starting it. Two filler words ('today's,' 'hopefully') and one filler clause ('you'll find this content interesting'). 49 words, zero specifics. The reader has no reason to continue."
+      }
+    ]
+  }
+}

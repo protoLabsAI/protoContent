@@ -1,0 +1,25 @@
+{
+  "id": "twitter-thread",
+  "name": "Twitter / X — thread",
+  "channel": "twitter",
+  "role": "Earned long-form on a single platform. Use when a piece of work has more than one specific claim that lands separately.",
+  "rules": [
+    "Each post: one idea. Self-contained — readable without the previous post.",
+    "First post: the thesis or the hook (a specific moment or claim).",
+    "Last post: the link out (repo, video, blog).",
+    "3–7 posts total. If you need more, write a blog post instead.",
+    "No 'thread' emoji 🧵 or rocket 🚀 in the first post. The thesis carries the thread, not the icon."
+  ],
+  "skeleton": "[1/n] [hook — a specific moment, a number, or a counter-intuitive claim]\n\n[2/n] [first specific — what / how / where it broke]\n\n[3/n] [second specific]\n\n[...]\n\n[n/n] [link out + one-line reason to click]",
+  "examples": {
+    "on_voice": [
+      "1/ We ran a single-agent dev loop for six months. Median feature-to-merge time was 14 minutes. That sounded fast until we tried to scale past one project.\n\n2/ Bottleneck: every PR needed the same agent to context-switch between 'write code' and 'review code.' The reviewer pass missed 30% of issues the writer made because it shared the same blind spots.\n\n3/ Fix: split the roles. One agent writes, a different agent reviews antagonistically. Same models, different system prompts and no shared state.\n\n4/ Median time went up to 19 minutes per feature. Failed-review rate dropped from ~30% to ~8%. Net throughput went up because we stopped having to clean up after silent failures.\n\n5/ Code + system prompts are in the repo. Antagonistic review pattern is generic — works for any agent loop that has a self-review step. github.com/protoLabsAI/protoMaker"
+    ],
+    "off_voice": [
+      {
+        "text": "🧵 1/ Hey everyone! I wanted to share some incredible learnings from our journey building autonomous agent systems. Buckle up - this thread is going to blow your mind! 🤯",
+        "diagnosis": "'Learnings from our journey' is corporate-LinkedIn voice. 'Buckle up / blow your mind' is hype. '🧵 1/' with rocket emojis signals 'thread for impressions' rather than 'I have something specific to say.' Nothing in the hook tells you whether the rest is worth reading."
+      }
+    ]
+  }
+}

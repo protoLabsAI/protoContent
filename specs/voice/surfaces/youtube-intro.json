@@ -1,0 +1,27 @@
+{
+  "id": "youtube-intro",
+  "name": "YouTube — video intro (first 30 seconds)",
+  "channel": "youtube",
+  "role": "The most important 30 seconds. The viewer decides whether to keep watching. We don't earn that by being charismatic — we earn it by being interesting in the first sentence.",
+  "rules": [
+    "No 'hey guys, what's up, welcome back.' No piece-to-camera-mugging.",
+    "No piece-to-camera before the demo. Show the thing first if you can — demo footage runs in parallel with the voiceover.",
+    "The first sentence names what you built and one specific thing about it that makes it interesting.",
+    "No 'in today's video we'll be looking at…' — just start.",
+    "No like/subscribe ask in the intro. Earn it by the end.",
+    "Length target: 30 seconds spoken, ~75 words written."
+  ],
+  "skeleton": "[I/we built] [name] — [one specific thing about it that's interesting].\n[Here's how it works. Here's where it breaks. / Specific thing you'll learn.]\n[10-15 seconds of demo footage rolls in parallel.]",
+  "examples": {
+    "on_voice": [
+      "I built PilotProtocol — mechs fighting on a hex grid, but the moves are made by LLM agents reasoning in real time. Six matches in, I realized the matches were too fast to actually follow what the models were doing. So I built a click-through replay viewer. Here's how it works, and here's the bug I shipped on purpose.",
+      "MythXEngine generates an entire TTRPG world from a prompt — map, factions, NPCs, hooks. It works. The interesting part isn't that — the interesting part is what it *gets wrong*, and what that tells us about model attention over long structured outputs."
+    ],
+    "off_voice": [
+      {
+        "text": "Hey what's going on everyone, welcome back to the channel! In today's video we're going to take a look at something I think you guys are really going to love. So make sure to like the video, hit that subscribe button, and let's get right into it.",
+        "diagnosis": "0% information density, 100% YouTube-creator cosplay. Tells the viewer nothing about what they're about to watch and asks for engagement before delivering value. The actual content starts at 0:35 instead of 0:00."
+      }
+    ]
+  }
+}

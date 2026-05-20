@@ -1,0 +1,27 @@
+{
+  "id": "release-notes",
+  "name": "Release notes",
+  "channel": "github",
+  "role": "Changelog quality is brand quality. Linear and shadcn set the bar. Each release tells builders what changed, by how much, and what's still broken.",
+  "rules": [
+    "Past tense, third person about the system: 'Orchestrator now batches…' not 'We've improved the orchestrator!'",
+    "Numbers when you have them. If the metric is real, include it. 'Faster' is not a release note; '14m → 9m median' is.",
+    "Known issues belong here, not buried in the tracker. Honesty about limits is a feature (V7).",
+    "Group changes: Added / Changed / Fixed / Removed. Skip any group that's empty.",
+    "Use the wordmark `protoLabs.studio` and product names (`protoMaker`, `PilotProtocol`, `MythXEngine`) verbatim.",
+    "No emoji headers. No 🎉. The release is the celebration."
+  ],
+  "skeleton": "## [version] — [YYYY-MM-DD]\n\n### Added\n- [What was added] — [measurable impact if any]\n\n### Changed\n- [What changed] — [number-led impact if any]\n\n### Fixed\n- [What was broken] — [scope]\n\n### Known issues\n- [What still breaks] — [tracked in #issue]",
+  "examples": {
+    "on_voice": [
+      "## protoMaker 0.7 — 2026-05-19\n\n### Changed\n- Orchestrator now batches agent handoffs. Median feature-to-merge time dropped from 14m to 9m on the reference repo.\n\n### Fixed\n- Agents no longer open PRs against deleted branches.\n- QA agent stops claiming success when the test suite never ran (was passing on empty result set).\n\n### Known issues\n- Monorepos with submodules still fail on first `init`. Tracked in #142.",
+      "## release-tools 1.2 — 2026-05-12\n\n### Added\n- Discord embed includes the changelog snippet inline (was just a link before).\n\n### Fixed\n- Versions starting with `v` are now stripped consistently. Closes #18.\n\n### Known issues\n- Conventional-commit footers (`Closes #X`) aren't yet deduplicated when a commit appears in multiple branches."
+    ],
+    "off_voice": [
+      {
+        "text": "## 🎉 protoMaker 0.7 — A HUGE UPDATE!\n\nWe're thrilled to announce a ton of exciting improvements that will completely transform how you build software! ✨\n\n- 🚀 SUPERCHARGED orchestration performance\n- 🔥 Tons of bug fixes\n- 💪 Better, faster, stronger",
+        "diagnosis": "'Huge update' without a number means nothing. 'Tons of bug fixes' is changelog malpractice — say what was fixed. Emoji bullets are decoration not signal. 'Better, faster, stronger' tells the reader the writer was bored. No known-issues section — limitations hidden."
+      }
+    ]
+  }
+}
