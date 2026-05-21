@@ -56,6 +56,28 @@ export const Publications: CollectionConfig = {
       },
     },
     {
+      name: "slug",
+      type: "text",
+      unique: true,
+      admin: {
+        description:
+          "URL slug — required for channel='blog'. For other channels, used as a stable id in admin views. Auto-suggest from title if blank.",
+      },
+    },
+    {
+      name: "excerpt",
+      type: "textarea",
+      admin: { description: "Short preview shown in the blog index. One or two sentences." },
+    },
+    {
+      name: "body",
+      type: "richText",
+      admin: {
+        description:
+          "The rendered content. For pipeline-produced posts this can be copied from cut.draft.body during the publish step; for retroactively-imported content it's filled in directly.",
+      },
+    },
+    {
       name: "scheduled_date",
       type: "date",
       required: true,
