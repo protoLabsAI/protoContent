@@ -47,5 +47,12 @@
     "kind": "pattern-ban",
     "rule": "No countdown timers, no fake scarcity, no FOMO drops. Manufactured urgency is banned outright — see north-star P3.",
     "status": "locked"
+  },
+  {
+    "id": "tagline-casing",
+    "title": "Tagline casing",
+    "kind": "mechanics",
+    "rule": "The tagline is title-leading and ends with a period: \"We build systems that build themselves.\" Capital W on \"We\", no other words capitalized, period at the end. Never all-lowercase, never all-caps, never deformed. Don't pluralize it, don't reword it, don't drop the period.",
+    "status": "locked"
   }
 ]

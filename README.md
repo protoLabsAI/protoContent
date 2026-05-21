@@ -21,7 +21,7 @@ Tagline: *We build systems that build themselves.* Pattern adapted from [`protoL
 | | | |
 |---|---|---|
 | [`schemas/`](schemas/) | JSON Schema (draft-07) | The contract — voice, notes, corpus shapes. Language-agnostic. |
-| [`specs/`](specs/) | Concrete data | 17 principles (9 voice V1–V9, 8 north-star P1–P8), 65 lexicon entries, 7 style rules, 11 surfaces. Seed source for the Payload collections. |
+| [`specs/`](specs/) | Concrete data | 17 principles (9 voice V1–V9, 8 north-star P1–P8), 65 lexicon entries, 8 style rules, 11 surfaces. Seed source for the Payload collections. |
 | [`apps/payload/`](apps/payload/) | Payload CMS + Next.js | The marketing hub. Active substrate. |
 | [`legacy/`](legacy/) | Retired Python implementation | voice-core / voice-server / notes-server / corpus-core / mcp-server. 61 tests passing at retirement. Preserved for reference. |
 | [`corpus/`](corpus/) | Training-data JSONL | Where `ai-draft-human-edited` pairs land. Data dir git-ignored. |
