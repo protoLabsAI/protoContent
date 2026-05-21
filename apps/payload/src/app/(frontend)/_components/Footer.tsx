@@ -17,6 +17,7 @@ export function Footer() {
           </div>
         </div>
         <div style={{ display: "flex", gap: "1.25rem", flexWrap: "wrap" }}>
+          <Link href="/work">Work</Link>
           <Link href="/blog">Blog</Link>
           <Link href="/consulting">Consulting</Link>
           <a href="https://github.com/protoLabsAI" target="_blank" rel="noreferrer noopener">

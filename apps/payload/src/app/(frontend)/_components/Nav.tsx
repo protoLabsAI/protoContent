@@ -9,6 +9,7 @@ export function Nav() {
           <img src="/protolabs-logo.svg" alt="protoLabs.studio" />
         </Link>
         <nav className="nav-links" aria-label="Primary">
+          <Link href="/work">Work</Link>
           <Link href="/blog">Blog</Link>
           <Link href="/consulting">Consulting</Link>
           <Link href="/admin">Admin</Link>
