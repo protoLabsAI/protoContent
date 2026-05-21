@@ -4,6 +4,10 @@
 
 ## At a glance
 
+The studio runs on **six substrates**. Within the Models substrate, two sibling repos split by hardware tier — `protoLab` for the Blackwell heavy rig, `avaLab` for the A6000 prosumer rig. Counted as one substrate; tracked as two repos.
+
+
+
 Two people. **Six substrates**, all open source, all running on hardware we own. **A fleet of agents** that uses the substrates to ship the work. **Experiences** that come out of the fleet (games, simulators) and **specialized agents** that compose the substrates for narrower domains (security, research, voice).
 
 We build systems that build themselves.
@@ -40,9 +44,11 @@ Stack: **Terraform** (Proxmox provider) → **Ansible** (configuration) → **Do
 
 Services run on `proto-labs.ai` subdomains (`ai`, `chat`, `langfuse`, `voice`, `secrets`).
 
-### 2. Models — [`protoLab`](https://github.com/protoLabsAI/protoLab)
+### 2. Models — [`protoLab`](https://github.com/protoLabsAI/protoLab) + [`avaLab`](https://github.com/protoLabsAI/avaLab) `[private]`
 
-What runs on the hardware. uv-managed Python monorepo for model evaluation, training, inference infrastructure, and ML experiments on prosumer GPUs.
+What runs on the hardware. Two sibling repos split by node tier:
+
+**[`protoLab`](https://github.com/protoLabsAI/protoLab)** — the **heavy** rig (`protolabs` node, 2× RTX PRO 6000 Blackwell, 192 GB VRAM). FP8/vLLM lab. State-of-the-art at scale.
 
 - **`infra/gateway/`** — LiteLLM proxy. The model gateway every other service hits. Langfuse for tracing.
 - **`infra/vllm/`** — local inference systemd service.
@@ -51,6 +57,15 @@ What runs on the hardware. uv-managed Python monorepo for model evaluation, trai
 - **`models/`** — model inventory, vllm-swap configs, benchmarks.
 
 Substantial findings: CUDA graphs on Blackwell deliver 37–470% speedup. INT4 on dense models has no quality loss vs BF16; INT4 corrupts MoE expert routing (keep MoE at BF16). Inference draws 300–340 W per GPU regardless of power limit.
+
+**[`avaLab`](https://github.com/protoLabsAI/avaLab)** `[private]` — the **prosumer** rig (`ava` node, single RTX A6000, 48 GB VRAM). GGUF / llama.cpp / Ollama lab + ComfyUI image-gen + gradio app host. Companion to `protoLab` — shares the `lab-core` library via pinned git rev; each repo's CLAUDE.md links to the other.
+
+- **`experiments/`** + **`evals/`** — what fits in 48 GB at what tok/s; quantization comparisons; A6000 thermal + sustained-load profiling.
+- **`infra/comfyui/`** — ComfyUI systemd unit + Qwen-Image workflow library (gen, edit, multiref, region-edit, bgremove, outpaint).
+- **`infra/gradio-app/`** — `banana.proto-labs.ai` host for the protoBanana test/eval UI.
+- **`training/`** — fine-tunes that fit on a single A6000.
+
+The split exists because the two cards demand different optimization regimes (FP8/vLLM at the high end vs. GGUF/llama.cpp at the prosumer end) and different workload mixes (research-tier model eval vs. image-gen + small-model serving). Cross-cutting work that applies to both lives in `protoLab`.
 
 ### 3. Engineering — [`protoMaker`](https://github.com/protoLabsAI/protoMaker)
 
