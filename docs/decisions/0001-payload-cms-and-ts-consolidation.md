@@ -1,9 +1,23 @@
 # 0001 — Payload CMS as the marketing/blog substrate; consolidate Python → TypeScript
 
-**Status:** Accepted
+**Status:** Accepted (executing — Phase 1 scaffold landed 2026-05-20)
 **Date:** 2026-05-20
 **Decider:** Josh
 **Drafter:** agent, brand session
+
+## Update 2026-05-20 — phasing accelerated
+
+Original plan called for a graceful 8-phase migration with Python parallel-running until corpus-core ported. **Revised: hard cutover.** Per Josh: "ditch python now."
+
+What actually happened in the same session:
+- All Python packages moved to `legacy/packages/` (preserved, not active).
+- `pyproject.toml`, `uv.lock`, `.python-version` moved to `legacy/`.
+- Workspace root rewritten as a pnpm workspace (`package.json` + `pnpm-workspace.yaml`).
+- `apps/payload/` scaffolded — `package.json`, `tsconfig.json`, `next.config.ts`, `.env.example`, `payload.config.ts`, and 5 collections mirroring `schemas/voice/*` + `schemas/corpus/*`.
+- Tests (61 passing) retired — they live with the Python code in `legacy/`.
+- The brand specs (`schemas/`, `specs/`, `corpus/`, `benchmarks/`) and all docs remain at the repo root, unchanged. They're the language-agnostic contract.
+
+The 8-phase implementation order below is now mostly history; the *new* phase order is in the "Revised implementation order" section at the bottom.
 
 ## Context
 
@@ -98,20 +112,35 @@ Phased so we can stop after any phase and still have a working system.
 
 We do not have to land all phases in one stretch. Phase 1 alone is a win; we can ship the marketing site as a static Payload-backed thing before porting any libs.
 
-## Open questions
+## Open questions (resolved during the 2026-05-20 execution)
 
-- **Co-located in `studio-brand` or new repo `protolabs-studio-site`?** Lean: co-located while it's small; split when there's a real reason. Decision deferred to phase 1.
-- **Marketing front-end framework**: Next.js (familiar, integrates well) vs Astro (better for content-heavy sites) vs Payload's built-in. Decision deferred to phase 7.
-- **Python parallel-running window**: do we keep the Python packages working while the TS port catches up (graceful), or hard-cutover when TS reaches parity (faster, riskier)? Lean: parallel-running until corpus-core, hard-cutover after.
-- **Whether `notes-server`'s `/ai/*` routes belong in Payload as route plugins or stay as a sibling Node service.** Cleaner if absorbed; depends on Payload's request lifecycle.
+- ~~Co-located in `studio-brand` or new repo `protolabs-studio-site`?~~ **Co-located.** `apps/payload/` lives here. Studio-brand IS the marketing hub.
+- ~~Marketing front-end framework~~ — **Next.js.** Payload 3.x runs natively on Next.js; this is the smallest-friction choice.
+- ~~Python parallel-running window~~ — **No window.** Hard cutover. Python in `legacy/`, not active.
+- ~~Whether `notes-server`'s `/ai/*` routes belong in Payload as route plugins or stay as a sibling Node service.~~ **Payload route plugins.** Custom endpoints inside Payload using its `endpoints` config. Cleaner; one process; native hook chain.
+
+## Revised implementation order
+
+1. **Phase 1 — Scaffold (DONE 2026-05-20).** `apps/payload/` exists with config + 5 collections. Repo is now a pnpm workspace. Python in `legacy/`.
+2. **Phase 2 — `pnpm install` + first boot.** Confirms the dependency tree resolves; brings up the admin UI at `/admin`.
+3. **Phase 3 — Seed scripts.** Read `specs/voice/*.json` + `specs/voice/surfaces/*.json` + `corpus/*.jsonl` at first boot, populate the collections. Round-trip the existing voice config into Payload.
+4. **Phase 4 — Voice endpoint plugins.** Payload custom endpoints replicate `voice-server`'s `/v1/voice/{principles,lexicon,surfaces,context,config}`. Composed-context renderer ports from `voice_core/renderers/system_prompt.py` to TypeScript.
+5. **Phase 5 — Content pipeline collections.** Ideas, Outlines, Drafts, Cuts, Publications, Calendar. The data shape of the content factory.
+6. **Phase 6 — AI endpoints + capture hooks.** `/v1/ai/{rewrite,generate,complete}` as Payload endpoints calling LiteLLM. Hooks on Drafts → Publications → CorpusEntries (the capture pipeline).
+7. **Phase 7 — MCP server.** TypeScript MCP server (`@modelcontextprotocol/sdk`) replacing `legacy/packages/mcp-server`. Same 6 tools, native runtime.
+8. **Phase 8 — Marketing site frontend.** Next.js routes consuming the Payload API. Posts, breakdowns, the public-facing brand pages.
+9. **Phase 9 — Retroactive content absorption.** Backfill existing essays + Substack posts + drafts into Publications with staggered backdates (option b). Drip-feed scheduler activates.
+10. **Phase 10 — Deploy to homelab.** `stacks/site/` in `homelab-iac`. `protolabs.studio` cuts over to the new system.
+
+We can stop after any phase and the system is still useful. Phase 2 alone gives us a running Payload instance. Phase 3 makes the existing voice data live in admin. Phase 4 closes voice-server's loop. Phase 6 closes notes-server's loop. Phase 9 starts shipping content.
 
 ## Consequences for the brand
 
-The brand's substrate moves from Python to TypeScript+Payload. The *content* of the bet (story.md, foundation.md, voice principles, north-stars, lexicon, surfaces) is unchanged. The voice-as-code system gets a new home; agents still call HTTP/MCP endpoints with the same contracts.
+The brand's substrate moves from Python to TypeScript+Payload. The *content* of the bet (story.md, foundation.md, voice principles, north-stars, lexicon, surfaces) is unchanged. The voice-as-code system gets a new home; consumers call HTTP/MCP endpoints with the same contracts (rewritten in TS).
 
-The blog being self-hosted is a direct expression of the through-line (own the stack). Owning the marketing-site substrate closes the last open spot in the substrate stack — at which point we have **seven** substrates, not six. The story.md and portfolio overview will be updated when the migration completes its first phase.
+The blog being self-hosted is a direct expression of the through-line (own the stack). Owning the marketing-site substrate closes the last open spot in the substrate stack — at which point we have **seven** substrates, not six. `docs/brand/story.md` and `docs/portfolio/overview.md` will be updated when Phase 8 lands.
 
 ## Ledger entries linking here
 
-- [`docs/brand/story.md`](../brand/story.md) decision ledger entry D5 references this ADR.
-- Foundation changelog v3.10 (forthcoming on next foundation edit) will note the substrate count moving from 6 → 7.
+- [`docs/brand/story.md`](../brand/story.md) decision ledger entry D5 references this ADR; D6 (this session) notes the acceleration.
+- Foundation changelog v3.10 (forthcoming on next foundation edit) will note the substrate-count and language-stack change.

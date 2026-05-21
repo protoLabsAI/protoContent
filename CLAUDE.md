@@ -4,7 +4,9 @@ You are working in the **brand & content system for protoLabs.studio**. Read [`R
 
 ## Architecture in one sentence
 
-`schemas/` (JSON Schema draft-07) → `specs/` (concrete data) → `packages/*-core` (Python lib mirroring schemas via Pydantic) → `packages/*-server` (FastAPI HTTP transport) → consumers. Pattern adapted from [`protoLedger`](https://github.com/protoLabsAI/protoLedger).
+`schemas/` (JSON Schema draft-07) → `specs/` (concrete data) → `apps/payload/src/collections/*` (Payload collections mirroring the schemas) → marketing site + admin + custom endpoints + MCP. Pattern adapted from [`protoLedger`](https://github.com/protoLabsAI/protoLedger).
+
+**The repo is mid-pivot.** Python implementation is in `legacy/`; the Payload app at `apps/payload/` is the active substrate. See `docs/decisions/0001-payload-cms-and-ts-consolidation.md` for the full ADR.
 
 ## When you generate or edit content
 
@@ -75,22 +77,23 @@ Entries land in `corpus/data/<voice_spec_revision>/entries.jsonl`. Git-ignored. 
 ## Quick commands
 
 ```bash
-uv sync --all-packages                                            # install everything
-uv run voice-validate specs/voice/<thing>.json                    # validate a spec
-uv run --with pytest --with httpx pytest packages/                # run all tests (61 passing)
-
-uv run voice-server                                               # voice HTTP API :8765
-uv run notes-server                                               # drafting + AI :8766
-uv run studio-brand-mcp                                           # MCP server (stdio)
+pnpm install                                                      # install workspace
+pnpm dev                                                          # run Payload (admin at /admin)
+pnpm typecheck                                                    # typecheck everything
+pnpm test                                                         # run workspace tests
 ```
 
-## Servers and ports
+Requires **Node.js 22+** and **pnpm 9+**.
 
-| Server | Port | Purpose |
+## Stack — current state
+
+| Path | Runtime | Role |
 |---|---|---|
-| `voice-server` | 8765 | Read voice config — principles, lexicon, surfaces, composed context |
-| `notes-server` | 8766 | Drafting workspace + AI rewrite/generate/complete + corpus capture pairing |
-| `studio-brand-mcp` | stdio | Claude Code / OpenCode MCP server — wraps voice + corpus |
+| `apps/payload/` | TypeScript + Next.js + Payload CMS | **Active marketing hub.** Brand voice as collections, content pipeline as collections, marketing site as Next.js routes. |
+| `legacy/packages/` | Python (uv workspace, FastAPI) | **Retired 2026-05-20.** voice-core / voice-server / notes-server / corpus-core / mcp-server. Preserved for reference. |
+| `schemas/`, `specs/`, `corpus/`, `benchmarks/`, `docs/` | language-agnostic | Unchanged. The contract + data + docs survive the migration. |
+
+See `docs/decisions/0001-payload-cms-and-ts-consolidation.md` for the pivot rationale + the revised implementation order. The MCP server reference in `.mcp.json` still points at the Python version in `legacy/` until Phase 7 (TS MCP rewrite) lands.
 
 ## Where to read more
 

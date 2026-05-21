@@ -203,3 +203,16 @@ First-person `I` is allowed in operator-I mode (describes the work) and banned i
 The studio's marketing site / blog will be a self-hosted **Payload CMS** app, deployed via `homelab-iac`. The Python libs in this repo (`voice-core`, `voice-server`, `notes-server`, `corpus-core`, `studio-brand-mcp`) will be **converted to TypeScript** and consolidated with Payload, `protoMaker`, and `protoLedger` — removing the Python island in the studio.
 
 Full decision + scope + tradeoffs + implementation order in [`docs/decisions/0001-payload-cms-and-ts-consolidation.md`](../decisions/0001-payload-cms-and-ts-consolidation.md). This entry exists in the story ledger because the pivot changes *which substrate ships the brand* — the brand substrate moves from a Python stack to a TypeScript+Payload stack, and the *content* of the bet stays the same.
+
+### 2026-05-20 — D6. Pivot accelerated: Python ditched now; this repo IS the marketing hub
+Per Josh: "build in payload, ditch python now. pull voice and whatever else is needed as spec into payload and we build from there. this becomes our marketing hub."
+
+What changed from D5:
+- No graceful migration window. **Hard cutover.** Python packages moved to `legacy/` in the same session; `apps/payload/` scaffolded; pnpm workspace replaces uv workspace at the root.
+- `studio-brand` is now **the marketing hub**, not just the brand-strategy repo. Payload IS the studio's marketing site + blog + content pipeline; everything funnels through here.
+- The content pipeline (idea → outline → draft → cuts → publication) is built **in Payload**, not as a separate Python layer. Pipeline collections are Phase 5 of the revised implementation order in ADR 0001.
+
+### 2026-05-20 — D7. Output is the prime objective
+The repo's purpose tightens: **output content.** Brand foundation, voice tooling, portfolio docs, story doc — all of these serve the pipeline that ships content. The pipeline owns idea → outline → blogpost + marketing + voice end-to-end.
+
+Retroactive absorption strategy locked: **option (b) — staggered backdates.** Historical content gets dates roughly aligned to when it was written, spaced out evenly across the calendar. Transparency markers (small "originally written YYYY-MM-DD" footers) appear where the published date doesn't match the written date. Drip-feed mixes historical content between new pieces so there's never a 7-day gap on any priority channel.
