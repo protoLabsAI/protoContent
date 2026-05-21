@@ -16,6 +16,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { buildConfig } from "payload";
 
+import { Users } from "./collections/Users";
 import { VoicePrinciples } from "./collections/VoicePrinciples";
 import { LexiconEntries } from "./collections/LexiconEntries";
 import { StyleRules } from "./collections/StyleRules";
@@ -45,6 +46,8 @@ export default buildConfig({
     },
   }),
   collections: [
+    // Auth — studio operators.
+    Users,
     // Voice — mirrors schemas/voice/
     VoicePrinciples,
     LexiconEntries,

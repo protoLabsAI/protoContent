@@ -1,0 +1,21 @@
+/* Frontend baseline. Real visual identity tokens (Geist, OKLCH, hue 265) land
+   when the marketing site frontend is built — ADR 0001 Phase 8. */
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  font-family: system-ui, sans-serif;
+  background: #0e0e10;
+  color: #ededed;
+}
+
+a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
