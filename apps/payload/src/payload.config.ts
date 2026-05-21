@@ -1,17 +1,26 @@
 /**
  * Payload config — the studio's marketing hub + content pipeline.
  *
- * The collections defined here mirror the JSON Schemas in `schemas/`. The
- * brand voice is no longer a Python server; it's Payload collections backed
- * by hooks. Content (ideas → outlines → drafts → cuts → publications) lives
- * here as a pipeline of related collections.
+ * Collections mirror the JSON Schemas in `schemas/`. Brand voice is now
+ * Payload collections backed by hooks. Content (ideas → outlines → drafts
+ * → cuts → publications) lives here as a pipeline of related collections.
  *
- * See docs/decisions/0001-payload-cms-and-ts-consolidation.md for the
- * architectural decision.
+ * Database is chosen by env at boot:
+ *   DATABASE_URI=postgres://…   → Postgres (prod, per ADR 0002 / 0003)
+ *   DATABASE_URI=file:./…       → SQLite   (dev default)
+ *
+ * Object storage is chosen by env at boot:
+ *   S3_ENDPOINT + S3_BUCKET set  → S3-compatible storage (MinIO in prod)
+ *   not set                       → local filesystem (Payload default)
+ *
+ * See docs/decisions/0001-payload-cms-and-ts-consolidation.md and
+ * docs/decisions/0003-deploy-v0-1-and-postiz-integration.md.
  */
 
+import { postgresAdapter } from "@payloadcms/db-postgres";
 import { sqliteAdapter } from "@payloadcms/db-sqlite";
 import { lexicalEditor } from "@payloadcms/richtext-lexical";
+import { s3Storage } from "@payloadcms/storage-s3";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { buildConfig } from "payload";
@@ -29,11 +38,47 @@ import { Cuts } from "./collections/Cuts";
 import { Publications } from "./collections/Publications";
 import { voiceEndpoints } from "./endpoints/voice";
 import { aiEndpoints } from "./endpoints/ai";
+import { healthEndpoints } from "./endpoints/health";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
+const databaseUri = process.env.DATABASE_URI ?? "file:./payload.db";
+const isPostgres = databaseUri.startsWith("postgres://") || databaseUri.startsWith("postgresql://");
+
+const db = isPostgres
+  ? postgresAdapter({
+      pool: { connectionString: databaseUri },
+    })
+  : sqliteAdapter({
+      client: { url: databaseUri },
+    });
+
+const useS3 = Boolean(process.env.S3_ENDPOINT && process.env.S3_BUCKET);
+
+const plugins = useS3
+  ? [
+      s3Storage({
+        // No upload collections wired in yet; this is the connection-side
+        // setup so the plugin is ready when we add a media collection.
+        collections: {},
+        bucket: process.env.S3_BUCKET!,
+        config: {
+          endpoint: process.env.S3_ENDPOINT!,
+          region: process.env.S3_REGION ?? "us-east-1",
+          credentials: {
+            accessKeyId: process.env.S3_ACCESS_KEY_ID ?? "",
+            secretAccessKey: process.env.S3_SECRET_ACCESS_KEY ?? "",
+          },
+          // MinIO requires path-style addressing.
+          forcePathStyle: process.env.S3_FORCE_PATH_STYLE === "true",
+        },
+      }),
+    ]
+  : [];
+
 export default buildConfig({
   secret: process.env.PAYLOAD_SECRET ?? "",
+  serverURL: process.env.PAYLOAD_PUBLIC_SERVER_URL,
   admin: {
     user: "users",
     meta: {
@@ -41,11 +86,8 @@ export default buildConfig({
     },
   },
   editor: lexicalEditor(),
-  db: sqliteAdapter({
-    client: {
-      url: process.env.DATABASE_URI ?? "file:./payload.db",
-    },
-  }),
+  db,
+  plugins,
   collections: [
     // Auth — studio operators.
     Users,
@@ -69,6 +111,8 @@ export default buildConfig({
     // AI text ops — /api/ai/rewrite, /api/ai/generate, /api/ai/complete,
     // /api/ai/accept-draft
     ...aiEndpoints,
+    // Operational — /api/health
+    ...healthEndpoints,
   ],
   typescript: {
     outputFile: path.resolve(__dirname, "payload-types.ts"),
