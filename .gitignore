@@ -1,4 +1,12 @@
-# Python
+# Node
+node_modules/
+.next/
+.turbo/
+dist/
+build/
+*.tsbuildinfo
+
+# Python (legacy/ only — kept for reference)
 .venv/
 __pycache__/
 *.py[cod]
@@ -7,9 +15,12 @@ __pycache__/
 .pytest_cache/
 .ruff_cache/
 .mypy_cache/
-dist/
-build/
 *.egg-info/
+
+# Payload local
+apps/payload/payload.db
+apps/payload/*.db
+apps/payload/*.db-journal
 
 # uv
 # (uv.lock IS committed — it's the workspace lockfile)
