@@ -10,12 +10,17 @@ name: Release notes → Discord
 #      (themed sections, no marketing language, no emoji, max 300 words).
 #   4. Post a single Discord embed to DISCORD_RELEASE_WEBHOOK.
 #
-# Required repo secrets:
+# Required repo secrets (mirrored from Infisical project
+# 54e870e6-9d2e-4f24-a47b-d5f89db5d146 — the studio-brand canonical store):
 #   GATEWAY_API_KEY          — LiteLLM gateway key (api.proto-labs.ai/v1).
 #   DISCORD_RELEASE_WEBHOOK  — Webhook URL for the studio-brand release channel.
 #
-# See docs/how-to/cut-a-release.md for the cut-a-release walkthrough and
-# the discord-channel setup notes.
+# Switching this workflow to read directly from Infisical via the Infisical
+# GitHub Action is documented in docs/how-to/cut-a-release.md as the
+# "single source of truth" path. Today: mirror manually.
+#
+# See docs/how-to/cut-a-release.md for the cut-a-release walkthrough,
+# the Discord-channel setup, and the Infisical project pointer.
 
 on:
   push:

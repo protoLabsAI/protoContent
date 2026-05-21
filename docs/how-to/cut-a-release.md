@@ -6,16 +6,41 @@ This is the **first published release** procedure. Once we've cut v0.1.0, follow
 
 ## Prerequisites (one-time)
 
-### 1. Set repo secrets
+### 1. Secrets — canonical store is Infisical
 
-Both required for the workflow to run.
+studio-brand's secrets live in the dedicated Infisical project:
 
-| Secret | Value | Source |
-|---|---|---|
-| `GATEWAY_API_KEY` | Key for the LiteLLM gateway at `api.proto-labs.ai/v1` | Reuse the same key that's set on `protoMaker`, `protoLedger`, etc. |
-| `DISCORD_RELEASE_WEBHOOK` | Discord webhook URL for the studio-brand release channel | Create the channel + webhook (see below), then paste the URL |
+**https://secrets.proto-labs.ai/organizations/057a739c-473c-472e-a778-089e1668bf6b/projects/secret-management/54e870e6-9d2e-4f24-a47b-d5f89db5d146/overview**
 
-Set them in **Settings → Secrets and variables → Actions** on the GitHub repo.
+Project ID: `54e870e6-9d2e-4f24-a47b-d5f89db5d146`. Add and rotate secrets here — never in GitHub directly.
+
+Two secrets are required for this workflow:
+
+| Name | Value |
+|---|---|
+| `GATEWAY_API_KEY` | LiteLLM gateway key for `api.proto-labs.ai/v1`. Reuse the same key set on the other studio repos (protoMaker, protoLedger, etc.). |
+| `DISCORD_RELEASE_WEBHOOK` | Discord webhook URL for the studio-brand release channel. Create the channel + webhook per [step 2 below](#2-create-the-discord-release-channel), then paste the URL into the Infisical project. |
+
+### 1a. Make them visible to GitHub Actions
+
+Two paths:
+
+**(a) Manual mirror (simplest).** Copy the value from Infisical → GitHub repo *Settings → Secrets and variables → Actions → New repository secret*. Same name. Re-mirror whenever Infisical changes.
+
+**(b) Infisical GitHub Action (single source of truth).** The workflow fetches the secrets at run-time using a [machine identity](https://infisical.com/docs/documentation/platform/identities/overview). Only one secret in GitHub: `INFISICAL_TOKEN` (the machine-identity token). Everything else lives in Infisical. Recommended once the project gets stable enough that secret rotation is routine. Sketch:
+
+```yaml
+- name: Fetch secrets from Infisical
+  uses: Infisical/secrets-action@v1
+  with:
+    project-id: 54e870e6-9d2e-4f24-a47b-d5f89db5d146
+    env-slug: prod
+    export-type: env
+  env:
+    INFISICAL_TOKEN: ${{ secrets.INFISICAL_TOKEN }}
+```
+
+The current workflow at `.github/workflows/release.yml` uses path (a) — the simpler mirror approach. Switch to (b) when we want to stop synchronizing two stores.
 
 ### 2. Create the Discord release channel
 
@@ -25,9 +50,10 @@ In the protoLabs Discord:
 2. **Edit channel** → **Integrations** → **Webhooks** → **New Webhook**.
 3. Name: `studio-brand releases`.
 4. Avatar: paste `docs/assets/brand/protolabs-icon-256.png` if you want the studio mark.
-5. Click **Copy Webhook URL** — that's the value for `DISCORD_RELEASE_WEBHOOK`.
+5. Click **Copy Webhook URL**.
+6. Paste the URL into the [studio-brand Infisical project](https://secrets.proto-labs.ai/organizations/057a739c-473c-472e-a778-089e1668bf6b/projects/secret-management/54e870e6-9d2e-4f24-a47b-d5f89db5d146/overview) as `DISCORD_RELEASE_WEBHOOK`. Then mirror to GitHub Actions secrets per step 1a.
 
-The webhook is the only auth — keep it in repo secrets, never commit.
+The webhook is the only auth — keep it in Infisical, never commit. Don't paste the project URL in public-facing content either.
 
 ### 3. (Optional) Pin the channel in CLAUDE.md
 
