@@ -1,14 +1,12 @@
 {
   "mcpServers": {
     "studio-brand": {
-      "command": "uv",
-      "args": [
-        "run",
-        "--directory",
-        "${CLAUDE_PLUGIN_ROOT}",
-        "studio-brand-mcp"
-      ],
-      "env": {}
+      "command": "pnpm",
+      "args": ["--silent", "--filter", "@protolabsai/mcp-server", "start"],
+      "cwd": "${CLAUDE_PLUGIN_ROOT}",
+      "env": {
+        "PAYLOAD_API_URL": "http://127.0.0.1:3000"
+      }
     }
   }
 }
