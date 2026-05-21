@@ -97,6 +97,15 @@ Requires **Node.js 22+** and **pnpm 9+**.
 
 See `docs/decisions/0001-payload-cms-and-ts-consolidation.md` for the pivot rationale + the revised implementation order. The TS MCP server is live at `apps/mcp-server/` — `.mcp.json` points at it via `pnpm --filter @protolabsai/mcp-server start`. The legacy Python FastMCP is preserved in `legacy/packages/mcp-server/` for reference only.
 
+## Studio team skills
+
+This repo ships team skills that already know the locked brand. Invoke when the task fits:
+
+- **`/jon`** — GTM strategist. Writes briefs (not copy), runs positioning checks, sequences channels. Use for "what should we publish about X and where."
+- **`/cindi`** — Content writer. Drafts against a specific surface; captures ai-draft / human-edited pairs to the corpus. Use for "draft X for surface Y."
+
+Both pull voice context via the studio-brand MCP server before doing anything. Definitions at `.claude-plugin/skills/{jon,cindi}/SKILL.md`. New team skills land as sibling subdirectories.
+
 ## Where to read more
 
 - [`README.md`](README.md) — full repo overview, what's where
