@@ -1,0 +1,112 @@
+/**
+ * Publications — a scheduled or published unit. The calendar lives here.
+ *
+ * One cut → one publication (1:1). The publication record carries scheduling,
+ * external IDs (Postiz, social URLs), and backdating metadata for retroactive
+ * content (story.md decision D7).
+ *
+ * Filtering Publications by scheduled_date IS the editorial calendar.
+ */
+
+import type { CollectionConfig } from "payload";
+
+export const Publications: CollectionConfig = {
+  slug: "publications",
+  labels: { singular: "Publication", plural: "Publications" },
+  admin: {
+    useAsTitle: "title",
+    defaultColumns: ["title", "pub_status", "scheduled_date", "channel"],
+    description:
+      "The calendar + the published record. Filter by date for editorial view; filter by status for queue/published view.",
+  },
+  access: {
+    read: ({ req: { user } }) => Boolean(user),
+    create: ({ req: { user } }) => Boolean(user),
+    update: ({ req: { user } }) => Boolean(user),
+    delete: ({ req: { user } }) => Boolean(user),
+  },
+  fields: [
+    { name: "title", type: "text", required: true },
+    {
+      name: "pub_status",
+      type: "select",
+      required: true,
+      defaultValue: "scheduled",
+      options: [
+        { label: "Scheduled", value: "scheduled" },
+        { label: "Published", value: "published" },
+        { label: "Missed — needed reschedule", value: "missed" },
+        { label: "Cancelled", value: "cancelled" },
+      ],
+    },
+    {
+      name: "cut",
+      type: "relationship",
+      relationTo: "cuts",
+      required: true,
+      admin: { description: "The cut being published." },
+    },
+    {
+      name: "channel",
+      type: "text",
+      required: true,
+      admin: {
+        description:
+          "Channel slug — 'twitter', 'youtube', 'github', 'discord', 'reddit', 'linkedin', 'blog'. Should match the cut's surface.channel.",
+      },
+    },
+    {
+      name: "scheduled_date",
+      type: "date",
+      required: true,
+      admin: {
+        description: "When it's planned to publish. For backdated content, this is when it ENTERS the timeline.",
+        date: { pickerAppearance: "dayAndTime" },
+      },
+    },
+    {
+      name: "published_date",
+      type: "date",
+      admin: {
+        description: "When it actually went live. Set by the publish webhook (or manually).",
+        date: { pickerAppearance: "dayAndTime" },
+      },
+    },
+    {
+      name: "is_backdated",
+      type: "checkbox",
+      defaultValue: false,
+      admin: { description: "Marks retroactively-imported content. Story.md D7 option (b)." },
+    },
+    {
+      name: "original_written_date",
+      type: "date",
+      admin: {
+        condition: (_, siblingData) => siblingData?.is_backdated === true,
+        description: "For backdated content — when it was actually written. Frontend shows a small 'originally written' footer when this differs from scheduled_date.",
+        date: { pickerAppearance: "dayOnly" },
+      },
+    },
+    {
+      name: "external_id",
+      type: "text",
+      admin: { description: "Postiz scheduling ID (or other external scheduler's ID)." },
+    },
+    {
+      name: "external_url",
+      type: "text",
+      admin: { description: "Public URL after publish — tweet URL, YouTube video URL, blog post URL." },
+    },
+    {
+      name: "engagement",
+      type: "json",
+      admin: { description: "Engagement metrics blob — impressions, replies, forks, likes, etc. Updated periodically." },
+    },
+    {
+      name: "notes",
+      type: "textarea",
+      admin: { description: "Internal notes — why this was scheduled now, what to watch for after publish, etc." },
+    },
+  ],
+  timestamps: true,
+};

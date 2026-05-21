@@ -22,12 +22,11 @@ import { LexiconEntries } from "./collections/LexiconEntries";
 import { StyleRules } from "./collections/StyleRules";
 import { SurfaceTemplates } from "./collections/SurfaceTemplates";
 import { CorpusEntries } from "./collections/CorpusEntries";
-// Content pipeline collections — coming in the next phase.
-// import { Ideas } from "./collections/Ideas";
-// import { Outlines } from "./collections/Outlines";
-// import { Drafts } from "./collections/Drafts";
-// import { Cuts } from "./collections/Cuts";
-// import { Publications } from "./collections/Publications";
+import { Ideas } from "./collections/Ideas";
+import { Outlines } from "./collections/Outlines";
+import { Drafts } from "./collections/Drafts";
+import { Cuts } from "./collections/Cuts";
+import { Publications } from "./collections/Publications";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -55,7 +54,12 @@ export default buildConfig({
     SurfaceTemplates,
     // Corpus — mirrors schemas/corpus/
     CorpusEntries,
-    // Content pipeline collections come next.
+    // Content pipeline — Idea → Outline → Draft → Cuts → Publication.
+    Ideas,
+    Outlines,
+    Drafts,
+    Cuts,
+    Publications,
   ],
   typescript: {
     outputFile: path.resolve(__dirname, "payload-types.ts"),
