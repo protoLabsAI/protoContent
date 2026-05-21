@@ -16,8 +16,8 @@
 
 ### Domain split `[locked]`
 
-- **`protolabs.studio`** — public brand domain. Website, social bios, email.
-- **`proto-labs.ai`** — internal infrastructure (model API at `api.proto-labs.ai`, services at `ai.proto-labs.ai`, etc.). **Not public-facing.** Never appears in marketing, never linked from the brand site, never referenced in external content.
+- **`protolabs.studio`** — public brand domain. Website, social bios, email. **All marketing surfaces point here.**
+- **`proto-labs.ai`** — the **services TLD** for the homelab. Real TLS certs, Cloudflare DNS, Tailscale-protected write paths but routable. Live services: `ai.proto-labs.ai` (LiteLLM gateway), `chat.proto-labs.ai` (Open WebUI), `langfuse.proto-labs.ai`, `voice.proto-labs.ai` (protoVoice), `secrets.proto-labs.ai` (Infisical). Practitioners poking at the stack will see the subdomains; we just don't lead with them in marketing copy. **Never substitute one TLD for the other.**
 - **`protoLabsAI`** — GitHub org slug. Repos live here.
 
 > `[needs input]` Logo lockup to reference?
