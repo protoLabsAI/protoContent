@@ -146,15 +146,18 @@ Open question — needs verification. Likely the static site bundled at `~/dev/a
 - `/report` — there's a `~/dev/automaker/site/report/index.html` that exists. Not yet ported. Open: do we need it on day 1?
 - `/data` — same question.
 
-## Open questions (need Josh's call)
+## Decisions (locked 2026-05-20 by Josh)
 
-- **Image storage.** Local volume now, or S3/MinIO from day 1? Lean: local, swap if usage warrants.
-- **Auth on `/admin`.** Single Josh user vs multi-user? Tailscale-only vs public-with-strong-password? Lean: Tailscale-only — fewer attack surfaces, matches the rest of the homelab.
-- **The `/report` and `/data` static pages from automaker/site/.** Port to Next.js? Just redirect / 410? Throw them on the deferred pile?
-- **Postiz hosting**: separate Postiz instance per Postiz docs vs shared. ADR 0002 already says shared in `stacks/studio/`. Confirm.
-- **Channel order for first OAuth wiring**: which integrations do we want connected first? Likely Twitter/X + Discord + LinkedIn (matches our surface coverage). Order matters for the "first real post" smoke test.
-- **Cutover trigger**: voice-dialed + 1 post approved, or voice-dialed + N posts in the queue? Lean: 1 — soft-launch with a single piece, see how it lands.
-- **`RUN_SEED_ON_BOOT` discipline**. Easy to forget; risk of re-seeding prod and clobbering admin edits. Lean: never on by default; only set explicitly the first deploy. Better: a one-shot Docker entrypoint we run by hand.
+- **Image storage** → **MinIO from day 1.** Wire `@payloadcms/storage-s3` against MinIO in `stacks/studio/`. Cleaner upgrade path; avoids the local-volume → S3 migration later.
+- **Auth on `/admin`** → **Tailscale-only.** Caddy restricts access to Tailscale source IPs at the network layer; Payload's own auth is secondary defense-in-depth. No public exposure of `/admin`.
+- **`/report` and `/data` static pages from `automaker/site/`** → **shelved.** Not ported; no redirect — the old paths just go away. If we need them back, port from automaker source.
+- **Channel order for first OAuth wiring** → **Twitter/X → Discord → LinkedIn.** Matches the surfaces we ship first and the order of audience priority.
+- **Cutover trigger** → **N posts queued.** Voice dialed in *and* a meaningful queue of approved posts in Publications, not a one-piece soft-launch. We want the system observably running, not "just shipped a thing."
+- **`RUN_SEED_ON_BOOT`** → **never default-on; one-shot ops step.** Production seed is a manual operation: spin up an ephemeral container with `DATABASE_URI=<prod-postgres>` and `pnpm seed`, tear down. Documented as a Makefile target in homelab-iac when the deploy lands.
+
+## No-longer-open questions
+
+- **Postiz hosting**: shared in `stacks/studio/` per ADR 0002. Confirmed.
 
 ## What this ADR is NOT
 
