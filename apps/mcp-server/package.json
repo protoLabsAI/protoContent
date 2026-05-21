@@ -1,0 +1,26 @@
+{
+  "name": "@protolabsai/mcp-server",
+  "version": "0.2.0",
+  "private": true,
+  "description": "studio-brand MCP server — exposes voice + corpus tools over stdio. TypeScript replacement for legacy/packages/mcp-server (FastMCP).",
+  "license": "MIT",
+  "type": "module",
+  "main": "src/index.ts",
+  "scripts": {
+    "start": "tsx src/index.ts",
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.0.0",
+    "zod": "^3.23.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "tsx": "^4.19.0",
+    "typescript": "^5.6.0"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  }
+}
