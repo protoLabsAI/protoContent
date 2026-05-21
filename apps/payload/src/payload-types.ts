@@ -136,7 +136,7 @@ export interface UserAuthOperations {
   };
 }
 /**
- * Studio operators who can edit Payload content.
+ * Operators + agent identities. Agents authenticate via API key sent from the MCP server.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "users".
@@ -144,8 +144,19 @@ export interface UserAuthOperations {
 export interface User {
   id: number;
   name?: string | null;
+  /**
+   * Determines what this user can read/write. operator=full access; jon=GTM scope (ideas, outlines); cindi=writer scope (drafts, cuts, corpus); ava=future ops; observer=read-only audit role.
+   */
+  role: 'operator' | 'jon' | 'cindi' | 'ava' | 'observer';
+  /**
+   * What this user / agent is for. Free-form.
+   */
+  description?: string | null;
   updatedAt: string;
   createdAt: string;
+  enableAPIKey?: boolean | null;
+  apiKey?: string | null;
+  apiKeyIndex?: string | null;
   email: string;
   resetPasswordToken?: string | null;
   resetPasswordExpiration?: string | null;
@@ -717,8 +728,13 @@ export interface PayloadMigration {
  */
 export interface UsersSelect<T extends boolean = true> {
   name?: T;
+  role?: T;
+  description?: T;
   updatedAt?: T;
   createdAt?: T;
+  enableAPIKey?: T;
+  apiKey?: T;
+  apiKeyIndex?: T;
   email?: T;
   resetPasswordToken?: T;
   resetPasswordExpiration?: T;
