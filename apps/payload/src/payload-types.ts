@@ -533,6 +533,32 @@ export interface Publication {
    */
   channel: string;
   /**
+   * URL slug — required for channel='blog'. For other channels, used as a stable id in admin views. Auto-suggest from title if blank.
+   */
+  slug?: string | null;
+  /**
+   * Short preview shown in the blog index. One or two sentences.
+   */
+  excerpt?: string | null;
+  /**
+   * The rendered content. For pipeline-produced posts this can be copied from cut.draft.body during the publish step; for retroactively-imported content it's filled in directly.
+   */
+  body?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  /**
    * When it's planned to publish. For backdated content, this is when it ENTERS the timeline.
    */
   scheduled_date: string;
@@ -908,6 +934,9 @@ export interface PublicationsSelect<T extends boolean = true> {
   pub_status?: T;
   cut?: T;
   channel?: T;
+  slug?: T;
+  excerpt?: T;
+  body?: T;
   scheduled_date?: T;
   published_date?: T;
   is_backdated?: T;
