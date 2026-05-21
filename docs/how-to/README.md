@@ -9,6 +9,8 @@ If you're brand new, start at [Tutorials](../tutorials/). If you want to know th
 - **[Run the stack](run-the-stack.md)** — boot Payload, run the seed, verify endpoints.
 - **[Add a voice spec](add-a-voice-spec.md)** — add a principle, lexicon entry, style rule, or surface template.
 - **[Use the MCP tools](use-the-mcp-tools.md)** — drive studio-brand from Claude Code.
+- **[Issue agent API keys](agent-api-keys.md)** — create per-agent identities so the MCP server authenticates to Payload with role scope.
+- **[Cut a release](cut-a-release.md)** — tag a version; release-tools posts the summary to Discord.
 - **[Prep a podcast](prep-a-podcast.md)** — voice-aligned talking-points template + example.
 
 ## What's coming
