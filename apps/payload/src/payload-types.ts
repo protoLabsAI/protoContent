@@ -73,6 +73,11 @@ export interface Config {
     'style-rules': StyleRule;
     'surface-templates': SurfaceTemplate;
     'corpus-entries': CorpusEntry;
+    ideas: Idea;
+    outlines: Outline;
+    drafts: Draft;
+    cuts: Cut;
+    publications: Publication;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
@@ -86,6 +91,11 @@ export interface Config {
     'style-rules': StyleRulesSelect<false> | StyleRulesSelect<true>;
     'surface-templates': SurfaceTemplatesSelect<false> | SurfaceTemplatesSelect<true>;
     'corpus-entries': CorpusEntriesSelect<false> | CorpusEntriesSelect<true>;
+    ideas: IdeasSelect<false> | IdeasSelect<true>;
+    outlines: OutlinesSelect<false> | OutlinesSelect<true>;
+    drafts: DraftsSelect<false> | DraftsSelect<true>;
+    cuts: CutsSelect<false> | CutsSelect<true>;
+    publications: PublicationsSelect<false> | PublicationsSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
@@ -324,6 +334,248 @@ export interface CorpusEntry {
   createdAt: string;
 }
 /**
+ * Sparks at the top of the content pipeline. Promote to outline when there's enough to say.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ideas".
+ */
+export interface Idea {
+  id: number;
+  title: string;
+  idea_status: 'raw' | 'refined' | 'promoted' | 'killed';
+  /**
+   * Where the spark came from — 'Discord #general', 'r/MachineLearning', 'protoMaker PR #142', 'internal observation', etc.
+   */
+  source?: string | null;
+  /**
+   * 1-3 sentences capturing the spark.
+   */
+  summary?: string | null;
+  /**
+   * Free-form. Quotes, links, half-formed thoughts.
+   */
+  raw_notes?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  /**
+   * Which content surfaces could this become?
+   */
+  candidate_surfaces?: (number | SurfaceTemplate)[] | null;
+  tags?:
+    | {
+        tag?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Structure before prose: thesis, opening, beats, closing turn. Promote a refined idea into an outline before drafting.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "outlines".
+ */
+export interface Outline {
+  id: number;
+  title: string;
+  outline_status: 'draft' | 'locked' | 'killed';
+  /**
+   * Source idea, if this outline came from one.
+   */
+  idea?: (number | null) | Idea;
+  /**
+   * One sentence. The bet the piece is making.
+   */
+  thesis: string;
+  /**
+   * The specific moment, observation, or claim the piece opens with.
+   */
+  opening_move: string;
+  /**
+   * 3-7 beats. Each beat is one section / one specific in the argument.
+   */
+  beats?:
+    | {
+        title: string;
+        notes?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * The takeaway. The line that lands the bet.
+   */
+  closing_turn: string;
+  /**
+   * Primary surface the draft will target. Cuts derive from the draft.
+   */
+  primary_surface: number | SurfaceTemplate;
+  /**
+   * Additional surfaces this will get cut into.
+   */
+  secondary_surfaces?: (number | SurfaceTemplate)[] | null;
+  /**
+   * Free text — depends on the surface. '1500 words', '5 tweets', '30s spoken'.
+   */
+  target_length?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Long-form body. Voice-aligned. Cuts derive from drafts.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "drafts".
+ */
+export interface Draft {
+  id: number;
+  title: string;
+  draft_status: 'draft' | 'reviewed' | 'locked';
+  /**
+   * Source outline.
+   */
+  outline?: (number | null) | Outline;
+  body: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  };
+  /**
+   * Git short-hash of the voice specs in force when this draft was written.
+   */
+  voice_spec_revision?: string | null;
+  /**
+   * Model id if AI-drafted. Null for human-written.
+   */
+  model_used?: string | null;
+  ai_origin?: ('human-written' | 'ai-draft' | 'ai-draft-human-edited') | null;
+  /**
+   * For ai-draft-human-edited drafts — the AI version before the human edit. Forms a preference pair for corpus capture.
+   */
+  ai_previous_output?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Channel-specific derivative of a draft. One draft → many cuts (one per surface).
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "cuts".
+ */
+export interface Cut {
+  id: number;
+  title: string;
+  cut_status: 'drafted' | 'approved' | 'scheduled' | 'published';
+  /**
+   * Source draft. Cuts derive from drafts.
+   */
+  draft: number | Draft;
+  /**
+   * Which surface this cut targets — Twitter post, release notes, YouTube intro, etc.
+   */
+  surface: number | SurfaceTemplate;
+  /**
+   * The actual cut text. Plain — Twitter posts, intros, etc. don't need rich text.
+   */
+  content: string;
+  /**
+   * Image / video / link attachments for this cut.
+   */
+  media?:
+    | {
+        kind: 'image' | 'video' | 'link';
+        url: string;
+        alt?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * The calendar + the published record. Filter by date for editorial view; filter by status for queue/published view.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "publications".
+ */
+export interface Publication {
+  id: number;
+  title: string;
+  pub_status: 'scheduled' | 'published' | 'missed' | 'cancelled';
+  /**
+   * The cut being published.
+   */
+  cut: number | Cut;
+  /**
+   * Channel slug — 'twitter', 'youtube', 'github', 'discord', 'reddit', 'linkedin', 'blog'. Should match the cut's surface.channel.
+   */
+  channel: string;
+  /**
+   * When it's planned to publish. For backdated content, this is when it ENTERS the timeline.
+   */
+  scheduled_date: string;
+  /**
+   * When it actually went live. Set by the publish webhook (or manually).
+   */
+  published_date?: string | null;
+  /**
+   * Marks retroactively-imported content. Story.md D7 option (b).
+   */
+  is_backdated?: boolean | null;
+  /**
+   * For backdated content — when it was actually written. Frontend shows a small 'originally written' footer when this differs from scheduled_date.
+   */
+  original_written_date?: string | null;
+  /**
+   * Postiz scheduling ID (or other external scheduler's ID).
+   */
+  external_id?: string | null;
+  /**
+   * Public URL after publish — tweet URL, YouTube video URL, blog post URL.
+   */
+  external_url?: string | null;
+  /**
+   * Engagement metrics blob — impressions, replies, forks, likes, etc. Updated periodically.
+   */
+  engagement?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  /**
+   * Internal notes — why this was scheduled now, what to watch for after publish, etc.
+   */
+  notes?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv".
  */
@@ -370,6 +622,26 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'corpus-entries';
         value: number | CorpusEntry;
+      } | null)
+    | ({
+        relationTo: 'ideas';
+        value: number | Idea;
+      } | null)
+    | ({
+        relationTo: 'outlines';
+        value: number | Outline;
+      } | null)
+    | ({
+        relationTo: 'drafts';
+        value: number | Draft;
+      } | null)
+    | ({
+        relationTo: 'cuts';
+        value: number | Cut;
+      } | null)
+    | ({
+        relationTo: 'publications';
+        value: number | Publication;
       } | null);
   globalSlug?: string | null;
   user: {
@@ -543,6 +815,107 @@ export interface CorpusEntriesSelect<T extends boolean = true> {
         tag?: T;
         id?: T;
       };
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ideas_select".
+ */
+export interface IdeasSelect<T extends boolean = true> {
+  title?: T;
+  idea_status?: T;
+  source?: T;
+  summary?: T;
+  raw_notes?: T;
+  candidate_surfaces?: T;
+  tags?:
+    | T
+    | {
+        tag?: T;
+        id?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "outlines_select".
+ */
+export interface OutlinesSelect<T extends boolean = true> {
+  title?: T;
+  outline_status?: T;
+  idea?: T;
+  thesis?: T;
+  opening_move?: T;
+  beats?:
+    | T
+    | {
+        title?: T;
+        notes?: T;
+        id?: T;
+      };
+  closing_turn?: T;
+  primary_surface?: T;
+  secondary_surfaces?: T;
+  target_length?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "drafts_select".
+ */
+export interface DraftsSelect<T extends boolean = true> {
+  title?: T;
+  draft_status?: T;
+  outline?: T;
+  body?: T;
+  voice_spec_revision?: T;
+  model_used?: T;
+  ai_origin?: T;
+  ai_previous_output?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "cuts_select".
+ */
+export interface CutsSelect<T extends boolean = true> {
+  title?: T;
+  cut_status?: T;
+  draft?: T;
+  surface?: T;
+  content?: T;
+  media?:
+    | T
+    | {
+        kind?: T;
+        url?: T;
+        alt?: T;
+        id?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "publications_select".
+ */
+export interface PublicationsSelect<T extends boolean = true> {
+  title?: T;
+  pub_status?: T;
+  cut?: T;
+  channel?: T;
+  scheduled_date?: T;
+  published_date?: T;
+  is_backdated?: T;
+  original_written_date?: T;
+  external_id?: T;
+  external_url?: T;
+  engagement?: T;
+  notes?: T;
   updatedAt?: T;
   createdAt?: T;
 }
