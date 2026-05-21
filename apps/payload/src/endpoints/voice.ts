@@ -51,7 +51,7 @@ const voiceSurfaces: Endpoint = {
       limit: 200,
       sort: "surface_id",
     });
-    const surfaces = result.docs.map((d: Record<string, unknown>) => ({
+    const surfaces = result.docs.map((d) => ({
       id: d.surface_id,
       name: d.name,
       channel: d.channel,
@@ -62,8 +62,10 @@ const voiceSurfaces: Endpoint = {
   },
 };
 
-async function knownSurfaces(payload: Endpoint["handler"] extends (req: infer R) => unknown ? R extends { payload: infer P } ? P : never : never): Promise<string[]> {
-  const result = await (payload as { find: (args: unknown) => Promise<{ docs: { surface_id: string }[] }> }).find({
+import type { Payload } from "payload";
+
+async function knownSurfaces(payload: Payload): Promise<string[]> {
+  const result = await payload.find({
     collection: "surface-templates",
     limit: 200,
     select: { surface_id: true },
