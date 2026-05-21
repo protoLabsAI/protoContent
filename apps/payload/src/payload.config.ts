@@ -27,6 +27,7 @@ import { Outlines } from "./collections/Outlines";
 import { Drafts } from "./collections/Drafts";
 import { Cuts } from "./collections/Cuts";
 import { Publications } from "./collections/Publications";
+import { voiceEndpoints } from "./endpoints/voice";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -60,6 +61,10 @@ export default buildConfig({
     Drafts,
     Cuts,
     Publications,
+  ],
+  endpoints: [
+    // Voice composition — /api/voice/context, /api/voice/surfaces
+    ...voiceEndpoints,
   ],
   typescript: {
     outputFile: path.resolve(__dirname, "payload-types.ts"),
