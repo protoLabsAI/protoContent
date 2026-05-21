@@ -238,6 +238,9 @@ What changed from D5:
 - `studio-brand` is now **the marketing hub**, not just the brand-strategy repo. Payload IS the studio's marketing site + blog + content pipeline; everything funnels through here.
 - The content pipeline (idea → outline → draft → cuts → publication) is built **in Payload**, not as a separate Python layer. Pipeline collections are Phase 5 of the revised implementation order in ADR 0001.
 
+### 2026-05-20 — D7. Output is the prime objective
+The repo's purpose tightens: **output content.** Brand foundation, voice tooling, portfolio docs, story doc — all of these serve the pipeline that ships content. The pipeline owns idea → outline → blogpost + marketing + voice end-to-end.
+
 ### 2026-05-21 — D8. The shape of success
 
 Locked an explicit trajectory framing in §5: **personal experiment → community forms around the work → satellites take on their own gravity → validation moments arrive (foundation, acquisition, hand-off, or none).**
@@ -247,8 +250,5 @@ Validation outcomes are observable signals that the work is real, not targets to
 This is one of many reference patterns in the AI-tooling space; we're not picking a winner, we're pointing at a shape. The studio's job is to ship work the community can stand around without paying for it. The rest follows or doesn't.
 
 §5 also captures four operational gaps this trajectory implies: a visible community surface from the marketing site, a reliable cadence, a derivative-work spotlight, and an explicit gesture at what we're building toward. They're flagged so the work that closes them is recognizable when it lands.
-
-### 2026-05-20 — D7. Output is the prime objective
-The repo's purpose tightens: **output content.** Brand foundation, voice tooling, portfolio docs, story doc — all of these serve the pipeline that ships content. The pipeline owns idea → outline → blogpost + marketing + voice end-to-end.
 
 Retroactive absorption strategy locked: **option (b) — staggered backdates.** Historical content gets dates roughly aligned to when it was written, spaced out evenly across the calendar. Transparency markers (small "originally written YYYY-MM-DD" footers) appear where the published date doesn't match the written date. Drip-feed mixes historical content between new pieces so there's never a 7-day gap on any priority channel.
