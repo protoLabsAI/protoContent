@@ -423,8 +423,8 @@ From the design philosophy doc, worth keeping as a north-star principle for visu
 Living list. As things get answered, move the answer into the relevant section and delete from here.
 
 - [x] ~~Logo / wordmark design (§0, §13)~~ — **resolved 2026-05-20.** Pulled the deployed assets from `~/dev/automaker/apps/ui/public/` into `docs/assets/brand/`. Full reference at [`docs/reference/visual-identity.md`](visual-identity.md). Brand color is `#7c3aed`, not the Linear-style `#5E6AD2` an earlier draft had documented.
-- [ ] Tournament / benchmark series — branded recurring property eventually, but parked until there's something to brand.
-- [ ] Tagline capitalization (§1) — "We build systems that build themselves." (title-leading) is the de facto rule everywhere; lock formally if confirmed.
+- [x] ~~Tagline capitalization (§1)~~ — **resolved 2026-05-20.** Title-leading: *We build systems that build themselves.* Period at the end. Added as a style rule (`tagline-casing` in `specs/voice/style.json`) so the voice tooling auto-enforces it.
+- [ ] Tournament / benchmark series — branded recurring property or episodic content? Parked until at least 3 tournaments have shipped — defer the brand decision until there's enough to brand.
 
 ---
 
@@ -454,6 +454,7 @@ What we kept:
 
 ## Changelog
 
+- **2026-05-20** — v3.10. **Tagline casing locked** (§1) — title-leading, period at end. Added as `tagline-casing` style rule in `specs/voice/style.json` (8 style rules now). §14 logo/wordmark item also resolved (assets pulled into `docs/assets/brand/`, full reference at `docs/reference/visual-identity.md`). Tournament-series item refined: parked until ≥3 tournaments have shipped, so we have something to brand by.
 - **2026-05-20** — v3.9. **Monetization model locked: pay-what-you-want + donations only.** Microtransactions explicitly out (no roadmap, no maybe). New north-star **P8 Money is voluntary** — audience-facing monetization is opt-in, never gated; PWYW + donations are the only paths; professional services are a separate channel. §11 gains a **Monetization** subsection codifying the method and a **What we reject** subsection codifying the classes of idea that default to "no" without further debate (compulsion monetization, sponsored content, hand-holding, founder-thirst, algorithm-chasing, influencer-loop tactics, mascots). Total principles now 17 (9 voice V1–V9, 8 north-star P1–P8).
 - **2026-05-20** — v3.8. **Patterns over products** locked as north-star **P7** (now 7 north-stars: P1–P7). Two kinds of output: experiences (games, simulators) ship as products; infrastructure (protoMaker, voice-as-code, the dark factory) ships as patterns to study and steal, never as products to be used. The audience builds its own productivity tools; we provide the working demonstration. §2 leg 2 and §4 one-liner updated to thread the same framing. Total principles now 16 (9 voice V1–V9, 7 north-star P1–P7).
 - **2026-05-20** — v3.7. **Audience filter locked.** §3 now leads with the filter statement: *"people who are ready for where we are at in it"* + three concrete tests (substrate knowledge, code/docs as primary interface, raw-output evaluation). Open-source carve-out explicit — anyone can fork the code; the brand and content are filtered; forks are expected to hack to fit. New voice principle **V9 Assume competence** — sentence-level enforcement of the §3 filter (15 principles now: 9 voice V1–V9, 6 north-star P1–P6). Personality §5 #5 tightened: Independent is now explicitly "doesn't court the unready." Lexicon adds the **explainer-preface** category — bans on "For those unfamiliar…," "If you're new to…," "Let's start with the basics," "Before we dive in," "A quick primer on," "Imagine you're a developer who…"
