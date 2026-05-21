@@ -4,14 +4,21 @@ Running list of what we're building. Source-of-truth for how products are *named
 
 Status: `concept` · `pre-alpha` · `alpha` · `released` · `paused` · `archived`
 
-## Engine
+## Substrates
 
-| Name           | Type                | Status   | One-liner                                                                                                                                            |
-| -------------- | ------------------- | -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **protoMaker** | Engine — public name | Active   | Autonomous-engineering orchestrator. Fleet of agents, Kanban board, self-improving loops. **This is the external name** — use in marketing, docs, content. |
-| **Automaker**  | Internal codename   | Internal | What we call protoMaker *in code* — `@protolabsai/*` packages, `.automaker/` directory, internal code references. **Never used externally.**           |
+The six layers we own. See `docs/portfolio/overview.md` for the full picture.
 
-**Rule:** internally we say Automaker (in code, internal docs, agent contexts). Externally — anything user-facing, marketing, blog, social, README headers — we say **protoMaker**. The GitHub repo slug `protoLabsAI/protoMaker` matches the external name.
+| Name                | Type                | Repo                                                            | One-liner                                                                                                                                                  |
+| ------------------- | ------------------- | --------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **protoMaker**      | Engine — public name | [`protoMaker`](https://github.com/protoLabsAI/protoMaker)       | Autonomous-engineering orchestrator. Fleet of agents, Kanban board, worktree isolation, 159 MCP tools. The dark factory.                                   |
+| **Automaker**       | Internal codename   | (same repo, code-only)                                          | What we call protoMaker *in code* — `@protolabsai/*` packages, `.automaker/` directory. **Never used externally.**                                          |
+| **protoLab**        | Model substrate     | [`protoLab`](https://github.com/protoLabsAI/protoLab)           | LLM eval, training, inference infra. 2× RTX PRO 6000. LiteLLM gateway, Langfuse, vLLM.                                                                     |
+| **mythxengine-sdk** | World substrate     | [`mythxengine-sdk`](https://github.com/protoLabsAI/mythxengine-sdk) | Rust substrate for deterministic multi-agent autonomous-agent research in MMO-shaped worlds. Genre-agnostic; games are packs.                              |
+| **protoLedger**     | Planning substrate  | [`protoLedger`](https://github.com/protoLabsAI/protoLedger)     | Decision-record + idea-to-MVP pipeline with hard-gated phases. Studio-brand's spec-driven pattern is adapted from here.                                    |
+| **homelab-iac**     | Infrastructure      | [`homelab-iac`](https://github.com/protoLabsAI/homelab-iac)     | The IaC under everything. Self-hosted Proxmox cluster, Terraform + Ansible + Docker Compose, Caddy + Tailscale + Infisical. Hosts the `proto-labs.ai` TLD. |
+| **studio-brand**    | Brand substrate     | [`studio-brand`](https://github.com/protoLabsAI/studio-brand)   | This repo. Voice-as-code, corpus capture, content strategy.                                                                                                |
+
+**Naming rule** for `protoMaker` / `Automaker`: internally we say Automaker (in code, internal docs, agent contexts). Externally — anything user-facing, marketing, blog, social, README headers — we say **protoMaker**. The GitHub repo slug `protoLabsAI/protoMaker` matches the external name.
 
 ## Experiments (public-facing)
 
@@ -21,6 +28,8 @@ Status: `concept` · `pre-alpha` · `alpha` · `released` · `paused` · `archiv
 | **MythXEngine**   | Game / generator    | In progress | TTRPG world & story generator; ships agent-driven, players added later.        |
 | **AGI-4X**        | Repo / experiment   | Active     | `[needs input]` — 4X / strategy direction?                                                |
 | **rabbit-hole**   | Research platform   | Released   | Multi-source research agent that builds a knowledge graph from a topic and a budget.                            |
+| **protoPen**      | Specialized agent   | Active     | Autonomous security research + pen-testing agent. LangGraph + hardware-in-the-loop (PortaPack H4M, Flipper Zero, WiFi Marauder, Steam Deck). Engagement modes PASSIVE / ACTIVE / REDTEAM. |
+| **protoVoice**    | Specialized agent   | Active     | Sub-200ms voice agent. Whisper (ASR) + Kokoro (TTS) + vLLM (reasoning). Hosted at `voice.proto-labs.ai`.        |
 | **survival game** | Game / experiment   | Concept    | Survival sim, work-in-progress. Working title.                                           |
 
 ## Open-source patterns (formerly framed as "byproducts")

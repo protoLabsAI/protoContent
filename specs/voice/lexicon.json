@@ -16,6 +16,13 @@
   { "rule": "use", "term": "replay", "category": "content" },
   { "rule": "use", "term": "pattern", "category": "brand", "rationale": "What our infrastructure ships as — a study-and-steal demonstration (P7), not a product to be used." },
   { "rule": "use", "term": "byproduct", "category": "brand", "rationale": "Descriptive: how the infrastructure came to exist (side effect of building experiences). 'Pattern' is the strategic framing; 'byproduct' is the descriptive one. Both valid in context." },
+  { "rule": "use", "term": "substrate", "category": "domain", "rationale": "Foundation other things compose with. The studio runs on six substrates (homelab-iac, protoLab, protoMaker, mythxengine-sdk, protoLedger, studio-brand). Originated in mythxengine-sdk; now cross-repo." },
+  { "rule": "use", "term": "pack", "category": "domain", "rationale": "Domain-specific bundle that plugs into a substrate. mythxengine-sdk's term for game-packs (core_survival, tactical_arena). Generalizable to any substrate that accepts plug-ins." },
+  { "rule": "use", "term": "determinism", "category": "domain", "rationale": "Load-bearing for mythxengine-sdk: for any (engine_version, pack_versions, scenario_version, seed, locked_plan_batches), the resolver produces bit-identical state across runs. Use the word when describing replayability of agent simulations." },
+  { "rule": "use", "term": "worktree isolation", "category": "domain", "rationale": "protoMaker's pattern for parallel agent work without conflicts. Every feature runs in its own git worktree; agents don't step on each other." },
+  { "rule": "use", "term": "context files", "category": "domain", "rationale": "protoMaker's pattern for injecting studio rules into every agent session. `.automaker/context/` dir; agents load before writing any line." },
+  { "rule": "use", "term": "engagement mode", "category": "domain", "rationale": "protoPen's pattern for risk-gated tool access (PASSIVE / ACTIVE / REDTEAM). Generalizable to any agent that touches external systems." },
+  { "rule": "use", "term": "dark factory", "category": "brand", "rationale": "The lights-out agent-driven dev loop. Studio-brand term for protoMaker's mode of operation. Industrial-engineering analogy — production with no humans on the floor." },
   { "rule": "use", "term": "open source", "category": "domain", "rationale": "Two words, no hyphen." },
 
   { "rule": "avoid", "term": "AI-powered", "replacement": "Just describe the thing.", "rationale": "Empty signal; assumes the reader cares about the substrate over the substance. The ban is on 'AI-' as a hype prefix — 'AI-agent,' the literal category we build, is fine.", "category": "marketing-jargon" },
