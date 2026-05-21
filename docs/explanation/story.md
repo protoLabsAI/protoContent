@@ -82,6 +82,32 @@ Where the bet pays off.
 
 The arc's success metric is not follower count, not GitHub stars, not subscriber count. It's **what the community ships** — the second, third, tenth derivative substrate someone builds on top of ours.
 
+### The shape of success `[locked — D8]`
+
+A reference trajectory, named because it helps us think — not because it's a target to optimize for.
+
+The shape looks like:
+
+1. **Personal experiment that gets shared.** A practitioner ships something they needed for themselves, in the open. Other practitioners recognize the shape and start running it.
+2. **Community forms around the work.** Not around the author — around the work. Forks, derivatives, satellite projects emerge because the patterns are forkable and the audience is competent enough to fork.
+3. **Satellites take on their own gravity.** Something the community builds on top of the original becomes a thing in its own right — its own audience, its own decisions, sometimes its own institutional shape. The original studio becomes one node in an ecosystem it helped seed, not the center of one.
+4. **Validation moments arrive.** A satellite is acquired by someone who values it. The original moves into a foundation to preserve neutrality. The author moves into an adjacent role and the project continues without them. None of these is the goal — they're observable signals that the work is real.
+
+Reference patterns of this shape (in the AI-tooling space alone): viral OSS dev-assistant projects that spawned satellite registries, ecosystems, and social/identity layers; long-running OSS labs that became foundations; agent-tooling startups that grew the open community alongside the company. **We are not any of these.** We are pointing at a shape, not picking a winner.
+
+The validation outcomes — acquisition, foundation, hand-off — are **not in conflict with P8** (money is voluntary). P8 forbids monetizing the audience that uses the open work. None of the validation paths above do that. The thing P8 keeps clean is the trajectory's main artifact, which is *the work the community can stand around without paying for it*.
+
+### What this trajectory needs that we don't yet do
+
+Implied by the shape; flagged here so we don't drift past them.
+
+- **A visible community surface from the marketing site.** Discord is real, the community is real, but a first-time visitor doesn't see them. A `/community` page or a "join the build" CTA at the bottom of the homepage makes the community legible from the first moment.
+- **A reliable cadence the community can rally around.** The content strategy names Friday output; once it runs, every Friday is a community moment. Until the cadence kicks in, there is no rhythm for satellites to align to.
+- **A spotlight on derivative work.** When someone forks a pattern and builds on it, the original repo notices. A monthly "what people built on top of the substrates" content type — Discord highlights, blog posts, a `/community/built-with` page — makes satellites visible to other satellites.
+- **An explicit gesture at what we're building toward.** The story doc says it; the marketing surface mostly doesn't. The audience deserves to read "this is the shape we think this is" once, in plain language, on a page they can find.
+
+These are operational gaps the cadence + content work fills as it ramps. Captured here so the work that closes them is recognizable when it lands.
+
 ---
 
 ## 6. The community `[locked]`
@@ -166,8 +192,8 @@ The bet doesn't change; the *entry point* into the bet does.
 
 - It isn't a style guide — see `voice-playbook.md`.
 - It isn't the brand commitments — see `foundation.md` §§2–10.
-- It isn't a content schedule — see `docs/content/strategy.md`.
-- It isn't a portfolio reference — see `docs/portfolio/overview.md`.
+- It isn't a content schedule — see `docs/explanation/content-strategy.md`.
+- It isn't a portfolio reference — see `docs/explanation/portfolio.md`.
 - It isn't a sales pitch — there's nothing to sell here yet; the bet is the product.
 
 This doc is the **narrative architecture** — the through-line, the cast, the opposition, the arc, the community, the opening moves. It feeds every other piece of writing without being any of them.
@@ -211,6 +237,16 @@ What changed from D5:
 - No graceful migration window. **Hard cutover.** Python packages moved to `legacy/` in the same session; `apps/payload/` scaffolded; pnpm workspace replaces uv workspace at the root.
 - `studio-brand` is now **the marketing hub**, not just the brand-strategy repo. Payload IS the studio's marketing site + blog + content pipeline; everything funnels through here.
 - The content pipeline (idea → outline → draft → cuts → publication) is built **in Payload**, not as a separate Python layer. Pipeline collections are Phase 5 of the revised implementation order in ADR 0001.
+
+### 2026-05-21 — D8. The shape of success
+
+Locked an explicit trajectory framing in §5: **personal experiment → community forms around the work → satellites take on their own gravity → validation moments arrive (foundation, acquisition, hand-off, or none).**
+
+Validation outcomes are observable signals that the work is real, not targets to optimize for. None of them conflict with P8 (money is voluntary) because P8 forbids monetizing the *audience that uses the open work* — foundations and acquisitions don't.
+
+This is one of many reference patterns in the AI-tooling space; we're not picking a winner, we're pointing at a shape. The studio's job is to ship work the community can stand around without paying for it. The rest follows or doesn't.
+
+§5 also captures four operational gaps this trajectory implies: a visible community surface from the marketing site, a reliable cadence, a derivative-work spotlight, and an explicit gesture at what we're building toward. They're flagged so the work that closes them is recognizable when it lands.
 
 ### 2026-05-20 — D7. Output is the prime objective
 The repo's purpose tightens: **output content.** Brand foundation, voice tooling, portfolio docs, story doc — all of these serve the pipeline that ships content. The pipeline owns idea → outline → blogpost + marketing + voice end-to-end.
