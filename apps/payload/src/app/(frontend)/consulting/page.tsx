@@ -64,7 +64,7 @@ export default function ConsultingPage() {
           </p>
           <div className="hero-cta">
             <a
-              href="mailto:hello@protolabs.studio?subject=Consulting%20inquiry"
+              href="mailto:hello@protolabs.consulting?subject=Consulting%20inquiry"
               className="btn btn-primary"
             >
               Start a conversation →
@@ -271,10 +271,10 @@ export default function ConsultingPage() {
             architecture and ours.
           </p>
           <a
-            href="mailto:hello@protolabs.studio?subject=Consulting%20inquiry"
+            href="mailto:hello@protolabs.consulting?subject=Consulting%20inquiry"
             className="btn btn-primary"
           >
-            hello@protolabs.studio →
+            hello@protolabs.consulting →
           </a>
           <p style={{ marginTop: "1.5rem", color: "var(--fg-muted)", fontSize: 13 }}>
             Also reachable via the studio&apos;s GitHub (
