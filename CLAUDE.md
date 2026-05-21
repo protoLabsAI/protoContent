@@ -16,18 +16,36 @@ You are working in the **brand & content system for protoLabs.studio**. Read [`R
 Available surfaces (see `specs/voice/surfaces/*.json`):
 `twitter-single`, `twitter-thread`, `youtube-intro`, `youtube-outro`, `blog-opening`, `release-notes`, `readme-hero`, `discord-announcement`, `reddit-comment`, `reddit-submission`, `linkedin`.
 
+## Audience filter (§3) — load-bearing
+
+We are in this space for **people who are ready for where we are at in it.** Three concrete tests; if any fails, they're not the audience:
+
+- If we have to explain context or tokens — not our audience.
+- If they need more than quickstart + example code + docs — not our audience.
+- If they can't read the experience via CLI output and raw JSON — not our audience.
+
+**No softening for accessibility.** No intro-to content, no hand-holding, no "AI for beginners" pieces. The open-source code itself has no audience filter — anyone can fork it — but the brand and content are filtered, and forks are expected to hack to fit.
+
 ## Voice — the load-bearing rules
 
 Full set lives in `specs/voice/principles.json` + `specs/voice/lexicon.json`. The non-negotiables:
 
 - **Tagline:** *We build systems that build themselves.*
-- **Show the work** — name the tradeoff, the metric, the failure mode. Specific over abstract.
-- **Verbs over adjectives.** "Ships," "merges," "verifies." Not "powerful," "revolutionary."
-- **No manufactured enthusiasm.** "We're excited to announce" is banned. Start with the thing.
+- **V1. Specific over abstract** — name the tradeoff, the metric, the failure mode.
+- **V2. Verbs over adjectives.** "Ships," "merges," "verifies." Not "powerful," "revolutionary."
+- **V7. Mechanics over feelings.** "We're excited to announce" is banned. Start with the thing.
+- **V9. Assume competence.** Audience is operating where we operate. Never define what the audience already knows.
 - **No techbro register.** Forbidden by lexicon: `AI-powered`, `revolutionary`, `next-gen`, `cutting-edge`, `state-of-the-art`, `supercharge`, `unlock`, `10x`, `transforming`, `just / simply / easily`, `Hey guys`, `humbled to announce`, `buckle up`, `blow your mind`.
-- **De-center the founder.** No "Three years deep in agentic AI" narratives. The brand foregrounds work + team + community over founder mythology.
-- **The wordmark is sacred:** `protoLabs.studio` (lowercase p, capital L, dot is part of the wordmark, never punctuation).
+- **No explainer prefaces.** "For those unfamiliar…," "If you're new to…," "Let's start with the basics," "A quick primer on…" — V9 violations, all banned.
+- **P6. De-center the founder.** No "Three years deep in agentic AI" narratives. Foreground work + team + community.
+- **P4. The wordmark is sacred:** `protoLabs.studio` (lowercase p, capital L, dot is part of the wordmark).
 - **Engine name:** `protoMaker` external, `Automaker` internal-codename only.
+- **P7. Patterns over products.** Open-source infrastructure ships as **patterns to study and steal**, never products to be used. No roadmaps for fork users, no smoothing for newcomers.
+- **P8. Money is voluntary.** Audience-facing monetization is opt-in. **PWYW + donations only.** Microtransactions, paid tiers, subscriptions, gated features — all explicit rejections.
+
+## When asked to evaluate a new monetization or content idea
+
+**Default to NO.** The brand is locked at v3.9 (foundation.md §§2–11 + V1–V9 + P1–P8). See `foundation.md` §11 "What we reject" for the explicit rejection list (compulsion monetization, sponsored content, hand-holding, founder-thirst, algorithm-chasing, influencer-loop tactics, mascots). If a proposal doesn't appear there but doesn't clearly fit the locked brand, still default to no — surface the conflict, let Josh override.
 
 ## When you capture training signal
 

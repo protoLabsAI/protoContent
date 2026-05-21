@@ -16,7 +16,7 @@ Tagline: *We build systems that build themselves.* Pattern adapted from [`protoL
 | | | |
 |---|---|---|
 | [`schemas/`](schemas/) | JSON Schema (draft-07) | The contract — voice, notes, corpus shapes |
-| [`specs/`](specs/) | Concrete data | 17 principles (9 voice V1–V9, 8 north-star P1–P8), 57 lexicon entries, 7 style rules, 11 surfaces (Twitter ×2, YouTube intro + outro, blog opening, release-notes, README hero, Discord, Reddit ×2, LinkedIn) |
+| [`specs/`](specs/) | Concrete data | 17 principles (9 voice V1–V9, 8 north-star P1–P8), 58 lexicon entries, 7 style rules, 11 surfaces (Twitter ×2, YouTube intro + outro, blog opening, release-notes, README hero, Discord, Reddit ×2, LinkedIn) |
 | [`packages/voice-core/`](packages/voice-core/) | Python lib | Pydantic models + loader + renderers (system prompt, markdown) + `voice-validate` CLI |
 | [`packages/voice-server/`](packages/voice-server/) | FastAPI | HTTP transport for voice — principles, lexicon, surfaces, composed context |
 | [`packages/notes-server/`](packages/notes-server/) | FastAPI | Drafting surface — workspace + tabs + voice-aware AI endpoints (`/rewrite`, `/generate`, `/complete`) |
