@@ -9,6 +9,8 @@
 
 import type { CollectionConfig } from "payload";
 
+import { voiceRead, voiceWrite } from "../lib/access";
+
 export const VoicePrinciples: CollectionConfig = {
   slug: "voice-principles",
   labels: { singular: "Voice principle", plural: "Voice principles" },
@@ -19,7 +21,11 @@ export const VoicePrinciples: CollectionConfig = {
       "How every sentence sounds (voice principles V1–Vn) and the brand commitments (north-star P1–Pn). Source: schemas/voice/principle.schema.json.",
   },
   access: {
-    read: () => true,
+    // Brand voice is public-by-design — anyone can see what we'd ship.
+    read: voiceRead,
+    create: voiceWrite,
+    update: voiceWrite,
+    delete: voiceWrite,
   },
   fields: [
     {

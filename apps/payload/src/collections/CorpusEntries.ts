@@ -9,6 +9,8 @@
 
 import type { CollectionConfig } from "payload";
 
+import { canReadCorpus, canWriteCorpus, isOperator } from "../lib/access";
+
 export const CorpusEntries: CollectionConfig = {
   slug: "corpus-entries",
   labels: { singular: "Corpus entry", plural: "Corpus entries" },
@@ -19,11 +21,13 @@ export const CorpusEntries: CollectionConfig = {
       "Banked training data — human-written, ai-drafted, ai-drafted-then-edited, published. Source: schemas/corpus/entry.schema.json.",
   },
   access: {
-    // Corpus is internal — admins only. Tighten when auth is wired in.
-    read: ({ req: { user } }) => Boolean(user),
-    create: ({ req: { user } }) => Boolean(user),
-    update: () => false,
-    delete: () => false,
+    // Corpus content is sensitive — operator + observer only for read.
+    read: canReadCorpus,
+    // Agents that produce content can capture pairs they made.
+    create: canWriteCorpus,
+    // Corpus entries are append-only; operator handles repairs.
+    update: isOperator,
+    delete: isOperator,
   },
   fields: [
     {

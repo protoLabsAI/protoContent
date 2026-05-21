@@ -6,8 +6,27 @@
 
 const BASE = process.env.PAYLOAD_API_URL ?? "http://127.0.0.1:3000";
 
+/**
+ * API key for authenticating to Payload. When set, every request includes
+ *   Authorization: users API-Key <key>
+ * which Payload binds to the corresponding User record (see ADR 0004).
+ * When unset, requests are anonymous — public-read endpoints still work;
+ * authenticated endpoints return 403.
+ *
+ * Per-agent keys (PAYLOAD_API_KEY_JON, PAYLOAD_API_KEY_CINDI, etc.) are
+ * deferred until per-tool `actingAs` routing lands (ADR 0004 §6).
+ */
+const API_KEY = process.env.PAYLOAD_API_KEY ?? "";
+
+function authHeaders(): Record<string, string> {
+  if (!API_KEY) return {};
+  // Per Payload docs: `<collection-slug> API-Key <key>` — "users" is the
+  // slug of the auth collection in this project.
+  return { Authorization: `users API-Key ${API_KEY}` };
+}
+
 async function get<T>(path: string): Promise<T> {
-  const res = await fetch(`${BASE}${path}`);
+  const res = await fetch(`${BASE}${path}`, { headers: authHeaders() });
   if (!res.ok) {
     const body = await res.text().catch(() => "");
     throw new Error(`GET ${path} → ${res.status} ${res.statusText}: ${body.slice(0, 200)}`);
@@ -16,7 +35,7 @@ async function get<T>(path: string): Promise<T> {
 }
 
 async function getText(path: string): Promise<string> {
-  const res = await fetch(`${BASE}${path}`);
+  const res = await fetch(`${BASE}${path}`, { headers: authHeaders() });
   if (!res.ok) {
     const body = await res.text().catch(() => "");
     throw new Error(`GET ${path} → ${res.status} ${res.statusText}: ${body.slice(0, 200)}`);
@@ -27,7 +46,7 @@ async function getText(path: string): Promise<string> {
 async function post<T>(path: string, body: unknown): Promise<T> {
   const res = await fetch(`${BASE}${path}`, {
     method: "POST",
-    headers: { "content-type": "application/json" },
+    headers: { "content-type": "application/json", ...authHeaders() },
     body: JSON.stringify(body),
   });
   if (!res.ok) {

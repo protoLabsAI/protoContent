@@ -7,6 +7,8 @@
 
 import type { CollectionConfig } from "payload";
 
+import { canReadPipeline, hasRole, isOperator } from "../lib/access";
+
 export const Outlines: CollectionConfig = {
   slug: "outlines",
   labels: { singular: "Outline", plural: "Outlines" },
@@ -17,10 +19,10 @@ export const Outlines: CollectionConfig = {
       "Structure before prose: thesis, opening, beats, closing turn. Promote a refined idea into an outline before drafting.",
   },
   access: {
-    read: ({ req: { user } }) => Boolean(user),
-    create: ({ req: { user } }) => Boolean(user),
-    update: ({ req: { user } }) => Boolean(user),
-    delete: ({ req: { user } }) => Boolean(user),
+    read: canReadPipeline,
+    create: hasRole(["operator", "jon"]),
+    update: hasRole(["operator", "jon"]),
+    delete: isOperator,
   },
   fields: [
     { name: "title", type: "text", required: true },

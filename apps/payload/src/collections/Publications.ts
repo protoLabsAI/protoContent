@@ -10,6 +10,8 @@
 
 import type { CollectionConfig } from "payload";
 
+import { canReadPipeline, isOperator } from "../lib/access";
+
 export const Publications: CollectionConfig = {
   slug: "publications",
   labels: { singular: "Publication", plural: "Publications" },
@@ -20,10 +22,11 @@ export const Publications: CollectionConfig = {
       "The calendar + the published record. Filter by date for editorial view; filter by status for queue/published view.",
   },
   access: {
-    read: ({ req: { user } }) => Boolean(user),
-    create: ({ req: { user } }) => Boolean(user),
-    update: ({ req: { user } }) => Boolean(user),
-    delete: ({ req: { user } }) => Boolean(user),
+    read: canReadPipeline,
+    // Publish is the operator's job — Cindi prepares Cuts, operator publishes.
+    create: isOperator,
+    update: isOperator,
+    delete: isOperator,
   },
   fields: [
     { name: "title", type: "text", required: true },
