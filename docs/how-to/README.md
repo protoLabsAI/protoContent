@@ -11,6 +11,7 @@ If you're brand new, start at [Tutorials](../tutorials/). If you want to know th
 - **[Use the MCP tools](use-the-mcp-tools.md)** — drive studio-brand from Claude Code.
 - **[Issue agent API keys](agent-api-keys.md)** — create per-agent identities so the MCP server authenticates to Payload with role scope.
 - **[Cut a release](cut-a-release.md)** — tag a version; release-tools posts the summary to Discord.
+- **[Mine content ideas](mine-content-ideas.md)** — capture Ideas into the pipeline from historical repos, decisions, quotes, community signals.
 - **[Prep a podcast](prep-a-podcast.md)** — voice-aligned talking-points template + example.
 
 ## What's coming
