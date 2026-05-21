@@ -97,6 +97,12 @@ Requires **Node.js 22+** and **pnpm 9+**.
 
 See `docs/decisions/0001-payload-cms-and-ts-consolidation.md` for the pivot rationale + the revised implementation order. The TS MCP server is live at `apps/mcp-server/` — `.mcp.json` points at it via `pnpm --filter @protolabsai/mcp-server start`. The legacy Python FastMCP is preserved in `legacy/packages/mcp-server/` for reference only.
 
+## Release flow
+
+studio-brand uses [`protoLabsAI/release-tools`](https://github.com/protoLabsAI/release-tools) like every other studio repo. Pushing a `v*` tag fires `.github/workflows/release.yml`, which runs the LLM-summarized changelog through the gateway and posts to the studio-brand Discord release channel.
+
+Required repo secrets: `GATEWAY_API_KEY` + `DISCORD_RELEASE_WEBHOOK`. Walkthrough at `docs/how-to/cut-a-release.md`. First release (v0.1.0) is gated on voice landing + a queue of approved content (per ADR 0003).
+
 ## Studio team skills
 
 This repo ships team skills that already know the locked brand. Invoke when the task fits:
