@@ -7,6 +7,8 @@
 
 import type { CollectionConfig } from "payload";
 
+import { voiceRead, voiceWrite } from "../lib/access";
+
 export const StyleRules: CollectionConfig = {
   slug: "style-rules",
   labels: { singular: "Style rule", plural: "Style rules" },
@@ -16,7 +18,12 @@ export const StyleRules: CollectionConfig = {
     description:
       "Mechanical style rules and pattern-bans. Source: schemas/voice/style-rule.schema.json.",
   },
-  access: { read: () => true },
+  access: {
+    read: voiceRead,
+    create: voiceWrite,
+    update: voiceWrite,
+    delete: voiceWrite,
+  },
   fields: [
     {
       name: "id_code",

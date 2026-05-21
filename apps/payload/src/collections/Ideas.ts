@@ -9,6 +9,8 @@
 
 import type { CollectionConfig } from "payload";
 
+import { canReadPipeline, hasRole, isOperator } from "../lib/access";
+
 export const Ideas: CollectionConfig = {
   slug: "ideas",
   labels: { singular: "Idea", plural: "Ideas" },
@@ -19,10 +21,11 @@ export const Ideas: CollectionConfig = {
       "Sparks at the top of the content pipeline. Promote to outline when there's enough to say.",
   },
   access: {
-    read: ({ req: { user } }) => Boolean(user),
-    create: ({ req: { user } }) => Boolean(user),
-    update: ({ req: { user } }) => Boolean(user),
-    delete: ({ req: { user } }) => Boolean(user),
+    read: canReadPipeline,
+    // Jon owns ideation; operator can too.
+    create: hasRole(["operator", "jon"]),
+    update: hasRole(["operator", "jon"]),
+    delete: isOperator,
   },
   fields: [
     { name: "title", type: "text", required: true },

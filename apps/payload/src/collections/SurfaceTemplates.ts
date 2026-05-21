@@ -7,6 +7,8 @@
 
 import type { CollectionConfig } from "payload";
 
+import { voiceRead, voiceWrite } from "../lib/access";
+
 export const SurfaceTemplates: CollectionConfig = {
   slug: "surface-templates",
   labels: { singular: "Surface template", plural: "Surface templates" },
@@ -16,7 +18,12 @@ export const SurfaceTemplates: CollectionConfig = {
     description:
       "Per-channel drafting templates. Source: schemas/voice/surface-template.schema.json.",
   },
-  access: { read: () => true },
+  access: {
+    read: voiceRead,
+    create: voiceWrite,
+    update: voiceWrite,
+    delete: voiceWrite,
+  },
   fields: [
     {
       name: "surface_id",

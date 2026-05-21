@@ -6,6 +6,8 @@
 
 import type { CollectionConfig } from "payload";
 
+import { voiceRead, voiceWrite } from "../lib/access";
+
 export const LexiconEntries: CollectionConfig = {
   slug: "lexicon-entries",
   labels: { singular: "Lexicon entry", plural: "Lexicon entries" },
@@ -15,7 +17,12 @@ export const LexiconEntries: CollectionConfig = {
     description:
       "Words and phrases we use or avoid. Source: schemas/voice/lexicon-entry.schema.json.",
   },
-  access: { read: () => true },
+  access: {
+    read: voiceRead,
+    create: voiceWrite,
+    update: voiceWrite,
+    delete: voiceWrite,
+  },
   fields: [
     {
       name: "rule",

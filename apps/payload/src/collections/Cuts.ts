@@ -8,6 +8,8 @@
 
 import type { CollectionConfig } from "payload";
 
+import { canReadPipeline, hasRole, isOperator } from "../lib/access";
+
 export const Cuts: CollectionConfig = {
   slug: "cuts",
   labels: { singular: "Cut", plural: "Cuts" },
@@ -18,10 +20,10 @@ export const Cuts: CollectionConfig = {
       "Channel-specific derivative of a draft. One draft → many cuts (one per surface).",
   },
   access: {
-    read: ({ req: { user } }) => Boolean(user),
-    create: ({ req: { user } }) => Boolean(user),
-    update: ({ req: { user } }) => Boolean(user),
-    delete: ({ req: { user } }) => Boolean(user),
+    read: canReadPipeline,
+    create: hasRole(["operator", "cindi"]),
+    update: hasRole(["operator", "cindi"]),
+    delete: isOperator,
   },
   fields: [
     { name: "title", type: "text", required: true },
