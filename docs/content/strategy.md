@@ -8,9 +8,11 @@
 
 ## 1. North star `[locked]`
 
-**Build → deploy → engage → repeat.** Audience-first. No monetization until there's an audience to monetize.
+**Build → deploy → engage → repeat.** Audience-first. Monetization is **pay-what-you-want + donations only** (`foundation.md` P8); microtransactions and tiers are explicit rejections.
 
-Content is the funnel; the experiments are the substance; open-sourced byproducts are the credibility. We are not running a marketing operation — we are running a build operation that publishes.
+Content is the funnel; the experiments are the substance; **open-sourced patterns** are the credibility (P7 — we ship infrastructure as patterns to study and steal, not as products to use). We are not running a marketing operation — we are running a build operation that publishes.
+
+**Audience filter applies to every piece.** See `foundation.md` §3: we make content for practitioners already operating in the space; we don't make intro-to or hand-holding content; the explainer-preface bans (V9) apply at sentence level.
 
 Operating mantra (from the founding brand thread):
 > "Front-load a shit ton of content, drip-feed over the next few weeks intermittently with the work happening in real-time."
@@ -24,7 +26,7 @@ Listed in **creation priority**, not distribution volume. This is an inversion o
 | Priority | Channel       | Role                                                                                                          |
 | -------- | ------------- | ------------------------------------------------------------------------------------------------------------- |
 | 1        | **YouTube**   | Hero channel. Icoso-style experiment breakdowns. Every shipped experiment gets one.                           |
-| 2        | **GitHub**    | Releases *are* content. Every open-source byproduct ships with a real README. Repos are billboards.           |
+| 2        | **GitHub**    | Releases *are* content. Every open-source pattern ships with a real README. Repos are billboards.             |
 | 3        | **Reddit**    | Comment volume > post volume. Be present in relevant subs (r/MachineLearning, r/LocalLLaMA, r/gamedev, r/IndieDev, r/programming, r/agi, r/ChatGPTCoding, …). |
 | 4        | **Discord**   | Community gravity. Already provisioned. Real-time, peer register.                                              |
 | 5        | **Twitter/X** | Distribution surface, not creation surface. One specific claim + one image or repo link per post. Threads only when the thesis earns them. |
@@ -44,14 +46,22 @@ Five pillars. Every piece of content fits one — if it doesn't, it shouldn't sh
 ### P2. Show the work
 *Architecture decisions, agent design patterns, system breakdowns, failure modes.* Builders talking to builders. Format: blog + Twitter threads + occasional YouTube deep dive. Reference: Steve Yegge, Nate B Jones.
 
-### P3. Open-source byproducts
-*Releases of dev tools that fell out of building the experiments.* Every release ships with: real README, Discord embed, Twitter post, occasional dedicated blog post. Tools like `release-tools`, `rabbit-hole`, `create-protolab`.
+### P3. Open-source patterns
+*Releases of infrastructure shipped as patterns to study and steal* (P7 — never as products to be used). Every release ships with: real README, Discord embed, Twitter post, occasional dedicated blog post. Patterns like `release-tools`, `rabbit-hole`, `create-protolab`, and the studio-brand monorepo itself.
 
 ### P4. Tournaments / showmatches
 *Recurring AI-model benchmark content.* Idea-stage right now — PilotProtocol replay viewer + curated matchups. Eventually a branded property; currently parked. `[needs input]` — is this a named recurring property, or just episodic content?
 
 ### P5. Antifragile takes (occasional)
-*What's broken with the discourse, with receipts.* The "non-douche people who like technology" angle, applied to specific industry moments. Use sparingly — drift toward this pillar = drift toward the thing we explicitly don't want to be. Cap at maybe 1 piece per month.
+*What's broken with the discourse, with receipts.* Applied to specific industry moments where the §3 audience filter agrees something is broken. Use sparingly — drift toward this pillar = drift toward the thing we explicitly don't want to be. Cap at maybe 1 piece per month.
+
+### What we don't produce
+Direct application of `foundation.md` §11 "What we reject" + §3 audience filter:
+- **Intro-to / "AI for beginners" content.** Ever. V9 violation.
+- **Hand-holding tutorials.** Quickstart + docs + example code is the entire onramp; if that's not enough, the reader isn't our reader.
+- **Founder-thirst content.** No selfies, no "my AI journey," no "shipped X in a weekend" reels (P6).
+- **Sponsored content / paid placement.** The credibility isn't for rent.
+- **Listicles / SEO-bait / hot-take arbitrage.** Algorithm-chasing is a P3 violation.
 
 ---
 
@@ -96,7 +106,7 @@ Schedule (drip across days/weeks, not a launch-day burst)
 Engage (Josh + partner monitor responses, answer in-thread)
 ```
 
-**Scheduling / cross-posting tool:** likely **[Postiz](https://postiz.com)** (`[draft]` — pending validation). Open-source, multi-channel, fits the "open-source the byproducts" ethos better than Buffer/Hootsuite/Hypefury. Worth a real evaluation before commit.
+**Scheduling / cross-posting tool:** likely **[Postiz](https://postiz.com)** (`[draft]` — pending validation). Open-source, multi-channel, fits the patterns-over-products ethos (P7) better than Buffer/Hootsuite/Hypefury. Worth a real evaluation before commit.
 
 > `[needs input]` Where does AI-assisted drafting fit? The existing protoMaker content pipeline (`libs/flows/src/content/` inside the engine) is a real piece of software that already does multi-format content gen with antagonistic review. Do we adopt it, evolve it, or treat it as inspiration for a lighter studio-brand tool?
 
@@ -108,12 +118,13 @@ Hard guidelines for any content we produce.
 
 - **No in-house 3D animation.** Game/experiment content uses 2D pixel art.
 - **Educational substance > production polish.** Icoso-style is the model. We don't compete on render fidelity.
-- **Real screenshots > stock illustrations.** Real terminals, real PRs, real Kanban boards.
+- **Real screenshots > stock illustrations.** Real terminals, real PRs, real Kanban boards. CLI output and raw JSON are valid demos (§3 filter).
 - **No founder-influencer voice.** No piece-to-camera "what's up guys." Demo + explanation + receipts.
 - **No emoji as decoration.** Discord chat and one-off community moments excepted.
-- **Open-source what we can.** If the repo can be public, default to public.
+- **Open-source what we can.** If the repo can be public, default to public — as a pattern, not a product (P7).
+- **No softening for accessibility.** V9 applies — the audience is the audience; we don't translate down for newcomers.
 
-Voice rules and lexicon: see `docs/brand/foundation.md` §§5–8.
+Voice rules and lexicon: see `docs/brand/foundation.md` §§5–8. Brand-level rejection list (the bar for any new content idea): `foundation.md` §11 "What we reject."
 
 ---
 
@@ -162,5 +173,6 @@ Add to the shelf as we find more.
 
 ## Changelog
 
+- **2026-05-20** — v1.2. Aligned with brand foundation locks v3.7–v3.9. North star (§1) cites the audience filter (§3), P7 patterns-over-products, P8 PWYW + donations. Pillar P3 renamed "Open-source patterns" (was "byproducts"). New "What we don't produce" subsection under §3 mirroring `foundation.md` §11 "What we reject." Production constraints (§6) gain a "no softening for accessibility" line citing V9. Antifragile-takes pillar (P5) reworded to drop the old "non-douche people who like technology" framing in favor of the §3 filter.
 - **2026-05-19** — v1.1. Postiz noted as likely scheduling tool (pending validation). First-three-breakdowns question parked. SVGVal removed (abandoned).
 - **2026-05-19** — v1. Initial strategy doc. Pulls forward "show the work," "one effort many surfaces," and the open-source-first revenue philosophy from the legacy brand bible. Inverts Twitter/YouTube priority. De-personifies the pipeline (no Cindi/Jon at the strategy level).

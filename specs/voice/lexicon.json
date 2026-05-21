@@ -14,7 +14,8 @@
   { "rule": "use", "term": "experiment", "category": "brand" },
   { "rule": "use", "term": "breakdown", "category": "content" },
   { "rule": "use", "term": "replay", "category": "content" },
-  { "rule": "use", "term": "byproduct", "category": "brand", "rationale": "For our open-source dev tools relative to the experiments." },
+  { "rule": "use", "term": "pattern", "category": "brand", "rationale": "What our infrastructure ships as — a study-and-steal demonstration (P7), not a product to be used." },
+  { "rule": "use", "term": "byproduct", "category": "brand", "rationale": "Descriptive: how the infrastructure came to exist (side effect of building experiences). 'Pattern' is the strategic framing; 'byproduct' is the descriptive one. Both valid in context." },
   { "rule": "use", "term": "open source", "category": "domain", "rationale": "Two words, no hyphen." },
 
   { "rule": "avoid", "term": "AI-powered", "replacement": "Just describe the thing.", "rationale": "Empty signal; assumes the reader cares about the substrate over the substance. The ban is on 'AI-' as a hype prefix — 'AI-agent,' the literal category we build, is fine.", "category": "marketing-jargon" },

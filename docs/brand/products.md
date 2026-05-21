@@ -23,7 +23,9 @@ Status: `concept` · `pre-alpha` · `alpha` · `released` · `paused` · `archiv
 | **rabbit-hole**   | Research platform   | Released   | Multi-source research agent that builds a knowledge graph from a topic and a budget.                            |
 | **survival game** | Game / experiment   | Concept    | Survival sim, work-in-progress. Working title.                                           |
 
-## Open-source dev tools (byproducts)
+## Open-source patterns (formerly framed as "byproducts")
+
+Shipped as **patterns to study and steal**, not products to be used — see `foundation.md` north-star P7. Anyone can fork; no roadmap negotiations, no smoothing for newcomers.
 
 | Name                | Type                   | Status   | One-liner                                                                              |
 | ------------------- | ---------------------- | -------- | -------------------------------------------------------------------------------------- |

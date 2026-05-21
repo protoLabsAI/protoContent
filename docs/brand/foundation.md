@@ -142,7 +142,7 @@ Five adjectives describing protoLabs.studio as a person.
 1. **Operator** — speaks from running things, not from theory. Specific over general.
 2. **Genuine** — never manufactured-excited, never founder-thirst. If we say we like something, we like it.
 3. **Dry** — wit lives in understatement. Lowercase starts and "fk" in chat; cleaner-but-still-dry on the site.
-4. **Generous** — shows the work, names tradeoffs, open-sources the byproducts.
+4. **Generous** — shows the work, names tradeoffs, open-sources the patterns.
 5. **Independent** — runs by its own taste. Not running with the techbro herd, not chasing the hype cycle, not asking permission. **Doesn't court the unready** — never trades sharpness for accessibility (§3 filter). The anti-douche stance from negative to positive — what we *are*, not what we're against.
 
 **Anti-personality (what we are NOT):**
@@ -212,7 +212,8 @@ Same voice, different registers.
 - **agent**, **fleet**, **board**, **workflow**, **handoff**, **skill**
 - **autonomous** — used when it's true, not as a brand prefix
 - **studio**, **experiment**, **breakdown**, **replay**
-- **byproduct** — for our open-source dev tools relative to the experiments
+- **pattern** — what our infrastructure ships as (study-and-steal demonstration; see P7)
+- **byproduct** — descriptive: how the infrastructure came to exist (side effect of building experiences). "Pattern" is the strategic framing, "byproduct" is the descriptive one — both are valid in context.
 - **open source** (two words, no hyphen)
 
 ### Avoid
@@ -302,7 +303,7 @@ Hard constraints that shape what we ship and how. Lock-in rate is high — these
 
 ### Release & community
 - **Build → deploy → engage → repeat.** Cadence matters more than launch theatrics.
-- **Open-source the byproducts.** Dev tools we use to build the experiments get published with real READMEs (see P7).
+- **Open-source the patterns.** Infrastructure we use to build the experiments gets published with real READMEs — as patterns to study and steal (see P7), not products to be used.
 - **Front-load content; drip-feed releases.** Bank a backlog, ship steadily.
 
 ### Monetization `[locked]`
