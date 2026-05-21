@@ -12,7 +12,8 @@
     "generate:types": "payload generate:types",
     "seed": "tsx src/seed/index.ts",
     "lint": "next lint",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "generate:importmap": "payload generate:importmap"
   },
   "dependencies": {
     "@payloadcms/db-sqlite": "^3.0.0",
