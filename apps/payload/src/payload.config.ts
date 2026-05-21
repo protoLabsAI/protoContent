@@ -28,6 +28,7 @@ import { Drafts } from "./collections/Drafts";
 import { Cuts } from "./collections/Cuts";
 import { Publications } from "./collections/Publications";
 import { voiceEndpoints } from "./endpoints/voice";
+import { aiEndpoints } from "./endpoints/ai";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -65,6 +66,9 @@ export default buildConfig({
   endpoints: [
     // Voice composition — /api/voice/context, /api/voice/surfaces
     ...voiceEndpoints,
+    // AI text ops — /api/ai/rewrite, /api/ai/generate, /api/ai/complete,
+    // /api/ai/accept-draft
+    ...aiEndpoints,
   ],
   typescript: {
     outputFile: path.resolve(__dirname, "payload-types.ts"),
