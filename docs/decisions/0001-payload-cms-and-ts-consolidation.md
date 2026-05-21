@@ -130,7 +130,7 @@ We do not have to land all phases in one stretch. Phase 1 alone is a win; we can
 7. **Phase 7 — MCP server.** TypeScript MCP server (`@modelcontextprotocol/sdk`) replacing `legacy/packages/mcp-server`. Same 6 tools, native runtime.
 8. **Phase 8 — Marketing site frontend.** Next.js routes consuming the Payload API. Posts, breakdowns, the public-facing brand pages.
 9. **Phase 9 — Retroactive content absorption.** Backfill existing essays + Substack posts + drafts into Publications with staggered backdates (option b). Drip-feed scheduler activates.
-10. **Phase 10 — Deploy to homelab.** `stacks/site/` in `homelab-iac`. `protolabs.studio` cuts over to the new system.
+10. **Phase 10 — Deploy to homelab.** Per [ADR 0002](./0002-studio-stack-payload-postiz-in-homelab.md), this lands as `stacks/studio/` (not `stacks/site/`) and bundles Payload + Postiz + Postgres + Caddy in one stack. `protolabs.studio` cuts over to the new system.
 
 We can stop after any phase and the system is still useful. Phase 2 alone gives us a running Payload instance. Phase 3 makes the existing voice data live in admin. Phase 4 closes voice-server's loop. Phase 6 closes notes-server's loop. Phase 9 starts shipping content.
 
