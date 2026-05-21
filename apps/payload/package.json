@@ -19,7 +19,7 @@
     "@payloadcms/richtext-lexical": "^3.0.0",
     "@payloadcms/ui": "^3.0.0",
     "graphql": "^16.9.0",
-    "next": "^15.0.0",
+    "next": "~15.4.11",
     "payload": "^3.0.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
