@@ -6,7 +6,7 @@
 
 Three arcs:
 
-1. **The brand, written down.** Docs in `docs/brand/` — voice, positioning, products, story, voice playbook. Human source-of-truth.
+1. **The brand, written down.** Docs in `docs/` — organized by [Diátaxis](https://diataxis.fr) (tutorials, how-to, reference, explanation). Start at [`docs/README.md`](docs/README.md).
 2. **The brand, as data.** Schemas in `schemas/`, concrete instances in `specs/`. The data contract — language-agnostic.
 3. **The brand, as a running system.** Payload CMS in `apps/payload/` — the marketing site, the blog, and the content pipeline (idea → outline → draft → cuts → schedule → publish → engage → capture). Brand voice is a Payload collection. Content is a Payload collection. Everything queryable through one admin.
 
@@ -26,12 +26,7 @@ Tagline: *We build systems that build themselves.* Pattern adapted from [`protoL
 | [`legacy/`](legacy/) | Retired Python implementation | voice-core / voice-server / notes-server / corpus-core / mcp-server. 61 tests passing at retirement. Preserved for reference. |
 | [`corpus/`](corpus/) | Training-data JSONL | Where `ai-draft-human-edited` pairs land. Data dir git-ignored. |
 | [`benchmarks/`](benchmarks/) | Drift detection | Scaffold + one example; runner not yet built. |
-| [`docs/brand/`](docs/brand/) | Brand docs | Foundation, **story**, voice playbook, voice lineage, voice audit, products, source signals. |
-| [`docs/content/`](docs/content/) | Content strategy | Channels, pillars, cadence, pipeline sketch. |
-| [`docs/portfolio/`](docs/portfolio/) | Portfolio | The six-substrate overview — what we own and how it composes. |
-| [`docs/dev/`](docs/dev/) | Architecture | Layering rationale + Diátaxis-style dev docs. |
-| [`docs/decisions/`](docs/decisions/) | ADRs | Architectural decision records (numbered). |
-| [`docs/external/`](docs/external/) | Sync targets | Source-of-truth drafts for external surfaces (e.g. the GH org README). |
+| [`docs/`](docs/) | Diátaxis-organized | [Index at docs/README.md](docs/README.md) — tutorials, how-to, reference, explanation, decisions, archive, assets. |
 | [`handoffs/`](handoffs/) | Transition docs | Numbered handoff documents for picking up on another host. |
 | [`.claude-plugin/`](.claude-plugin/) | Plugin manifest | Claude Code plugin metadata. |
 | [`.mcp.json`](.mcp.json) | MCP registration | **Currently points at the Python MCP server in `legacy/`.** Will repoint when the TS MCP server lands (ADR 0001 Phase 7). |
@@ -87,14 +82,14 @@ Requires **Node.js 22+** and **pnpm 9+**.
 
 ## Reading order for new contributors
 
-1. **[`docs/brand/story.md`](docs/brand/story.md)** — the bet, the cast, the opposition, the arc. Why everything else exists.
-2. **[`docs/portfolio/overview.md`](docs/portfolio/overview.md)** — the six-substrate map across all studio repos.
+1. **[`docs/explanation/story.md`](docs/explanation/story.md)** — the bet, the cast, the opposition, the arc. Why everything else exists.
+2. **[`docs/explanation/portfolio.md`](docs/explanation/portfolio.md)** — the six-substrate map across all studio repos.
 3. **[`docs/decisions/0001-payload-cms-and-ts-consolidation.md`](docs/decisions/0001-payload-cms-and-ts-consolidation.md)** — why we pivoted, what's coming next.
-4. **[`docs/brand/foundation.md`](docs/brand/foundation.md)** — the brand commitments in prose (the rejection side).
-5. **[`docs/brand/voice-lineage.md`](docs/brand/voice-lineage.md)** — where the voice comes from; the craft it keeps and the posture it drops.
-6. **[`docs/brand/voice-playbook.md`](docs/brand/voice-playbook.md)** — per-surface templates.
+4. **[`docs/reference/foundation.md`](docs/reference/foundation.md)** — the brand commitments in prose (the rejection side).
+5. **[`docs/explanation/voice-lineage.md`](docs/explanation/voice-lineage.md)** — where the voice comes from; the craft it keeps and the posture it drops.
+6. **[`docs/reference/voice-playbook.md`](docs/reference/voice-playbook.md)** — per-surface templates.
 7. **[`apps/payload/README.md`](apps/payload/README.md)** — the Payload app structure + setup.
-8. **[`docs/dev/architecture.md`](docs/dev/architecture.md)** — the language-agnostic data contract still applies.
+8. **[`docs/reference/architecture.md`](docs/reference/architecture.md)** — the language-agnostic data contract still applies.
 9. **[`handoffs/`](handoffs/)** — chronological transition snapshots.
 
 ## Tooling

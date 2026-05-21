@@ -25,7 +25,7 @@ benchmarks/<name>/
 4. It writes the model's output to `output/<timestamp>.md`.
 5. A grader (rubric or another LLM) compares to `reference/`.
 
-For now, only steps 1–4 are sketched. Grading is an open question — see `docs/dev/architecture.md` for what's not built yet.
+For now, only steps 1–4 are sketched. Grading is an open question — see `docs/reference/architecture.md` for what's not built yet.
 
 ## Adding a benchmark
 

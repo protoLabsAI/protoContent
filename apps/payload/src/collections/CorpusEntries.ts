@@ -3,7 +3,7 @@
  *
  * Training data for eventual distribution fine-tuning. Written by hooks on
  * publications (when origin is 'published') and by the accept-ai-draft flow
- * (origin 'ai-draft-human-edited'). See docs/brand/foundation.md and the
+ * (origin 'ai-draft-human-edited'). See docs/reference/foundation.md and the
  * rosmine.ai DFT paper.
  */
 

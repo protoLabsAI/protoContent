@@ -348,23 +348,24 @@ Cross-references commonly needed in content:
 
 ## 13. Visual identity
 
-Carried over from the legacy design system doc (`~/dev/automaker/docs/internal/dev/design-philosophy.md` — same OKLCH + Geist + restraint system protoMaker's UI uses). Studio-brand is now the source of truth; that doc is upstream reference only.
+**Source of truth:** [`docs/reference/visual-identity.md`](visual-identity.md). That doc has the actual logo files, the full color palette, the gradient + glow recipes, the do/don't list. This section is the summary.
 
 ### North stars
 **Linear** for restraint, **Vercel** for clean monochrome + Geist typography, **shadcn/ui** for the token discipline. Competence through restraint. The content is the hero, not the chrome.
 
 ### Typography `[locked]`
-- **Geist Sans** — body, UI, headings (variable, `--font-geist-sans`)
-- **Geist Mono** — code, accents, metric tags (`--font-geist-mono`)
-- Base size **14px** (`0.875rem`). Tools-grade density.
+- **Geist Sans** — body, UI, headings.
+- **Geist Mono** — code, accents, metric tags.
+- Base size **14px**. Tools-grade density.
 - Weights: 400 body, 500 labels/nav, 600 headings.
 
 ### Color philosophy `[locked]`
 **One accent, maximum restraint.** Everything else is gray.
 
-- **Color space:** OKLCH (perceptually uniform, predictable mixing).
-- **Brand accent:** violet, hue **265** (`oklch(0.55 0.25 265)` ≈ `#5E6AD2`). Used only for primary actions, active/selected states, running indicators, brand elements.
+- **Color space:** OKLCH for tokens; hex for the brand palette (since the deployed logos and the marketing site speak hex).
+- **Brand accent:** **violet `#7c3aed`** (≈ `oklch(0.54 0.281 293)`). This is the deployed brand color — the icon background, primary actions, brand moments. *Note: an earlier draft of this section documented the Linear-style indigo (`#5E6AD2`, hue 265). That was the UI-system token carried from the legacy automaker design philosophy doc. The brand uses the violet shipped in the actual logos; when the two disagreed, the deployed artwork won. See [reference/visual-identity.md](visual-identity.md) for the full color set including the gradient (`#a78bfa → #818cf8 → #6366f1`) and the violet glow.*
 - **Neutrals:** chroma 0.005–0.01 — a subtle cool undertone, never visibly tinted.
+- **Ground:** `#09090b` (zinc-950). Foreground: `#fafafa` (zinc-50).
 - **Status colors** (low chroma, 0.12–0.16 — never neon):
   - Success — hue 145
   - Warning — hue 75
@@ -421,7 +422,7 @@ From the design philosophy doc, worth keeping as a north-star principle for visu
 
 Living list. As things get answered, move the answer into the relevant section and delete from here.
 
-- [ ] Logo / wordmark design (§0, §13) — visual identity above the token system
+- [x] ~~Logo / wordmark design (§0, §13)~~ — **resolved 2026-05-20.** Pulled the deployed assets from `~/dev/automaker/apps/ui/public/` into `docs/assets/brand/`. Full reference at [`docs/reference/visual-identity.md`](visual-identity.md). Brand color is `#7c3aed`, not the Linear-style `#5E6AD2` an earlier draft had documented.
 - [ ] Tournament / benchmark series — branded recurring property eventually, but parked until there's something to brand.
 - [ ] Tagline capitalization (§1) — "We build systems that build themselves." (title-leading) is the de facto rule everywhere; lock formally if confirmed.
 

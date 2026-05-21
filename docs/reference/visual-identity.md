@@ -1,0 +1,134 @@
+# Visual identity
+
+The locked visual contract for protoLabs.studio. Source of truth for logos, color, typography, motion, and usage rules.
+
+> Note on lineage: this reference reflects the actual deployed brand as of 2026-05-20 (artwork in `docs/assets/brand/`, colors in production at `protolabs.studio` and `protolabs-icon.svg`). The token table in `reference/foundation.md` §13 originally documented a Linear-style indigo at hue 265 (`#5E6AD2`) — that was the **UI-system token** carried from the legacy automaker design philosophy. The **brand** uses the violet shipped in the actual logos. When the two disagreed, the deployed artwork won. Foundation §13 has been updated to match.
+
+## Logo
+
+The wordmark + bot icon is the primary mark.
+
+![protoLabs wordmark](../assets/brand/protolabs-logo.svg)
+
+Files in `docs/assets/brand/`:
+
+| File | Size | Use |
+|---|---|---|
+| [`protolabs-logo.svg`](../assets/brand/protolabs-logo.svg) | 400×80 | **Primary mark.** Wordmark + icon. Use anywhere the brand needs a name + visual. |
+| [`protolabs-icon.svg`](../assets/brand/protolabs-icon.svg) | 256×256 | Icon-only mark. Use when space is tight or when the wordmark already appears nearby. |
+| [`protolabs-icon-256.png`](../assets/brand/protolabs-icon-256.png) | 256×256 | Raster fallback (favicons, social cards, anywhere SVG isn't supported). |
+| [`protolabs-icon-512.png`](../assets/brand/protolabs-icon-512.png) | 512×512 | Larger raster. |
+| [`readme-banner.svg`](../assets/brand/readme-banner.svg) | 1200×330 | GitHub README banner — dark background, large icon + wordmark. Use at the top of each public repo. |
+| [`favicon.svg`](../assets/brand/favicon.svg) | 256×256 | Favicon (identical to `protolabs-icon.svg`). |
+
+### Usage rules
+
+- **Never deform the wordmark.** `protoLabs.studio` — lowercase `p`, capital `L`, the dot is part of the mark, not punctuation. Same rule for the SVG: do not stretch, rotate, or recolor.
+- **Recolor only the icon background**, and only when there's a compelling reason. The default `#7c3aed` is the brand.
+- **Padding.** Minimum clear space around the mark equals the width of the icon's rounded-square radius (14px in the 400×80 SVG, scale proportionally).
+- **Dark backgrounds preferred.** The mark was designed for `#09090b` (zinc-950) ground. On light backgrounds it still works but verify legibility.
+
+## Color
+
+### Brand
+
+| Token | Value | OKLCH | Use |
+|---|---|---|---|
+| **Brand violet** | `#7c3aed` | `oklch(0.54 0.281 293)` | The brand accent. Icon background, primary actions, headings that need emphasis. |
+| **Brand violet light** | `#a78bfa` | `oklch(0.74 0.151 295)` | Gradient start, hover states. |
+| **Brand indigo** | `#6366f1` | `oklch(0.59 0.207 277)` | Gradient end, secondary accent. |
+| **Brand indigo bright** | `#818cf8` | `oklch(0.68 0.149 279)` | Gradient midpoint. |
+
+### Brand gradient
+
+```css
+background: linear-gradient(135deg, #a78bfa 0%, #818cf8 50%, #6366f1 100%);
+```
+
+Used for hero text fills and large-format brand moments. Not for UI chrome. The 135° angle goes from violet (top-left) through indigo (middle) to deeper indigo (bottom-right).
+
+### Brand glow
+
+```css
+box-shadow: 0 0 80px rgba(167, 139, 250, 0.08);
+```
+
+Subtle violet halo for hero containers, cards on dark grounds, brand moments. Never on dense UI — it adds visual noise.
+
+### Ground
+
+| Token | Value | Use |
+|---|---|---|
+| **Ground (zinc-950)** | `#09090b` | Default dark background. Body backgrounds, hero sections. |
+| **Foreground (zinc-50)** | `#fafafa` | Default body text on dark ground. |
+| **Surface raise** | `oklch(0.16 0.005 260)` | Cards, slight elevation above ground. |
+| **Border** | `oklch(0.22 0.005 260)` | Subtle dividers (1px, not 2px). |
+
+### Status colors
+
+Low-chroma, never neon. Same hues across light/dark, lightness adjusted.
+
+| Token | Hue | Use |
+|---|---|---|
+| **Success** | 145 | Done, passed, connected. |
+| **Warning** | 75 | In progress, attention. |
+| **Error** | 25 | Failed, blocked, danger. |
+| **Info** | 230 | Review, informational. |
+
+Status backgrounds at 15-20% opacity. Never use status colors for decoration — they mean something.
+
+## Typography
+
+| Token | Family | Weight stops | Use |
+|---|---|---|---|
+| **Sans** | `Geist` | 300, 400, 500, 600, 700 | Body, UI, headings. |
+| **Mono** | `Geist Mono` | 400, 500 | Code, accents, metric tags. |
+
+```html
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet" />
+```
+
+Base size: **14px** (`0.875rem`). Tools-grade density.
+
+Text hierarchy (dark mode):
+
+| Level | Token | Lightness | Use |
+|---|---|---|---|
+| Primary | `--foreground` | 0.93 | Body text, headings. |
+| Secondary | `--foreground-secondary` | 0.65 | Labels, descriptions. |
+| Muted | `--foreground-muted` | 0.50 | Placeholders, disabled text. |
+
+## Geometry
+
+- **Border radius:** 6px base. Reads as engineered. Never 0 (harsh), never 12+ (bubbly).
+- **Spacing:** 4px grid — 4, 8, 12, 16, 24, 32, 48.
+- **Borders:** 1px solid, low contrast. Shadows reserved for popovers, command palette, toasts.
+- **Density:** compact — rows 32-36px, card padding 12-16px. Power-user tooling.
+
+## Motion
+
+| What | Duration | Easing |
+|---|---|---|
+| Hover | 150ms | ease |
+| Page transitions | 200ms | ease |
+| Theme switch | 400ms | ease |
+| Loading | 1000ms | linear |
+| Status pulses | 2000ms | ease-in-out |
+
+**No bounce, no spring, no overshoot.** Professional tools don't bounce. `prefers-reduced-motion: reduce` disables non-essential animation.
+
+## What we don't do
+
+- No gradients on UI chrome — gradients live on hero text and brand moments only.
+- No glass morphism (backdrop-blur) on UI surfaces. Solid colors, 1px borders.
+- No high-chroma neutrals. Gray means gray (chroma < 0.01).
+- No decorative shadows on flat content.
+- No emoji as decoration (the brand has banned this at the lexicon level — see [reference/foundation.md §8](foundation.md)).
+- No mascots in brand surfaces (P6 — de-center the founder; mascots are anti-de-centering).
+- No rounded-full on rectangles — pills are for badges and avatars only.
+
+## When in doubt
+
+> "Make it grayer and smaller."
+
+(Carried verbatim from the legacy `automaker/docs/internal/dev/design-philosophy.md` — still the right answer.)
