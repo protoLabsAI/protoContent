@@ -554,6 +554,85 @@ pre {
   font-weight: 500;
 }
 
+/* ───────────────────────── work — status badges + repo row ───────────────────────── */
+
+.status-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.1rem 0.5rem;
+  border-radius: 999px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--fg-muted);
+  white-space: nowrap;
+}
+.status-released {
+  color: oklch(0.82 0.14 145);
+  border-color: rgba(94, 234, 138, 0.25);
+  background: rgba(94, 234, 138, 0.08);
+}
+.status-active {
+  color: var(--brand-violet-light);
+  border-color: rgba(167, 139, 250, 0.25);
+  background: rgba(167, 139, 250, 0.08);
+}
+.status-pre-alpha {
+  color: oklch(0.82 0.12 75);
+  border-color: rgba(234, 179, 8, 0.25);
+  background: rgba(234, 179, 8, 0.08);
+}
+.status-concept {
+  color: var(--fg-muted);
+}
+
+.repo-row {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.5rem;
+  padding: 1.25rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface-1);
+  text-decoration: none;
+  color: var(--fg);
+  transition: border-color 150ms ease, transform 150ms ease;
+}
+.repo-row:hover {
+  border-color: var(--border-strong);
+  transform: translateY(-1px);
+}
+@media (min-width: 768px) {
+  .repo-row {
+    grid-template-columns: 1.2fr 2.5fr auto;
+    gap: 1.5rem;
+    align-items: center;
+  }
+}
+.repo-name {
+  font-family: var(--font-mono);
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--fg);
+}
+.repo-name-sub {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--fg-muted);
+  display: block;
+  margin-top: 0.2rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+.repo-desc {
+  font-size: 13px;
+  color: var(--fg-secondary);
+  line-height: 1.55;
+}
+
 /* ───────────────────────── misc ───────────────────────── */
 
 .tag {
