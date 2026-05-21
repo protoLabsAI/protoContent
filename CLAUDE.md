@@ -109,8 +109,11 @@ This repo ships team skills that already know the locked brand. Invoke when the 
 
 - **`/jon`** — GTM strategist. Writes briefs (not copy), runs positioning checks, sequences channels. Use for "what should we publish about X and where."
 - **`/cindi`** — Content writer. Drafts against a specific surface; captures ai-draft / human-edited pairs to the corpus. Use for "draft X for surface Y."
+- **`/beads`** — Running work tracker (beads_rust). Use for high-level operator + agent work that persists between sessions — voice gates, ops, watch items, decisions pending. *Not* for technical/architectural state (that's `handoffs/` + ADRs) and *not* for content state (that's the Payload pipeline).
 
-Both pull voice context via the studio-brand MCP server before doing anything. Definitions at `.claude-plugin/skills/{jon,cindi}/SKILL.md`. New team skills land as sibling subdirectories.
+All three pull voice context via the studio-brand MCP server when relevant. Definitions at `.claude-plugin/skills/{jon,cindi,beads}/SKILL.md`. New skills land as sibling subdirectories.
+
+`/standup` in this repo automatically surfaces beads (`br ready` + in-progress) as a section in the report. If standup identifies running work that should be a bead but isn't, it creates the bead before reporting.
 
 ## Where to read more
 
