@@ -24,9 +24,11 @@ Tagline: *We build systems that build themselves.* Pattern adapted from [`protoL
 | [`packages/mcp-server/`](packages/mcp-server/) | MCP (stdio) | Claude Code / OpenCode plugin — exposes voice + corpus as MCP tools |
 | [`corpus/`](corpus/) | JSONL captures | Where notes-server writes `ai-draft-human-edited` pairs. Data dir is git-ignored. |
 | [`benchmarks/`](benchmarks/) | Drift detection | Scaffold + one example; runner not yet built |
-| [`docs/brand/`](docs/brand/) | Human docs | Foundation, voice playbook, voice lineage, voice audit, products, source signals |
+| [`docs/brand/`](docs/brand/) | Human docs | Foundation, **story**, voice playbook, voice lineage, voice audit, products, source signals |
 | [`docs/content/`](docs/content/) | Content strategy | Channels, pillars, cadence, pipeline sketch |
 | [`docs/dev/architecture.md`](docs/dev/architecture.md) | Architecture | The layering rationale; read this first if you're new |
+| [`docs/decisions/`](docs/decisions/) | ADRs | Architectural decision records (numbered) |
+| [`docs/portfolio/`](docs/portfolio/) | Portfolio | The six-substrate overview — what we own and how it composes |
 | [`handoffs/`](handoffs/) | Transition docs | Numbered handoff documents for picking up on another host |
 
 ## Layout
@@ -104,13 +106,15 @@ Every AI rewrite/generate call returns a `draft_id`. Once a human edits and fina
 
 ## Reading order for new contributors
 
-1. **[`docs/dev/architecture.md`](docs/dev/architecture.md)** — how the layers fit together.
-2. **[`docs/brand/foundation.md`](docs/brand/foundation.md)** — the brand source-of-truth in prose.
-3. **[`docs/brand/voice-lineage.md`](docs/brand/voice-lineage.md)** — where the voice comes from; the craft it keeps and the posture it drops.
-4. **[`docs/brand/voice-playbook.md`](docs/brand/voice-playbook.md)** — per-surface templates (10 in markdown; 11 in specs).
-5. **[`packages/voice-core/README.md`](packages/voice-core/README.md)** — how the Python lib loads specs and renders system prompts.
-6. **[`packages/notes-server/README.md`](packages/notes-server/README.md)** — endpoint reference + the AI capture loop.
-7. **[`handoffs/`](handoffs/)** — chronological transition snapshots.
+1. **[`docs/brand/story.md`](docs/brand/story.md)** — the bet, the cast, the opposition, the arc. Why everything else exists.
+2. **[`docs/portfolio/overview.md`](docs/portfolio/overview.md)** — the six-substrate map across all studio repos.
+3. **[`docs/dev/architecture.md`](docs/dev/architecture.md)** — how the layers fit together inside this repo.
+4. **[`docs/brand/foundation.md`](docs/brand/foundation.md)** — the brand commitments in prose (the rejection side).
+5. **[`docs/brand/voice-lineage.md`](docs/brand/voice-lineage.md)** — where the voice comes from; the craft it keeps and the posture it drops.
+6. **[`docs/brand/voice-playbook.md`](docs/brand/voice-playbook.md)** — per-surface templates.
+7. **[`docs/decisions/`](docs/decisions/)** — numbered ADRs (the next big one is `0001-payload-cms-and-ts-consolidation.md`).
+8. **[`packages/voice-core/README.md`](packages/voice-core/README.md)** + **[`packages/notes-server/README.md`](packages/notes-server/README.md)** — package-specific docs.
+9. **[`handoffs/`](handoffs/)** — chronological transition snapshots.
 
 ## Tooling
 

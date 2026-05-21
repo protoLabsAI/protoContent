@@ -1,0 +1,205 @@
+# protoLabs.studio — The Story
+
+> The narrative-architecture layer of the brand. Foundation tells you *what we believe* (§§2–10); voice-playbook tells you *how to write a sentence*; this doc tells you *what we're saying and to whom*. The bet, the cast, the opposition, the arc.
+>
+> **Status legend:** `[draft]` = working version · `[needs input]` = blocking · `[locked]` = decided, change via the decision ledger at bottom.
+
+---
+
+## 1. The through-line `[locked]`
+
+> **Most AI work runs on someone else's stack. We went the other way — six layers, all open, growing a community of practitioners doing the same.**
+
+This is the bet. Every piece of content protoLabs.studio ships is, at some level, a chapter of this bet. The substrates are the proof; the experiences are what walks out the door; the community is where the bet scales.
+
+Don't deform it for design convenience. The variant we use depends on the surface, but the *content* of the bet doesn't change.
+
+---
+
+## 2. The canonical story `[locked]`
+
+Three paragraphs. The version we tell when someone asks "what is this?"
+
+> Most AI work in 2026 runs on someone else's stack. Venture-funded inference, venture-funded models, venture-funded dev tools, venture-funded roadmaps. The platforms set the terms; the work coming out of them blurs together.
+>
+> protoLabs.studio went the other way. Six substrates we own end-to-end: a Proxmox cluster, a local model gateway, a multi-agent dev orchestrator, a deterministic worlds substrate, a planning pipeline with hard-gated decision records, and a voice-as-code system that holds the studio's language. Each substrate is open source. The games and experiences they ship are what we sell. Each fork is one more node in an owned-stack AI ecosystem.
+>
+> The bet: owned-stack AI work, done in the open, outpaces the commodity-stack default. The studio is the seed of the proof. The community is where it compounds.
+
+When you need a shorter version, cut paragraph 1 first. When you need a longer version, the substrate table + the numbers + the experiences + the community section are the expansion. The bet stays the bet.
+
+---
+
+## 3. The cast `[locked]`
+
+**The protagonist is the practitioner who recognizes the move.** Sometimes that's us — the people writing the breakdown, shipping the release, running the dark factory. Sometimes it's a contributor forking a substrate and adapting it. Sometimes it's a community member showing up in Discord with a question that turns into a pattern.
+
+The protagonist is **never the founder narrative.** "Two years ago I…" / "When I started…" / "What I learned shipping X" — founder voice. Doesn't scale, doesn't include, violates north-star P6.
+
+### Operator-I vs founder-I
+
+First-person `I` is allowed when it describes **concrete work** (operator-I). Forbidden when it describes **the founder** (founder-I).
+
+| Operator-I (allowed) | Founder-I (banned) |
+|---|---|
+| "I shipped this overnight." | "I want to share something incredible." |
+| "I broke this twice before I noticed." | "When I founded protoLabs…" |
+| "I forked Icoso's evolution sim for our turn-based replay viewer." | "Three years deep in agentic AI…" |
+| "I'm not sure this approach scales past 10 agents — open to ideas." | "My journey building autonomous systems…" |
+
+The difference: operator-I describes the *work*; founder-I describes the *founder*. Operator-I positions the writer as a peer in the community; founder-I positions them as the center of attention.
+
+### "We" vs "I"
+
+Default to **we** when describing studio-level work (decisions, ships, positions). Default to **I** only when the work is genuinely one person's (a specific debug session, a personal opinion that isn't yet studio policy). When in doubt, **we** is safer — it foregrounds the studio, not the writer.
+
+---
+
+## 4. The opposition `[locked]`
+
+We define ourselves against **the commodity-stack default** — AI work that runs on a venture-funded stack the developer doesn't own, on a roadmap they don't control, with content shaped by an algorithm they didn't choose. The opposition isn't any specific company. It's the *posture* of renting your AI stack from someone else and accepting whatever shape the platform gives you.
+
+Adjacent oppositions, in order of importance:
+
+- **The techbro register.** Manufactured enthusiasm, founder-thirst content, "AI for beginners" courses sold to people who can't yet build with what they're being sold. See `foundation.md` §11 "What we reject" for the full rejection list.
+- **Roadmap-by-platform.** Building tools that wait for OpenAI's next release to be useful.
+- **Marketing-driven development.** Shipping things that look good in tweets but break in real use.
+- **Audience-as-funnel.** Treating practitioners as conversion targets instead of peers.
+
+We name the opposition when it sharpens a point. We don't make the opposition the subject — that's still letting them set the terms.
+
+---
+
+## 5. The arc `[draft]`
+
+Where the bet pays off.
+
+**Short-term (now → ~6 months):** The studio is the seed. We ship substrates. We ship breakdowns. We engage with the practitioners who show up. The community is small but real; the patterns get forked enough to validate the bet at single-fork scale.
+
+**Mid-term (~6 → ~24 months):** Forks of studio-brand and protoMaker become the same shape of decision as forking a popular static-site-generator template was in 2020 — common, ordinary, what you do. The owned-stack option is visible enough that other small teams choose it without us having to advocate. PWYW / donation revenue starts to support specific projects (the experiences, not the substrates).
+
+**Long-term (~2+ years):** Owned-stack AI work is the default move for small teams with taste, not the exception. The community of practitioners running their own substrates is large enough that the platforms have to compete with *self-hosted, open-source, owned-stack* as a real alternative. The original studio is one node in that ecosystem, not the center.
+
+The arc's success metric is not follower count, not GitHub stars, not subscriber count. It's **what the community ships** — the second, third, tenth derivative substrate someone builds on top of ours.
+
+---
+
+## 6. The community `[locked]`
+
+The inclusion-positive companion to `foundation.md` §3's audience filter. Where the filter says "if X, not our audience," this section says **who we're building with**.
+
+### Who we're building with
+
+- **Forkers** who recognize a pattern and reshape it for their own work. We optimize the patterns to be hackable. We don't take feature requests from forkers, but we do read PRs.
+- **Contributors** who push back on the substrates with specifics — code, repros, alternative approaches. We respond in-thread, name the contribution, and treat the pattern as theirs too when they extend it. Contributors who land work are credited in the docs, not just the commit log.
+- **Audience-as-peers** who watch the work and engage from a position of having shipped before. They don't need the on-ramp; they need the work. Discord is where they live; the breakdowns are how we talk to them at scale.
+
+### The growth mechanism
+
+Community grows when **the bet pays off for individual practitioners.** Someone forks a substrate and ships something they couldn't have otherwise. Someone reads a breakdown and saves a month on an infrastructure decision. Someone takes a pattern and extends it into a derivative their own audience adopts.
+
+We don't acquire community; we attract it. Selection mechanism is the §3 filter — competent practitioners self-identify, drift-in, and stay if the work compounds for them.
+
+### What we owe the community
+
+- **Working patterns** — every shipped substrate has a working quickstart and honest docs.
+- **Visible decisions** — the decision ledgers (this doc, foundation.md changelog, ADRs in `docs/decisions/`) make our reasoning auditable.
+- **Responsive presence** — Discord is real-time; PRs get read; named contributors get named.
+- **No surprises** — we don't pivot the brand or the stack without flagging it (this is what decision ledgers are for).
+
+We don't owe: a polished onboarding, a feature roadmap, a support SLA, a community manager, a free hour to debug a stranger's fork.
+
+---
+
+## 7. Opening moves by surface
+
+How the story shows up at the *start* of different surfaces. The voice playbook covers sentence-level moves; this section covers *story-shaped openers* — the first move that puts the bet in motion.
+
+### `readme-hero` — owned-stack framing
+
+> Most X runs on someone else's stack. [Name of the project] is [the alternative posture]. [Specific verb-led capability]. [Install command].
+
+Example (real, from voice-server):
+
+> Most voice-config systems are Notion docs that drift. voice-server is queryable voice-as-code — JSON Schema → JSON specs → composed system prompts per surface. `uv run voice-server` and you're at port 8765.
+
+### `blog-opening`
+
+> [A specific moment, observation, or claim — three sentences at most.] [The thesis the post will land — one sentence.] [Trust the reader to keep reading.]
+
+Example (hypothetical):
+
+> Six months ago we ran every PR through one agent that wrote the code and reviewed itself. Median feature time was 14 minutes; the failure rate looked great until we noticed about a third of merged PRs had defects the same agent had been asked to catch. The fix wasn't a better prompt; it was a different shape.
+>
+> This is a post about what happens when you give the writer and the reviewer different system prompts and a queue between them.
+
+### `youtube-intro`
+
+> "[I/we] built [thing]. [One thing about it that's interesting.] Here's how it works, here's where it breaks, here's the repo."
+
+Example (real, PilotProtocol):
+
+> I built PilotProtocol — mechs fighting on a hex grid, but the moves are made by LLM agents reasoning in real time. Six matches in, I realized the matches were too fast to follow what the models were doing. So I built a click-through replay viewer. Here's how it works, here's where it breaks, here's the repo.
+
+### `twitter-single`
+
+> [One specific claim with a number or a name.] [Link out or image.]
+
+Example:
+
+> Single-agent dev loops broke for us at the 14-feature-per-day mark. Wrote up the antagonistic-review pattern that unblocked it: github.com/protoLabsAI/protoMaker
+
+### Podcast pitch (the on-air opener)
+
+> "We're an indie studio building AI-agent experiments on infrastructure we own end-to-end. Six layers, all open source. The patterns are how we work; the work is what we ship."
+
+Variants by audience:
+- Productivity / PM audience → lead with the dark factory and the substrate stack.
+- AI-research audience → lead with the deterministic worlds substrate and antagonistic review.
+- Indie-dev audience → lead with PilotProtocol / MythXEngine and how the substrates make them possible.
+
+The bet doesn't change; the *entry point* into the bet does.
+
+---
+
+## 8. What this doc isn't
+
+- It isn't a style guide — see `voice-playbook.md`.
+- It isn't the brand commitments — see `foundation.md` §§2–10.
+- It isn't a content schedule — see `docs/content/strategy.md`.
+- It isn't a portfolio reference — see `docs/portfolio/overview.md`.
+- It isn't a sales pitch — there's nothing to sell here yet; the bet is the product.
+
+This doc is the **narrative architecture** — the through-line, the cast, the opposition, the arc, the community, the opening moves. It feeds every other piece of writing without being any of them.
+
+---
+
+## Decision ledger
+
+Append-only record of decisions about this doc. Don't rewrite history; add new entries below.
+
+### 2026-05-20 — D1. Through-line locked
+Locked: *"Most AI work runs on someone else's stack. We went the other way — six layers, all open, growing a community of practitioners doing the same."*
+
+Candidates considered and dropped:
+- *"Two people, a homelab, a fleet of agents, no permission asked."* — P6 violation; founder-thirst even when humble.
+- *"Vertical integration is back."* — Correct but incomplete; didn't carry the open-source + community move.
+- *"Owned-stack AI is the new shape."* — Too close to vague trend framing without the community part.
+
+The locked version names the opposition (someone else's stack), the move (six layers, all open), and the multiplier (community).
+
+### 2026-05-20 — D2. Founder framing dropped
+"Two people" framing as a story hook is out. The story centers the work + the community, not the founder count. Numbers (4000+ commits, $8.56/feature, etc.) stay as evidence; "two people" as headline goes.
+
+Enforces north-star P6 (de-center the founder) at the narrative level, not just the sentence level.
+
+### 2026-05-20 — D3. Operator-I vs founder-I
+First-person `I` is allowed in operator-I mode (describes the work) and banned in founder-I mode (describes the founder). Codified in §3 of this doc and reinforced as a content-strategy filter.
+
+### 2026-05-20 — D4. Audience filter gets an inclusion-positive companion
+§3 of this doc adds "who we're building with" — forkers, contributors, audience-as-peers — as the positive sister statement to `foundation.md` §3's audience filter. The filter still applies; the inclusion statement makes the membership visible.
+
+### 2026-05-20 — D5. Architectural pivot noted: Payload CMS + TypeScript consolidation
+The studio's marketing site / blog will be a self-hosted **Payload CMS** app, deployed via `homelab-iac`. The Python libs in this repo (`voice-core`, `voice-server`, `notes-server`, `corpus-core`, `studio-brand-mcp`) will be **converted to TypeScript** and consolidated with Payload, `protoMaker`, and `protoLedger` — removing the Python island in the studio.
+
+Full decision + scope + tradeoffs + implementation order in [`docs/decisions/0001-payload-cms-and-ts-consolidation.md`](../decisions/0001-payload-cms-and-ts-consolidation.md). This entry exists in the story ledger because the pivot changes *which substrate ships the brand* — the brand substrate moves from a Python stack to a TypeScript+Payload stack, and the *content* of the bet stays the same.

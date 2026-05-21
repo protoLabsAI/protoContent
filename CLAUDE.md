@@ -95,9 +95,12 @@ uv run studio-brand-mcp                                           # MCP server (
 ## Where to read more
 
 - [`README.md`](README.md) — full repo overview, what's where
-- [`docs/dev/architecture.md`](docs/dev/architecture.md) — layering rationale
-- [`docs/brand/foundation.md`](docs/brand/foundation.md) — brand source-of-truth (prose)
+- [`docs/brand/story.md`](docs/brand/story.md) — **the bet, the cast, the opposition, the arc.** Generation-side counterpart to foundation. Read this before drafting anything narrative.
+- [`docs/portfolio/overview.md`](docs/portfolio/overview.md) — the six-substrate map across all studio repos
+- [`docs/dev/architecture.md`](docs/dev/architecture.md) — layering rationale inside this repo
+- [`docs/brand/foundation.md`](docs/brand/foundation.md) — brand commitments (the rejection side)
 - [`docs/brand/voice-playbook.md`](docs/brand/voice-playbook.md) — per-surface drafting templates
 - [`docs/brand/voice-lineage.md`](docs/brand/voice-lineage.md) — what the voice inherits from the pre-rebrand essays, and what it drops
+- [`docs/decisions/`](docs/decisions/) — numbered ADRs (next: `0001-payload-cms-and-ts-consolidation.md`)
 - [`packages/*/README.md`](packages/) — package-specific docs
 - [`handoffs/`](handoffs/) — chronological transition snapshots
