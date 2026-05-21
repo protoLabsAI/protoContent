@@ -62,9 +62,11 @@ Entries land in `corpus/data/<voice_spec_revision>/entries.jsonl`. Git-ignored. 
 
 1. Find the schema in `schemas/<domain>/<thing>.schema.json`.
 2. Drop the JSON in `specs/<domain>/`.
-3. Run `uv run voice-validate <path>` to confirm.
-4. Update Pydantic models in the relevant `*-core` package **only if you changed the schema** — they mirror the schemas by hand, in the same commit.
-5. Update the human-readable mirror in `docs/brand/` if affected.
+3. Re-seed Payload: `cd apps/payload && pnpm seed` (idempotent — upserts by stable identifier).
+4. Update the human-readable mirror in `docs/reference/` (foundation, voice-playbook) if affected.
+5. For the legacy Python validate path: `cd legacy && uv run voice-validate <path>`. Optional; the JSON-Schema validation still works there.
+
+Full walkthrough at `docs/how-to/add-a-voice-spec.md`.
 
 ## Conventions
 
@@ -93,17 +95,19 @@ Requires **Node.js 22+** and **pnpm 9+**.
 | `legacy/packages/` | Python (uv workspace, FastAPI) | **Retired 2026-05-20.** voice-core / voice-server / notes-server / corpus-core / mcp-server. Preserved for reference. |
 | `schemas/`, `specs/`, `corpus/`, `benchmarks/`, `docs/` | language-agnostic | Unchanged. The contract + data + docs survive the migration. |
 
-See `docs/decisions/0001-payload-cms-and-ts-consolidation.md` for the pivot rationale + the revised implementation order. The MCP server reference in `.mcp.json` still points at the Python version in `legacy/` until Phase 7 (TS MCP rewrite) lands.
+See `docs/decisions/0001-payload-cms-and-ts-consolidation.md` for the pivot rationale + the revised implementation order. The TS MCP server is live at `apps/mcp-server/` — `.mcp.json` points at it via `pnpm --filter @protolabsai/mcp-server start`. The legacy Python FastMCP is preserved in `legacy/packages/mcp-server/` for reference only.
 
 ## Where to read more
 
 - [`README.md`](README.md) — full repo overview, what's where
-- [`docs/brand/story.md`](docs/brand/story.md) — **the bet, the cast, the opposition, the arc.** Generation-side counterpart to foundation. Read this before drafting anything narrative.
-- [`docs/portfolio/overview.md`](docs/portfolio/overview.md) — the six-substrate map across all studio repos
-- [`docs/dev/architecture.md`](docs/dev/architecture.md) — layering rationale inside this repo
-- [`docs/brand/foundation.md`](docs/brand/foundation.md) — brand commitments (the rejection side)
-- [`docs/brand/voice-playbook.md`](docs/brand/voice-playbook.md) — per-surface drafting templates
-- [`docs/brand/voice-lineage.md`](docs/brand/voice-lineage.md) — what the voice inherits from the pre-rebrand essays, and what it drops
-- [`docs/decisions/`](docs/decisions/) — numbered ADRs (next: `0001-payload-cms-and-ts-consolidation.md`)
-- [`packages/*/README.md`](packages/) — package-specific docs
+- [`docs/explanation/story.md`](docs/explanation/story.md) — **the bet, the cast, the opposition, the arc.** Generation-side counterpart to foundation. Read this before drafting anything narrative.
+- [`docs/explanation/portfolio.md`](docs/explanation/portfolio.md) — the six-substrate map across all studio repos
+- [`docs/reference/architecture.md`](docs/reference/architecture.md) — layering rationale inside this repo
+- [`docs/reference/foundation.md`](docs/reference/foundation.md) — brand commitments (the rejection side)
+- [`docs/reference/voice-playbook.md`](docs/reference/voice-playbook.md) — per-surface drafting templates
+- [`docs/explanation/voice-lineage.md`](docs/explanation/voice-lineage.md) — what the voice inherits from the pre-rebrand essays, and what it drops
+- [`docs/decisions/`](docs/decisions/) — numbered ADRs (current: `0001-payload-cms-and-ts-consolidation.md`, `0002-studio-stack-payload-postiz-in-homelab.md`)
+- [`docs/tutorials/`](docs/tutorials/) — learning-oriented walkthroughs (start at `your-first-on-brand-draft.md`)
+- [`docs/how-to/`](docs/how-to/) — task-oriented recipes (`run-the-stack.md`, `use-the-mcp-tools.md`, `add-a-voice-spec.md`)
+- [`apps/*/README.md`](apps/) — per-package docs (`payload/`, `mcp-server/`)
 - [`handoffs/`](handoffs/) — chronological transition snapshots

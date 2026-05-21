@@ -1,0 +1,20 @@
+# How-to guides
+
+Task-oriented recipes. Each guide answers a specific question — *"how do I X?"* — assuming you already understand the basics. Skim the relevant guide; copy the commands; move on.
+
+If you're brand new, start at [Tutorials](../tutorials/). If you want to know the exact spec for a field or endpoint, see [Reference](../reference/).
+
+## Available guides
+
+- **[Run the stack](run-the-stack.md)** — boot Payload, run the seed, verify endpoints.
+- **[Add a voice spec](add-a-voice-spec.md)** — add a principle, lexicon entry, style rule, or surface template.
+- **[Use the MCP tools](use-the-mcp-tools.md)** — drive studio-brand from Claude Code.
+- **[Prep a podcast](prep-a-podcast.md)** — voice-aligned talking-points template + example.
+
+## What's coming
+
+- *Capture a corpus entry by hand* — when the auto-capture from `accept-ai-draft` isn't the right path.
+- *Backdate historical content* — option (b) staggered backdates with transparency markers (story.md D7).
+- *Add a new MCP tool* — extend `apps/mcp-server/`.
+
+Add a guide when you find yourself doing the same task twice.

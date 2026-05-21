@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="330" viewBox="0 0 1200 330" role="img" aria-label="protoLabs Studio Logo">
+  <!-- Dark background for contrast on all GitHub themes -->
+  <rect width="1200" height="330" rx="20" fill="#09090b" />
+
+  <!-- Logo Icon (Bot on rounded square) -->
+  <g transform="translate(105, 65)">
+    <!-- Rounded square background -->
+    <rect width="200" height="200" rx="50" fill="#7c3aed" />
+
+    <!-- Bot icon (mirrored) -->
+    <g transform="translate(172, 28) scale(-6, 6)" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 8V4H8" />
+      <rect width="16" height="12" x="4" y="8" rx="2" />
+      <path d="M2 14h2" />
+      <path d="M20 14h2" />
+      <path d="M15 13v2" />
+      <path d="M9 13v2" />
+    </g>
+  </g>
+
+  <!-- Text: proto (white) + Labs (brand violet) -->
+  <text x="345" y="215" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="160" font-weight="800" letter-spacing="-4" fill="#FFFFFF">
+    proto<tspan fill="#a78bfa">Labs</tspan>
+  </text>
+</svg>
