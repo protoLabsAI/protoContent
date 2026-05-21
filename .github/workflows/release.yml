@@ -1,0 +1,71 @@
+name: Release notes → Discord
+
+# Triggers when a v* tag is pushed (after `git tag v0.1.0 && git push --tags`),
+# or via the Actions tab → Run workflow.
+#
+# Uses protoLabsAI/release-tools to:
+#   1. Compute the commit range since the previous tag.
+#   2. Filter noise (merge / chore: release / chore: bump / promote).
+#   3. Run the diff through the LLM gateway with a voice-locked prompt
+#      (themed sections, no marketing language, no emoji, max 300 words).
+#   4. Post a single Discord embed to DISCORD_RELEASE_WEBHOOK.
+#
+# Required repo secrets:
+#   GATEWAY_API_KEY          — LiteLLM gateway key (api.proto-labs.ai/v1).
+#   DISCORD_RELEASE_WEBHOOK  — Webhook URL for the studio-brand release channel.
+#
+# See docs/how-to/cut-a-release.md for the cut-a-release walkthrough and
+# the discord-channel setup notes.
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Tag to publish notes for (e.g. v0.1.0)"
+        required: true
+      previous_version:
+        description: "Previous tag (commit range starts after this)"
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  release-notes:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          # Full history so release-tools can diff between tags.
+          fetch-depth: 0
+
+      - name: Resolve version + previous-version
+        id: version
+        shell: bash
+        run: |
+          if [[ "${{ github.event_name }}" == "workflow_dispatch" ]]; then
+            CURRENT="${{ inputs.version }}"
+            PREVIOUS="${{ inputs.previous_version }}"
+          else
+            CURRENT="${GITHUB_REF_NAME}"
+            # Previous = most recent v* tag before CURRENT, or '' for the very first release.
+            PREVIOUS=$(git tag --list 'v*' --sort=-version:refname \
+              | grep -v -F "${CURRENT}" \
+              | head -n 1 || true)
+          fi
+          echo "current=${CURRENT}" >> "$GITHUB_OUTPUT"
+          echo "previous=${PREVIOUS}" >> "$GITHUB_OUTPUT"
+          echo "Releasing ${CURRENT} (previous: ${PREVIOUS:-<first release>})"
+
+      - name: Generate + post release notes
+        uses: protoLabsAI/release-tools@v1
+        with:
+          version: ${{ steps.version.outputs.current }}
+          previous-version: ${{ steps.version.outputs.previous }}
+        env:
+          GATEWAY_API_KEY: ${{ secrets.GATEWAY_API_KEY }}
+          DISCORD_RELEASE_WEBHOOK: ${{ secrets.DISCORD_RELEASE_WEBHOOK }}

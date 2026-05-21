@@ -1,0 +1,145 @@
+# How-to: Cut a release
+
+studio-brand follows semantic versioning. Every release is a git tag, which fires the [release-notes workflow](../../.github/workflows/release.yml) — release-tools reads the commits, LLM-summarizes them per the studio voice, and posts a Discord embed to the studio release channel.
+
+This is the **first published release** procedure. Once we've cut v0.1.0, follow-on releases use the same steps with bumped numbers.
+
+## Prerequisites (one-time)
+
+### 1. Set repo secrets
+
+Both required for the workflow to run.
+
+| Secret | Value | Source |
+|---|---|---|
+| `GATEWAY_API_KEY` | Key for the LiteLLM gateway at `api.proto-labs.ai/v1` | Reuse the same key that's set on `protoMaker`, `protoLedger`, etc. |
+| `DISCORD_RELEASE_WEBHOOK` | Discord webhook URL for the studio-brand release channel | Create the channel + webhook (see below), then paste the URL |
+
+Set them in **Settings → Secrets and variables → Actions** on the GitHub repo.
+
+### 2. Create the Discord release channel
+
+In the protoLabs Discord:
+
+1. Create a channel — convention is `#releases-studio-brand` (mirrors the channel names other repos use: `#releases-protomaker`, `#releases-protoledger`, etc.). Put it under the **Releases** category, or wherever release channels live.
+2. **Edit channel** → **Integrations** → **Webhooks** → **New Webhook**.
+3. Name: `studio-brand releases`.
+4. Avatar: paste `docs/assets/brand/protolabs-icon-256.png` if you want the studio mark.
+5. Click **Copy Webhook URL** — that's the value for `DISCORD_RELEASE_WEBHOOK`.
+
+The webhook is the only auth — keep it in repo secrets, never commit.
+
+### 3. (Optional) Pin the channel in CLAUDE.md
+
+So future agents working in the repo know where releases get posted.
+
+## The first release — v0.1.0
+
+The pre-rewrite Python implementation lived informally as "v0.1" (61 tests at retirement); the Payload rewrite was internally labeled "v0.2." For the **first published** release, we restart at **v0.1.0** to honor the convention that a tagged release is the first real release. The pivot was a private journey.
+
+### 1. Harmonize package versions
+
+Before tagging, ensure every workspace package matches the tag you're about to cut.
+
+```bash
+# Root
+node -e 'const p=require("./package.json"); p.version="0.1.0"; require("fs").writeFileSync("package.json", JSON.stringify(p,null,2)+"\n")'
+
+# Apps
+node -e 'const p=require("./apps/payload/package.json"); p.version="0.1.0"; require("fs").writeFileSync("apps/payload/package.json", JSON.stringify(p,null,2)+"\n")'
+node -e 'const p=require("./apps/mcp-server/package.json"); p.version="0.1.0"; require("fs").writeFileSync("apps/mcp-server/package.json", JSON.stringify(p,null,2)+"\n")'
+
+# Plugin
+node -e 'const p=require("./.claude-plugin/plugin.json"); p.version="0.1.0"; require("fs").writeFileSync(".claude-plugin/plugin.json", JSON.stringify(p,null,2)+"\n")'
+```
+
+Commit:
+
+```bash
+git add -A
+git commit -m "chore: release v0.1.0"
+git push
+```
+
+### 2. Tag the release
+
+```bash
+git tag v0.1.0
+git push origin v0.1.0
+```
+
+The push fires the `Release notes → Discord` workflow on GitHub Actions.
+
+### 3. Watch the workflow
+
+- **Actions tab** → `Release notes → Discord` → the run that just kicked off.
+- Look for the "Generate + post release notes" step. If it logs `posted to Discord`, you're done.
+- If it logs `all commits filtered, skipping post`, that means every commit since the previous tag matched the noise filter (`merge`, `chore: release`, `chore: bump`, `promote`). For the first release, there is no previous tag — all commits qualify.
+
+### 4. Verify Discord
+
+The studio release channel should now have an embed with:
+- Title: `studio-brand v0.1.0`
+- Themed sections summarizing what shipped (the LLM follows the prompt; no marketing language, no emoji, max 300 words).
+- Footer: configurable; default is the repo URL.
+
+If the embed is missing or malformed, see the [troubleshooting](#troubleshooting) section.
+
+## Subsequent releases
+
+```bash
+# Bump the version in every workspace package + the plugin
+# (manual edit, or use the node one-liner from "Harmonize package versions" above)
+
+git add -A
+git commit -m "chore: release v0.X.Y"
+git push
+git tag v0.X.Y
+git push origin v0.X.Y
+```
+
+Discord post follows automatically. Verify the channel.
+
+## What gets summarized
+
+release-tools reads the commit range from `previous-tag..current-tag` and filters out:
+- `merge`
+- `chore: release ...`
+- `chore: bump ...`
+- `promote`
+
+The remaining commits go to the LLM with a prompt enforcing **themed sections, no marketing language, no emoji, max 300 words**. The voice happens to match the studio brand by default — release-tools was built for the same audience.
+
+If you want the post NOT to fire for a release (e.g., a dry run), run the workflow manually with the inputs and skip pushing the tag. Or set the workflow's `post-discord` input to `false` — though that's not currently exposed at the workflow-call level; would need to extend the workflow YAML.
+
+## Manual run (workflow_dispatch)
+
+Useful for re-posting an old release, or testing the embed before the real tag.
+
+1. **Actions tab** → `Release notes → Discord` → **Run workflow**.
+2. Fill `version` (e.g., `v0.1.0`) and `previous_version` (e.g., `v0.0.0` or empty).
+3. Run.
+
+## Troubleshooting
+
+| Symptom | Cause | Fix |
+|---|---|---|
+| Workflow doesn't fire | Tag didn't push, or tag doesn't match `v*` glob | `git push origin --tags` (or with the specific tag name); name the tag `vX.Y.Z` |
+| `GATEWAY_API_KEY not set` | Secret missing | Repo settings → Secrets → add `GATEWAY_API_KEY` |
+| `DISCORD_RELEASE_WEBHOOK not set` | Secret missing | Same path; paste the webhook URL |
+| Discord 401 / 404 | Webhook URL invalid or revoked | Regenerate the webhook in the Discord channel settings, update the secret |
+| Embed posted but content is wrong / off-voice | LLM drift in release-tools | Open an issue in `release-tools`; that voice prompt is in the action repo, not this one |
+| All commits filtered, no post | Every commit in the range matched the noise filter | Use `workflow_dispatch` with a wider previous-version to widen the range |
+
+## Future — Jon as a release-watcher
+
+The longer-term direction (per Josh's note 2026-05-20): a Jon Discord bot subscribes to the studio's release channels across repos and ingests release events as **content opportunities**. Each release becomes a candidate row in the `Ideas` collection — "studio-brand v0.2 shipped → consider a breakdown thread / blog opening / release-notes cut."
+
+That work is deferred. The least-resistant path right now is: every repo posts to its own release channel; Jon (the skill, today; the bot, later) reads those channels manually and creates ideas.
+
+## See also
+
+- [`/.github/workflows/release.yml`](../../.github/workflows/release.yml) — the workflow.
+- [protoLabsAI/release-tools](https://github.com/protoLabsAI/release-tools) — the action repo.
+- [`docs/explanation/content-strategy.md`](../explanation/content-strategy.md) — where release-notes fits in the channel mix.
+- [`docs/reference/voice-playbook.md`](../reference/voice-playbook.md) — the `release-notes` surface, including on-voice + off-voice examples.
