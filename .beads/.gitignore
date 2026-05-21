@@ -9,3 +9,7 @@
 # Temporary
 last-touched
 *.tmp
+
+# Per-flush audit log — beads emits one snapshot per br action.
+# Redundant with the canonical issues.jsonl export; only local-diagnostic.
+.br_history/
