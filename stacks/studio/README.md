@@ -12,9 +12,12 @@ See [ADR 0002](../../docs/decisions/0002-studio-stack-payload-postiz-in-homelab.
 |---|---|---|---|
 | `caddy` | TLS-terminating reverse proxy | `caddy:2-alpine` | 80, 443 |
 | `payload` | Marketing site + content pipeline + admin UI | `ghcr.io/protolabsai/payload:latest` | internal 3000 |
-| `postiz` | Multi-channel scheduling | `ghcr.io/gitroomhq/postiz-app:latest` | internal 3000 |
+| `postiz` | Multi-channel scheduling | `ghcr.io/gitroomhq/postiz-app:latest` | internal 5000 (nginx) |
 | `postgres` | Shared DB (logical: `payload` + `postiz`) | `postgres:16-alpine` | internal 5432 |
 | `redis` | Postiz queue backend | `redis:7-alpine` | internal 6379 |
+| `temporal` | Workflow engine (Postiz dependency, v2.21+) | `temporalio/auto-setup:1.28.1` | internal 7233 |
+| `temporal-postgresql` | Temporal's own Postgres | `postgres:16-alpine` | internal 5432 |
+| `temporal-elasticsearch` | Temporal visibility store | `elasticsearch:7.17.27` | internal 9200 |
 | `reconcile` | Cron sidecar polling `/api/postiz/reconcile` every 15 min | `alpine:3.19` | none |
 
 ## Resource budget on the ava node
@@ -26,10 +29,13 @@ The ava node already runs ComfyUI + Ollama + the protoBanana gradio app. Those a
 | caddy | ~30 MB | low |
 | payload (Next standalone) | ~250-400 MB | scales with admin + frontend usage |
 | postiz | ~200-400 MB | scales with queue depth |
-| postgres | ~150 MB | grows with content + scheduling data |
+| postgres (shared payload+postiz) | ~150 MB | grows with content + scheduling data |
 | redis | ~30 MB | Postiz queue only |
+| temporal | ~300-400 MB | workflow engine, JVM-backed Go runtime |
+| temporal-postgresql | ~100 MB | temporal's metadata + history |
+| temporal-elasticsearch | ~400-600 MB | JVM heap pinned at 256MB; ES baseline overhead |
 | reconcile | ~5 MB | curl in a loop |
-| **total** | **~700 MB – 1 GB** | well within the ava node's 125 GB RAM |
+| **total** | **~1.7 – 2 GB** | well within the ava node's 125 GB RAM |
 
 Disk usage: under 5 GB for software + working data in the first year, dominated by Postiz media uploads. Backed up to RAID per the homelab convention.
 
