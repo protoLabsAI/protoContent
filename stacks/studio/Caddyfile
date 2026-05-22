@@ -51,5 +51,5 @@ postiz.proto-labs.ai {
 	@allowed remote_ip 100.64.0.0/10
 	@blocked not remote_ip 100.64.0.0/10
 	respond @blocked "Not authorized — Tailscale only" 403
-	reverse_proxy postiz:3000
+	reverse_proxy postiz:5000
 }
