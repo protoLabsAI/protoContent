@@ -171,6 +171,64 @@ pre {
   color: var(--fg);
 }
 
+/* Hamburger button — hidden above the breakpoint. */
+.nav-toggle {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  background: transparent;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  color: var(--fg);
+  cursor: pointer;
+  transition: border-color 120ms ease;
+}
+
+.nav-toggle:hover {
+  border-color: var(--fg);
+}
+
+/* Mobile menu panel — hidden by default; rendered as a dropdown below nav. */
+.nav-mobile {
+  display: none;
+  flex-direction: column;
+  border-top: 1px solid var(--border);
+  background: var(--bg);
+  padding: 0.5rem 1.5rem 1rem;
+  font-size: 14px;
+}
+
+.nav-mobile a {
+  display: block;
+  padding: 0.6rem 0;
+  text-decoration: none;
+  color: var(--fg-muted);
+  border-bottom: 1px solid var(--border);
+}
+
+.nav-mobile a:last-of-type {
+  border-bottom: none;
+}
+
+.nav-mobile a:hover {
+  color: var(--fg);
+}
+
+@media (max-width: 640px) {
+  .nav-links {
+    display: none;
+  }
+  .nav-toggle {
+    display: inline-flex;
+  }
+  .nav-mobile.is-open {
+    display: flex;
+  }
+}
+
 .footer {
   border-top: 1px solid var(--border);
   padding: 2rem 0;
