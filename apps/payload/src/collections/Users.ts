@@ -16,12 +16,23 @@ import type { CollectionConfig } from "payload";
 
 import { isOperator, isSelf } from "../lib/access";
 
+// Cookie `secure` flag — defaults true in production. Set
+// PAYLOAD_COOKIES_SECURE=false for staging behind plain HTTP, otherwise the
+// browser silently drops the auth cookie and login bounces to the form.
+const cookiesSecure = process.env.PAYLOAD_COOKIES_SECURE === "false"
+  ? false
+  : process.env.NODE_ENV === "production";
+
 export const Users: CollectionConfig = {
   slug: "users",
   auth: {
     // Adds an apiKey field + admin UI to generate/rotate per-user keys.
     // Keys are encrypted at rest; rotating PAYLOAD_SECRET invalidates them.
     useAPIKey: true,
+    cookies: {
+      secure: cookiesSecure,
+      sameSite: "Lax",
+    },
   },
   admin: {
     useAsTitle: "email",
