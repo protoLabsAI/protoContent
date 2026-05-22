@@ -70,6 +70,19 @@
           }
         }
       }
+    },
+    "postiz_integration_id": {
+      "type": "string",
+      "description": "Postiz integration ID for cross-posting this surface. Optional — leave empty for on-site-only surfaces (blog-opening, readme-hero) or when Postiz isn't configured."
+    },
+    "postiz_platform_type": {
+      "type": "string",
+      "enum": ["", "x", "linkedin", "discord", "reddit", "youtube", "threads", "bluesky", "instagram", "mastodon"],
+      "description": "Postiz platform __type. Selects the per-platform settings schema for the create-post payload."
+    },
+    "postiz_settings_extra": {
+      "type": "object",
+      "description": "Optional per-platform required settings (e.g., X: {who_can_reply_post: 'everyone'}). Merged into Postiz settings during publish."
     }
   }
 }

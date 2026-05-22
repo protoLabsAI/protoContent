@@ -1,0 +1,178 @@
+# protoLabs.studio — full stack for ava node staging.
+#
+# Components:
+#   caddy     — TLS-terminating reverse proxy (Cloudflare DNS challenge)
+#               Routes protolabs.studio (public) + protolabs.studio/admin
+#               (Tailscale-only) + postiz.proto-labs.ai (Tailscale-only)
+#   payload   — the studio's marketing hub + content pipeline + MCP backend
+#               Image from ghcr.io/protolabsai/payload:latest (per ADR 0003 WS1)
+#   postiz    — multi-channel scheduling backend (ghcr.io/gitroomhq/postiz-app)
+#   postgres  — shared db with two logical databases: payload + postiz
+#   redis     — Postiz's queue/cache backend
+#   reconcile — cron sidecar that POSTs /api/postiz/reconcile every 15 min
+#
+# Target host: ava node (homelab — single A6000, 48 GB VRAM, currently
+# running ComfyUI + Ollama + protoBanana gradio). These services are CPU/
+# RAM workloads — they don't compete with the GPU.
+#
+# This file STAGES at studio-brand/stacks/studio/ for review. When deploying:
+# copy to homelab-iac/stacks/studio/, fill the Infisical-managed env vars,
+# `infisical run -- docker compose up -d`. See README.md alongside.
+
+services:
+  # ─────────── Caddy ───────────
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    environment:
+      CLOUDFLARE_API_TOKEN: ${CLOUDFLARE_API_TOKEN}
+    networks:
+      - studio_net
+    depends_on:
+      - payload
+      - postiz
+
+  # ─────────── Payload (marketing hub + pipeline) ───────────
+  payload:
+    image: ghcr.io/protolabsai/payload:latest
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      PAYLOAD_SECRET: ${PAYLOAD_SECRET}
+      PAYLOAD_PUBLIC_SERVER_URL: https://protolabs.studio
+      DATABASE_URI: postgresql://payload:${PAYLOAD_DB_PASSWORD}@postgres:5432/payload
+      # OpenAI / LLM gateway
+      OPENAI_API_KEY: ${GATEWAY_API_KEY}
+      OPENAI_BASE_URL: https://api.proto-labs.ai/v1
+      # Object storage (MinIO per ADR 0003)
+      S3_ENDPOINT: ${MINIO_ENDPOINT}
+      S3_BUCKET: ${MINIO_BUCKET}
+      S3_REGION: us-east-1
+      S3_ACCESS_KEY_ID: ${MINIO_ACCESS_KEY}
+      S3_SECRET_ACCESS_KEY: ${MINIO_SECRET_KEY}
+      S3_FORCE_PATH_STYLE: "true"
+      # Postiz integration
+      POSTIZ_API_URL: http://postiz:3000/public/v1
+      POSTIZ_API_KEY: ${POSTIZ_API_KEY}
+    expose:
+      - "3000"
+    networks:
+      - studio_net
+    depends_on:
+      - postgres
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:3000/api/health/live"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+
+  # ─────────── Postiz (scheduling) ───────────
+  postiz:
+    image: ghcr.io/gitroomhq/postiz-app:latest
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgresql://postiz:${POSTIZ_DB_PASSWORD}@postgres:5432/postiz
+      REDIS_URL: redis://redis:6379
+      JWT_SECRET: ${POSTIZ_JWT_SECRET}
+      MAIN_URL: https://postiz.proto-labs.ai
+      FRONTEND_URL: https://postiz.proto-labs.ai
+      NEXT_PUBLIC_BACKEND_URL: https://postiz.proto-labs.ai
+      BACKEND_INTERNAL_URL: http://localhost:3000
+      IS_GENERAL: "true"
+      STORAGE_PROVIDER: local
+      UPLOAD_DIRECTORY: /uploads
+      NEXT_PUBLIC_UPLOAD_DIRECTORY: /uploads
+    volumes:
+      - postiz_uploads:/uploads
+    expose:
+      - "3000"
+    networks:
+      - studio_net
+    depends_on:
+      - postgres
+      - redis
+
+  # ─────────── Postgres (shared, two databases) ───────────
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_ROOT_PASSWORD}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./init-db.sql:/docker-entrypoint-initdb.d/00-init.sql:ro
+    expose:
+      - "5432"
+    networks:
+      - studio_net
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ─────────── Redis (Postiz queue) ───────────
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    volumes:
+      - redis_data:/data
+    expose:
+      - "6379"
+    networks:
+      - studio_net
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
+  # ─────────── Reconciliation cron ───────────
+  # Lightweight Alpine + curl, runs every 15 minutes, POSTs the reconcile
+  # endpoint with the operator API key. Authenticates via PAYLOAD_API_KEY
+  # bound to a 'operator'-role user record (per ADR 0004).
+  reconcile:
+    image: alpine:3.19
+    restart: unless-stopped
+    command:
+      - sh
+      - -c
+      - |
+        apk add --no-cache curl >/dev/null
+        echo "reconcile cron starting (15-min interval)"
+        while true; do
+          sleep 900
+          echo "[$(date -Iseconds)] reconcile tick"
+          curl -fsS -X POST \
+            -H "Authorization: users API-Key ${PAYLOAD_API_KEY}" \
+            http://payload:3000/api/postiz/reconcile \
+            -o /tmp/reconcile.json -w "HTTP %{http_code}\n" || echo "reconcile call failed"
+          cat /tmp/reconcile.json 2>/dev/null || true
+          echo
+        done
+    environment:
+      PAYLOAD_API_KEY: ${PAYLOAD_API_KEY}
+    networks:
+      - studio_net
+    depends_on:
+      - payload
+
+networks:
+  studio_net:
+    driver: bridge
+
+volumes:
+  caddy_data:
+  caddy_config:
+  postgres_data:
+  redis_data:
+  postiz_uploads:

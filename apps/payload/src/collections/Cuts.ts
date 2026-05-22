@@ -9,6 +9,7 @@
 import type { CollectionConfig } from "payload";
 
 import { canReadPipeline, hasRole, isOperator } from "../lib/access";
+import { maybePublishCutViaPostiz } from "../lib/postiz/publish";
 
 export const Cuts: CollectionConfig = {
   slug: "cuts",
@@ -71,5 +72,29 @@ export const Cuts: CollectionConfig = {
       ],
     },
   ],
+  hooks: {
+    afterChange: [
+      async ({ doc, previousDoc, operation, req }) => {
+        // Fire only on transitions INTO 'approved' (not on every save of an
+        // already-approved cut). On creation, previousDoc is undefined.
+        const wasApproved = previousDoc?.cut_status === "approved";
+        const isApproved = doc.cut_status === "approved";
+        if (operation === "update" && (wasApproved || !isApproved)) return;
+        if (operation === "create" && !isApproved) return;
+
+        try {
+          await maybePublishCutViaPostiz(req.payload, doc as Parameters<typeof maybePublishCutViaPostiz>[1]);
+        } catch (err) {
+          req.payload.logger.error({
+            msg: "postiz publish hook failed (cut remains approved; no auto-retry)",
+            cutId: doc.id,
+            err,
+          });
+          // Do NOT rethrow — we don't want a Postiz outage to block saving
+          // the cut transition itself. The reconcile cron handles the rest.
+        }
+      },
+    ],
+  },
   timestamps: true,
 };

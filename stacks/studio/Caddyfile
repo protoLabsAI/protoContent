@@ -1,0 +1,55 @@
+# protoLabs.studio Caddy config.
+#
+# Routing:
+#   protolabs.studio        — public marketing site (Payload Next frontend)
+#   protolabs.studio/admin  — Tailscale-only (Payload admin UI)
+#   protolabs.studio/api    — public (Payload API; voice endpoints are
+#                              public-read by design, write endpoints are
+#                              auth-gated by Payload itself per ADR 0004)
+#   postiz.proto-labs.ai    — Tailscale-only (Postiz admin UI)
+#
+# TLS via Cloudflare DNS-01 challenge. Cloudflare API token in env.
+# Tailscale gating is at the IP-range level — the homelab's tailnet CIDR
+# must be substituted for the placeholder below.
+
+{
+	# Cloudflare DNS challenge for both apex + subdomain certs.
+	acme_dns cloudflare {env.CLOUDFLARE_API_TOKEN}
+	email josh@protolabs.studio
+}
+
+# ─────────── public marketing site ───────────
+protolabs.studio {
+	# Tailscale-only routes — admin + reconcile + any sensitive ops.
+	@tailnet_admin {
+		path /admin*
+	}
+	@tailnet_postiz_proxy {
+		path /api/postiz/*
+	}
+	# REPLACE 100.64.0.0/10 with the homelab tailnet CIDR before deploy.
+	@tailnet_ip remote_ip 100.64.0.0/10
+
+	handle @tailnet_admin {
+		@blocked not remote_ip 100.64.0.0/10
+		respond @blocked "Not authorized" 403
+		reverse_proxy payload:3000
+	}
+
+	handle @tailnet_postiz_proxy {
+		@blocked not remote_ip 100.64.0.0/10
+		respond @blocked "Not authorized" 403
+		reverse_proxy payload:3000
+	}
+
+	# Everything else — public.
+	reverse_proxy payload:3000
+}
+
+# ─────────── internal postiz admin ───────────
+postiz.proto-labs.ai {
+	@allowed remote_ip 100.64.0.0/10
+	@blocked not remote_ip 100.64.0.0/10
+	respond @blocked "Not authorized — Tailscale only" 403
+	reverse_proxy postiz:3000
+}

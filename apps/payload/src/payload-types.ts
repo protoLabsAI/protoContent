@@ -290,6 +290,28 @@ export interface SurfaceTemplate {
       }[]
     | null;
   status?: ('draft' | 'stable' | 'locked') | null;
+  /**
+   * Postiz integration ID for this surface. Leave empty for on-site-only surfaces (blog-opening, release-notes). Discover via GET /api/postiz/integrations once configured.
+   */
+  postiz_integration_id?: string | null;
+  /**
+   * Postiz platform __type for the settings payload. Maps to Postiz's per-platform settings discriminator.
+   */
+  postiz_platform_type?:
+    | ('' | 'x' | 'linkedin' | 'discord' | 'reddit' | 'youtube' | 'threads' | 'bluesky' | 'instagram' | 'mastodon')
+    | null;
+  /**
+   * Optional per-platform required settings (e.g., X: {who_can_reply_post: 'everyone'}; YouTube: {title, type}). Merged into the create-post settings payload.
+   */
+  postiz_settings_extra?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -830,6 +852,9 @@ export interface SurfaceTemplatesSelect<T extends boolean = true> {
         id?: T;
       };
   status?: T;
+  postiz_integration_id?: T;
+  postiz_platform_type?: T;
+  postiz_settings_extra?: T;
   updatedAt?: T;
   createdAt?: T;
 }
