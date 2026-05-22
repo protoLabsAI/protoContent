@@ -20,7 +20,6 @@ type PublicationDetail = {
 
 async function fetchPostBySlugOrId(slugOrId: string): Promise<PublicationDetail | null> {
   const payload = await getPayload({ config });
-  // Try by slug first (more user-friendly).
   const bySlug = await payload.find({
     collection: "publications",
     where: { slug: { equals: slugOrId } },
@@ -28,7 +27,6 @@ async function fetchPostBySlugOrId(slugOrId: string): Promise<PublicationDetail 
   });
   if (bySlug.docs.length > 0) return bySlug.docs[0] as unknown as PublicationDetail;
 
-  // Fall back to id.
   try {
     const byId = await payload.findByID({
       collection: "publications",
@@ -55,39 +53,27 @@ export default async function BlogPost({ params }: { params: Promise<{ slug: str
   const post = await fetchPostBySlugOrId(slug);
 
   if (!post) notFound();
-  // Only render genuinely public posts on this surface — even by-id should
-  // honor channel + pub_status.
   if (post.channel !== "blog" || post.pub_status !== "published") notFound();
 
   const date = post.published_date ?? post.scheduled_date;
 
   return (
     <section className="section">
-      <article className="container-narrow">
-        <Link href="/blog" style={{ fontSize: 13, color: "var(--fg-muted)" }}>
-          ← Back to blog
+      <article className="container">
+        <Link href="/blog" style={{ fontSize: 12, color: "var(--fg-muted)", fontFamily: "var(--font-mono)" }}>
+          ← Blog
         </Link>
-        <h1 style={{ fontSize: "clamp(1.8rem, 3.5vw, 2.5rem)", margin: "1.5rem 0 0.75rem" }}>
+        <h1 style={{ fontSize: "1.85rem", margin: "1.5rem 0 0.5rem", fontWeight: 500, letterSpacing: "-0.025em" }}>
           {post.title}
         </h1>
         <div className="post-meta">
           {date?.slice(0, 10) ?? "Unpublished"}
           {post.is_backdated && post.original_written_date && (
-            <>
-              {"  ·  "}
-              <span>originally written {post.original_written_date.slice(0, 10)}</span>
-            </>
+            <> · originally written {post.original_written_date.slice(0, 10)}</>
           )}
         </div>
         {post.excerpt && (
-          <p
-            style={{
-              color: "var(--fg-secondary)",
-              fontSize: "1.15rem",
-              lineHeight: 1.5,
-              marginBottom: "2rem",
-            }}
-          >
+          <p style={{ color: "var(--fg-muted)", fontSize: "1.05rem", lineHeight: 1.55, marginBottom: "2rem" }}>
             {post.excerpt}
           </p>
         )}
@@ -96,7 +82,7 @@ export default async function BlogPost({ params }: { params: Promise<{ slug: str
             // eslint-disable-next-line @typescript-eslint/no-explicit-any
             <RichText data={post.body as any} />
           ) : (
-            <p className="muted">This post has no body content yet.</p>
+            <p style={{ color: "var(--fg-muted)" }}>No body content yet.</p>
           )}
         </div>
       </article>

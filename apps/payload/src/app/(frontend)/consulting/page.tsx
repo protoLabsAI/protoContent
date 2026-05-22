@@ -9,277 +9,197 @@ export const metadata = {
 const DELIVERABLES = [
   {
     title: "Agent-first dev pipeline",
-    body: "Orchestration architecture for your codebase. Worktree isolation, named-agent teams, antagonistic review, model routing, CI integration. Same shape as our own dark factory — tuned to your code, your conventions, your gates.",
+    body: "Orchestration for your codebase. Worktree isolation, named agents, antagonistic review, model routing, CI integration. Same shape as our dark factory, tuned to your code.",
   },
   {
     title: "Voice + content infrastructure",
-    body: "Spec-driven brand voice (JSON Schema → JSON specs → composed system prompts), drafting endpoints, corpus capture for eventual fine-tuning. Your team's voice becomes data, not a Notion doc.",
+    body: "JSON Schema → JSON specs → composed system prompts, drafting endpoints, corpus capture. Your team's voice becomes data.",
   },
   {
     title: "Data + model pipeline",
-    body: "Eval suites, LiteLLM gateway, observability via Langfuse, vLLM where it makes sense, fine-tuning prep. Owned-stack inference for the workloads that need it; smart routing for the ones that don't.",
+    body: "Eval suites, LiteLLM gateway, Langfuse observability, vLLM where it makes sense, fine-tuning prep. Owned-stack inference where you want it; smart routing where you don't.",
   },
   {
     title: "Self-hosted AI stack",
-    body: "IaC for the homelab tier — Proxmox + Terraform + Ansible + Docker Compose + Caddy + Tailscale + Infisical. The same pattern we run on. You leave with infrastructure you own end-to-end.",
+    body: "IaC for the homelab tier. Proxmox + Terraform + Ansible + Docker Compose + Caddy + Tailscale + Infisical. Same pattern we run on.",
   },
 ];
 
-const FILTER_BULLETS = [
-  {
-    label: "Engineering teams",
-    body: "shipping software already, looking to multiply throughput without multiplying headcount.",
-  },
-  {
-    label: "Technical founders",
-    body: "with an audience or a product, who recognize agent orchestration as the shape and want it installed correctly the first time.",
-  },
-  {
-    label: "Studios and labs",
-    body: "building their own owned-stack AI workflow — research, content, simulation, or production code.",
-  },
-  {
-    label: "Teams running ML",
-    body: "that want eval + observability + fine-tuning infrastructure they can iterate on themselves.",
-  },
+const AUDIENCE = [
+  { label: "Engineering teams", body: "shipping software, looking to multiply throughput without multiplying headcount." },
+  { label: "Technical founders", body: "who recognize agent orchestration as the shape and want it installed correctly the first time." },
+  { label: "Studios and labs", body: "building their own owned-stack workflow." },
+  { label: "Teams running ML", body: "that want eval + observability + fine-tuning infrastructure they can iterate on themselves." },
+];
+
+const REJECT = [
+  { title: "Retainers.", body: "Engagements are scoped and end. The system is yours from there." },
+  { title: "Code we won't ship to ourselves.", body: "Whatever we install passes the same gates we use." },
+  { title: "Marketing-driven roadmaps.", body: "No features added to make demos look better." },
+  { title: "One-size playbooks.", body: "Your codebase, your team. Every audit lands different." },
 ];
 
 export default function ConsultingPage() {
   return (
     <>
-      {/* hero */}
       <section className="hero">
-        <div className="hero-glow" aria-hidden="true" />
-        <div className="container hero-inner">
+        <div className="container">
           <div className="eyebrow">Consulting</div>
-          <h1>
-            We install the <span className="gradient-text">patterns.</span>
-            <br />
-            You ship the work.
-          </h1>
+          <h1>We install the patterns. You ship the work.</h1>
           <p className="hero-lead">
             The hard part isn&apos;t the tool. It&apos;s learning to think in terms of
             orchestration instead of implementation, data instead of intuition, owned stacks
             instead of rented ones. That&apos;s what we transfer.
           </p>
           <div className="hero-cta">
-            <a
-              href="mailto:hello@protolabs.consulting?subject=Consulting%20inquiry"
-              className="btn btn-primary"
-            >
-              Start a conversation →
+            <a href="mailto:hello@protolabs.consulting?subject=Consulting%20inquiry" className="btn btn-primary">
+              hello@protolabs.consulting
             </a>
-            <a
-              href="https://github.com/protoLabsAI"
-              target="_blank"
-              rel="noreferrer noopener"
-              className="btn"
-            >
-              Browse the patterns
+            <a href="https://github.com/protoLabsAI" target="_blank" rel="noreferrer noopener" className="btn">
+              GitHub
             </a>
+          </div>
+
+          <div className="stats">
+            <div>
+              <div className="stat-num">4,000+</div>
+              <div className="stat-label">commits shipped</div>
+            </div>
+            <div>
+              <div className="stat-num">1,700+</div>
+              <div className="stat-label">PRs merged</div>
+            </div>
+            <div>
+              <div className="stat-num">$8.56</div>
+              <div className="stat-label">avg agent cost / feature</div>
+            </div>
+            <div>
+              <div className="stat-num">6</div>
+              <div className="stat-label">substrates we run on</div>
+            </div>
           </div>
         </div>
       </section>
 
-      {/* stats bar */}
-      <div className="container">
-        <div className="stats-bar">
-          <div>
-            <div className="stat-num">4,000+</div>
-            <div className="stat-label">commits shipped</div>
-          </div>
-          <div>
-            <div className="stat-num">1,700+</div>
-            <div className="stat-label">PRs merged</div>
-          </div>
-          <div>
-            <div className="stat-num">$8.56</div>
-            <div className="stat-label">avg agent cost / feature</div>
-          </div>
-          <div>
-            <div className="stat-num">6</div>
-            <div className="stat-label">substrates we run on</div>
-          </div>
-        </div>
-      </div>
-
-      {/* the problem */}
       <section className="section">
-        <div className="container-narrow">
-          <div className="eyebrow">The problem</div>
-          <h2 style={{ fontSize: "clamp(1.5rem, 3vw, 2rem)", marginBottom: "1.25rem" }}>
-            The gap isn&apos;t tools. It&apos;s architecture.
-          </h2>
-          <p style={{ color: "var(--fg-secondary)", marginBottom: "1rem" }}>
-            Most teams trying agents are still running a human-shaped workflow under it — humans
-            decomposing tasks, humans reviewing each diff, humans holding the gates. The diff
-            quality goes up; the throughput doesn&apos;t.
+        <div className="container">
+          <div className="eyebrow">Problem</div>
+          <h2>The gap isn&apos;t tools. It&apos;s architecture.</h2>
+          <p className="section-intro">
+            Most teams trying agents are still running a human-shaped workflow underneath —
+            humans decomposing tasks, humans reviewing each diff, humans holding the gates. Diff
+            quality goes up; throughput doesn&apos;t.
           </p>
-          <p style={{ color: "var(--fg-secondary)", marginBottom: "1rem" }}>
-            Moving past that needs concrete decisions: how to decompose work so agents can
-            actually own a feature; where to put trust boundaries; what to automate, what to keep
-            human, and the failure modes both create. None of those decisions are in a vendor
-            doc. They come from running the loop.
-          </p>
-          <p style={{ color: "var(--fg-muted)", fontSize: 14 }}>
-            We&apos;ve been running ours for two years across six substrates. The patterns are
-            open source. The transfer is the service.
+          <p className="section-intro" style={{ marginBottom: 0 }}>
+            Moving past that needs concrete decisions: how to decompose work so agents can own
+            a feature; where to put trust boundaries; what to automate, what to keep human, and
+            the failure modes both create. None of those decisions are in a vendor doc.
           </p>
         </div>
       </section>
 
-      {/* what you get */}
-      <section className="section" style={{ background: "var(--surface-1)" }}>
+      <section className="section">
         <div className="container">
           <div className="eyebrow">What you get</div>
-          <h2 style={{ fontSize: "clamp(1.5rem, 3vw, 2rem)", marginBottom: "2rem" }}>
-            A working pipeline. Not a slide deck.
-          </h2>
-          <div className="grid grid-2">
+          <div className="deliverables">
             {DELIVERABLES.map((d) => (
-              <div className="card" key={d.title}>
-                <div
-                  style={{
-                    display: "flex",
-                    alignItems: "center",
-                    gap: "0.6rem",
-                    marginBottom: "0.75rem",
-                  }}
-                >
-                  <span className="check-icon" aria-hidden="true">
-                    ✓
-                  </span>
-                  <div className="card-title" style={{ margin: 0 }}>
-                    {d.title}
-                  </div>
-                </div>
-                <div className="card-body">{d.body}</div>
+              <div key={d.title} className="deliverable">
+                <div className="deliverable-title">{d.title}</div>
+                <div className="deliverable-body">{d.body}</div>
               </div>
             ))}
           </div>
         </div>
       </section>
 
-      {/* how it works */}
       <section className="section">
-        <div className="container-narrow">
+        <div className="container">
           <div className="eyebrow">How it works</div>
-          <h2 style={{ fontSize: "clamp(1.5rem, 3vw, 2rem)", marginBottom: "2rem" }}>
-            Three phases. Operational in weeks.
-          </h2>
-
-          <div className="step-row">
-            <div className="step-num">1</div>
-            <div>
-              <h3>Audit</h3>
-              <p>
-                We read your codebase, CI, team structure, and current workflow end-to-end. What
-                can be automated today, what needs architectural change, what stays human. The
-                output is a concrete assessment for *your* system — never a generic playbook.
-              </p>
+          <div className="steps">
+            <div className="step">
+              <div className="step-num">01</div>
+              <div>
+                <div className="step-title">Audit</div>
+                <div className="step-body">
+                  Read codebase, CI, team structure, current workflow. What can be automated
+                  today, what needs architectural change, what stays human. Concrete assessment,
+                  not a generic playbook.
+                </div>
+              </div>
             </div>
-          </div>
-
-          <div className="step-row">
-            <div className="step-num">2</div>
-            <div>
-              <h3>Install</h3>
-              <p>
-                We architect and stand up the pipeline alongside your team — agents tuned to your
-                code, gates wired into your CI, observability hooked into your stack. Every
-                decision is made in the open so your team understands it, not just sees it.
-              </p>
+            <div className="step">
+              <div className="step-num">02</div>
+              <div>
+                <div className="step-title">Install</div>
+                <div className="step-body">
+                  Architect and stand up the pipeline alongside your team. Agents tuned to your
+                  code, gates wired into your CI, observability hooked into your stack. Every
+                  decision made in the open so your team understands it.
+                </div>
+              </div>
             </div>
-          </div>
-
-          <div className="step-row">
-            <div className="step-num">3</div>
-            <div>
-              <h3>Transfer</h3>
-              <p>
-                Your team runs the pipeline. We&apos;re available for questions, but ownership is
-                yours from the day we leave. No vendor lock-in. No recurring fees. No dependency
-                on us shipping something for you to keep working.
-              </p>
+            <div className="step">
+              <div className="step-num">03</div>
+              <div>
+                <div className="step-title">Transfer</div>
+                <div className="step-body">
+                  Your team runs it. We&apos;re available for questions. No vendor lock-in, no
+                  recurring fees, no dependency on us shipping something for you to keep working.
+                </div>
+              </div>
             </div>
           </div>
         </div>
       </section>
 
-      {/* who this is for */}
-      <section className="section" style={{ background: "var(--surface-1)" }}>
-        <div className="container-narrow">
+      <section className="section">
+        <div className="container">
           <div className="eyebrow">Who this is for</div>
-          <h2 style={{ fontSize: "clamp(1.5rem, 3vw, 2rem)", marginBottom: "1.5rem" }}>
-            Teams that ship software and want the patterns installed correctly.
-          </h2>
-          <div style={{ marginBottom: "1.5rem" }}>
-            {FILTER_BULLETS.map((b) => (
-              <div className="check-row" key={b.label}>
-                <span className="check-icon" aria-hidden="true">
-                  ✓
+          <div className="checks">
+            {AUDIENCE.map((a) => (
+              <div key={a.label} className="check">
+                <span className="check-mark">✓</span>
+                <span>
+                  <strong>{a.label}</strong> {a.body}
                 </span>
-                <p>
-                  <strong>{b.label}</strong> {b.body}
-                </p>
               </div>
             ))}
           </div>
-          <p style={{ color: "var(--fg-muted)", fontSize: 14 }}>
-            If you need someone to convince leadership that AI matters, we&apos;re not the right
+          <p className="section-intro" style={{ marginTop: "1.5rem", marginBottom: 0 }}>
+            If you need someone to convince leadership AI matters, we&apos;re not the right
             engagement. We work with teams that already know.
           </p>
         </div>
       </section>
 
-      {/* about / what we don't do */}
       <section className="section">
-        <div className="container-narrow">
+        <div className="container">
           <div className="eyebrow">What we don&apos;t do</div>
-          <h2 style={{ fontSize: "clamp(1.3rem, 2.5vw, 1.75rem)", marginBottom: "1rem" }}>
-            Clarity beats scope creep.
-          </h2>
-          <ul style={{ color: "var(--fg-secondary)", paddingLeft: "1.25rem", lineHeight: 1.7 }}>
-            <li>
-              <strong style={{ color: "var(--fg)" }}>Retainers.</strong> Engagements are scoped
-              and end. The system is yours from there.
-            </li>
-            <li>
-              <strong style={{ color: "var(--fg)" }}>Code we won&apos;t ship to ourselves.</strong>{" "}
-              Whatever we install in your codebase passes the same gates we use on ours.
-            </li>
-            <li>
-              <strong style={{ color: "var(--fg)" }}>Marketing-driven roadmaps.</strong> We won&apos;t
-              add a feature so the demo looks better. Patterns first; demos follow.
-            </li>
-            <li>
-              <strong style={{ color: "var(--fg)" }}>One-size-fits-all playbooks.</strong> Your
-              codebase, your team, your audience — every audit lands different.
-            </li>
-          </ul>
+          <div className="checks">
+            {REJECT.map((r) => (
+              <div key={r.title} className="check">
+                <span className="check-mark">—</span>
+                <span>
+                  <strong>{r.title}</strong> {r.body}
+                </span>
+              </div>
+            ))}
+          </div>
         </div>
       </section>
 
-      {/* CTA */}
-      <section className="section" style={{ borderTop: "1px solid var(--border)" }}>
-        <div className="container-narrow" style={{ textAlign: "center" }}>
-          <h2 style={{ fontSize: "clamp(1.5rem, 3vw, 2rem)", marginBottom: "1rem" }}>
-            Ready to install the pattern?
-          </h2>
-          <p style={{ color: "var(--fg-secondary)", marginBottom: "2rem" }}>
-            One email opens a 30-minute scoping call. Free. No deck, no slides — just your
-            architecture and ours.
+      <section className="section">
+        <div className="container">
+          <div className="eyebrow">Start</div>
+          <p className="section-intro">
+            One email opens a 30-minute scoping call. Free. No deck — just your architecture and ours.
           </p>
-          <a
-            href="mailto:hello@protolabs.consulting?subject=Consulting%20inquiry"
-            className="btn btn-primary"
-          >
-            hello@protolabs.consulting →
-          </a>
-          <p style={{ marginTop: "1.5rem", color: "var(--fg-muted)", fontSize: 13 }}>
-            Also reachable via the studio&apos;s GitHub (
-            <Link href="https://github.com/protoLabsAI">@protoLabsAI</Link>) or Discord.
-          </p>
+          <div style={{ display: "flex", gap: "0.75rem", flexWrap: "wrap" }}>
+            <a href="mailto:hello@protolabs.consulting?subject=Consulting%20inquiry" className="btn btn-primary">
+              hello@protolabs.consulting
+            </a>
+            <Link href="/work" className="btn">See the work</Link>
+          </div>
         </div>
       </section>
     </>

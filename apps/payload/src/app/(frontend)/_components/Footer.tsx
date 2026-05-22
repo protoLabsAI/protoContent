@@ -6,29 +6,21 @@ export function Footer() {
     <footer className="footer">
       <div className="container">
         <div>
-          <div style={{ fontFamily: "var(--font-mono)", color: "var(--fg-secondary)" }}>
+          <div style={{ fontFamily: "var(--font-mono)", color: "var(--fg)" }}>
             protoLabs.studio
           </div>
-          <div style={{ marginTop: "0.4rem", fontSize: 12 }}>
+          <div style={{ marginTop: "0.3rem", fontSize: 12 }}>
             We build systems that build themselves.
           </div>
-          <div style={{ marginTop: "0.8rem", fontSize: 12 }}>
-            © {year} · MIT licensed · PWYW + donations only.
+          <div style={{ marginTop: "0.6rem", fontSize: 12 }}>
+            © {year} · MIT · PWYW
           </div>
         </div>
         <div style={{ display: "flex", gap: "1.25rem", flexWrap: "wrap" }}>
           <Link href="/work">Work</Link>
           <Link href="/blog">Blog</Link>
           <Link href="/consulting">Consulting</Link>
-          <a href="https://github.com/protoLabsAI" target="_blank" rel="noreferrer noopener">
-            GitHub
-          </a>
-          <a href="https://substack.com/@protolabsai" target="_blank" rel="noreferrer noopener">
-            Substack
-          </a>
-          <a href="https://x.com/protoLabsAI" target="_blank" rel="noreferrer noopener">
-            X
-          </a>
+          <a href="https://github.com/protoLabsAI" target="_blank" rel="noreferrer noopener">GitHub</a>
         </div>
       </div>
     </footer>

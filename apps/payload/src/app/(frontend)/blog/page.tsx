@@ -41,44 +41,31 @@ export default async function BlogIndex() {
 
   return (
     <section className="section">
-      <div className="container-narrow">
+      <div className="container">
         <div className="eyebrow">Blog</div>
-        <h1 style={{ fontSize: "clamp(1.8rem, 3.5vw, 2.5rem)", marginBottom: "0.75rem" }}>
-          Breakdowns
-        </h1>
-        <p style={{ color: "var(--fg-secondary)", marginBottom: "3rem" }}>
-          What we built, what broke, what we changed. Long-form notes from practitioners to
-          practitioners — see the audience filter in the foundation if you&apos;re curious why
-          there are no &quot;intro to AI&quot; pieces here.
+        <h1>Breakdowns</h1>
+        <p className="section-intro" style={{ marginTop: "1rem" }}>
+          What we built, what broke, what we changed.
         </p>
 
         {posts.length === 0 ? (
-          <div className="placeholder">
-            No posts yet. The pipeline is live; the inventory is being absorbed.
-          </div>
+          <div className="empty">No posts yet.</div>
         ) : (
-          <div style={{ display: "grid", gap: "1.25rem" }}>
+          <div className="post-list">
             {posts.map((p) => (
               <Link
                 key={p.id}
                 href={p.slug ? `/blog/${p.slug}` : `/blog/${p.id}`}
-                className="card-link"
+                className="post-list-item"
               >
-                <article className="card">
-                  <div className="card-meta">
-                    {(p.published_date ?? p.scheduled_date)?.slice(0, 10) ?? "—"}
-                    {p.is_backdated && p.original_written_date && (
-                      <>
-                        {"  ·  "}
-                        <span className="muted">
-                          originally written {p.original_written_date.slice(0, 10)}
-                        </span>
-                      </>
-                    )}
-                  </div>
-                  <h2 className="card-title">{p.title}</h2>
-                  {p.excerpt && <p className="card-body">{p.excerpt}</p>}
-                </article>
+                <div className="post-meta">
+                  {(p.published_date ?? p.scheduled_date)?.slice(0, 10) ?? "—"}
+                  {p.is_backdated && p.original_written_date && (
+                    <> · originally written {p.original_written_date.slice(0, 10)}</>
+                  )}
+                </div>
+                <div className="post-title">{p.title}</div>
+                {p.excerpt && <div className="post-excerpt">{p.excerpt}</div>}
               </Link>
             ))}
           </div>
