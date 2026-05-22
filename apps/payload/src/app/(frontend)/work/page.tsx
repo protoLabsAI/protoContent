@@ -3,7 +3,7 @@ import Link from "next/link";
 export const metadata = {
   title: "Work",
   description:
-    "Six substrates the studio runs on, the experiments shipping on top, and the patterns we open-source as we go.",
+    "What we run on, what's shipping on top, and what we open-source as we go.",
 };
 
 type Status = "Released" | "Active" | "In progress" | "Pre-alpha" | "Concept";
@@ -19,14 +19,14 @@ const SUBSTRATES: Item[] = [
   { name: "homelab-iac", desc: "Self-hosted Proxmox cluster. Terraform + Ansible + Docker Compose. Caddy + Tailscale + Infisical. Hosts the proto-labs.ai TLD.", href: "https://github.com/protoLabsAI/homelab-iac", status: "Active" },
   { name: "protoLab", desc: "LLM eval + training + inference. LiteLLM gateway, Langfuse, vLLM. 2× RTX PRO 6000 Blackwell.", href: "https://github.com/protoLabsAI/protoLab", status: "Active" },
   { name: "protoMaker", desc: "Multi-agent dev orchestration. Named agents, worktree isolation, antagonistic review, 159 MCP tools.", href: "https://github.com/protoLabsAI/protoMaker", status: "Active" },
-  { name: "mythxengine-sdk", desc: "Rust substrate for deterministic multi-agent worlds. Genre-agnostic; games are packs.", href: "https://github.com/protoLabsAI/mythxengine-sdk", status: "Active" },
+  { name: "mythxengine-sdk", desc: "Deterministic multi-agent worlds in Rust. Genre-agnostic; games are packs.", href: "https://github.com/protoLabsAI/mythxengine-sdk", status: "Active" },
   { name: "protoLedger", desc: "Decision-record + idea-to-MVP pipeline with hard-gated phases. JSON Schema draft-07 as the data contract.", href: "https://github.com/protoLabsAI/protoLedger", status: "Active" },
-  { name: "studio-brand", desc: "Voice-as-code, corpus capture, content pipeline. The substrate this site runs on.", href: "https://github.com/protoLabsAI/studio-brand", status: "Active" },
+  { name: "studio-brand", desc: "Voice-as-code, corpus capture, content pipeline. The repo this site runs on.", href: "https://github.com/protoLabsAI/studio-brand", status: "Active" },
 ];
 
 const EXPERIMENTS: Item[] = [
   { name: "PilotProtocol", desc: "Mech-vs-mech agent battling on a hex grid. Click-through replay viewer shows each model's reasoning.", href: "https://github.com/protoLabsAI", status: "Pre-alpha" },
-  { name: "MythXEngine", desc: "TTRPG world + story generator. Built on the mythxengine-sdk Rust substrate.", href: "https://github.com/protoLabsAI/mythxengine-sdk", status: "In progress" },
+  { name: "MythXEngine", desc: "TTRPG world + story generator. Built on mythxengine-sdk.", href: "https://github.com/protoLabsAI/mythxengine-sdk", status: "In progress" },
   { name: "protoPen", desc: "Autonomous security research + pen-testing. LangGraph + hardware-in-the-loop on a Steam Deck.", href: "https://github.com/protoLabsAI/protoPen", status: "Active" },
   { name: "protoVoice", desc: "Sub-200ms voice agent. Whisper + Kokoro + vLLM at voice.proto-labs.ai.", href: "https://github.com/protoLabsAI", status: "Active" },
   { name: "rabbit-hole", desc: "Multi-source research agent. Takes a topic + a budget; builds a knowledge graph.", href: "https://github.com/protoLabsAI", status: "Released" },
@@ -58,17 +58,17 @@ export default function WorkPage() {
       <section className="hero">
         <div className="container">
           <div className="eyebrow">Work</div>
-          <h1>Six substrates. Experiments on top.</h1>
+          <h1>What we run on. What walks out the front door.</h1>
           <p className="hero-lead">
-            Hardware through brand, all open source. The games and agents at the top are what
-            walks out the front door.
+            Hardware through brand, all open. The games and agents at the top are what walks
+            out the door; the repos under them are what makes that possible.
           </p>
         </div>
       </section>
 
       <section className="section">
         <div className="container">
-          <div className="eyebrow">Substrates</div>
+          <div className="eyebrow">Stack</div>
           <RepoList items={SUBSTRATES} />
         </div>
       </section>

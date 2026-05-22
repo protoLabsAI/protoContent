@@ -24,7 +24,7 @@ Tagline: *We build systems that build themselves.* Pattern adapted from [`protoL
 |---|---|---|
 | [`schemas/`](schemas/) | JSON Schema (draft-07) | The contract — voice, notes, corpus shapes. Language-agnostic. |
 | [`specs/`](specs/) | Concrete data | 17 principles (9 voice V1–V9, 8 north-star P1–P8), 65 lexicon entries, 8 style rules, 11 surfaces. Seed source for the Payload collections. |
-| [`apps/payload/`](apps/payload/) | Payload CMS + Next.js | The marketing hub. Active substrate. |
+| [`apps/payload/`](apps/payload/) | Payload CMS + Next.js | The marketing hub. Where this site runs. |
 | [`legacy/`](legacy/) | Retired Python implementation | voice-core / voice-server / notes-server / corpus-core / mcp-server. 61 tests passing at retirement. Preserved for reference. |
 | [`corpus/`](corpus/) | Training-data JSONL | Where `ai-draft-human-edited` pairs land. Data dir git-ignored. |
 | [`benchmarks/`](benchmarks/) | Drift detection | Scaffold + one example; runner not yet built. |
@@ -85,7 +85,7 @@ Requires **Node.js 22+** and **pnpm 9+**.
 ## Reading order for new contributors
 
 1. **[`docs/explanation/story.md`](docs/explanation/story.md)** — the bet, the cast, the opposition, the arc. Why everything else exists.
-2. **[`docs/explanation/portfolio.md`](docs/explanation/portfolio.md)** — the six-substrate map across all studio repos.
+2. **[`docs/explanation/portfolio.md`](docs/explanation/portfolio.md)** — the stack map across all studio repos.
 3. **[`docs/decisions/0001-payload-cms-and-ts-consolidation.md`](docs/decisions/0001-payload-cms-and-ts-consolidation.md)** — why we pivoted, what's coming next.
 4. **[`docs/reference/foundation.md`](docs/reference/foundation.md)** — the brand commitments in prose (the rejection side).
 5. **[`docs/explanation/voice-lineage.md`](docs/explanation/voice-lineage.md)** — where the voice comes from; the craft it keeps and the posture it drops.

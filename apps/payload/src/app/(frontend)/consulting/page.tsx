@@ -75,7 +75,7 @@ export default function ConsultingPage() {
             </div>
             <div>
               <div className="stat-num">6</div>
-              <div className="stat-label">substrates we run on</div>
+              <div className="stat-label">repos we run on</div>
             </div>
           </div>
         </div>
