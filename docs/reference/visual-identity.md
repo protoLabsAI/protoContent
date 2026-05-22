@@ -28,10 +28,8 @@ Files in `docs/assets/brand/`:
 
 - **Public repo README → `readme-banner.png`.** The neon banner is the current studio mark for repo tops.
 - **App icon / social avatar / discord webhook avatar → `protolabs-icon-neon.png`** (945×945; or downscaled). Looks sharpest at ≥128px.
-- **In-app nav at small sizes (~20-24px tall) → `protolabs-logo.svg`** (the flat wordmark — neon detail vanishes at that size; the flat version reads cleaner).
-- **Favicon → `favicon.svg`** (also small, flat treatment is right).
-- **Inline-with-text, dense docs, on colored ground → `protolabs-icon-outline.svg`** (the outline-only treatment; minimum visual weight; doesn't compete with content).
-- **Print / business-card / signoff line → `protolabs-logo.svg`** at moderate size.
+- **In-app nav + favicon + inline-with-text → `protolabs-icon-outline.svg`** (face-only, violet strokes, transparent ground). Scales cleanly from 16px (favicon) up through nav heights (~22px) and into body text without losing detail. Pair with the wordmark text rendered as HTML alongside (don't bake the wordmark into the image at these sizes).
+- **Print / business-card / signoff line → `protolabs-logo.svg`** (flat wordmark+icon combo) at moderate size.
 
 The neon treatment is the *current brand mark* at moderate-to-large sizes. The flat treatments are **small-size siblings** — same mark, less detail loss when shrunk under ~64px. The outline treatment is the **content-adjacent sibling** — same mark, no visual weight, sits next to text.
 
