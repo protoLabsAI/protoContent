@@ -8,7 +8,6 @@ const LINKS: { href: string; label: string; external?: boolean }[] = [
   { href: "/work", label: "Work" },
   { href: "/blog", label: "Blog" },
   { href: "/consulting", label: "Consulting" },
-  { href: "/admin", label: "Admin" },
   { href: "https://github.com/protoLabsAI", label: "GitHub", external: true },
 ];
 
