@@ -29,6 +29,9 @@ importers:
 
   apps/payload:
     dependencies:
+      '@libsql/linux-x64-musl':
+        specifier: ^0.5.29
+        version: 0.5.29
       '@payloadcms/db-postgres':
         specifier: ^3.0.0
         version: 3.84.1(@libsql/client@0.14.0)(payload@3.84.1(graphql@16.14.0)(typescript@5.9.3))
@@ -4395,8 +4398,7 @@ snapshots:
   '@libsql/linux-x64-musl@0.4.7':
     optional: true
 
-  '@libsql/linux-x64-musl@0.5.29':
-    optional: true
+  '@libsql/linux-x64-musl@0.5.29': {}
 
   '@libsql/win32-x64-msvc@0.4.7':
     optional: true
