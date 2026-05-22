@@ -28,7 +28,7 @@ The layers we own. See `docs/explanation/portfolio.md` for the full picture.
 | **MythXEngine**   | Game / generator    | In progress | TTRPG world & story generator; ships agent-driven, players added later.        |
 | **AGI-4X**        | Repo / experiment   | Active     | `[needs input]` — 4X / strategy direction?                                                |
 | **rabbit-hole**   | Research platform   | Released   | Multi-source research agent that builds a knowledge graph from a topic and a budget.                            |
-| **protoPen**      | Specialized agent   | Active     | Autonomous security research + pen-testing agent. LangGraph + hardware-in-the-loop (PortaPack H4M, Flipper Zero, WiFi Marauder, Steam Deck). Engagement modes PASSIVE / ACTIVE / REDTEAM. |
+| **pwnDeck**       | Specialized agent   | Active     | Autonomous security research + pen-testing on a Steam Deck (PortaPack H4M, Flipper Zero, WiFi Marauder, BlackArch). LangGraph + hardware-in-the-loop. Engagement modes PASSIVE / ACTIVE / REDTEAM. *(Renamed from protoPen 2026-05-21.)* |
 | **protoVoice**    | Specialized agent   | Active     | Sub-200ms voice agent. Whisper (ASR) + Kokoro (TTS) + vLLM (reasoning). Hosted at `voice.proto-labs.ai`.        |
 | **survival game** | Game / experiment   | Concept    | Survival sim, work-in-progress. Working title.                                           |
 

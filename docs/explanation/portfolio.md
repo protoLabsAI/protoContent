@@ -19,7 +19,7 @@ We build systems that build themselves.
    ↑
 [Brand]                    studio-brand
 [Experiences]              PilotProtocol · MythXEngine (game) · AGI-4X · survival-game
-[Specialized agents]       protoPen · rabbit-hole · protoVoice
+[Specialized agents]       pwnDeck · rabbit-hole · protoVoice
 [Substrates]               protoMaker (engineering) · mythxengine-sdk (worlds)
                            protoLab (models)
 [Infrastructure-as-code]   homelab-iac (Proxmox, Terraform, Ansible, Docker Compose)
@@ -104,7 +104,7 @@ Voice-as-code. Schemas → specs → core lib → HTTP server → MCP server. 17
 
 Built on the substrates; not themselves substrates.
 
-- **[`protoPen`](https://github.com/protoLabsAI/protoPen)** — autonomous security research + pen-testing agent. LangGraph + hardware-in-the-loop on a Steam Deck (PortaPack H4M, Flipper Zero, WiFi Marauder, BlackArch). Engagement modes (PASSIVE / ACTIVE / REDTEAM) gate tool access by risk. Hybrid-search knowledge store (SQLite + sqlite-vec + FTS5). A2A JSON-RPC endpoint. Discord webhook integration.
+- **[`pwnDeck`](https://github.com/protoLabsAI/pwnDeck)** — autonomous security research + pen-testing agent on a Steam Deck (PortaPack H4M, Flipper Zero, WiFi Marauder, BlackArch). LangGraph + hardware-in-the-loop. Engagement modes (PASSIVE / ACTIVE / REDTEAM) gate tool access by risk. Hybrid-search knowledge store (SQLite + sqlite-vec + FTS5). A2A JSON-RPC endpoint. Discord webhook integration. *(Renamed from protoPen 2026-05-21.)*
 - **`rabbit-hole`** — multi-source research agent that builds a knowledge graph from a topic and a budget. Stops when the budget runs out or the marginal information rate drops below threshold.
 - **`protoVoice`** — sub-200ms voice agent. Whisper (ASR) + Kokoro (TTS) + vLLM (reasoning). Lives at `voice.proto-labs.ai`.
 
@@ -121,7 +121,8 @@ What we ship to the audience. These are products to be consumed, per P7.
 
 | Pattern | Examples | Notes |
 |---|---|---|
-| **`proto-*` prefix** | `protoMaker`, `protoLab`, `protoPen`, `protoVoice` | Substrate or studio-owned infrastructure. camelCase, first letter follows the case pattern even at sentence start. |
+| **`proto-*` prefix** | `protoMaker`, `protoLab`, `protoVoice` | Substrate or studio-owned infrastructure. camelCase, first letter follows the case pattern even at sentence start. |
+| **agent-coded name** | `pwnDeck` | Specialized agents that signal their identity through naming (security culture for `pwnDeck`); camelCase, no `proto-` prefix. |
 | **Custom-cased experience name** | `PilotProtocol`, `MythXEngine`, `AGI-4X` | Consumer-facing experiences. Each has its own naming logic, capitalized verbatim. |
 | **lowercase-hyphenated** | `studio-brand`, `release-tools`, `mythxengine-sdk`, `rabbit-hole`, `homelab-iac`, `create-protolab` | Repo-style names — utility libraries, SDKs, scaffolds. Stay lowercase. |
 | **Persona ⟷ node** | `AVA` (agent) ⟷ `ava` (the A6000 server hosting AI stack) | Where persistent compute is the home for an agent, the node name matches the agent persona. Symmetric naming. |
@@ -133,7 +134,7 @@ What we ship to the audience. These are products to be consumed, per P7.
 - **determinism / deterministic** — load-bearing for `mythxengine-sdk`. Any simulation we ship needs to be replayable.
 - **worktree isolation** — `protoMaker`'s pattern for parallel agent work without conflicts.
 - **context files** — `protoMaker`'s pattern for injecting studio rules into every agent session.
-- **engagement mode** — `protoPen`'s pattern for risk-gated tool access (PASSIVE / ACTIVE / REDTEAM). Generalizable to any agent that touches external systems.
+- **engagement mode** — `pwnDeck`'s pattern for risk-gated tool access (PASSIVE / ACTIVE / REDTEAM). Generalizable to any agent that touches external systems.
 - **fleet** — the team of agents working a project. Studio-brand term.
 - **dark factory** — the lights-out agent-driven dev loop. Studio-brand term for `protoMaker`'s mode of operation.
 - **pattern** — what our infrastructure ships as (study-and-steal). P7.

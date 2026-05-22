@@ -29,7 +29,7 @@ Two people. Hardware through brand, all open. A fleet of agents that ships the w
 
 ## Specialized agents
 
-- [`protoPen`](https://github.com/protoLabsAI/protoPen) — autonomous security research + pen-testing. LangGraph + hardware-in-the-loop (PortaPack H4M, Flipper Zero, WiFi Marauder, Steam Deck).
+- [`pwnDeck`](https://github.com/protoLabsAI/pwnDeck) — autonomous security research + pen-testing on a Steam Deck. LangGraph + hardware-in-the-loop (PortaPack H4M, Flipper Zero, WiFi Marauder).
 - `rabbit-hole` — multi-source research agent. Takes a topic and a budget; builds a knowledge graph.
 - `protoVoice` — sub-200ms voice agent. Whisper + Kokoro + vLLM at `voice.proto-labs.ai`.
 

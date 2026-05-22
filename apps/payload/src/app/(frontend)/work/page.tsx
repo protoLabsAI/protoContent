@@ -26,7 +26,7 @@ const SUBSTRATES: Item[] = [
 const EXPERIMENTS: Item[] = [
   { name: "PilotProtocol", desc: "Mech-vs-mech agent battling on a hex grid. Click-through replay viewer shows each model's reasoning.", href: "https://github.com/protoLabsAI", status: "Pre-alpha" },
   { name: "MythXEngine", desc: "TTRPG world + story generator. Built on mythxengine-sdk.", href: "https://github.com/protoLabsAI/mythxengine-sdk", status: "In progress" },
-  { name: "protoPen", desc: "Autonomous security research + pen-testing. LangGraph + hardware-in-the-loop on a Steam Deck.", href: "https://github.com/protoLabsAI/protoPen", status: "Active" },
+  { name: "pwnDeck", desc: "Autonomous security research + pen-testing on a Steam Deck. LangGraph + hardware-in-the-loop.", href: "https://github.com/protoLabsAI/pwnDeck", status: "Active" },
   { name: "protoVoice", desc: "Sub-200ms voice agent. Whisper + Kokoro + vLLM at voice.proto-labs.ai.", href: "https://github.com/protoLabsAI", status: "Active" },
   { name: "rabbit-hole", desc: "Multi-source research agent. Takes a topic + a budget; builds a knowledge graph.", href: "https://github.com/protoLabsAI", status: "Released" },
 ];
