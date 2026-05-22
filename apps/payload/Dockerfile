@@ -1,15 +1,17 @@
 # syntax=docker/dockerfile:1.7
 #
 # Multi-stage build for the protoLabs.studio Payload image.
-# Output stage runs `next start` from Next.js standalone output.
-# Seed-on-first-deploy is an out-of-band ops step (see ADR 0003) —
-# spin up a one-shot container with the dev image, not this one.
 #
-# All three stages use node:22-slim (Debian/glibc). Earlier revisions
-# tried node:22-alpine + libc6-compat, but pnpm's libc detection (with
-# the compat shim present) consistently picked glibc and skipped
-# musl-marked native bindings — even with @libsql/linux-x64-musl pinned
-# as a direct dep and pnpm.supportedArchitectures set. See #1.
+# The runner stage ships the full builder context (source + node_modules +
+# .next build output) rather than Next.js standalone, because:
+#   1. `payload migrate` needs the payload CLI which standalone strips
+#   2. Migration files live in apps/payload/src/migrations/ and aren't
+#      traced into the standalone output
+#   3. Lean image isn't worth a custom migration runner — image is still
+#      ~1 GB total
+#
+# All stages use node:22-slim (Debian/glibc) — see #1 for the Alpine/libsql
+# native-binding rabbit hole.
 
 # ─────────────────────────── deps ──────────────────────────────
 FROM node:22-slim AS deps
@@ -43,9 +45,9 @@ RUN pnpm build
 
 # ─────────────────────────── runner ──────────────────────────────
 FROM node:22-slim AS runner
-RUN apt-get update && apt-get install -y --no-install-recommends curl \
+RUN apt-get update && apt-get install -y --no-install-recommends curl tini \
  && rm -rf /var/lib/apt/lists/*
-WORKDIR /app
+RUN corepack enable
 
 ENV NODE_ENV=production \
     PORT=3000 \
@@ -56,16 +58,23 @@ ENV NODE_ENV=production \
 RUN groupadd --system --gid 1001 nodejs \
  && useradd --system --uid 1001 --gid nodejs payload
 
-# Next.js standalone output already includes the minimal node_modules
-# needed at runtime. Copy that, plus the static + public assets.
-COPY --from=builder --chown=payload:nodejs /app/apps/payload/.next/standalone ./
-COPY --from=builder --chown=payload:nodejs /app/apps/payload/.next/static ./apps/payload/.next/static
-COPY --from=builder --chown=payload:nodejs /app/apps/payload/public ./apps/payload/public
+WORKDIR /app
+
+# Full builder context: source + node_modules + .next output + migrations.
+# Bigger than standalone (~1 GB vs ~300 MB) but lets `payload migrate`
+# work in-place without a custom runner.
+COPY --from=builder --chown=payload:nodejs /app /app
 
 USER payload
 EXPOSE 3000
+WORKDIR /app/apps/payload
 
-HEALTHCHECK --interval=30s --timeout=10s --start-period=30s --retries=3 \
+HEALTHCHECK --interval=30s --timeout=10s --start-period=60s --retries=3 \
   CMD curl -fsS http://localhost:3000/api/health/live || exit 1
 
-CMD ["node", "apps/payload/server.js"]
+# tini → migrate → next start (or `node` for the standalone server)
+# tini reaps the migrate-step child cleanly. If migrate exits non-zero,
+# tini propagates and the container fails fast — exactly what we want
+# for a Postgres bootstrap.
+ENTRYPOINT ["/usr/bin/tini", "--"]
+CMD ["sh", "-c", "pnpm payload migrate && pnpm start"]
