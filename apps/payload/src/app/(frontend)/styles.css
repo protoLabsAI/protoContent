@@ -87,12 +87,25 @@ pre {
   font-size: 0.92em;
 }
 
-/* The one gradient — only for the tagline word. Foundation §1 + §13. */
+/* The one gradient — only for the tagline word. Foundation §1 + §13.
+ * Matches the docs hero treatment: heavier weight + tighter tracking so
+ * the gradient stops actually render with enough ink. At inherited
+ * weight 500 the stops wash out.
+ * Light-mode variant uses deeper, saturated stops; the bright dark-mode
+ * stops would disappear on a light ground. */
 .gradient-text {
   background: var(--brand-gradient);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+@media (prefers-color-scheme: light) {
+  :root {
+    --brand-gradient: linear-gradient(135deg, #7c3aed 0%, #6366f1 50%, #4f46e5 100%);
+  }
 }
 
 /* ───────────────────────── layout ───────────────────────── */
