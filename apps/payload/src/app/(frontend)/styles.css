@@ -191,11 +191,19 @@ pre {
   border-color: var(--fg);
 }
 
-/* Mobile menu panel — hidden by default; rendered as a dropdown below nav. */
+/* Mobile menu panel — overlays content below the nav. position: absolute
+ * keeps it out of the flow so the page doesn't shift when it opens.
+ * .nav has position: sticky which establishes the containing block. */
 .nav-mobile {
   display: none;
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  z-index: 50;
   flex-direction: column;
   border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
   background: var(--bg);
   padding: 0.5rem 1.5rem 1rem;
   font-size: 14px;
