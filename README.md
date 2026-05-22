@@ -1,6 +1,6 @@
-# studio-brand
-
 ![protoLabs](docs/assets/brand/readme-banner.png)
+
+# studio-brand
 
 **The marketing hub + content pipeline for protoLabs.studio.** Payload CMS on Next.js. Brand voice, content strategy, and the idea → outline → blogpost pipeline all live here as one stack.
 
