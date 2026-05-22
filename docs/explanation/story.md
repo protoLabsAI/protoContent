@@ -226,7 +226,7 @@ First-person `I` is allowed in operator-I mode (describes the work) and banned i
 §3 of this doc adds "who we're building with" — forkers, contributors, audience-as-peers — as the positive sister statement to `foundation.md` §3's audience filter. The filter still applies; the inclusion statement makes the membership visible.
 
 ### 2026-05-20 — D5. Architectural pivot noted: Payload CMS + TypeScript consolidation
-The studio's marketing site / blog will be a self-hosted **Payload CMS** app, deployed via `homelab-iac`. The Python libs in this repo (`voice-core`, `voice-server`, `notes-server`, `corpus-core`, `studio-brand-mcp`) will be **converted to TypeScript** and consolidated with Payload, `protoMaker`, and `protoLedger` — removing the Python island in the studio.
+The studio's marketing site / blog will be a self-hosted **Payload CMS** app, deployed via `homelab-iac`. The Python libs in this repo (`voice-core`, `voice-server`, `notes-server`, `corpus-core`, `studio-brand-mcp`) will be **converted to TypeScript** and consolidated with Payload and `protoMaker` — removing the Python island in the studio.
 
 Full decision + scope + tradeoffs + implementation order in [`docs/decisions/0001-payload-cms-and-ts-consolidation.md`](../decisions/0001-payload-cms-and-ts-consolidation.md). This entry exists in the story ledger because the pivot changes *which substrate ships the brand* — the brand substrate moves from a Python stack to a TypeScript+Payload stack, and the *content* of the bet stays the same.
 

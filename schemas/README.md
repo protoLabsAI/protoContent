@@ -31,7 +31,7 @@ The drafting surface — work-in-progress content paired with voice surfaces. Ad
 
 ## Conventions
 
-- **Draft-07.** Match protoLedger and decision-record. Don't mix drafts within a project.
+- **Draft-07.** Studio-wide convention. Don't mix drafts within a project.
 - **`additionalProperties: false`** on objects unless we have a real reason to allow extras. Strictness > flexibility for hand-curated specs.
 - **`$id` URLs** point at the GitHub canonical location, even if the file is never fetched from there. The URL is the identifier, not the fetch path.
 - **Slugs** are kebab-case, `^[a-z0-9][a-z0-9-]{0,62}[a-z0-9]$`. Anchor the regex on both ends to forbid leading/trailing hyphens.

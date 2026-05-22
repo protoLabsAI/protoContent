@@ -4,7 +4,7 @@ You are working in the **brand & content system for protoLabs.studio**. Read [`R
 
 ## Architecture in one sentence
 
-`schemas/` (JSON Schema draft-07) → `specs/` (concrete data) → `apps/payload/src/collections/*` (Payload collections mirroring the schemas) → marketing site + admin + custom endpoints + MCP. Pattern adapted from [`protoLedger`](https://github.com/protoLabsAI/protoLedger).
+`schemas/` (JSON Schema draft-07) → `specs/` (concrete data) → `apps/payload/src/collections/*` (Payload collections mirroring the schemas) → marketing site + admin + custom endpoints + MCP.
 
 **The repo is mid-pivot.** Python implementation is in `legacy/`; the Payload app at `apps/payload/` is the active substrate. See `docs/decisions/0001-payload-cms-and-ts-consolidation.md` for the full ADR.
 
