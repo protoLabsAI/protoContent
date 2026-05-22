@@ -1,19 +1,25 @@
 # protoLabs.studio — full stack for ava node staging.
 #
 # Components:
-#   caddy     — TLS-terminating reverse proxy (Cloudflare DNS challenge)
-#               Routes protolabs.studio (public) + protolabs.studio/admin
-#               (Tailscale-only) + postiz.proto-labs.ai (Tailscale-only)
-#   payload   — the studio's marketing hub + content pipeline + MCP backend
-#               Image from ghcr.io/protolabsai/payload:latest (per ADR 0003 WS1)
-#   postiz    — multi-channel scheduling backend (ghcr.io/gitroomhq/postiz-app)
-#   postgres  — shared db with two logical databases: payload + postiz
-#   redis     — Postiz's queue/cache backend
-#   reconcile — cron sidecar that POSTs /api/postiz/reconcile every 15 min
+#   caddy                  — TLS-terminating reverse proxy (Cloudflare DNS challenge)
+#                            Routes protolabs.studio (public) + protolabs.studio/admin
+#                            (Tailscale-only) + postiz.proto-labs.ai (Tailscale-only)
+#   payload                — the studio's marketing hub + content pipeline + MCP backend
+#                            Image from ghcr.io/protolabsai/payload:latest (per ADR 0003 WS1)
+#   postiz                 — multi-channel scheduling backend (ghcr.io/gitroomhq/postiz-app)
+#                            Internal nginx on 5000; backend on internal 3000.
+#                            Requires Temporal (added 2026-05-22 per #2).
+#   postgres               — shared payload + postiz databases
+#   redis                  — Postiz queue/cache backend
+#   temporal               — Temporal server (postiz's workflow engine)
+#   temporal-postgresql    — Temporal's own Postgres (kept isolated per upstream)
+#   temporal-elasticsearch — Temporal visibility store
+#   reconcile              — cron sidecar that POSTs /api/postiz/reconcile every 15 min
 #
 # Target host: ava node (homelab — single A6000, 48 GB VRAM, currently
 # running ComfyUI + Ollama + protoBanana gradio). These services are CPU/
-# RAM workloads — they don't compete with the GPU.
+# RAM workloads — they don't compete with the GPU. Total budget: ~1.7-2 GB
+# RAM (Temporal stack adds ~1 GB to the base ~700 MB-1 GB).
 #
 # This file STAGES at studio-brand/stacks/studio/ for review. When deploying:
 # copy to homelab-iac/stacks/studio/, fill the Infisical-managed env vars,
@@ -58,8 +64,9 @@ services:
       S3_ACCESS_KEY_ID: ${MINIO_ACCESS_KEY}
       S3_SECRET_ACCESS_KEY: ${MINIO_SECRET_KEY}
       S3_FORCE_PATH_STYLE: "true"
-      # Postiz integration
-      POSTIZ_API_URL: http://postiz:3000/public/v1
+      # Postiz integration — note: postiz's public API is on the nginx
+      # port (5000) per upstream v2.21+, not the legacy 3000.
+      POSTIZ_API_URL: http://postiz:5000/public/v1
       POSTIZ_API_KEY: ${POSTIZ_API_KEY}
     expose:
       - "3000"
@@ -75,6 +82,10 @@ services:
       start_period: 30s
 
   # ─────────── Postiz (scheduling) ───────────
+  # Upstream postiz-app v2.21+ requires:
+  #   - nginx on 5000 (was 3000 in earlier versions)
+  #   - Temporal at temporal:7233
+  #   - BACKEND_INTERNAL_URL points at the in-container Node backend (3000)
   postiz:
     image: ghcr.io/gitroomhq/postiz-app:latest
     restart: unless-stopped
@@ -82,6 +93,7 @@ services:
       DATABASE_URL: postgresql://postiz:${POSTIZ_DB_PASSWORD}@postgres:5432/postiz
       REDIS_URL: redis://redis:6379
       JWT_SECRET: ${POSTIZ_JWT_SECRET}
+      TEMPORAL_ADDRESS: temporal:7233
       MAIN_URL: https://postiz.proto-labs.ai
       FRONTEND_URL: https://postiz.proto-labs.ai
       NEXT_PUBLIC_BACKEND_URL: https://postiz.proto-labs.ai
@@ -93,14 +105,18 @@ services:
     volumes:
       - postiz_uploads:/uploads
     expose:
-      - "3000"
+      - "5000"
     networks:
       - studio_net
     depends_on:
-      - postgres
-      - redis
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      temporal:
+        condition: service_started
 
-  # ─────────── Postgres (shared, two databases) ───────────
+  # ─────────── Postgres (shared payload + postiz) ───────────
   postgres:
     image: postgres:16-alpine
     restart: unless-stopped
@@ -135,6 +151,70 @@ services:
       interval: 10s
       timeout: 3s
       retries: 5
+
+  # ─────────── Temporal stack (required by Postiz v2.21+) ───────────
+  # Kept isolated from the main shared postgres per upstream — Temporal's
+  # auto-setup image expects specific user/db naming, simpler to give it
+  # its own DB pod than to bend the shared postgres init.
+  temporal-postgresql:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: temporal
+      POSTGRES_PASSWORD: temporal
+    volumes:
+      - temporal_postgres_data:/var/lib/postgresql/data
+    expose:
+      - "5432"
+    networks:
+      - studio_net
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U temporal"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  temporal-elasticsearch:
+    image: elasticsearch:7.17.27
+    restart: unless-stopped
+    environment:
+      - cluster.routing.allocation.disk.threshold_enabled=true
+      - cluster.routing.allocation.disk.watermark.low=512mb
+      - cluster.routing.allocation.disk.watermark.high=256mb
+      - cluster.routing.allocation.disk.watermark.flood_stage=128mb
+      - discovery.type=single-node
+      - ES_JAVA_OPTS=-Xms256m -Xmx256m
+      - xpack.security.enabled=false
+    volumes:
+      - temporal_es_data:/usr/share/elasticsearch/data
+    expose:
+      - "9200"
+    networks:
+      - studio_net
+
+  temporal:
+    image: temporalio/auto-setup:1.28.1
+    restart: unless-stopped
+    environment:
+      DB: postgres12
+      DB_PORT: 5432
+      POSTGRES_USER: temporal
+      POSTGRES_PWD: temporal
+      POSTGRES_SEEDS: temporal-postgresql
+      DYNAMIC_CONFIG_FILE_PATH: config/dynamicconfig/development-sql.yaml
+      ENABLE_ES: "true"
+      ES_SEEDS: temporal-elasticsearch
+      ES_VERSION: v7
+      TEMPORAL_NAMESPACE: default
+    expose:
+      - "7233"
+    networks:
+      - studio_net
+    depends_on:
+      temporal-postgresql:
+        condition: service_healthy
+      temporal-elasticsearch:
+        condition: service_started
 
   # ─────────── Reconciliation cron ───────────
   # Lightweight Alpine + curl, runs every 15 minutes, POSTs the reconcile
@@ -176,3 +256,5 @@ volumes:
   postgres_data:
   redis_data:
   postiz_uploads:
+  temporal_postgres_data:
+  temporal_es_data:
