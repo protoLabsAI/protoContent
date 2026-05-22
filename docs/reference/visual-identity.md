@@ -14,12 +14,24 @@ Files in `docs/assets/brand/`:
 
 | File | Size | Use |
 |---|---|---|
-| [`protolabs-logo.svg`](../assets/brand/protolabs-logo.svg) | 400×80 | **Primary mark.** Wordmark + icon. Use anywhere the brand needs a name + visual. |
-| [`protolabs-icon.svg`](../assets/brand/protolabs-icon.svg) | 256×256 | Icon-only mark. Use when space is tight or when the wordmark already appears nearby. |
-| [`protolabs-icon-256.png`](../assets/brand/protolabs-icon-256.png) | 256×256 | Raster fallback (favicons, social cards, anywhere SVG isn't supported). |
-| [`protolabs-icon-512.png`](../assets/brand/protolabs-icon-512.png) | 512×512 | Larger raster. |
-| [`readme-banner.svg`](../assets/brand/readme-banner.svg) | 1200×330 | GitHub README banner — dark background, large icon + wordmark. Use at the top of each public repo. |
+| [`readme-banner.png`](../assets/brand/readme-banner.png) | 1250×333 | **GitHub README banner — current.** Neon-glow icon + `protoLabs` wordmark on dark ground. Use at the top of public repos. (Replaces `readme-banner.svg` below as the active banner.) |
+| [`protolabs-icon-neon.png`](../assets/brand/protolabs-icon-neon.png) | 945×945 | **Current icon — neon-violet treatment.** Robot mark with violet glow on dark. Use for app icons, social avatars, anywhere a single square mark is needed at substantial size. |
+| [`protolabs-logo.svg`](../assets/brand/protolabs-logo.svg) | 400×80 | **Wordmark — legacy flat treatment.** Wordmark + icon at small horizontal sizes (nav, business-card, signature). Kept for the cases where the neon glow would be heavy. |
+| [`protolabs-icon.svg`](../assets/brand/protolabs-icon.svg) | 256×256 | Icon-only mark, flat-violet (no glow). Kept for small-size uses where the neon treatment loses detail. |
+| [`protolabs-icon-256.png`](../assets/brand/protolabs-icon-256.png) | 256×256 | Raster fallback of the flat icon (favicons, social cards). |
+| [`protolabs-icon-512.png`](../assets/brand/protolabs-icon-512.png) | 512×512 | Larger raster of the flat icon. |
+| [`readme-banner.svg`](../assets/brand/readme-banner.svg) | 1200×330 | **Legacy GitHub README banner** (flat treatment, no glow). Superseded by `readme-banner.png` above; kept for fallback. |
 | [`favicon.svg`](../assets/brand/favicon.svg) | 256×256 | Favicon (identical to `protolabs-icon.svg`). |
+
+### Which mark goes where
+
+- **Public repo README → `readme-banner.png`.** The neon banner is the current studio mark for repo tops.
+- **App icon / social avatar / discord webhook avatar → `protolabs-icon-neon.png`** (945×945; or downscaled). Looks sharpest at ≥128px.
+- **In-app nav at small sizes (~20-24px tall) → `protolabs-logo.svg`** (the flat wordmark — neon detail vanishes at that size; the flat version reads cleaner).
+- **Favicon → `favicon.svg`** (also small, flat treatment is right).
+- **Print / business-card / signoff line → `protolabs-logo.svg`** at moderate size.
+
+The neon treatment is the *current brand mark*; the flat treatments are kept as **small-size siblings** — same mark, less detail loss when shrunk under ~64px.
 
 ### Usage rules
 
