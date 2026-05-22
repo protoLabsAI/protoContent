@@ -46,12 +46,19 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const databaseUri = process.env.DATABASE_URI ?? "file:./payload.db";
 const isPostgres = databaseUri.startsWith("postgres://") || databaseUri.startsWith("postgresql://");
 
+// PAYLOAD_DB_PUSH=true forces drizzle-kit push-style schema sync on boot.
+// Useful for v0.1 / staging where migrations aren't yet checked in. Flip
+// off in prod once migrations are wired and run out-of-band.
+const pushSchema = process.env.PAYLOAD_DB_PUSH === "true";
+
 const db = isPostgres
   ? postgresAdapter({
       pool: { connectionString: databaseUri },
+      push: pushSchema,
     })
   : sqliteAdapter({
       client: { url: databaseUri },
+      push: pushSchema,
     });
 
 const useS3 = Boolean(process.env.S3_ENDPOINT && process.env.S3_BUCKET);
