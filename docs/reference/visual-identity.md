@@ -16,6 +16,7 @@ Files in `docs/assets/brand/`:
 |---|---|---|
 | [`readme-banner.png`](../assets/brand/readme-banner.png) | 1250×333 | **GitHub README banner — current.** Neon-glow icon + `protoLabs` wordmark on dark ground. Use at the top of public repos. (Replaces `readme-banner.svg` below as the active banner.) |
 | [`protolabs-icon-neon.png`](../assets/brand/protolabs-icon-neon.png) | 945×945 | **Current icon — neon-violet treatment.** Robot mark with violet glow on dark. Use for app icons, social avatars, anywhere a single square mark is needed at substantial size. |
+| [`protolabs-icon-outline.svg`](../assets/brand/protolabs-icon-outline.svg) | 256×256 | **Outline-only treatment.** Violet-stroke frame + violet-stroke robot, transparent background. Inherits page color where the stroke shows through. Use inline with text, on colored grounds, and anywhere a filled chip would compete with content. |
 | [`protolabs-logo.svg`](../assets/brand/protolabs-logo.svg) | 400×80 | **Wordmark — legacy flat treatment.** Wordmark + icon at small horizontal sizes (nav, business-card, signature). Kept for the cases where the neon glow would be heavy. |
 | [`protolabs-icon.svg`](../assets/brand/protolabs-icon.svg) | 256×256 | Icon-only mark, flat-violet (no glow). Kept for small-size uses where the neon treatment loses detail. |
 | [`protolabs-icon-256.png`](../assets/brand/protolabs-icon-256.png) | 256×256 | Raster fallback of the flat icon (favicons, social cards). |
@@ -29,9 +30,18 @@ Files in `docs/assets/brand/`:
 - **App icon / social avatar / discord webhook avatar → `protolabs-icon-neon.png`** (945×945; or downscaled). Looks sharpest at ≥128px.
 - **In-app nav at small sizes (~20-24px tall) → `protolabs-logo.svg`** (the flat wordmark — neon detail vanishes at that size; the flat version reads cleaner).
 - **Favicon → `favicon.svg`** (also small, flat treatment is right).
+- **Inline-with-text, dense docs, on colored ground → `protolabs-icon-outline.svg`** (the outline-only treatment; minimum visual weight; doesn't compete with content).
 - **Print / business-card / signoff line → `protolabs-logo.svg`** at moderate size.
 
-The neon treatment is the *current brand mark*; the flat treatments are kept as **small-size siblings** — same mark, less detail loss when shrunk under ~64px.
+The neon treatment is the *current brand mark* at moderate-to-large sizes. The flat treatments are **small-size siblings** — same mark, less detail loss when shrunk under ~64px. The outline treatment is the **content-adjacent sibling** — same mark, no visual weight, sits next to text.
+
+Three weights, one mark:
+
+| Weight | Background | Robot | When |
+|---|---|---|---|
+| Neon | filled with glow | white-on-violet (with halo) | large-format brand presence |
+| Flat-on-violet | filled solid violet | white strokes | small-size where neon detail blurs |
+| Outline-only | transparent | violet strokes | inline-with-text, no-compete contexts |
 
 ### Usage rules
 
