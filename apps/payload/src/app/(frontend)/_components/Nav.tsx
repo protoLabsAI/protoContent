@@ -6,7 +6,8 @@ export function Nav() {
       <div className="nav-inner">
         <Link href="/" className="nav-brand" aria-label="protoLabs.studio home">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/protolabs-logo.svg" alt="protoLabs.studio" />
+          <img src="/protolabs-icon-outline.svg" alt="" aria-hidden="true" />
+          <span>protoLabs.studio</span>
         </Link>
         <nav className="nav-links" aria-label="Primary">
           <Link href="/work">Work</Link>
