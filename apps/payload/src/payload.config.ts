@@ -39,6 +39,7 @@ import { Publications } from "./collections/Publications";
 import { voiceEndpoints } from "./endpoints/voice";
 import { aiEndpoints } from "./endpoints/ai";
 import { healthEndpoints } from "./endpoints/health";
+import { postizEndpoints } from "./endpoints/postiz";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -113,6 +114,8 @@ export default buildConfig({
     ...aiEndpoints,
     // Operational — /api/health
     ...healthEndpoints,
+    // Postiz integration — /api/postiz/reconcile, /api/postiz/integrations
+    ...postizEndpoints,
   ],
   typescript: {
     outputFile: path.resolve(__dirname, "payload-types.ts"),

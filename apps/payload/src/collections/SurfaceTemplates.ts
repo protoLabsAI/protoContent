@@ -94,5 +94,42 @@ export const SurfaceTemplates: CollectionConfig = {
         { label: "Locked", value: "locked" },
       ],
     },
+    // ─────────── Postiz cross-posting (optional) ───────────
+    {
+      name: "postiz_integration_id",
+      type: "text",
+      admin: {
+        description:
+          "Postiz integration ID for this surface. Leave empty for on-site-only surfaces (blog-opening, release-notes). Discover via GET /api/postiz/integrations once configured.",
+      },
+    },
+    {
+      name: "postiz_platform_type",
+      type: "select",
+      admin: {
+        description:
+          "Postiz platform __type for the settings payload. Maps to Postiz's per-platform settings discriminator.",
+      },
+      options: [
+        { label: "—", value: "" },
+        { label: "X / Twitter", value: "x" },
+        { label: "LinkedIn", value: "linkedin" },
+        { label: "Discord", value: "discord" },
+        { label: "Reddit", value: "reddit" },
+        { label: "YouTube", value: "youtube" },
+        { label: "Threads", value: "threads" },
+        { label: "Bluesky", value: "bluesky" },
+        { label: "Instagram", value: "instagram" },
+        { label: "Mastodon", value: "mastodon" },
+      ],
+    },
+    {
+      name: "postiz_settings_extra",
+      type: "json",
+      admin: {
+        description:
+          "Optional per-platform required settings (e.g., X: {who_can_reply_post: 'everyone'}; YouTube: {title, type}). Merged into the create-post settings payload.",
+      },
+    },
   ],
 };
