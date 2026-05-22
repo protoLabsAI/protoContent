@@ -47,16 +47,22 @@ RUN pnpm build
 FROM node:22-slim AS runner
 RUN apt-get update && apt-get install -y --no-install-recommends curl tini \
  && rm -rf /var/lib/apt/lists/*
-RUN corepack enable
 
 ENV NODE_ENV=production \
     PORT=3000 \
     HOSTNAME=0.0.0.0 \
     NEXT_TELEMETRY_DISABLED=1
 
-# Non-root user.
+# Non-root user with a real home directory (corepack writes to ~/.cache
+# at runtime; --system alone won't create /home/payload and the migrate
+# step fails with EACCES).
 RUN groupadd --system --gid 1001 nodejs \
- && useradd --system --uid 1001 --gid nodejs payload
+ && useradd --system --uid 1001 --gid nodejs --create-home --home-dir /home/payload payload
+
+# Provision pnpm globally so the runtime doesn't try to download it via
+# corepack on first run (offline-friendly, also avoids any home-dir perm
+# weirdness).
+RUN corepack enable && corepack prepare pnpm@9.12.0 --activate
 
 WORKDIR /app
 
@@ -72,9 +78,7 @@ WORKDIR /app/apps/payload
 HEALTHCHECK --interval=30s --timeout=10s --start-period=60s --retries=3 \
   CMD curl -fsS http://localhost:3000/api/health/live || exit 1
 
-# tini → migrate → next start (or `node` for the standalone server)
-# tini reaps the migrate-step child cleanly. If migrate exits non-zero,
-# tini propagates and the container fails fast — exactly what we want
-# for a Postgres bootstrap.
+# tini → migrate → next start. tini reaps the migrate child cleanly; if
+# migrate exits non-zero, tini propagates and the container fails fast.
 ENTRYPOINT ["/usr/bin/tini", "--"]
 CMD ["sh", "-c", "pnpm payload migrate && pnpm start"]
