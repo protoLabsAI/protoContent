@@ -9,13 +9,17 @@ For the usage rules — *which mark on which surface, what padding, what backgro
 ```
 assets/
 └── brand/
-    ├── protolabs-logo.svg          400×80  — wordmark + icon (primary)
-    ├── protolabs-icon.svg          256×256 — just the icon
-    ├── protolabs-icon-256.png      256×256 — raster of the icon
-    ├── protolabs-icon-512.png      512×512 — large raster of the icon
-    ├── readme-banner.svg          1200×330 — README banner
-    └── favicon.svg                 256×256 — same as icon, sized for favicon
+    ├── readme-banner.png        1250×333 — CURRENT README banner (neon)
+    ├── protolabs-icon-neon.png   945×945 — CURRENT icon (neon-violet glow)
+    ├── protolabs-logo.svg        400×80  — flat wordmark + icon (small-size sibling)
+    ├── protolabs-icon.svg        256×256 — flat icon (small-size sibling)
+    ├── protolabs-icon-256.png    256×256 — raster of the flat icon
+    ├── protolabs-icon-512.png    512×512 — larger raster of the flat icon
+    ├── readme-banner.svg        1200×330 — legacy flat banner (kept for fallback)
+    └── favicon.svg               256×256 — flat icon, sized for favicon
 ```
+
+The current studio mark is the **neon-violet treatment** (`readme-banner.png` + `protolabs-icon-neon.png`). The **flat treatments** are kept as **small-size siblings** — same mark, less detail loss when shrunk under ~64px. See `reference/visual-identity.md` for the per-surface usage table.
 
 ## Adding a new asset
 
