@@ -11,7 +11,7 @@ export const metadata = {
     template: "%s — protoLabs.studio",
   },
   description:
-    "An AI-native indie studio with an open-source habit. Six substrates running on hardware we own. The games and the patterns that build them.",
+    "An AI-native indie studio with an open-source habit. Hardware through brand, all open. The games, agents, and patterns that come out of it.",
   metadataBase: new URL(
     process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
   ),

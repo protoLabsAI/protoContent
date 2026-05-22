@@ -274,7 +274,7 @@ pre {
   margin-bottom: 2rem;
 }
 
-/* ───────────────────────── rows (substrates, experiments, patterns) ───────────────────────── */
+/* ───────────────────────── rows (stack, experiments, patterns) ───────────────────────── */
 
 .row {
   display: grid;

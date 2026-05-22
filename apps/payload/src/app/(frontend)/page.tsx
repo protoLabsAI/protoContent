@@ -59,8 +59,8 @@ export default async function HomePage() {
             We build systems that build <span className="gradient-text">themselves.</span>
           </h1>
           <p className="hero-lead">
-            An indie studio with an open-source habit. Six substrates we own end-to-end, the
-            games and experiments they ship, and a community of practitioners doing the same.
+            An indie studio with an open-source habit. Hardware through brand, all open.
+            Games, agents, and patterns shipping on top.
           </p>
           <div className="hero-cta">
             <Link href="/blog" className="btn btn-primary">Breakdowns</Link>
@@ -73,7 +73,7 @@ export default async function HomePage() {
 
       <section className="section">
         <div className="container">
-          <div className="eyebrow">Substrates</div>
+          <div className="eyebrow">Stack</div>
           <div>
             {SUBSTRATES.map((s) => (
               <a key={s.name} href={s.href} className="row" target="_blank" rel="noreferrer noopener">
