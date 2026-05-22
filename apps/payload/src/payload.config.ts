@@ -127,4 +127,16 @@ export default buildConfig({
   typescript: {
     outputFile: path.resolve(__dirname, "payload-types.ts"),
   },
+  // Staging escape hatch: PAYLOAD_DISABLE_CSRF=true wipes the CSRF allowlist
+  // at boot, so cookies are accepted regardless of Origin / Sec-Fetch-Site.
+  // Needed on plain-HTTP Tailscale staging because top-level browser GETs
+  // (typed URL, new tab) don't send Origin and the auto-populated csrf
+  // entry (serverURL) doesn't match. Leave unset in prod — cloudflared
+  // HTTPS termination + matching serverURL makes csrf protection useful.
+  onInit: async (payload) => {
+    if (process.env.PAYLOAD_DISABLE_CSRF === "true") {
+      payload.config.csrf = [];
+      payload.logger.warn("PAYLOAD_DISABLE_CSRF=true — CSRF allowlist cleared (staging only).");
+    }
+  },
 });
