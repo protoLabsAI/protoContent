@@ -4,10 +4,15 @@
 # Output stage runs `next start` from Next.js standalone output.
 # Seed-on-first-deploy is an out-of-band ops step (see ADR 0003) —
 # spin up a one-shot container with the dev image, not this one.
+#
+# All three stages use node:22-slim (Debian/glibc). Earlier revisions
+# tried node:22-alpine + libc6-compat, but pnpm's libc detection (with
+# the compat shim present) consistently picked glibc and skipped
+# musl-marked native bindings — even with @libsql/linux-x64-musl pinned
+# as a direct dep and pnpm.supportedArchitectures set. See #1.
 
 # ─────────────────────────── deps ──────────────────────────────
-FROM node:22-alpine AS deps
-RUN apk add --no-cache libc6-compat
+FROM node:22-slim AS deps
 RUN corepack enable
 WORKDIR /app
 
@@ -20,8 +25,7 @@ COPY apps/mcp-server/package.json ./apps/mcp-server/
 RUN pnpm install --frozen-lockfile --filter "@protolabsai/payload..."
 
 # ─────────────────────────── builder ──────────────────────────────
-FROM node:22-alpine AS builder
-RUN apk add --no-cache libc6-compat
+FROM node:22-slim AS builder
 RUN corepack enable
 WORKDIR /app
 
@@ -38,8 +42,9 @@ RUN pnpm generate:importmap
 RUN pnpm build
 
 # ─────────────────────────── runner ──────────────────────────────
-FROM node:22-alpine AS runner
-RUN apk add --no-cache libc6-compat curl
+FROM node:22-slim AS runner
+RUN apt-get update && apt-get install -y --no-install-recommends curl \
+ && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
 
 ENV NODE_ENV=production \
@@ -48,8 +53,8 @@ ENV NODE_ENV=production \
     NEXT_TELEMETRY_DISABLED=1
 
 # Non-root user.
-RUN addgroup --system --gid 1001 nodejs \
- && adduser --system --uid 1001 payload
+RUN groupadd --system --gid 1001 nodejs \
+ && useradd --system --uid 1001 --gid nodejs payload
 
 # Next.js standalone output already includes the minimal node_modules
 # needed at runtime. Copy that, plus the static + public assets.
