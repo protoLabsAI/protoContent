@@ -21,7 +21,7 @@ We build systems that build themselves.
 [Experiences]              PilotProtocol · MythXEngine (game) · AGI-4X · survival-game
 [Specialized agents]       protoPen · rabbit-hole · protoVoice
 [Substrates]               protoMaker (engineering) · mythxengine-sdk (worlds)
-                           protoLedger (planning) · protoLab (models)
+                           protoLab (models)
 [Infrastructure-as-code]   homelab-iac (Proxmox, Terraform, Ansible, Docker Compose)
 [Hardware]                 ava (A6000, 48GB) · protolabs (2× RTX PRO 6000, 192GB)
                            pve01 (Proxmox control) · Pi (Home Assistant)
@@ -29,7 +29,7 @@ We build systems that build themselves.
 
 Read it bottom-up: hardware lives in a homelab; IaC provisions and configures it; substrates run on it; specialized agents compose the substrates; experiences are what comes out and what the audience consumes; brand is how we communicate about all of it.
 
-## The six substrates
+## The substrates
 
 ### 1. Infrastructure — [`homelab-iac`](https://github.com/protoLabsAI/homelab-iac)
 
@@ -96,16 +96,7 @@ Crates:
 
 **Determinism is the load-bearing promise**: for any `(engine_version, pack_versions, scenario_version, seed, locked_plan_batches)`, the resolver produces bit-identical state, events, and diffs across runs. The replay verifier is the backstop.
 
-### 5. Planning — [`protoLedger`](https://github.com/protoLabsAI/protoLedger)
-
-The decision-record pipeline. Idea → MVP-scope → Decisions → Task graph → Handoff (Linear or filesystem). Each phase is a hard gate; nothing advances until the gate passes.
-
-- **TypeScript** server + Claude Code plugin + OpenCode integration + bundled MCP server.
-- **JSON Schemas (draft-07)** as the data contract — `studio-brand` directly adapts this pattern.
-- **Antagonistic review** at each gate via skeptical-lens subagents.
-- **POC / MVP / Full** strictness tiers per project — gates calibrate to the work.
-
-### 6. Brand — [`studio-brand`](https://github.com/protoLabsAI/studio-brand) (this repo)
+### 5. Brand — [`studio-brand`](https://github.com/protoLabsAI/studio-brand) (this repo)
 
 Voice-as-code. Schemas → specs → core lib → HTTP server → MCP server. 17 voice + north-star principles, 58 lexicon entries, 7 style rules, 11 surface templates. Corpus capture for eventual distribution fine-tuning. See `docs/dev/architecture.md` and `docs/brand/foundation.md`.
 
@@ -130,7 +121,7 @@ What we ship to the audience. These are products to be consumed, per P7.
 
 | Pattern | Examples | Notes |
 |---|---|---|
-| **`proto-*` prefix** | `protoMaker`, `protoLab`, `protoLedger`, `protoPen`, `protoVoice` | Substrate or studio-owned infrastructure. camelCase, first letter follows the case pattern even at sentence start. |
+| **`proto-*` prefix** | `protoMaker`, `protoLab`, `protoPen`, `protoVoice` | Substrate or studio-owned infrastructure. camelCase, first letter follows the case pattern even at sentence start. |
 | **Custom-cased experience name** | `PilotProtocol`, `MythXEngine`, `AGI-4X` | Consumer-facing experiences. Each has its own naming logic, capitalized verbatim. |
 | **lowercase-hyphenated** | `studio-brand`, `release-tools`, `mythxengine-sdk`, `rabbit-hole`, `homelab-iac`, `create-protolab` | Repo-style names — utility libraries, SDKs, scaffolds. Stay lowercase. |
 | **Persona ⟷ node** | `AVA` (agent) ⟷ `ava` (the A6000 server hosting AI stack) | Where persistent compute is the home for an agent, the node name matches the agent persona. Symmetric naming. |
@@ -162,7 +153,7 @@ Locked rule stays: **`protolabs.studio` is the public brand domain. `proto-labs.
 - **Infisical** — secrets management, self-hosted.
 - **GitHub Actions** — CI for every repo.
 - **Discord** — community + alerts. Webhook integrations across repos.
-- **MCP server pattern** — every substrate exposes one. `protoMaker` has 159 tools; `studio-brand` has 6; `protoLedger` has its own set.
+- **MCP server pattern** — every substrate exposes one. `protoMaker` has 159 tools; `studio-brand` has 6.
 
 This is the *operational pattern* the studio runs on. Any future substrate that doesn't talk to LiteLLM, doesn't have Langfuse traces, doesn't expose an MCP server, and doesn't deploy via Docker Compose is operating against the grain.
 
@@ -176,7 +167,7 @@ The §3 audience filter (practitioners ready for where we are) loves the homelab
 - *"CUDA graphs on Blackwell — 37–470% speedup, here's where it matters"* — `protoLab` findings shaped as a video
 - *"Worktree-isolated parallel agents: the pattern that lets two people ship 194 features"* — `protoMaker` core pattern as a YouTube hero piece
 - *"Deterministic agent worlds with the mythxengine substrate"* — the determinism guarantee shaped as a long-form post
-- *"Antagonistic review across every substrate"* — the pattern from `protoLedger` + how it shows up in `protoMaker` + `studio-brand`
+- *"Antagonistic review across the stack"* — how the pattern shows up in `protoMaker` (Quinn QA) + `studio-brand` (Jon strategy review)
 
 These are *patterns we shipped*. Per P7, the breakdowns surface them; the repos are forkable.
 

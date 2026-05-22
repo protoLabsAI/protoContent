@@ -6,7 +6,7 @@ Status: `concept` · `pre-alpha` · `alpha` · `released` · `paused` · `archiv
 
 ## Substrates
 
-The six layers we own. See `docs/portfolio/overview.md` for the full picture.
+The layers we own. See `docs/explanation/portfolio.md` for the full picture.
 
 | Name                | Type                | Repo                                                            | One-liner                                                                                                                                                  |
 | ------------------- | ------------------- | --------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -15,9 +15,8 @@ The six layers we own. See `docs/portfolio/overview.md` for the full picture.
 | **protoLab**        | Model substrate (heavy) | [`protoLab`](https://github.com/protoLabsAI/protoLab)       | LLM eval, training, inference infra on the **heavy** rig (`protolabs` node — 2× RTX PRO 6000 Blackwell, 192 GB VRAM). FP8/vLLM. LiteLLM gateway, Langfuse, vLLM. |
 | **avaLab** `[private]` | Model substrate (prosumer) | [`avaLab`](https://github.com/protoLabsAI/avaLab)        | Companion to protoLab on the **prosumer** rig (`ava` node — RTX A6000, 48 GB VRAM). GGUF / llama.cpp / Ollama lab + ComfyUI image-gen + `banana.proto-labs.ai` gradio host. Shares `lab-core` via pinned git rev. Currently private. |
 | **mythxengine-sdk** | World substrate     | [`mythxengine-sdk`](https://github.com/protoLabsAI/mythxengine-sdk) | Rust substrate for deterministic multi-agent autonomous-agent research in MMO-shaped worlds. Genre-agnostic; games are packs.                              |
-| **protoLedger**     | Planning substrate  | [`protoLedger`](https://github.com/protoLabsAI/protoLedger)     | Decision-record + idea-to-MVP pipeline with hard-gated phases. Studio-brand's spec-driven pattern is adapted from here.                                    |
 | **homelab-iac**     | Infrastructure      | [`homelab-iac`](https://github.com/protoLabsAI/homelab-iac)     | The IaC under everything. Self-hosted Proxmox cluster, Terraform + Ansible + Docker Compose, Caddy + Tailscale + Infisical. Hosts the `proto-labs.ai` TLD. |
-| **studio-brand**    | Brand substrate     | [`studio-brand`](https://github.com/protoLabsAI/studio-brand)   | This repo. Voice-as-code, corpus capture, content strategy.                                                                                                |
+| **studio-brand**    | Brand substrate     | [`studio-brand`](https://github.com/protoLabsAI/studio-brand)   | This repo. Voice-as-code, corpus capture, content strategy. Decision-record / hard-gated planning methodology lives here as our own; not pitched as a separate product. |
 
 **Naming rule** for `protoMaker` / `Automaker`: internally we say Automaker (in code, internal docs, agent contexts). Externally — anything user-facing, marketing, blog, social, README headers — we say **protoMaker**. The GitHub repo slug `protoLabsAI/protoMaker` matches the external name.
 
@@ -47,7 +46,6 @@ Shipped as **patterns to study and steal**, not products to be used — see `fou
 
 | Name             | Notes                                                                                                |
 | ---------------- | ---------------------------------------------------------------------------------------------------- |
-| **protoLedger**  | Mentioned in the founding thread (Chukz granted write access). `[needs input]` — what is this?         |
 | Tournament series | Recurring AI-model benchmark / showmatch format. Idea only at this stage. Not a branded property yet. |
 
 ## Outside the brand (referenced, not ours)

@@ -20,7 +20,6 @@ const SUBSTRATES: Item[] = [
   { name: "protoLab", desc: "LLM eval + training + inference. LiteLLM gateway, Langfuse, vLLM. 2× RTX PRO 6000 Blackwell.", href: "https://github.com/protoLabsAI/protoLab", status: "Active" },
   { name: "protoMaker", desc: "Multi-agent dev orchestration. Named agents, worktree isolation, antagonistic review, 159 MCP tools.", href: "https://github.com/protoLabsAI/protoMaker", status: "Active" },
   { name: "mythxengine-sdk", desc: "Deterministic multi-agent worlds in Rust. Genre-agnostic; games are packs.", href: "https://github.com/protoLabsAI/mythxengine-sdk", status: "Active" },
-  { name: "protoLedger", desc: "Decision-record + idea-to-MVP pipeline with hard-gated phases. JSON Schema draft-07 as the data contract.", href: "https://github.com/protoLabsAI/protoLedger", status: "Active" },
   { name: "studio-brand", desc: "Voice-as-code, corpus capture, content pipeline. The repo this site runs on.", href: "https://github.com/protoLabsAI/studio-brand", status: "Active" },
 ];
 

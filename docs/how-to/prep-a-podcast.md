@@ -28,7 +28,7 @@ The frame: **we're not here to pitch a product. We're here to show how we work a
 
 **Why it matters**: prose docs drift, code embeds assumptions, and "the source of truth" becomes whoever asked last. A schema is testable, version-controlled, diffable. The API means every consumer always reads the current version. Brand drift, policy drift, config drift — all become `git diff` instead of vibes.
 
-**Steal it**: it's a four-layer pattern. `schemas/` → `specs/` → `<domain>-core` (Python lib mirroring schemas via Pydantic) → `<domain>-server` (FastAPI). We adopted it from decision-record / protoLedger; works for voice, products, content templates, anything where "configuration wants to be testable."
+**Steal it**: it's a four-layer pattern. `schemas/` → `specs/` → `<domain>-core` (Python lib mirroring schemas via Pydantic) → `<domain>-server` (FastAPI). Works for voice, products, content templates, anything where "configuration wants to be testable."
 
 ---
 
@@ -86,7 +86,7 @@ The frame: **we're not here to pitch a product. We're here to show how we work a
 - **Voice as code** — brand voice stored as JSON schemas + concrete specs + an HTTP API. Composes into a system prompt per content surface.
 - **Surface** — a content type with its own rules: Twitter post, release notes, YouTube intro. Each has a JSON spec; an agent calls `/v1/voice/context?surface=…` and gets the right voice rules back.
 - **Capture-as-default / DFT** — banking AI-draft + human-final pairs as preference data, every time. Distribution fine-tuning is the eventual target: training the *distribution* of model outputs to match human, not per-sample matching, which kills SFT tells like the em-dash and "it's not X, it's Y."
-- **Spec-driven monorepo** — `schemas/` (JSON Schema), `specs/` (concrete instances), `<domain>-core` (Python lib), `<domain>-server` (FastAPI). Adopted from the decision-record / protoLedger pattern.
+- **Spec-driven monorepo** — `schemas/` (JSON Schema), `specs/` (concrete instances), `<domain>-core` (Python lib), `<domain>-server` (FastAPI). Studio pattern for any domain where configuration wants to be testable.
 
 ---
 
@@ -150,5 +150,4 @@ Honest "couple weeks, couple months" only. "By next quarter" is a trap.
 
 - `github.com/protoLabsAI/studio-brand` — the voice + content system (Patterns #2, #3, #4 live here)
 - `github.com/protoLabsAI/protoMaker` — the dark factory (Pattern #5)
-- `github.com/protoLabsAI/protoLedger` — the decision-record pattern we adapted (Pattern #2's lineage)
 - `rosmine.ai/2026/05/18/fixing-llm-writing-with-distribution-fine-tuning/` — the DFT thesis Pattern #4 banks for

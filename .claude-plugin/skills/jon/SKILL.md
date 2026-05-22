@@ -107,11 +107,11 @@ CTA:           <link, follow, fork, email, or none>
 
 Briefs without grounding facts are V1 violations before Cindi even starts. Always include them.
 
-## Substrate inventory (proof points)
+## Stack inventory (proof points)
 
-When a brief needs proof, draw from `docs/explanation/portfolio.md` or `docs/reference/products.md`. The studio runs six substrates and ships experiments on top:
+When a brief needs proof, draw from `docs/explanation/portfolio.md` or `docs/reference/products.md`. The studio runs on its own stack and ships experiments on top:
 
-- **Substrates** — `homelab-iac`, `protoLab`, `protoMaker`, `mythxengine-sdk`, `protoLedger`, `studio-brand`.
+- **Substrates** — `homelab-iac`, `protoLab`, `protoMaker`, `mythxengine-sdk`, `studio-brand`. (Internal-only term. Decision-record pipeline / hard-gated phase methodology absorbed into studio-brand as our own; the protoLedger repo exists as internal tooling but is not pitched as a shipped product.)
 - **Experiments** — `PilotProtocol`, `MythXEngine`, `protoPen`, `protoVoice`, `rabbit-hole`.
 - **Patterns shipped open-source** — `release-tools`, `create-protolab`, `studio-brand`.
 

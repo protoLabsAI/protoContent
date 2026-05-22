@@ -36,7 +36,6 @@ const SUBSTRATES = [
   { layer: "Brand", name: "studio-brand", desc: "Voice-as-code, corpus capture, content pipeline.", href: "https://github.com/protoLabsAI/studio-brand" },
   { layer: "Engineering", name: "protoMaker", desc: "Multi-agent dev orchestration. Worktree isolation, named agents.", href: "https://github.com/protoLabsAI/protoMaker" },
   { layer: "Worlds", name: "mythxengine-sdk", desc: "Deterministic multi-agent worlds in Rust. Games are packs.", href: "https://github.com/protoLabsAI/mythxengine-sdk" },
-  { layer: "Planning", name: "protoLedger", desc: "Idea-to-MVP pipeline with hard-gated decision records.", href: "https://github.com/protoLabsAI/protoLedger" },
   { layer: "Models", name: "protoLab", desc: "LLM eval, training, inference. LiteLLM gateway, Langfuse, vLLM.", href: "https://github.com/protoLabsAI/protoLab" },
   { layer: "Infra", name: "homelab-iac", desc: "Self-hosted Proxmox cluster. Terraform + Ansible + Docker Compose.", href: "https://github.com/protoLabsAI/homelab-iac" },
 ];

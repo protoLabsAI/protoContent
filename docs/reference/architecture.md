@@ -2,7 +2,7 @@
 
 studio-brand is a spec-driven monorepo. The voice (and eventually the rest of the brand and content systems) lives as JSON specs validated by JSON Schemas, served over an HTTP API by a small Python server, and consumed by harnesses, agents, and tools.
 
-Pattern adapted from [`protoLabsAI/protoLedger`](https://github.com/protoLabsAI/protoLedger). What we keep: schemas as source of truth, hand-written + draft-07; a CLI + server topology; benchmarks as drift detectors. What we change: language is Python (the workspace runs on `uv`), and we lead with an HTTP API instead of an MCP server (we'll add MCP as a shim when it's needed).
+Studio pattern: schemas as source of truth, hand-written + draft-07; a CLI + server topology; benchmarks as drift detectors. The repo runs on Python (`uv` workspace) and leads with an HTTP API instead of an MCP server (MCP layers on top as a shim).
 
 ## Layers
 
@@ -70,7 +70,7 @@ Read it bottom-up:
 
 ## Why JSON Schema
 
-- The protoLedger / decision-record / protoLabs pattern is JSON Schema draft-07 — staying consistent across the ecosystem matters more than minor draft-2020-12 conveniences.
+- Studio-wide convention is JSON Schema draft-07 — consistency across the ecosystem matters more than minor draft-2020-12 conveniences.
 - Pydantic v2 can validate JSON Schema natively if we ever want to flip the source-of-truth direction; today we keep schemas hand-written and mirror Pydantic models by hand because the volume is small and the diff is auditable.
 
 ## Modify-a-schema workflow

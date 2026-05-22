@@ -12,7 +12,7 @@ Three arcs:
 2. **The brand, as data.** Schemas in `schemas/`, concrete instances in `specs/`. The data contract — language-agnostic.
 3. **The brand, as a running system.** Payload CMS in `apps/payload/` — the marketing site, the blog, and the content pipeline (idea → outline → draft → cuts → schedule → publish → engage → capture). Brand voice is a Payload collection. Content is a Payload collection. Everything queryable through one admin.
 
-Tagline: *We build systems that build themselves.* Pattern adapted from [`protoLabsAI/protoLedger`](https://github.com/protoLabsAI/protoLedger).
+Tagline: *We build systems that build themselves.*
 
 ## Status
 
@@ -101,7 +101,7 @@ Requires **Node.js 22+** and **pnpm 9+**.
 - **SQLite** for dev, **Postgres** for prod (via homelab-iac)
 - **LiteLLM gateway** (`api.proto-labs.ai/v1`) for LLM ops via OpenAI-compatible client
 - Servers Tailscale-protected — no auth on the HTTP surface for internal calls
-- JSON Schema **draft-07** for the data contract (matches protoLedger / decision-record)
+- JSON Schema **draft-07** for the data contract
 
 ## Adding a new package
 
