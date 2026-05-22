@@ -29,11 +29,11 @@ The studio's repos run on three languages right now:
 | `protoLedger` | TypeScript |
 | `mythxengine-sdk` | Rust + Python (SDK only) |
 | `protoLab` | Python |
-| `protoPen` | Python |
+| `pwnDeck` (formerly `protoPen`) | Python |
 | `homelab-iac` | YAML / shell |
 | **`studio-brand`** (this repo) | **Python** |
 
-Python is the dominant language for ML/research workloads (`protoLab`, `protoPen`); TypeScript is the dominant language for studio-product infrastructure (`protoMaker`, `protoLedger`). `studio-brand` is currently the only studio-product repo on Python — it's the odd one out among the *infrastructure* substrates.
+Python is the dominant language for ML/research workloads (`protoLab`, `pwnDeck`); TypeScript is the dominant language for studio-product infrastructure (`protoMaker`, `protoLedger`). `studio-brand` is currently the only studio-product repo on Python — it's the odd one out among the *infrastructure* substrates.
 
 Additionally, the studio currently has **no owned marketing site or blog**. `protolabs.studio` is the brand domain but doesn't host content beyond what `protoMaker` ships at the same URL. We rely on Substack for long-form writing — i.e., we don't own the substrate the bet (P7 patterns over products + the story doc) most depends on.
 
@@ -60,7 +60,7 @@ We need:
 - **Shareable libs** across studio-brand, Payload, `protoMaker`, `protoLedger`. The schemas in `schemas/voice/` already mirror the `protoLedger` Zod pattern — extending that all the way is the natural move.
 - **One MCP SDK** (TypeScript) across studio servers; today we have Python FastMCP in `studio-brand` and TypeScript MCP in `protoLedger` / `protoMaker`.
 - **Removes the Python↔TS bridging tax** in agent tools.
-- **Aligns runtimes** with the rest of the studio's product infrastructure. (Python stays in `protoLab` / `protoPen` where the ML/research dependency surface justifies it.)
+- **Aligns runtimes** with the rest of the studio's product infrastructure. (Python stays in `protoLab` / `pwnDeck` where the ML/research dependency surface justifies it.)
 
 ## Migration scope
 

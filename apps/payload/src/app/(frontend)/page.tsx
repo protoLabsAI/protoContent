@@ -43,7 +43,7 @@ const SUBSTRATES = [
 const EXPERIMENTS = [
   { name: "PilotProtocol", blurb: "Mech-vs-mech agent battling on a hex grid. Click-through replay viewer.", href: "https://github.com/protoLabsAI" },
   { name: "MythXEngine", blurb: "AI-driven TTRPG world & story generator. Built on mythxengine-sdk.", href: "https://github.com/protoLabsAI/mythxengine-sdk" },
-  { name: "protoPen", blurb: "Autonomous security research + pen-testing. Hardware-in-the-loop.", href: "https://github.com/protoLabsAI/protoPen" },
+  { name: "pwnDeck", blurb: "Autonomous security research + pen-testing on a Steam Deck. Hardware-in-the-loop.", href: "https://github.com/protoLabsAI/pwnDeck" },
 ];
 
 export default async function HomePage() {

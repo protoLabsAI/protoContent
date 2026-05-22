@@ -112,7 +112,7 @@ Briefs without grounding facts are V1 violations before Cindi even starts. Alway
 When a brief needs proof, draw from `docs/explanation/portfolio.md` or `docs/reference/products.md`. The studio runs on its own stack and ships experiments on top:
 
 - **Substrates** — `homelab-iac`, `protoLab`, `protoMaker`, `mythxengine-sdk`, `studio-brand`. (Internal-only term. Decision-record pipeline / hard-gated phase methodology absorbed into studio-brand as our own; the protoLedger repo exists as internal tooling but is not pitched as a shipped product.)
-- **Experiments** — `PilotProtocol`, `MythXEngine`, `protoPen`, `protoVoice`, `rabbit-hole`.
+- **Experiments** — `PilotProtocol`, `MythXEngine`, `pwnDeck` (formerly `protoPen`), `protoVoice`, `rabbit-hole`.
 - **Patterns shipped open-source** — `release-tools`, `create-protolab`, `studio-brand`.
 
 Pick the concrete artifact closest to the claim. Never claim a feature without naming the artifact that proves it.
