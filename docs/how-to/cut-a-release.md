@@ -1,6 +1,6 @@
 # How-to: Cut a release
 
-studio-brand follows semantic versioning. Every release is a git tag, which fires the [release-notes workflow](../../.github/workflows/release.yml) — release-tools reads the commits, LLM-summarizes them per the studio voice, and posts a Discord embed to the studio release channel.
+protoContent follows semantic versioning. Every release is a git tag, which fires the [release workflow](../../.github/workflows/release.yml). On a `v*` tag the workflow does two things: (1) release-tools reads the commits, LLM-summarizes them per the studio voice, and posts a Discord embed to the studio release channel; (2) `gh release create --generate-notes` mints the canonical **GitHub Release** with PR-based auto notes. Discord gets the voice; GitHub gets the changelog.
 
 This is the **first published release** procedure. Once we've cut v0.1.0, follow-on releases use the same steps with bumped numbers.
 
@@ -8,7 +8,7 @@ This is the **first published release** procedure. Once we've cut v0.1.0, follow
 
 ### 1. Secrets — canonical store is Infisical
 
-studio-brand's secrets live in the dedicated Infisical project:
+protoContent's secrets live in the dedicated Infisical project:
 
 **https://secrets.proto-labs.ai/organizations/<infisical-org-id>/projects/secret-management/<infisical-project-id>/overview**
 
@@ -18,8 +18,8 @@ Two secrets are required for this workflow:
 
 | Name | Value |
 |---|---|
-| `GATEWAY_API_KEY` | LiteLLM gateway key for `api.proto-labs.ai/v1`. Reuse the same key set on the other studio repos (protoMaker, protoLedger, etc.). |
-| `DISCORD_RELEASE_WEBHOOK` | Discord webhook URL for the studio-brand release channel. Create the channel + webhook per [step 2 below](#2-create-the-discord-release-channel), then paste the URL into the Infisical project. |
+| `GATEWAY_API_KEY` | LiteLLM gateway key for `api.proto-labs.ai/v1`. Reuse the same key set on the other studio repos (protoMaker, etc.). |
+| `DISCORD_RELEASE_WEBHOOK` | Discord webhook URL for the protoContent release channel. Create the channel + webhook per [step 2 below](#2-create-the-discord-release-channel), then paste the URL into the Infisical project. |
 
 ### 1a. Make them visible to GitHub Actions
 
@@ -46,12 +46,12 @@ The current workflow at `.github/workflows/release.yml` uses path (a) — the si
 
 In the protoLabs Discord:
 
-1. Create a channel — convention is `#releases-studio-brand` (mirrors the channel names other repos use: `#releases-protomaker`, `#releases-protoledger`, etc.). Put it under the **Releases** category, or wherever release channels live.
+1. Create a channel — convention is `#releases-protoContent` (mirrors the channel names other repos use: `#releases-protomaker`, `#releases-protoledger`, etc.). Put it under the **Releases** category, or wherever release channels live.
 2. **Edit channel** → **Integrations** → **Webhooks** → **New Webhook**.
-3. Name: `studio-brand releases`.
+3. Name: `protoContent releases`.
 4. Avatar: paste `docs/assets/brand/protolabs-icon-256.png` if you want the studio mark.
 5. Click **Copy Webhook URL**.
-6. Paste the URL into the [studio-brand Infisical project](https://secrets.proto-labs.ai/organizations/<infisical-org-id>/projects/secret-management/<infisical-project-id>/overview) as `DISCORD_RELEASE_WEBHOOK`. Then mirror to GitHub Actions secrets per step 1a.
+6. Paste the URL into the [protoContent Infisical project](https://secrets.proto-labs.ai/organizations/<infisical-org-id>/projects/secret-management/<infisical-project-id>/overview) as `DISCORD_RELEASE_WEBHOOK`. Then mirror to GitHub Actions secrets per step 1a.
 
 The webhook is the only auth — keep it in Infisical, never commit. Don't paste the project URL in public-facing content either.
 
@@ -79,52 +79,68 @@ node -e 'const p=require("./apps/mcp-server/package.json"); p.version="0.1.0"; r
 node -e 'const p=require("./.claude-plugin/plugin.json"); p.version="0.1.0"; require("fs").writeFileSync(".claude-plugin/plugin.json", JSON.stringify(p,null,2)+"\n")'
 ```
 
-Commit:
+Commit — **via a PR** (main is protected; no direct push):
 
 ```bash
+git checkout -b chore/release-v0.1.0
 git add -A
 git commit -m "chore: release v0.1.0"
-git push
+git push -u origin chore/release-v0.1.0
+gh pr create --title "chore: release v0.1.0" --fill
+# CI `check` must pass, then:
+gh pr merge --squash --delete-branch
+git checkout main && git pull
 ```
 
 ### 2. Tag the release
+
+Tags aren't branch-protected — tag `main` after the version-bump PR is merged:
 
 ```bash
 git tag v0.1.0
 git push origin v0.1.0
 ```
 
-The push fires the `Release notes → Discord` workflow on GitHub Actions.
+The tag push fires the `Release → Discord + GitHub Release` workflow on GitHub Actions.
 
 ### 3. Watch the workflow
 
-- **Actions tab** → `Release notes → Discord` → the run that just kicked off.
+- **Actions tab** → `Release → Discord + GitHub Release` → the run that just kicked off.
 - Look for the "Generate + post release notes" step. If it logs `posted to Discord`, you're done.
 - If it logs `all commits filtered, skipping post`, that means every commit since the previous tag matched the noise filter (`merge`, `chore: release`, `chore: bump`, `promote`). For the first release, there is no previous tag — all commits qualify.
 
 ### 4. Verify Discord
 
 The studio release channel should now have an embed with:
-- Title: `studio-brand v0.1.0`
+- Title: `protoContent v0.1.0`
 - Themed sections summarizing what shipped (the LLM follows the prompt; no marketing language, no emoji, max 300 words).
 - Footer: configurable; default is the repo URL.
 
 If the embed is missing or malformed, see the [troubleshooting](#troubleshooting) section.
 
+### 5. Verify the GitHub Release
+
+The repo's **Releases** page should now have a `v0.1.0` release with GitHub's auto-generated notes (grouped by the PRs merged since the previous tag — which is why everything landing via PR matters). The `Create GitHub Release` step only runs on tag-push events, not `workflow_dispatch`.
+
 ## Subsequent releases
 
 ```bash
 # Bump the version in every workspace package + the plugin
-# (manual edit, or use the node one-liner from "Harmonize package versions" above)
-
+# (node one-liner from "Harmonize package versions" above), then PR it:
+git checkout -b chore/release-vX.Y.Z
 git add -A
-git commit -m "chore: release v0.X.Y"
-git push
-git tag v0.X.Y
-git push origin v0.X.Y
+git commit -m "chore: release vX.Y.Z"
+git push -u origin chore/release-vX.Y.Z
+gh pr create --title "chore: release vX.Y.Z" --fill
+gh pr merge --squash --delete-branch
+git checkout main && git pull
+
+# Then tag main (tags bypass branch protection):
+git tag vX.Y.Z
+git push origin vX.Y.Z
 ```
 
-Discord post follows automatically. Verify the channel.
+Discord post + GitHub Release follow automatically. Verify both.
 
 ## What gets summarized
 
@@ -142,7 +158,7 @@ If you want the post NOT to fire for a release (e.g., a dry run), run the workfl
 
 Useful for re-posting an old release, or testing the embed before the real tag.
 
-1. **Actions tab** → `Release notes → Discord` → **Run workflow**.
+1. **Actions tab** → `Release → Discord + GitHub Release` → **Run workflow**.
 2. Fill `version` (e.g., `v0.1.0`) and `previous_version` (e.g., `v0.0.0` or empty).
 3. Run.
 
@@ -159,7 +175,7 @@ Useful for re-posting an old release, or testing the embed before the real tag.
 
 ## Future — Jon as a release-watcher
 
-The longer-term direction (per Josh's note 2026-05-20): a Jon Discord bot subscribes to the studio's release channels across repos and ingests release events as **content opportunities**. Each release becomes a candidate row in the `Ideas` collection — "studio-brand v0.2 shipped → consider a breakdown thread / blog opening / release-notes cut."
+The longer-term direction (per Josh's note 2026-05-20): a Jon Discord bot subscribes to the studio's release channels across repos and ingests release events as **content opportunities**. Each release becomes a candidate row in the `Ideas` collection — "protoContent v0.2 shipped → consider a breakdown thread / blog opening / release-notes cut."
 
 That work is deferred. The least-resistant path right now is: every repo posts to its own release channel; Jon (the skill, today; the bot, later) reads those channels manually and creates ideas.
 
