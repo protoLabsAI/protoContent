@@ -8,6 +8,16 @@ import {
   HERO_LEDE,
 } from "./_lib/marketing-copy";
 
+// Opt out of static prerender. Two reasons:
+//   1. `payload.find()` below queries the DB for the latest blog posts; with
+//      the default behavior Next would freeze the result at build time and
+//      new posts wouldn't appear until the next image rebuild.
+//   2. middleware.ts rewrites this route's host (protolabs.consulting,
+//      consulting.protolabs.studio) to /consulting — when the route is
+//      fully prerendered, Next's standalone server serves the static HTML
+//      directly without invoking middleware, and the rewrite never fires.
+export const dynamic = "force-dynamic";
+
 type PublicationSummary = {
   id: string | number;
   title: string;
