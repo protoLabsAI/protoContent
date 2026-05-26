@@ -1,4 +1,4 @@
-name: Release notes → Discord
+name: Release → Discord + GitHub Release
 
 # Triggers when a v* tag is pushed (after `git tag v0.1.0 && git push --tags`),
 # or via the Actions tab → Run workflow.
@@ -36,7 +36,7 @@ on:
         required: true
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   release-notes:
@@ -66,7 +66,7 @@ jobs:
           echo "previous=${PREVIOUS}" >> "$GITHUB_OUTPUT"
           echo "Releasing ${CURRENT} (previous: ${PREVIOUS:-<first release>})"
 
-      - name: Generate + post release notes
+      - name: Generate + post release notes (Discord)
         uses: protoLabsAI/release-tools@v1
         with:
           version: ${{ steps.version.outputs.current }}
@@ -74,3 +74,19 @@ jobs:
         env:
           GATEWAY_API_KEY: ${{ secrets.GATEWAY_API_KEY }}
           DISCORD_RELEASE_WEBHOOK: ${{ secrets.DISCORD_RELEASE_WEBHOOK }}
+
+      # The publish artifact: a GitHub Release with auto-generated notes
+      # (PR-based, now that everything lands via PR). Discord gets the
+      # voice-locked LLM summary above; GitHub gets the canonical changelog.
+      # Tag-push only — workflow_dispatch re-posts Discord without minting
+      # a Release (the tag may not exist yet).
+      - name: Create GitHub Release
+        if: github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release create "${{ steps.version.outputs.current }}" \
+            --repo "${{ github.repository }}" \
+            --title "${{ steps.version.outputs.current }}" \
+            --generate-notes \
+            --verify-tag
