@@ -97,9 +97,24 @@ Requires **Node.js 22+** and **pnpm 9+**.
 
 See `docs/decisions/0001-payload-cms-and-ts-consolidation.md` for the pivot rationale + the revised implementation order. The TS MCP server is live at `apps/mcp-server/` — `.mcp.json` points at it via `pnpm --filter @protolabsai/mcp-server start`. The legacy Python FastMCP is preserved in `legacy/packages/mcp-server/` for reference only.
 
+## Git flow — main is protected
+
+**No direct pushes to `main` (admins included).** Every change lands via PR:
+
+```
+branch → push → open PR → CI `check` green (required) → merge → branch auto-deletes
+```
+
+- **`ci.yml`** — the required gate: `pnpm typecheck` + test (`--if-present`). Must pass before merge.
+- **`protopatch-review.yml`** — advisory AI review via protoPatch (`gateway` provider → LiteLLM). Posts a QA-audit PR comment. Non-blocking.
+- **CodeRabbit** (org app) — second advisory review on every PR. Non-blocking.
+- Branch protection also requires the branch be up-to-date, blocks force-push + deletion.
+
+Cosmetic one-liners can still be PR'd quickly (CI is fast); there's no way around the PR — direct `git push` to main is rejected. Lint is NOT yet in CI (`apps/payload`'s `next lint` is unconfigured + interactive); configuring ESLint is a follow-up.
+
 ## Release flow
 
-protoContent uses [`protoLabsAI/release-tools`](https://github.com/protoLabsAI/release-tools) like every other studio repo. Pushing a `v*` tag fires `.github/workflows/release.yml`, which runs the LLM-summarized changelog through the gateway and posts to the protoContent Discord release channel.
+protoContent uses [`protoLabsAI/release-tools`](https://github.com/protoLabsAI/release-tools) like every other studio repo. Pushing a `v*` tag (tags bypass branch protection) fires `.github/workflows/release.yml`, which (1) runs the LLM-summarized changelog through the gateway → Discord release channel, and (2) creates the canonical **GitHub Release** with auto-generated notes.
 
 Required repo secrets: `GATEWAY_API_KEY` + `DISCORD_RELEASE_WEBHOOK`. Walkthrough at `docs/how-to/cut-a-release.md`. First release (v0.1.0) is gated on voice landing + a queue of approved content (per ADR 0003).
 
