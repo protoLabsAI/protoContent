@@ -25,7 +25,9 @@ const CONSULTING_HOSTS = new Set([
 ]);
 
 export function middleware(request: NextRequest) {
-  const host = (request.headers.get("host") ?? "").toLowerCase();
+  // nextUrl.hostname already lowercases and strips any port suffix,
+  // so a request to e.g. `protolabs.consulting:443` still matches.
+  const host = request.nextUrl.hostname;
 
   if (CONSULTING_HOSTS.has(host) && request.nextUrl.pathname === "/") {
     const rewritten = request.nextUrl.clone();
