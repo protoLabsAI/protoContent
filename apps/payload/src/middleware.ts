@@ -25,9 +25,15 @@ const CONSULTING_HOSTS = new Set([
 ]);
 
 export function middleware(request: NextRequest) {
-  // nextUrl.hostname already lowercases and strips any port suffix,
-  // so a request to e.g. `protolabs.consulting:443` still matches.
-  const host = request.nextUrl.hostname;
+  // Use the raw Host header — `request.nextUrl.hostname` reflects the
+  // server's bound hostname (e.g. `localhost`) in the Next.js standalone
+  // build, not the public Host the request arrived with. Verified live:
+  // hitting `https://protolabs.consulting/` returned the studio homepage
+  // because `nextUrl.hostname` was `localhost`, so the Set lookup missed.
+  const rawHost = request.headers.get("host") ?? "";
+  // Strip any port suffix and lowercase so e.g. `Protolabs.Consulting:443`
+  // still matches the bare-domain entries in CONSULTING_HOSTS.
+  const host = rawHost.split(":")[0].toLowerCase();
 
   if (CONSULTING_HOSTS.has(host) && request.nextUrl.pathname === "/") {
     const rewritten = request.nextUrl.clone();
