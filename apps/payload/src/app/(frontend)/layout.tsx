@@ -2,16 +2,16 @@ import React from "react";
 
 import { Nav } from "./_components/Nav";
 import { Footer } from "./_components/Footer";
+import { HERO_HEADLINE, HERO_LEDE } from "./_lib/marketing-copy";
 
 import "./styles.css";
 
 export const metadata = {
   title: {
-    default: "protoLabs.studio — We build systems that build themselves.",
+    default: `protoLabs.studio — ${HERO_HEADLINE}`,
     template: "%s — protoLabs.studio",
   },
-  description:
-    "An AI-native indie studio with an open-source habit. Hardware through brand, all open. The games, agents, and patterns that come out of it.",
+  description: `${HERO_HEADLINE} ${HERO_LEDE}`,
   metadataBase: new URL(
     process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
   ),
@@ -19,12 +19,15 @@ export const metadata = {
     type: "website",
     siteName: "protoLabs.studio",
     title: "protoLabs.studio",
-    description:
-      "An AI-native indie studio with an open-source habit. We build systems that build themselves.",
+    description: `${HERO_HEADLINE} ${HERO_LEDE}`,
+    // image is auto-injected by the colocated opengraph-image.tsx
   },
   twitter: {
     card: "summary_large_image",
     site: "@protoLabsAI",
+    title: "protoLabs.studio",
+    description: `${HERO_HEADLINE} ${HERO_LEDE}`,
+    // image is auto-injected by the colocated twitter-image.tsx
   },
 };
 
