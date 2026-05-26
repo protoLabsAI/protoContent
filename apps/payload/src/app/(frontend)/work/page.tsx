@@ -3,50 +3,59 @@ import Link from "next/link";
 export const metadata = {
   title: "Work",
   description:
-    "What we run on, what's shipping on top, and what we open-source as we go.",
+    "The tools we build for our own use, and the experiments we build with them. Patterns to study and steal.",
 };
 
-type Status = "Released" | "Active" | "In progress" | "Pre-alpha" | "Concept";
+type Status = "Released" | "Active" | "In progress" | "Pre-alpha" | "Concept" | "Private";
 
 type Item = {
   name: string;
   desc: string;
-  href: string;
+  href?: string;
   status?: Status;
 };
 
-const SUBSTRATES: Item[] = [
-  { name: "homelab-iac", desc: "Self-hosted Proxmox cluster. Terraform + Ansible + Docker Compose. Caddy + Tailscale + Infisical. Hosts the proto-labs.ai TLD.", href: "https://github.com/protoLabsAI/homelab-iac", status: "Active" },
-  { name: "protoLab", desc: "LLM eval + training + inference. LiteLLM gateway, Langfuse, vLLM. 2× RTX PRO 6000 Blackwell.", href: "https://github.com/protoLabsAI/protoLab", status: "Active" },
-  { name: "protoMaker", desc: "Multi-agent dev orchestration. Named agents, worktree isolation, antagonistic review, 159 MCP tools.", href: "https://github.com/protoLabsAI/protoMaker", status: "Active" },
-  { name: "mythxengine-sdk", desc: "Deterministic multi-agent worlds in Rust. Genre-agnostic; games are packs.", href: "https://github.com/protoLabsAI/mythxengine-sdk", status: "Active" },
+// Tools — patterns people can follow, bespoke to us. The dark-factory
+// machinery + the infra patterns that fall out. All public + forkable.
+const TOOLS: Item[] = [
+  { name: "protoMaker", desc: "Multi-agent dev orchestration. Named agents, worktree isolation, antagonistic review, 159 MCP tools. The dark factory.", href: "https://github.com/protoLabsAI/protoMaker", status: "Active" },
+  { name: "protoCLI", desc: "An AI agent that lives in your terminal.", href: "https://github.com/protoLabsAI/protoCLI", status: "Active" },
+  { name: "protoAgent", desc: "Template for building A2A agents on LangGraph.", href: "https://github.com/protoLabsAI/protoAgent", status: "Active" },
+  { name: "protoWorkstacean", desc: "An opinionated pluggable pubsub bus for agentic action.", href: "https://github.com/protoLabsAI/protoWorkstacean", status: "Active" },
+  { name: "protoPatch", desc: "Review code. Patch bugs. Land PRs.", href: "https://github.com/protoLabsAI/protoPatch", status: "Active" },
+  { name: "protoBanana", desc: "Chat-native image generation + editing, open-source.", href: "https://github.com/protoLabsAI/protoBanana", status: "Active" },
+  { name: "release-tools", desc: "Reusable release-notes generator + Discord embed action. Used across every protoLabs repo.", href: "https://github.com/protoLabsAI/release-tools", status: "Released" },
   { name: "studio-brand", desc: "Voice-as-code, corpus capture, content pipeline. The repo this site runs on.", href: "https://github.com/protoLabsAI/studio-brand", status: "Active" },
 ];
 
+// Experiments — patterns people can follow, not products. What we build
+// with the tools. Public ones link; in-development ones are named.
 const EXPERIMENTS: Item[] = [
-  { name: "PilotProtocol", desc: "Mech-vs-mech agent battling on a hex grid. Click-through replay viewer shows each model's reasoning.", href: "https://github.com/protoLabsAI", status: "Pre-alpha" },
-  { name: "MythXEngine", desc: "TTRPG world + story generator. Built on mythxengine-sdk.", href: "https://github.com/protoLabsAI/mythxengine-sdk", status: "In progress" },
-  { name: "pwnDeck", desc: "Autonomous security research + pen-testing on a Steam Deck. LangGraph + hardware-in-the-loop.", href: "https://github.com/protoLabsAI/pwnDeck", status: "Active" },
-  { name: "protoVoice", desc: "Sub-200ms voice agent. Whisper + Kokoro + vLLM at voice.proto-labs.ai.", href: "https://github.com/protoLabsAI", status: "Active" },
-  { name: "rabbit-hole", desc: "Multi-source research agent. Takes a topic + a budget; builds a knowledge graph.", href: "https://github.com/protoLabsAI", status: "Released" },
-];
-
-const PATTERNS: Item[] = [
-  { name: "release-tools", desc: "Reusable release-notes generator + Discord embed action. Used across every protoLabs repo.", href: "https://github.com/protoLabsAI/release-tools", status: "Released" },
-  { name: "create-protolab", desc: "npx-runnable scaffolder for new projects with the studio's methodology + conventions.", href: "https://github.com/protoLabsAI/create-protolab", status: "Released" },
-  { name: "studio-brand", desc: "JSON Schema → JSON specs → composed system prompts. The voice-as-code pattern.", href: "https://github.com/protoLabsAI/studio-brand", status: "Active" },
+  { name: "protoVoice", desc: "Full-duplex voice agent on Pipecat. Whisper + Kokoro + vLLM, adaptive barge-in.", href: "https://github.com/protoLabsAI/protoVoice", status: "Active" },
+  { name: "rabbit-hole", desc: "Multi-source research agent. Takes a topic and a budget; builds a knowledge graph.", href: "https://github.com/protoLabsAI/rabbit-hole.io", status: "Released" },
+  { name: "mythxengine-sdk", desc: "Deterministic multi-agent worlds in Rust. Genre-agnostic; games are packs.", status: "In progress" },
+  { name: "PilotProtocol", desc: "Mech-vs-mech agent battling on a hex grid. Click-through replay shows each model's reasoning.", status: "Pre-alpha" },
+  { name: "protoLab", desc: "LLM eval, training, inference. CUDA-graph + quantization findings on Blackwell.", status: "Active" },
 ];
 
 function RepoList({ items }: { items: Item[] }) {
   return (
     <div>
-      {items.map((it) => (
-        <a key={it.name} href={it.href} className="row row-wide" target="_blank" rel="noreferrer noopener">
-          <span className="row-label">{it.name}</span>
-          <span className="row-desc">{it.desc}</span>
-          {it.status && <span className="row-status">{it.status.toLowerCase()}</span>}
-        </a>
-      ))}
+      {items.map((it) =>
+        it.href ? (
+          <a key={it.name} href={it.href} className="row row-wide" target="_blank" rel="noreferrer noopener">
+            <span className="row-label">{it.name}</span>
+            <span className="row-desc">{it.desc}</span>
+            {it.status && <span className="row-status">{it.status.toLowerCase()}</span>}
+          </a>
+        ) : (
+          <div key={it.name} className="row row-wide">
+            <span className="row-label">{it.name}</span>
+            <span className="row-desc">{it.desc}</span>
+            {it.status && <span className="row-status">{it.status.toLowerCase()}</span>}
+          </div>
+        ),
+      )}
     </div>
   );
 }
@@ -57,35 +66,29 @@ export default function WorkPage() {
       <section className="hero">
         <div className="container">
           <div className="eyebrow">Work</div>
-          <h1>What we run on. What walks out the front door.</h1>
+          <h1>The tools, and what we build with them.</h1>
           <p className="hero-lead">
-            Hardware through brand, all open. The games and agents at the top are what walks
-            out the door; the repos under them are what makes that possible.
+            Tools are built for our own use first — forkable, bespoke to us. Experiments are
+            what we build with them: patterns to study, not products to buy.
           </p>
         </div>
       </section>
 
       <section className="section">
         <div className="container">
-          <div className="eyebrow">Stack</div>
-          <RepoList items={SUBSTRATES} />
+          <div className="eyebrow">Tools</div>
+          <p className="section-intro">Built for our own use. Fork what&apos;s useful.</p>
+          <RepoList items={TOOLS} />
         </div>
       </section>
 
       <section className="section">
         <div className="container">
           <div className="eyebrow">Experiments</div>
-          <RepoList items={EXPERIMENTS} />
-        </div>
-      </section>
-
-      <section className="section">
-        <div className="container">
-          <div className="eyebrow">Patterns</div>
           <p className="section-intro">
-            Open-source as we go. Fork, hack, ship.
+            What the tools produce. Patterns to learn from — repos open as they mature.
           </p>
-          <RepoList items={PATTERNS} />
+          <RepoList items={EXPERIMENTS} />
         </div>
       </section>
 
