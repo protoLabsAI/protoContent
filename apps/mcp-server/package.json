@@ -2,7 +2,7 @@
   "name": "@protolabsai/mcp-server",
   "version": "0.2.0",
   "private": true,
-  "description": "studio-brand MCP server — exposes voice + corpus tools over stdio. TypeScript replacement for legacy/packages/mcp-server (FastMCP).",
+  "description": "protoContent MCP server — exposes voice + corpus tools over stdio. TypeScript replacement for legacy/packages/mcp-server (FastMCP).",
   "license": "MIT",
   "type": "module",
   "main": "src/index.ts",

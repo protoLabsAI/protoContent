@@ -261,12 +261,12 @@ The "six substrates" framing is **retired.** The studio's surface area now sorts
 - **Experiments** — patterns people can follow, **not products.** What we build with the tools (protoLab, mythxengine-sdk, PilotProtocol3d, escape-from-qud, ORBIS, protoVoice, rabbit-hole). Built to learn; the pattern transfers, the thing doesn't.
 - **Sites** — funnels + marketing surfaces (wip). `protolabs.studio`, blog, social.
 - **Products** — things to bring to market. **Empty.** First experiment→product graduation is unscoped.
-- **Internal** — not public-facing. homelab-iac, contentMachine, avaLab.
+- **Internal** — not public-facing. homelab-iac, protoContent (this repo), avaLab.
 
 Why it matters for the story: "Tools vs Experiments" makes the P7 patterns-over-products commitment legible. Both are patterns to study and steal — the split tells a forker *why* each exists (reuse the tool, learn from the experiment), and reserves "Product" for the rare thing we actually take to market. It also kills the "substrate" jargon that read as a system pretending to have architecture (cf. the customer-facing copy strip).
 
-Two reshapes recorded with the lock:
-- `protoContent` → **`contentMachine`** (the content engine; protoContent no longer exists as a live name).
+Reshapes recorded with the lock:
+- **This repo: `studio-brand` → `contentMachine` → `protoContent`** (the content machine; went private with the rename). The earlier separate `protoContent` repo (the sandboxed nanobot content agent) was renamed away to free the name. So `protoContent` now = this Payload/marketing/content-pipeline repo, not the old engine.
 - `protoSDK` is a package **inside protoCLI**, not a standalone repo.
 
 INTERNAL-ONLY (not public story): the studio runs **two dark factories** — Josh's primary + **Matt's Dark Factory** (own protoMaker/protoCLI/protoAgent instance, own experiments like tidyBot). Public brand stays at the "two people" abstraction; it does not name the operator split. Full map in `docs/explanation/portfolio.md`.

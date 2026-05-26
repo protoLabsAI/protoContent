@@ -111,11 +111,11 @@ Briefs without grounding facts are V1 violations before Cindi even starts. Alway
 
 When a brief needs proof, draw from `docs/explanation/portfolio.md` or `docs/reference/products.md`. The studio sorts into five domains (locked 2026-05-25):
 
-- **Tools** (patterns people can follow, bespoke to us) — `protoMaker`, `protoCLI` (carries `protoSDK`), `protoAgent`, `protoWorkstacean`, `protoBanana`, `protoPatch`, `release-tools`, `studio-brand`, `pwnDeck` (private).
+- **Tools** (patterns people can follow, bespoke to us) — `protoMaker`, `protoCLI` (carries `protoSDK`), `protoAgent`, `protoWorkstacean`, `protoBanana`, `protoPatch`, `release-tools`, `pwnDeck` (private).
 - **Experiments** (patterns people can follow, not products) — `protoLab`, `mythxengine-sdk`, `PilotProtocol3d`, `escape-from-qud`, `ORBIS`, `protoVoice`, `rabbit-hole`.
 - **Sites** — `protolabs.studio` + blog + social (x, substack, twitch).
 - **Products** — empty (nothing brought to market yet).
-- **Internal** (never in public copy) — `homelab-iac`, `contentMachine` (renamed from protoContent), `avaLab`; the multi-operator model (Matt's Dark Factory).
+- **Internal** (never in public copy) — `homelab-iac`, `protoContent` (this repo — the content machine, formerly studio-brand; private), `avaLab`; the multi-operator model (Matt's Dark Factory).
 
 Pick the concrete artifact closest to the claim. Never claim a feature without naming the artifact that proves it. **Tools and Experiments are both "patterns to steal" (P7)** — a Tool is built to reuse, an Experiment to learn from.
 

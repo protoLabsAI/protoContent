@@ -1,4 +1,4 @@
-# studio-brand — agent context
+# protoContent — agent context
 
 You are working in the **brand & content system for protoLabs.studio**. Read [`README.md`](README.md) for the full overview; this file is the agent-focused shortlist.
 
@@ -99,7 +99,7 @@ See `docs/decisions/0001-payload-cms-and-ts-consolidation.md` for the pivot rati
 
 ## Release flow
 
-studio-brand uses [`protoLabsAI/release-tools`](https://github.com/protoLabsAI/release-tools) like every other studio repo. Pushing a `v*` tag fires `.github/workflows/release.yml`, which runs the LLM-summarized changelog through the gateway and posts to the studio-brand Discord release channel.
+protoContent uses [`protoLabsAI/release-tools`](https://github.com/protoLabsAI/release-tools) like every other studio repo. Pushing a `v*` tag fires `.github/workflows/release.yml`, which runs the LLM-summarized changelog through the gateway and posts to the protoContent Discord release channel.
 
 Required repo secrets: `GATEWAY_API_KEY` + `DISCORD_RELEASE_WEBHOOK`. Walkthrough at `docs/how-to/cut-a-release.md`. First release (v0.1.0) is gated on voice landing + a queue of approved content (per ADR 0003).
 
@@ -111,7 +111,7 @@ This repo ships team skills that already know the locked brand. Invoke when the 
 - **`/cindi`** — Content writer. Drafts against a specific surface; captures ai-draft / human-edited pairs to the corpus. Use for "draft X for surface Y."
 - **`/beads`** — Running work tracker (beads_rust). Use for high-level operator + agent work that persists between sessions — voice gates, ops, watch items, decisions pending. *Not* for technical/architectural state (that's `handoffs/` + ADRs) and *not* for content state (that's the Payload pipeline).
 
-All three pull voice context via the studio-brand MCP server when relevant. Definitions at `.claude-plugin/skills/{jon,cindi,beads}/SKILL.md`. New skills land as sibling subdirectories.
+All three pull voice context via the protoContent MCP server when relevant. Definitions at `.claude-plugin/skills/{jon,cindi,beads}/SKILL.md`. New skills land as sibling subdirectories.
 
 `/standup` in this repo automatically surfaces beads (`br ready` + in-progress) as a section in the report. If standup identifies running work that should be a bead but isn't, it creates the bead before reporting.
 
