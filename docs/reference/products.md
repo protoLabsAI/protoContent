@@ -4,56 +4,71 @@ Running list of what we're building. Source-of-truth for how products are *named
 
 Status: `concept` · `pre-alpha` · `alpha` · `released` · `paused` · `archived`
 
-## Substrates
+> **Domain model locked 2026-05-25.** The studio sorts into five domains: **Tools** (patterns people can follow, bespoke to us), **Experiments** (patterns people can follow, not products), **Sites** (funnels + marketing surfaces), **Products** (things to bring to market — empty for now), **Internal** (not public). Full reasoning in `docs/explanation/portfolio.md`.
 
-The layers we own. See `docs/explanation/portfolio.md` for the full picture.
+## Tools
 
-| Name                | Type                | Repo                                                            | One-liner                                                                                                                                                  |
-| ------------------- | ------------------- | --------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **protoMaker**      | Engine — public name | [`protoMaker`](https://github.com/protoLabsAI/protoMaker)       | Autonomous-engineering orchestrator. Fleet of agents, Kanban board, worktree isolation, 159 MCP tools. The dark factory.                                   |
-| **Automaker**       | Internal codename   | (same repo, code-only)                                          | What we call protoMaker *in code* — `@protolabsai/*` packages, `.automaker/` directory. **Never used externally.**                                          |
-| **protoLab**        | Model substrate (heavy) | [`protoLab`](https://github.com/protoLabsAI/protoLab)       | LLM eval, training, inference infra on the **heavy** rig (`protolabs` node — 2× RTX PRO 6000 Blackwell, 192 GB VRAM). FP8/vLLM. LiteLLM gateway, Langfuse, vLLM. |
-| **avaLab** `[private]` | Model substrate (prosumer) | [`avaLab`](https://github.com/protoLabsAI/avaLab)        | Companion to protoLab on the **prosumer** rig (`ava` node — RTX A6000, 48 GB VRAM). GGUF / llama.cpp / Ollama lab + ComfyUI image-gen + `banana.proto-labs.ai` gradio host. Shares `lab-core` via pinned git rev. Currently private. |
-| **mythxengine-sdk** | World substrate     | [`mythxengine-sdk`](https://github.com/protoLabsAI/mythxengine-sdk) | Rust substrate for deterministic multi-agent autonomous-agent research in MMO-shaped worlds. Genre-agnostic; games are packs.                              |
-| **homelab-iac**     | Infrastructure      | [`homelab-iac`](https://github.com/protoLabsAI/homelab-iac)     | The IaC under everything. Self-hosted Proxmox cluster, Terraform + Ansible + Docker Compose, Caddy + Tailscale + Infisical. Hosts the `proto-labs.ai` TLD. |
-| **studio-brand**    | Brand substrate     | [`studio-brand`](https://github.com/protoLabsAI/studio-brand)   | This repo. Voice-as-code, corpus capture, content strategy. Decision-record / hard-gated planning methodology lives here as our own; not pitched as a separate product. |
+Patterns people can follow, bespoke to us. The dark-factory machinery + infra patterns.
 
-**Naming rule** for `protoMaker` / `Automaker`: internally we say Automaker (in code, internal docs, agent contexts). Externally — anything user-facing, marketing, blog, social, README headers — we say **protoMaker**. The GitHub repo slug `protoLabsAI/protoMaker` matches the external name.
+| Name | Vis | Status | One-liner |
+|---|---|---|---|
+| **protoMaker** | public | Active | Autonomous-engineering orchestrator. Named agents, worktree isolation, 159 MCP tools. The dark factory. (`Automaker` = internal codename, code-only, **never external**.) |
+| **protoCLI** | public | Active | AI agent that lives in the terminal. `protoSDK` is a package *inside* protoCLI — not a separate repo. |
+| **protoAgent** | public | Active | Template for building protoLabs A2A agents on LangGraph. |
+| **protoWorkstacean** | public | Active | Opinionated pluggable pubsub bus for agentic action. The `workstacean` orchestration bus. |
+| **protoBanana** | public | Active | OSS chat-native image generation + editing. |
+| **protoPatch** | public | Active | Review code. Patch bugs. Land PRs. The studio's own code-review-and-patch tool. |
+| **release-tools** | public | Released | Reusable release-notes generator + Discord embed GitHub Action. Used across every protoLabs repo. |
+| **create-protolab** | public | Released | `npx` scaffolder for new projects with the studio's methodology. |
+| **studio-brand** | public | Active | This repo. Voice-as-code, corpus capture, content pipeline. |
+| **pwnDeck** | private | Active | Autonomous security research + pen-testing on a Steam Deck. LangGraph + hardware-in-the-loop. Engagement modes PASSIVE / ACTIVE / REDTEAM. *(Renamed from protoPen 2026-05-21.)* |
 
-## Experiments (public-facing)
+## Experiments
 
-| Name              | Type                | Status     | One-liner                                                                                |
-| ----------------- | ------------------- | ---------- | ---------------------------------------------------------------------------------------- |
-| **PilotProtocol** | Game / experiment   | Pre-alpha  | Mech-vs-mech agent battling on a hex grid; reasoning panels; click-through replay viewer. |
-| **MythXEngine**   | Game / generator    | In progress | TTRPG world & story generator; ships agent-driven, players added later.        |
-| **AGI-4X**        | Repo / experiment   | Active     | `[needs input]` — 4X / strategy direction?                                                |
-| **rabbit-hole**   | Research platform   | Released   | Multi-source research agent that builds a knowledge graph from a topic and a budget.                            |
-| **pwnDeck**       | Specialized agent   | Active     | Autonomous security research + pen-testing on a Steam Deck (PortaPack H4M, Flipper Zero, WiFi Marauder, BlackArch). LangGraph + hardware-in-the-loop. Engagement modes PASSIVE / ACTIVE / REDTEAM. *(Renamed from protoPen 2026-05-21.)* |
-| **protoVoice**    | Specialized agent   | Active     | Sub-200ms voice agent. Whisper (ASR) + Kokoro (TTS) + vLLM (reasoning). Hosted at `voice.proto-labs.ai`.        |
-| **survival game** | Game / experiment   | Concept    | Survival sim, work-in-progress. Working title.                                           |
+Patterns people can follow, not products. What we build with the tools.
 
-## Open-source patterns (formerly framed as "byproducts")
+| Name | Vis | Status | One-liner |
+|---|---|---|---|
+| **protoLab** | private | Active | LLM eval, training, inference on the heavy rig (2× RTX PRO 6000 Blackwell, 192 GB VRAM). LiteLLM gateway, Langfuse, vLLM. |
+| **mythxengine-sdk** | private | In progress | Rust substrate for deterministic multi-agent worlds. Genre-agnostic; games are packs. |
+| **PilotProtocol3d** | private | Pre-alpha | Mech-vs-mech agent battling on a hex grid; reasoning panels; click-through replay viewer. |
+| **escape-from-qud** | private | Active | Agent experiment. `[needs one-liner]` |
+| **ORBIS** | private | Active | Agent experiment. `[needs one-liner]` |
+| **protoVoice** | public | Active | Full-duplex voice agent on Pipecat. Whisper + Kokoro + vLLM. `voice.proto-labs.ai`. |
+| **rabbit-hole.io** | public | Released | Multi-source research agent that builds a knowledge graph from a topic + a budget. |
+| **AGI-4X** | private | Active | `[needs input]` — 4X / strategy direction. |
 
-Shipped as **patterns to study and steal**, not products to be used — see `foundation.md` north-star P7. Anyone can fork; no roadmap negotiations, no smoothing for newcomers.
+## Sites
 
-| Name                | Type                   | Status   | One-liner                                                                              |
-| ------------------- | ---------------------- | -------- | -------------------------------------------------------------------------------------- |
-| **release-tools**   | GitHub Action / library | Released | Reusable release-notes generator + Discord embed action, used across protoLabs repos.  |
-| **create-protolab** | npx CLI                 | Released | Scaffolds new projects with protoLabs methodology.                                     |
-| **studio-brand**    | Internal repo           | Bootstrapping | This repo — brand & content strategy hub.                                          |
+Funnels + marketing surfaces (wip).
 
-## Concept / unscoped
+| Surface | Notes |
+|---|---|
+| `protolabs.studio` | Marketing site + blog (this repo's Next frontend). |
+| mythxengine site | Game site — planned. |
+| [x.com/protoLabsAI](https://x.com/protoLabsAI) · [substack](https://substack.com/@protolabsai) · [twitch](https://www.twitch.tv/protoLabsTV) | Social surfaces. |
 
-| Name             | Notes                                                                                                |
-| ---------------- | ---------------------------------------------------------------------------------------------------- |
-| Tournament series | Recurring AI-model benchmark / showmatch format. Idea only at this stage. Not a branded property yet. |
+## Products
+
+Things we want to bring to market. **Empty** — nothing has crossed from experiment to product yet. When something graduates here it gains a roadmap, support, and a market (per P8, monetization is PWYW + donations).
+
+## Internal
+
+Not public-facing.
+
+| Name | Vis | One-liner |
+|---|---|---|
+| **homelab-iac** | private | Self-hosted Proxmox cluster + IaC. Hosts the `proto-labs.ai` services TLD. |
+| **contentMachine** | private | The content engine (**renamed from `protoContent`, which no longer exists**). Sandboxed content agent — research → draft → review → distribution. |
+| **avaLab** | private | ML experiments on the ava node (A6000) — GGUF / llama.cpp / Ollama + ComfyUI. Prosumer sibling to protoLab. |
+
+*(Internal-only, not in this table or public copy: the multi-operator model — Matt's Dark Factory + `mattLab` / `protoMatt` / `tidyBot`. See `docs/explanation/portfolio.md`.)*
 
 ## Outside the brand (referenced, not ours)
 
-- **Clawpatch** — openclaw's automated code-review tool. Under evaluation as a CodeRabbit alternative.
-- **beads_rust** — Steve Yegge / Dicklesworthstone task tracker. Considered for in-repo task decomposition.
-- **Linear** — high-level planning surface (kept above repo-level decomposition).
-- **CodeRabbit** — current code review tool, possibly replaced by Clawpatch.
+- **beads_rust** — Steve Yegge / Dicklesworthstone task tracker. Used for in-repo running-work tracking.
+- **Linear** — high-level planning surface.
+- **CodeRabbit** — third-party code review (org has it installed; `protoPatch` is our own alternative).
 
 ## Naming conventions
 

@@ -107,15 +107,17 @@ CTA:           <link, follow, fork, email, or none>
 
 Briefs without grounding facts are V1 violations before Cindi even starts. Always include them.
 
-## Stack inventory (proof points)
+## Domain inventory (proof points)
 
-When a brief needs proof, draw from `docs/explanation/portfolio.md` or `docs/reference/products.md`. The studio runs on its own stack and ships experiments on top:
+When a brief needs proof, draw from `docs/explanation/portfolio.md` or `docs/reference/products.md`. The studio sorts into five domains (locked 2026-05-25):
 
-- **Substrates** — `homelab-iac`, `protoLab`, `protoMaker`, `mythxengine-sdk`, `studio-brand`. (Internal-only term. Decision-record pipeline / hard-gated phase methodology absorbed into studio-brand as our own; the protoLedger repo exists as internal tooling but is not pitched as a shipped product.)
-- **Experiments** — `PilotProtocol`, `MythXEngine`, `pwnDeck` (formerly `protoPen`), `protoVoice`, `rabbit-hole`.
-- **Patterns shipped open-source** — `release-tools`, `create-protolab`, `studio-brand`.
+- **Tools** (patterns people can follow, bespoke to us) — `protoMaker`, `protoCLI` (carries `protoSDK`), `protoAgent`, `protoWorkstacean`, `protoBanana`, `protoPatch`, `release-tools`, `studio-brand`, `pwnDeck` (private).
+- **Experiments** (patterns people can follow, not products) — `protoLab`, `mythxengine-sdk`, `PilotProtocol3d`, `escape-from-qud`, `ORBIS`, `protoVoice`, `rabbit-hole`.
+- **Sites** — `protolabs.studio` + blog + social (x, substack, twitch).
+- **Products** — empty (nothing brought to market yet).
+- **Internal** (never in public copy) — `homelab-iac`, `contentMachine` (renamed from protoContent), `avaLab`; the multi-operator model (Matt's Dark Factory).
 
-Pick the concrete artifact closest to the claim. Never claim a feature without naming the artifact that proves it.
+Pick the concrete artifact closest to the claim. Never claim a feature without naming the artifact that proves it. **Tools and Experiments are both "patterns to steal" (P7)** — a Tool is built to reuse, an Experiment to learn from.
 
 ## Consulting service
 

@@ -252,3 +252,21 @@ This is one of many reference patterns in the AI-tooling space; we're not pickin
 §5 also captures four operational gaps this trajectory implies: a visible community surface from the marketing site, a reliable cadence, a derivative-work spotlight, and an explicit gesture at what we're building toward. They're flagged so the work that closes them is recognizable when it lands.
 
 Retroactive absorption strategy locked: **option (b) — staggered backdates.** Historical content gets dates roughly aligned to when it was written, spaced out evenly across the calendar. Transparency markers (small "originally written YYYY-MM-DD" footers) appear where the published date doesn't match the written date. Drip-feed mixes historical content between new pieces so there's never a 7-day gap on any priority channel.
+
+### 2026-05-25 — D9. Domain model locked: Tools · Experiments · Sites · Products · Internal
+
+The "six substrates" framing is **retired.** The studio's surface area now sorts into five domains, defined by intent rather than by layer:
+
+- **Tools** — patterns people can follow, **bespoke to us.** The dark-factory machinery (protoMaker, protoCLI [carries protoSDK], protoAgent, protoWorkstacean, protoBanana, protoPatch, release-tools, pwnDeck). Built to be reused; the shape transfers.
+- **Experiments** — patterns people can follow, **not products.** What we build with the tools (protoLab, mythxengine-sdk, PilotProtocol3d, escape-from-qud, ORBIS, protoVoice, rabbit-hole). Built to learn; the pattern transfers, the thing doesn't.
+- **Sites** — funnels + marketing surfaces (wip). `protolabs.studio`, blog, social.
+- **Products** — things to bring to market. **Empty.** First experiment→product graduation is unscoped.
+- **Internal** — not public-facing. homelab-iac, contentMachine, avaLab.
+
+Why it matters for the story: "Tools vs Experiments" makes the P7 patterns-over-products commitment legible. Both are patterns to study and steal — the split tells a forker *why* each exists (reuse the tool, learn from the experiment), and reserves "Product" for the rare thing we actually take to market. It also kills the "substrate" jargon that read as a system pretending to have architecture (cf. the customer-facing copy strip).
+
+Two reshapes recorded with the lock:
+- `protoContent` → **`contentMachine`** (the content engine; protoContent no longer exists as a live name).
+- `protoSDK` is a package **inside protoCLI**, not a standalone repo.
+
+INTERNAL-ONLY (not public story): the studio runs **two dark factories** — Josh's primary + **Matt's Dark Factory** (own protoMaker/protoCLI/protoAgent instance, own experiments like tidyBot). Public brand stays at the "two people" abstraction; it does not name the operator split. Full map in `docs/explanation/portfolio.md`.
