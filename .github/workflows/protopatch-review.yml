@@ -1,0 +1,67 @@
+name: protoPatch review
+
+# Advisory AI code review on every PR, using protoPatch (the studio's
+# clawpatch fork) with the `gateway` provider → our LiteLLM gateway.
+# Reviews only what the branch changed (`--since origin/main`), writes a
+# Markdown report, posts it as a PR comment, and appends a summary to the
+# run. Non-blocking: findings inform, they don't gate the merge (the
+# required gate is `check` in ci.yml). `|| true` keeps a provider hiccup
+# from failing the PR.
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+concurrency:
+  group: protopatch-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  review:
+    runs-on: namespace-profile-protolabs-linux
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          # Full history so `--since origin/main` has a base to diff against.
+          fetch-depth: 0
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 9.12.0
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install protoPatch
+        run: pnpm add -g @protolabsai/protopatch
+
+      - name: Review changed code
+        env:
+          GATEWAY_API_KEY: ${{ secrets.GATEWAY_API_KEY }}
+          OPENAI_BASE_URL: https://api.proto-labs.ai/v1
+        run: |
+          clawpatch ci \
+            --provider gateway \
+            --model protolabs/smart \
+            --since origin/main \
+            --limit 20 --jobs 4 \
+            --output clawpatch-report.md || true
+
+      - name: Post report as PR comment
+        if: always()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if [ -s clawpatch-report.md ]; then
+            gh pr comment "${{ github.event.pull_request.number }}" --body-file clawpatch-report.md
+          else
+            echo "protoPatch: no findings on the changed files." >> "$GITHUB_STEP_SUMMARY"
+          fi
