@@ -1,181 +1,166 @@
 # protoLabs.studio — portfolio overview
 
-> What we own and how it composes. Reference doc for understanding the studio's full surface area — not external marketing copy. Use the locked brand foundation (`docs/brand/foundation.md`) when writing public content; use this when reasoning about the studio's stack.
+> What we own and how it composes. Reference doc for understanding the studio's full surface area — not external marketing copy. Use the locked brand foundation (`docs/reference/foundation.md`) when writing public content; use this when reasoning about the studio's domains.
+>
+> **Domain model locked 2026-05-25** (replaces the prior "six substrates" framing). The studio's surface area sorts into five domains: **Tools**, **Experiments**, **Sites**, **Products**, **Internal**.
 
-## At a glance
+## The five domains
 
-The studio runs on **six substrates**. Within the Models substrate, two sibling repos split by hardware tier — `protoLab` for the Blackwell heavy rig, `avaLab` for the A6000 prosumer rig. Counted as one substrate; tracked as two repos.
+| Domain | Definition | Public? |
+|---|---|---|
+| **Tools** | Patterns people can follow — **bespoke to us.** The dark-factory machinery + infra patterns. Forkable; built for our own use first. | yes (mostly) |
+| **Experiments** | Patterns people can follow — **not products.** What we build *with* the tools. Study-and-steal, no roadmap, no support. | mixed |
+| **Sites** | Funnels + marketing surfaces (wip). Where the audience meets the work. | yes |
+| **Products** | Things we want to bring to market. Currently empty — nothing has crossed from experiment to product yet. | — |
+| **Internal** | Not public-facing. Infra + content engine + private labs. | no |
 
+**Tools and Experiments are both "patterns people can follow"** — that's the umbrella the old "patterns to steal" framing now lives under. The difference: a Tool is built to be *reused* (bespoke to us, but the shape transfers); an Experiment is built to *learn* (the pattern transfers, the thing itself isn't meant to be adopted).
 
+We build systems that build themselves. Two people. (Internal: two operators, two dark factories — see below.)
 
-Two people. **Six substrates**, all open source, all running on hardware we own. **A fleet of agents** that uses the substrates to ship the work. **Experiences** that come out of the fleet (games, simulators) and **specialized agents** that compose the substrates for narrower domains (security, research, voice).
+---
 
-We build systems that build themselves.
+## Tools
 
-## The layering
+Patterns people can follow, bespoke to us. The dark-factory machinery + the infra patterns that fall out.
 
-```
-[Audience]
-   ↑
-[Brand]                    studio-brand
-[Experiences]              PilotProtocol · MythXEngine (game) · AGI-4X · survival-game
-[Specialized agents]       pwnDeck · rabbit-hole · protoVoice
-[Substrates]               protoMaker (engineering) · mythxengine-sdk (worlds)
-                           protoLab (models)
-[Infrastructure-as-code]   homelab-iac (Proxmox, Terraform, Ansible, Docker Compose)
-[Hardware]                 ava (A6000, 48GB) · protolabs (2× RTX PRO 6000, 192GB)
-                           pve01 (Proxmox control) · Pi (Home Assistant)
-```
+| Repo | Vis | What it does |
+|---|---|---|
+| [`protoMaker`](https://github.com/protoLabsAI/protoMaker) | public | Autonomous-engineering orchestrator. Named agents, worktree isolation, antagonistic review, 159 MCP tools. **The dark factory.** |
+| [`protoCLI`](https://github.com/protoLabsAI/protoCLI) | public | AI agent that lives in the terminal. **`protoSDK` is a package inside protoCLI** — not a separate repo. |
+| [`protoAgent`](https://github.com/protoLabsAI/protoAgent) | public | Template for building protoLabs A2A agents on LangGraph. |
+| [`protoWorkstacean`](https://github.com/protoLabsAI/protoWorkstacean) | public | Opinionated pluggable pubsub bus for agentic action. The orchestration bus (`workstacean`). |
+| [`protoBanana`](https://github.com/protoLabsAI/protoBanana) | public | OSS chat-native image generation + editing. |
+| [`protoPatch`](https://github.com/protoLabsAI/protoPatch) | public | Review code. Patch bugs. Land PRs. The studio's own code-review-and-patch tool (CodeRabbit/Clawpatch alternative). |
+| [`release-tools`](https://github.com/protoLabsAI/release-tools) | public | Reusable release-notes generator + Discord embed GitHub Action. Used across every protoLabs repo. |
+| [`pwnDeck`](https://github.com/protoLabsAI/pwnDeck) | private | Autonomous security research + pen-testing on a Steam Deck. LangGraph + hardware-in-the-loop. (Renamed from protoPen.) |
 
-Read it bottom-up: hardware lives in a homelab; IaC provisions and configures it; substrates run on it; specialized agents compose the substrates; experiences are what comes out and what the audience consumes; brand is how we communicate about all of it.
+**The dark factory mechanics:** an operator drives `protoCLI` → which drives `protoMaker` → which orchestrates the agent fleet. `protoMaker` carries `protoSDK` (inside protoCLI) + `protoAgent` as its building blocks. `release-tools` ships the output. This is the loop that built everything else in this doc.
 
-## The substrates
+### protoMaker — detail
 
-### 1. Infrastructure — [`homelab-iac`](https://github.com/protoLabsAI/homelab-iac)
+TypeScript monorepo. React 19 + Express 5 + 15 shared `@protolabsai/*` packages. Claude Agent SDK, LangGraph state graphs, TanStack Router, Tailwind 4. Patterns: named agent teams (Matt frontend, Kai backend, Frank infra), worktree isolation (every feature in its own git worktree), context files (`.automaker/context/` injects studio standards), auto-mode (dependency-aware parallel execution), 159 MCP tools as a Claude Code plugin. Trust architecture: review on every PR, CI on every push, human holds the merge button.
 
-The literal foundation. Self-hosted Proxmox cluster across four nodes:
+---
+
+## Experiments
+
+Patterns people can follow, not products. What we build with the tools.
+
+| Repo | Vis | What it is |
+|---|---|---|
+| [`protoLab`](https://github.com/protoLabsAI/protoLab) | private | LLM eval, training, inference on the heavy rig (2× RTX PRO 6000 Blackwell, 192 GB VRAM). LiteLLM gateway, Langfuse, vLLM. CUDA-graph + quantization findings. |
+| [`mythxengine-sdk`](https://github.com/protoLabsAI/mythxengine-sdk) | private | Rust substrate for deterministic multi-agent worlds. Genre-agnostic; games are packs. Determinism is the load-bearing promise. |
+| [`PilotProtocol3d`](https://github.com/protoLabsAI/PilotProtocol3d) | private | Mech-vs-mech agent battling on a hex grid. LLM agents reason in real time; click-through replay viewer. |
+| [`escape-from-qud`](https://github.com/protoLabsAI/escape-from-qud) | private | Agent experiment. |
+| [`ORBIS`](https://github.com/protoLabsAI/ORBIS) | private | Agent experiment. |
+
+**protoLab findings worth surfacing:** CUDA graphs on Blackwell deliver 37–470% speedup. INT4 on dense models has no quality loss vs BF16; INT4 corrupts MoE expert routing (keep MoE at BF16). Inference draws 300–340 W per GPU regardless of power limit.
+
+Other public experiments not on the canonical diagram but live: `protoVoice` (full-duplex voice agent on Pipecat), `rabbit-hole.io` (multi-source research agent), `claw-eval`, `compound-rlm`.
+
+---
+
+## Sites
+
+Funnels + marketing surfaces. WIP.
+
+- **marketing** — `protolabs.studio` (this repo's Next frontend)
+- **blog** — `protolabs.studio/blog` (Payload-backed)
+- **mythxengine** — game site (planned)
+- [x.com/protoLabsAI](https://x.com/protoLabsAI)
+- [substack.com/@protolabsai](https://substack.com/@protolabsai)
+- [twitch.tv/protoLabsTV](https://www.twitch.tv/protoLabsTV)
+
+---
+
+## Products
+
+Things we want to bring to market. **Empty.** Nothing has crossed from experiment to product yet. When something does, it moves here from Experiments and gets a roadmap, support, and a market — the things Experiments explicitly don't have.
+
+---
+
+## Internal
+
+Not public-facing. Infra, the content engine, private labs.
+
+| Repo | Vis | What it is |
+|---|---|---|
+| [`homelab-iac`](https://github.com/protoLabsAI/homelab-iac) | private | Self-hosted Proxmox cluster. Terraform + Ansible + Docker Compose. Caddy + Cloudflare + Tailscale + Infisical. Hosts the `proto-labs.ai` services TLD. |
+| `contentMachine` | private | The studio's content engine (**renamed from `protoContent`, which no longer exists**). Sandboxed agent (Jon), research → strategy → draft → antagonistic review → distribution. The `contentMachine` box in the dark-factory diagram. |
+| [`avaLab`](https://github.com/protoLabsAI/avaLab) | private | ML experiments on the ava node — single A6000, GGUF / llama.cpp / Ollama + ComfyUI image-gen + `banana.proto-labs.ai` gradio host. Prosumer sibling to protoLab. |
+
+### Hardware (the floor under Internal)
 
 - **ava** — NVIDIA A6000 48 GB, 125 GB RAM, 24 cores, 16 TB RAID 1. AI + media platform.
 - **protolabs** — 2× RTX PRO 6000 Blackwell (192 GB total VRAM), 62 GB RAM, 32 cores. Heavy inference.
-- **pve01** — Proxmox control plane, 126 GB RAM, 24 cores. Infisical lives here.
+- **pve01** — Proxmox control plane, 126 GB RAM. Infisical lives here.
 - **Pi** — Raspberry Pi, Home Assistant.
 
-Stack: **Terraform** (Proxmox provider) → **Ansible** (configuration) → **Docker Compose** (services) → **Infisical** (secrets, self-hosted) → **Caddy + Cloudflare** (TLS) → **Tailscale** (private mesh).
+---
 
-Services run on `proto-labs.ai` subdomains (`ai`, `chat`, `langfuse`, `voice`, `secrets`).
+## The dark factory + orchestration layer
 
-### 2. Models — [`protoLab`](https://github.com/protoLabsAI/protoLab) + [`avaLab`](https://github.com/protoLabsAI/avaLab) `[private]`
+```
+External surfaces (Linear · Social Media · Discord · Google Workspace · GitHub · Internet)
+         ↕
+   workstacean (bus)  ──→  contentMachine (content engine)
+         ↓
+   protoMaker  ←  protoCLI (+protoSDK)  +  protoAgent
+         ↑
+      Actor (operator)
+```
 
-What runs on the hardware. Two sibling repos split by node tier:
+`workstacean` (the `protoWorkstacean` bus) is the nervous system — it talks to the external surfaces and routes work. `contentMachine` is the content engine that publishes outward. The dark factory itself is `protoMaker` driven by an operator through `protoCLI`.
 
-**[`protoLab`](https://github.com/protoLabsAI/protoLab)** — the **heavy** rig (`protolabs` node, 2× RTX PRO 6000 Blackwell, 192 GB VRAM). FP8/vLLM lab. State-of-the-art at scale.
+### Multi-operator (INTERNAL ONLY — not in public story)
 
-- **`infra/gateway/`** — LiteLLM proxy. The model gateway every other service hits. Langfuse for tracing.
-- **`infra/vllm/`** — local inference systemd service.
-- **`evals/`** — eval suite. Claw-eval agent tasks. Function-call, RAG, creative, coding.
-- **`training/`** — fine-tuning workspace (LLaMA-Factory, TRL).
-- **`models/`** — model inventory, vllm-swap configs, benchmarks.
+The studio runs **two dark factories**, same tooling, separate work:
 
-Substantial findings: CUDA graphs on Blackwell deliver 37–470% speedup. INT4 on dense models has no quality loss vs BF16; INT4 corrupts MoE expert routing (keep MoE at BF16). Inference draws 300–340 W per GPU regardless of power limit.
+- **Josh's factory** — the primary. protoMaker + protoCLI + protoAgent + the protoLabs API + protoBanana.
+- **Matt's Dark Factory** — a second operator running his own protoMaker + protoCLI + protoAgent instance, with his own experiments (`tidyBot`). Related repos: `mattLab`, `protoMatt` (Matt's personal brand/content).
 
-**[`avaLab`](https://github.com/protoLabsAI/avaLab)** `[private]` — the **prosumer** rig (`ava` node, single RTX A6000, 48 GB VRAM). GGUF / llama.cpp / Ollama lab + ComfyUI image-gen + gradio app host. Companion to `protoLab` — shares the `lab-core` library via pinned git rev; each repo's CLAUDE.md links to the other.
+The public brand stays at the "two people" abstraction — it does **not** name the operator split, Matt specifically, or the multi-factory model. Foreground the work, not the org chart. (P6.)
 
-- **`experiments/`** + **`evals/`** — what fits in 48 GB at what tok/s; quantization comparisons; A6000 thermal + sustained-load profiling.
-- **`infra/comfyui/`** — ComfyUI systemd unit + Qwen-Image workflow library (gen, edit, multiref, region-edit, bgremove, outpaint).
-- **`infra/gradio-app/`** — `banana.proto-labs.ai` host for the protoBanana test/eval UI.
-- **`training/`** — fine-tunes that fit on a single A6000.
+---
 
-The split exists because the two cards demand different optimization regimes (FP8/vLLM at the high end vs. GGUF/llama.cpp at the prosumer end) and different workload mixes (research-tier model eval vs. image-gen + small-model serving). Cross-cutting work that applies to both lives in `protoLab`.
-
-### 3. Engineering — [`protoMaker`](https://github.com/protoLabsAI/protoMaker)
-
-The dark factory. TypeScript monorepo. React 19 + Express 5 + 15 shared `@protolabsai/*` packages. Claude Agent SDK, LangGraph state graphs, TanStack Router, Tailwind 4.
-
-Patterns:
-
-- **Named agent teams** — domain-expert personas (Matt frontend, Kai backend, Frank infra) with memory and isolated workspaces.
-- **Worktree isolation** — every feature runs in its own git worktree; parallel agents, zero conflicts.
-- **Context files** — `.automaker/context/` injects studio coding standards into every agent session.
-- **Auto-mode** — dependency-aware execution order, agents in parallel where possible.
-- **159 MCP tools** as a Claude Code plugin.
-- **Real-time streaming** with mid-flight redirection.
-
-Trust architecture: CodeRabbit reviews every PR; CI runs on every push; the human holds the merge button.
-
-### 4. Worlds — [`mythxengine-sdk`](https://github.com/protoLabsAI/mythxengine-sdk)
-
-A Rust substrate for multi-agent autonomous-agent research in persistent MMO-shaped worlds. Genre-agnostic; games are *packs* that compose with it.
-
-Crates:
-
-- **`substrate/`** (`mythx_substrate`) — the resolver, ECS host loop, recorder, scenario loader, snapshot/restore, session verifier.
-- **`wire/`** (`mythx_wire`) — gRPC bidirectional transport (tonic) for federated agents.
-- **`packs/core_survival/`** — first reference pack: position/movement, items, inventory, perception, needs, goals.
-- **`host_bin/`** (`mythx_host`) — CLI for local runs, federated gRPC server mode, session resume + verify.
-- **`python/mythx_sdk/`** — Python SDK for federated agents.
-
-**Determinism is the load-bearing promise**: for any `(engine_version, pack_versions, scenario_version, seed, locked_plan_batches)`, the resolver produces bit-identical state, events, and diffs across runs. The replay verifier is the backstop.
-
-### 5. Brand — [`studio-brand`](https://github.com/protoLabsAI/studio-brand) (this repo)
-
-Voice-as-code. Schemas → specs → core lib → HTTP server → MCP server. 17 voice + north-star principles, 58 lexicon entries, 7 style rules, 11 surface templates. Corpus capture for eventual distribution fine-tuning. See `docs/dev/architecture.md` and `docs/brand/foundation.md`.
-
-## Specialized agents on top
-
-Built on the substrates; not themselves substrates.
-
-- **[`pwnDeck`](https://github.com/protoLabsAI/pwnDeck)** — autonomous security research + pen-testing agent on a Steam Deck (PortaPack H4M, Flipper Zero, WiFi Marauder, BlackArch). LangGraph + hardware-in-the-loop. Engagement modes (PASSIVE / ACTIVE / REDTEAM) gate tool access by risk. Hybrid-search knowledge store (SQLite + sqlite-vec + FTS5). A2A JSON-RPC endpoint. Discord webhook integration. *(Renamed from protoPen 2026-05-21.)*
-- **`rabbit-hole`** — multi-source research agent that builds a knowledge graph from a topic and a budget. Stops when the budget runs out or the marginal information rate drops below threshold.
-- **`protoVoice`** — sub-200ms voice agent. Whisper (ASR) + Kokoro (TTS) + vLLM (reasoning). Lives at `voice.proto-labs.ai`.
-
-## Experiences
-
-What we ship to the audience. These are products to be consumed, per P7.
-
-- **PilotProtocol** — mech-vs-mech agent battling on a hex grid. LLM agents reason in real time; replay viewer is click-through.
-- **MythXEngine** (the consumer game) — AI-driven TTRPG world & story generator. Built on `mythxengine-sdk`.
-- **AGI-4X** — 4X / strategy direction. In development.
-- **survival game** — concept-stage.
-
-## Naming and vocabulary patterns
+## Naming + vocabulary
 
 | Pattern | Examples | Notes |
 |---|---|---|
-| **`proto-*` prefix** | `protoMaker`, `protoLab`, `protoVoice` | Substrate or studio-owned infrastructure. camelCase, first letter follows the case pattern even at sentence start. |
-| **agent-coded name** | `pwnDeck` | Specialized agents that signal their identity through naming (security culture for `pwnDeck`); camelCase, no `proto-` prefix. |
-| **Custom-cased experience name** | `PilotProtocol`, `MythXEngine`, `AGI-4X` | Consumer-facing experiences. Each has its own naming logic, capitalized verbatim. |
-| **lowercase-hyphenated** | `studio-brand`, `release-tools`, `mythxengine-sdk`, `rabbit-hole`, `homelab-iac`, `create-protolab` | Repo-style names — utility libraries, SDKs, scaffolds. Stay lowercase. |
-| **Persona ⟷ node** | `AVA` (agent) ⟷ `ava` (the A6000 server hosting AI stack) | Where persistent compute is the home for an agent, the node name matches the agent persona. Symmetric naming. |
+| **`proto-*` prefix** | `protoMaker`, `protoCLI`, `protoAgent`, `protoBanana`, `protoPatch`, `protoWorkstacean`, `protoLab`, `protoVoice` | Studio-owned tools + infra. camelCase. |
+| **agent-coded name** | `pwnDeck` | Specialized agents that signal identity through naming (security culture); camelCase, no `proto-` prefix. |
+| **machine names** | `workstacean`, `contentMachine` | The orchestration-layer boxes. |
+| **Custom-cased experience name** | `PilotProtocol3d`, `MythXEngine`, `AGI-4X`, `ORBIS` | Experiments. Each capitalized verbatim. |
+| **lowercase-hyphenated** | `mythxengine-sdk`, `release-tools`, `homelab-iac`, `escape-from-qud`, `rabbit-hole.io` | Repo-style utility names. |
+| **Persona ⟷ node** | `ava` (agent) ⟷ `ava` (the A6000 server) | Symmetric naming where compute is an agent's home. |
 
-### Cross-repo vocabulary
+Cross-repo vocabulary still in use: **worktree isolation** (protoMaker), **context files** (protoMaker), **engagement mode** (pwnDeck), **determinism** (mythxengine-sdk), **pack** (mythxengine-sdk), **fleet** (the agents working a project), **dark factory** (the lights-out agent dev loop).
 
-- **substrate** — foundation other things compose with. `mythxengine-sdk` introduced the term; useful across all six layers.
-- **pack** — domain-specific bundle that plugs into a substrate (`mythxengine-sdk`). Could extend to `protoMaker` agent-team packs or `studio-brand` surface packs.
-- **determinism / deterministic** — load-bearing for `mythxengine-sdk`. Any simulation we ship needs to be replayable.
-- **worktree isolation** — `protoMaker`'s pattern for parallel agent work without conflicts.
-- **context files** — `protoMaker`'s pattern for injecting studio rules into every agent session.
-- **engagement mode** — `pwnDeck`'s pattern for risk-gated tool access (PASSIVE / ACTIVE / REDTEAM). Generalizable to any agent that touches external systems.
-- **fleet** — the team of agents working a project. Studio-brand term.
-- **dark factory** — the lights-out agent-driven dev loop. Studio-brand term for `protoMaker`'s mode of operation.
-- **pattern** — what our infrastructure ships as (study-and-steal). P7.
+### Operational layer (what every repo shares)
 
-## Domain refinement: `proto-labs.ai`
+LiteLLM gateway · Langfuse tracing · Tailscale mesh · Cloudflare DNS + Caddy TLS · Infisical secrets · GitHub Actions CI · Discord webhooks · MCP server pattern. Any new repo that doesn't talk to LiteLLM, lacks Langfuse traces, and doesn't deploy via Docker Compose is operating against the grain.
 
-Earlier framing said proto-labs.ai is "internal infrastructure, never public-facing." More accurate now: it's our **services TLD on the homelab**. Real TLS certs, Cloudflare DNS, Tailscale-protected write paths but routable. The brand never *leads with* it (marketing copy never points at `chat.proto-labs.ai`), but practitioners poking at the stack will see the subdomains in service responses, Discord embed footers, etc. — and that's fine.
+### Domain refinement: `proto-labs.ai`
 
-Locked rule stays: **`protolabs.studio` is the public brand domain. `proto-labs.ai` is the services domain. Never substitute one for the other in copy.**
+`protolabs.studio` is the **public brand domain**. `proto-labs.ai` is the **services TLD** on the homelab (real TLS, Cloudflare DNS, Tailscale-gated writes). Never substitute one for the other in copy. The brand never *leads with* `proto-labs.ai`, but practitioners poking at the stack will see the subdomains in service responses — and that's fine.
 
-## Operational substrate (what everything shares)
-
-- **LiteLLM gateway** — the model proxy every service hits.
-- **Langfuse** — LLM tracing + scoring + experiments.
-- **Tailscale** — private mesh; default for inter-service access.
-- **Cloudflare DNS + Let's Encrypt via Caddy** — TLS.
-- **Infisical** — secrets management, self-hosted.
-- **GitHub Actions** — CI for every repo.
-- **Discord** — community + alerts. Webhook integrations across repos.
-- **MCP server pattern** — every substrate exposes one. `protoMaker` has 159 tools; `studio-brand` has 6.
-
-This is the *operational pattern* the studio runs on. Any future substrate that doesn't talk to LiteLLM, doesn't have Langfuse traces, doesn't expose an MCP server, and doesn't deploy via Docker Compose is operating against the grain.
+---
 
 ## Content opportunities the audience filter says yes to
 
-The §3 audience filter (practitioners ready for where we are) loves the homelab + substrate story. High-leverage breakdown candidates:
+- *"How we run a 2-person studio on a homelab"* — the BOM, real costs
+- *"Self-hosting LiteLLM + Langfuse + vLLM behind Caddy + Cloudflare + Tailscale"* — exact stack, what broke
+- *"CUDA graphs on Blackwell — 37–470% speedup"* — protoLab findings as a video
+- *"Worktree-isolated parallel agents"* — the protoMaker pattern that lets two people ship at fleet scale
+- *"Deterministic agent worlds"* — the mythxengine determinism guarantee
+- *"Antagonistic review across the stack"* — protoMaker (Quinn QA) + protoPatch + contentMachine (Jon)
 
-- *"How we run a 2-person studio on a $40k homelab"* — concrete spec, real costs, the BOM
-- *"Self-hosting LiteLLM + Langfuse + vLLM behind Caddy + Cloudflare + Tailscale"* — the exact stack, exact decisions, what broke
-- *"Why we run our own inference instead of paying per-token"* — operator math
-- *"CUDA graphs on Blackwell — 37–470% speedup, here's where it matters"* — `protoLab` findings shaped as a video
-- *"Worktree-isolated parallel agents: the pattern that lets two people ship 194 features"* — `protoMaker` core pattern as a YouTube hero piece
-- *"Deterministic agent worlds with the mythxengine substrate"* — the determinism guarantee shaped as a long-form post
-- *"Antagonistic review across the stack"* — how the pattern shows up in `protoMaker` (Quinn QA) + `studio-brand` (Jon strategy review)
-
-These are *patterns we shipped*. Per P7, the breakdowns surface them; the repos are forkable.
+These are *patterns we shipped*. The breakdowns surface them; the public repos are forkable.
 
 ## Open questions
 
-- **Substrate framing in `foundation.md` §2.** Currently "Run the dark factory" leg refers to `protoMaker` only. With six substrates visible, that leg either expands, renames, or splits. Likely renames to "Run the substrates" with a layer description; would also pull `protoLab` into the brand surface where it's currently invisible.
-- **`protoMaker` README P7 audit.** Pitches like a product ("Your team of AI agents. Your codebase. Fully autonomous." + "Desktop releases coming soon."). Either accept the carve-out (it's our adoption vector) or rewrite to lead with the *pattern* not the install.
-- **Per-repo briefs.** This doc is the index. If/when we want per-substrate detail (FAQ, why we made the choices we did, where it breaks), each gets its own file under `docs/portfolio/`.
-- **`protoVoice` belongs in `products.md`.** Not yet.
-- **`AGI-4X` direction.** Listed but undescribed.
+- **Products is empty.** First experiment→product graduation is unscoped. What crosses, and what does "bring to market" mean for the studio (PWYW per P8)?
+- **protoSDK packaging.** Lives inside protoCLI today. If it ever needs independent versioning, it splits out — not before.
+- **`escape-from-qud` / `ORBIS` descriptions.** Listed, undescribed. Need a one-liner each.
+- **Per-domain briefs.** This doc is the index. Per-tool detail (FAQ, design rationale, failure modes) gets its own file under `docs/portfolio/` if/when wanted.
