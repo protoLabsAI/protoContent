@@ -32,18 +32,18 @@ async function recentBlogPosts(): Promise<PublicationSummary[]> {
   }
 }
 
-const SUBSTRATES = [
+const TOOLS = [
+  { layer: "Orchestration", name: "protoMaker", desc: "Multi-agent dev orchestration. Worktree isolation, named agents, 159 MCP tools.", href: "https://github.com/protoLabsAI/protoMaker" },
+  { layer: "Terminal", name: "protoCLI", desc: "An AI agent that lives in your terminal.", href: "https://github.com/protoLabsAI/protoCLI" },
+  { layer: "Bus", name: "protoWorkstacean", desc: "An opinionated pluggable pubsub bus for agentic action.", href: "https://github.com/protoLabsAI/protoWorkstacean" },
+  { layer: "Review", name: "protoPatch", desc: "Review code. Patch bugs. Land PRs.", href: "https://github.com/protoLabsAI/protoPatch" },
   { layer: "Brand", name: "studio-brand", desc: "Voice-as-code, corpus capture, content pipeline.", href: "https://github.com/protoLabsAI/studio-brand" },
-  { layer: "Engineering", name: "protoMaker", desc: "Multi-agent dev orchestration. Worktree isolation, named agents.", href: "https://github.com/protoLabsAI/protoMaker" },
-  { layer: "Worlds", name: "mythxengine-sdk", desc: "Deterministic multi-agent worlds in Rust. Games are packs.", href: "https://github.com/protoLabsAI/mythxengine-sdk" },
-  { layer: "Models", name: "protoLab", desc: "LLM eval, training, inference. LiteLLM gateway, Langfuse, vLLM.", href: "https://github.com/protoLabsAI/protoLab" },
-  { layer: "Infra", name: "homelab-iac", desc: "Self-hosted Proxmox cluster. Terraform + Ansible + Docker Compose.", href: "https://github.com/protoLabsAI/homelab-iac" },
 ];
 
 const EXPERIMENTS = [
-  { name: "PilotProtocol", blurb: "Mech-vs-mech agent battling on a hex grid. Click-through replay viewer.", href: "https://github.com/protoLabsAI" },
-  { name: "MythXEngine", blurb: "AI-driven TTRPG world & story generator. Built on mythxengine-sdk.", href: "https://github.com/protoLabsAI/mythxengine-sdk" },
-  { name: "pwnDeck", blurb: "Autonomous security research + pen-testing on a Steam Deck. Hardware-in-the-loop.", href: "https://github.com/protoLabsAI/pwnDeck" },
+  { name: "protoVoice", blurb: "Full-duplex voice agent. Whisper + Kokoro + vLLM, adaptive barge-in.", href: "https://github.com/protoLabsAI/protoVoice" },
+  { name: "rabbit-hole", blurb: "Multi-source research agent. A topic + a budget; out comes a knowledge graph.", href: "https://github.com/protoLabsAI/rabbit-hole.io" },
+  { name: "mythxengine-sdk", blurb: "Deterministic multi-agent worlds in Rust. Games are packs.", href: "https://github.com/protoLabsAI" },
 ];
 
 export default async function HomePage() {
@@ -72,9 +72,9 @@ export default async function HomePage() {
 
       <section className="section">
         <div className="container">
-          <div className="eyebrow">Stack</div>
+          <div className="eyebrow">Tools</div>
           <div>
-            {SUBSTRATES.map((s) => (
+            {TOOLS.map((s) => (
               <a key={s.name} href={s.href} className="row" target="_blank" rel="noreferrer noopener">
                 <span className="row-label">{s.layer}</span>
                 <span>
