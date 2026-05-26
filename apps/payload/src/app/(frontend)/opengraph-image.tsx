@@ -1,5 +1,12 @@
 import { ImageResponse } from "next/og";
 
+import {
+  HERO_HEADLINE,
+  HERO_HEADLINE_HIGHLIGHT,
+  HERO_HEADLINE_PREFIX,
+  HERO_LEDE,
+} from "./layout";
+
 /**
  * Open Graph image for the marketing surface — applies to every route
  * under app/(frontend) unless a sub-route declares its own opengraph-image.
@@ -9,14 +16,17 @@ import { ImageResponse } from "next/og";
  * a protolabs.studio link into Discord / Twitter / LinkedIn, the preview
  * should read exactly the same as the page itself.
  *
+ * Copy is imported from layout.tsx so future hero-text edits propagate
+ * here automatically — no string drift between the live page and the
+ * social preview.
+ *
  * Next.js renders this on the edge at build/request time and serves it
  * at <route>/opengraph-image.png with a stable hash. No static PNG to
  * keep in sync with the live copy.
  */
 
 export const runtime = "edge";
-export const alt =
-  "protoLabs.studio — We build systems that build themselves. An indie studio running experiments in the open — and sharing the patterns that build them.";
+export const alt = `protoLabs.studio — ${HERO_HEADLINE} ${HERO_LEDE}`;
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -64,7 +74,7 @@ export default function OpengraphImage() {
               maxWidth: 1000,
             }}
           >
-            <span>We build systems that build</span>
+            <span>{HERO_HEADLINE_PREFIX}</span>
             <span
               style={{
                 background:
@@ -73,7 +83,7 @@ export default function OpengraphImage() {
                 color: "transparent",
               }}
             >
-              themselves.
+              {HERO_HEADLINE_HIGHLIGHT}
             </span>
           </div>
 
@@ -86,8 +96,7 @@ export default function OpengraphImage() {
               maxWidth: 980,
             }}
           >
-            An indie studio running experiments in the open — and sharing the
-            patterns that build them.
+            {HERO_LEDE}
           </div>
         </div>
 

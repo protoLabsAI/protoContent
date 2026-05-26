@@ -2,6 +2,12 @@ import Link from "next/link";
 import { getPayload } from "payload";
 import config from "@payload-config";
 
+import {
+  HERO_HEADLINE_HIGHLIGHT,
+  HERO_HEADLINE_PREFIX,
+  HERO_LEDE,
+} from "./layout";
+
 type PublicationSummary = {
   id: string | number;
   title: string;
@@ -55,12 +61,10 @@ export default async function HomePage() {
         <div className="container">
           <div className="eyebrow">protoLabs.studio</div>
           <h1>
-            We build systems that build <span className="gradient-text">themselves.</span>
+            {HERO_HEADLINE_PREFIX}{" "}
+            <span className="gradient-text">{HERO_HEADLINE_HIGHLIGHT}</span>
           </h1>
-          <p className="hero-lead">
-            An indie studio running experiments in the open — and sharing the patterns that
-            build them.
-          </p>
+          <p className="hero-lead">{HERO_LEDE}</p>
           <div className="hero-cta">
             <Link href="/blog" className="btn btn-primary">Breakdowns</Link>
             <a href="https://github.com/protoLabsAI" target="_blank" rel="noreferrer noopener" className="btn">
