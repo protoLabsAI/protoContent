@@ -58,8 +58,8 @@ export default async function HomePage() {
             We build systems that build <span className="gradient-text">themselves.</span>
           </h1>
           <p className="hero-lead">
-            An indie studio with an open-source habit. Hardware through brand, all open.
-            Games, agents, and patterns shipping on top.
+            An indie studio running experiments in the open — and sharing the patterns that
+            build them.
           </p>
           <div className="hero-cta">
             <Link href="/blog" className="btn btn-primary">Breakdowns</Link>
