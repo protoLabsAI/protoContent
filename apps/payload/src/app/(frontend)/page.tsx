@@ -6,7 +6,7 @@ import {
   HERO_HEADLINE_HIGHLIGHT,
   HERO_HEADLINE_PREFIX,
   HERO_LEDE,
-} from "./layout";
+} from "./_lib/marketing-copy";
 
 type PublicationSummary = {
   id: string | number;

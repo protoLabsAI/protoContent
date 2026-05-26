@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-import { HERO_HEADLINE } from "../layout";
+import { HERO_HEADLINE } from "../_lib/marketing-copy";
 
 export function Footer() {
   const year = new Date().getFullYear();

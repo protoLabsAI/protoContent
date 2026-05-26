@@ -2,22 +2,9 @@ import React from "react";
 
 import { Nav } from "./_components/Nav";
 import { Footer } from "./_components/Footer";
+import { HERO_HEADLINE, HERO_LEDE } from "./_lib/marketing-copy";
 
 import "./styles.css";
-
-// Marketing copy — single source of truth for the hero. Imported by
-// page.tsx (the live hero), opengraph-image.tsx (the social preview),
-// and the metadata block below (page/OG/Twitter descriptions). Update
-// here once; every surface that mentions the tagline follows.
-//
-// HEADLINE is split so the OG image and the hero can apply gradient
-// styling to just the highlighted word ("themselves.") while keeping
-// the prefix in default color.
-export const HERO_HEADLINE_PREFIX = "We build systems that build";
-export const HERO_HEADLINE_HIGHLIGHT = "themselves.";
-export const HERO_HEADLINE = `${HERO_HEADLINE_PREFIX} ${HERO_HEADLINE_HIGHLIGHT}`;
-export const HERO_LEDE =
-  "An indie studio running experiments in the open — and sharing the patterns that build them.";
 
 export const metadata = {
   title: {

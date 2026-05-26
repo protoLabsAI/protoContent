@@ -5,7 +5,7 @@ import {
   HERO_HEADLINE_HIGHLIGHT,
   HERO_HEADLINE_PREFIX,
   HERO_LEDE,
-} from "./layout";
+} from "./_lib/marketing-copy";
 
 /**
  * Open Graph image for the marketing surface — applies to every route
