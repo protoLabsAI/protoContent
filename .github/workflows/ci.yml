@@ -2,9 +2,14 @@ name: CI
 
 # The PR gate. Runs on every pull request to main, and on pushes to main
 # as a backstop. typecheck is the load-bearing check (catches the bulk of
-# breakage); lint + test run where present. The heavy Next/Payload build is
-# validated separately by payload-image.yml on main, so it's not duplicated
-# here — keeps the PR gate fast.
+# breakage). test runs --if-present (no suites exist yet; this lights up
+# automatically when they land). The heavy Next/Payload build is validated
+# separately by payload-image.yml on main, so it's not duplicated here.
+#
+# Lint is intentionally NOT run yet: apps/payload's `lint` is `next lint`
+# with no ESLint config, which drops into an interactive prompt and fails
+# in CI. Configuring ESLint (flat config + next plugin, then fixing what it
+# flags) is a separate follow-up; add a Lint step here once it passes clean.
 
 on:
   pull_request:
@@ -43,9 +48,6 @@ jobs:
 
       - name: Typecheck
         run: pnpm typecheck
-
-      - name: Lint
-        run: pnpm -r --if-present lint
 
       - name: Test
         run: pnpm -r --if-present test
