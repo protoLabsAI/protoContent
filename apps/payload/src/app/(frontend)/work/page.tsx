@@ -25,7 +25,6 @@ const TOOLS: Item[] = [
   { name: "protoPatch", desc: "Review code. Patch bugs. Land PRs.", href: "https://github.com/protoLabsAI/protoPatch", status: "Active" },
   { name: "protoBanana", desc: "Chat-native image generation + editing, open-source.", href: "https://github.com/protoLabsAI/protoBanana", status: "Active" },
   { name: "release-tools", desc: "Reusable release-notes generator + Discord embed action. Used across every protoLabs repo.", href: "https://github.com/protoLabsAI/release-tools", status: "Released" },
-  { name: "studio-brand", desc: "Voice-as-code, corpus capture, content pipeline. The repo this site runs on.", href: "https://github.com/protoLabsAI/studio-brand", status: "Active" },
 ];
 
 // Experiments — patterns people can follow, not products. What we build

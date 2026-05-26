@@ -37,7 +37,7 @@ const TOOLS = [
   { layer: "Terminal", name: "protoCLI", desc: "An AI agent that lives in your terminal.", href: "https://github.com/protoLabsAI/protoCLI" },
   { layer: "Bus", name: "protoWorkstacean", desc: "An opinionated pluggable pubsub bus for agentic action.", href: "https://github.com/protoLabsAI/protoWorkstacean" },
   { layer: "Review", name: "protoPatch", desc: "Review code. Patch bugs. Land PRs.", href: "https://github.com/protoLabsAI/protoPatch" },
-  { layer: "Brand", name: "studio-brand", desc: "Voice-as-code, corpus capture, content pipeline.", href: "https://github.com/protoLabsAI/studio-brand" },
+  { layer: "Images", name: "protoBanana", desc: "Chat-native image generation + editing, open-source.", href: "https://github.com/protoLabsAI/protoBanana" },
 ];
 
 const EXPERIMENTS = [

@@ -20,8 +20,9 @@ Patterns people can follow, bespoke to us. The dark-factory machinery + infra pa
 | **protoPatch** | public | Active | Review code. Patch bugs. Land PRs. The studio's own code-review-and-patch tool. |
 | **release-tools** | public | Released | Reusable release-notes generator + Discord embed GitHub Action. Used across every protoLabs repo. |
 | **create-protolab** | public | Released | `npx` scaffolder for new projects with the studio's methodology. |
-| **studio-brand** | public | Active | This repo. Voice-as-code, corpus capture, content pipeline. |
 | **pwnDeck** | private | Active | Autonomous security research + pen-testing on a Steam Deck. LangGraph + hardware-in-the-loop. Engagement modes PASSIVE / ACTIVE / REDTEAM. *(Renamed from protoPen 2026-05-21.)* |
+
+*(This repo — the content machine — is `protoContent` (formerly `studio-brand`); private, in the Internal domain below.)*
 
 ## Experiments
 
@@ -59,7 +60,7 @@ Not public-facing.
 | Name | Vis | One-liner |
 |---|---|---|
 | **homelab-iac** | private | Self-hosted Proxmox cluster + IaC. Hosts the `proto-labs.ai` services TLD. |
-| **contentMachine** | private | The content engine (**renamed from `protoContent`, which no longer exists**). Sandboxed content agent — research → draft → review → distribution. |
+| **protoContent** | private | **This repo** (renamed `studio-brand` → `contentMachine` → `protoContent`; went private). The content machine — marketing site + content pipeline + voice-as-code + corpus + MCP. |
 | **avaLab** | private | ML experiments on the ava node (A6000) — GGUF / llama.cpp / Ollama + ComfyUI. Prosumer sibling to protoLab. |
 
 *(Internal-only, not in this table or public copy: the multi-operator model — Matt's Dark Factory + `mattLab` / `protoMatt` / `tidyBot`. See `docs/explanation/portfolio.md`.)*
@@ -73,7 +74,7 @@ Not public-facing.
 ## Naming conventions
 
 - **camelCase / mixed-case product names** (`protoMaker`, `PilotProtocol`, `MythXEngine`, `AGI-4X`) — first letter follows the case pattern *even at sentence start*. Never lowercase.
-- **lowercase tool / repo names** (`release-tools`, `studio-brand`, `protoMaker`, `rabbit-hole`, `create-protolab`) — these are repo-style names, stay lowercase, hyphenated where multi-word.
+- **lowercase tool / repo names** (`release-tools`, `protoMaker`, `rabbit-hole`, `create-protolab`) — these are repo-style names, stay lowercase, hyphenated where multi-word.
 - The brand itself — **protoLabs.studio** — see `foundation.md` §0 for wordmark rules.
 
 > Agent personas (Quinn, AVA, Jon, Cindi, etc.) live inside the engine internals and are explicitly **out of scope for the brand**. They are not surfaced in external content at the brand level — if you encounter them, treat as internal-only.
