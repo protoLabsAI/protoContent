@@ -19,6 +19,8 @@
   },
   "dependencies": {
     "@libsql/linux-x64-musl": "^0.5.29",
+    "@protolabsai/design": "workspace:*",
+    "@protolabsai/ui": "workspace:*",
     "@payloadcms/db-postgres": "^3.0.0",
     "@payloadcms/db-sqlite": "^3.0.0",
     "@payloadcms/next": "^3.0.0",
