@@ -396,3 +396,70 @@ a.pl-row:hover {
   margin: 1.5rem 0;
   color: var(--pl-color-fg-muted);
 }
+
+/* ── divider ── */
+.pl-divider {
+  border: 0;
+  border-top: var(--pl-border-width) solid var(--pl-color-border);
+  margin: 2rem 0;
+}
+
+/* ── callout (note block) ── */
+.pl-callout {
+  background: var(--pl-color-bg-raised);
+  border: var(--pl-border-width) solid var(--pl-color-border);
+  border-left-width: 2px;
+  border-radius: var(--pl-radius);
+  padding: 0.85rem 1rem;
+}
+.pl-callout__title {
+  font-family: var(--pl-font-mono);
+  font-size: 12px;
+  text-transform: lowercase;
+  letter-spacing: 0.02em;
+  color: var(--pl-color-fg);
+  margin-bottom: 0.35rem;
+}
+.pl-callout__body {
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--pl-color-fg-muted);
+}
+.pl-callout--success {
+  border-left-color: var(--pl-color-status-success);
+}
+.pl-callout--warning {
+  border-left-color: var(--pl-color-status-warning);
+}
+.pl-callout--error {
+  border-left-color: var(--pl-color-status-error);
+}
+.pl-callout--info {
+  border-left-color: var(--pl-color-status-info);
+}
+
+/* ── kbd / inline token ── */
+.pl-kbd {
+  font-family: var(--pl-font-mono);
+  font-size: 0.82em;
+  padding: 0.1rem 0.4rem;
+  color: var(--pl-color-fg);
+  background: var(--pl-color-bg-raised);
+  border: var(--pl-border-width) solid var(--pl-color-border);
+  border-bottom-width: 2px;
+  border-radius: var(--pl-radius);
+}
+
+/* ── standalone link ── */
+.pl-link {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: var(--pl-color-border-strong);
+  transition:
+    text-decoration-color var(--pl-motion-fast) var(--pl-motion-ease),
+    color var(--pl-motion-fast) var(--pl-motion-ease);
+}
+.pl-link:hover {
+  text-decoration-color: var(--pl-color-fg);
+}
