@@ -97,6 +97,12 @@ export default buildConfig({
   editor: lexicalEditor(),
   db,
   plugins,
+  // GraphQL stays access-controlled (unauth reads return 403) with introspection
+  // off in prod. Cap query complexity so a deeply-nested query can't be used for
+  // resource exhaustion — the one real residual from protopen #46 / F1.
+  graphQL: {
+    maxComplexity: 1000,
+  },
   collections: [
     // Auth — studio operators.
     Users,

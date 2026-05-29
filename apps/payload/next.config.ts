@@ -7,6 +7,26 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
+  // Don't advertise the stack (protopen #46 / F5).
+  poweredByHeader: false,
+  // Baseline security headers on every response — the root app set none
+  // (protopen #46 / F5). CSP is intentionally omitted: a strict policy breaks
+  // the Payload admin's inline scripts/styles, so it needs a careful per-route
+  // policy as a separate change.
+  async headers() {
+    return [
+      {
+        source: "/:path*",
+        headers: [
+          { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains; preload" },
+          { key: "X-Frame-Options", value: "SAMEORIGIN" },
+          { key: "X-Content-Type-Options", value: "nosniff" },
+          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+          { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
+        ],
+      },
+    ];
+  },
   // Standalone output — the production Dockerfile picks up
   // `.next/standalone/server.js` + `.next/static/`.
   output: "standalone",

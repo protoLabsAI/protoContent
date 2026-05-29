@@ -17,8 +17,13 @@ export const metadata = {
     template: "%s — protoLabs.studio",
   },
   description: `${HERO_HEADLINE} ${HERO_LEDE}`,
+  // Server-rendered metadata, so SITE_URL is read at runtime. NEXT_PUBLIC_* is
+  // inlined at build time and can't be overridden in the prod container — that
+  // was leaking og:image = http://localhost:3000 into prod (protopen #46 / F3).
+  // The fallback is the canonical prod origin, so previews resolve even with no
+  // env set; local dev sets SITE_URL=http://localhost:3000.
   metadataBase: new URL(
-    process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
+    process.env.SITE_URL ?? process.env.NEXT_PUBLIC_SITE_URL ?? "https://protolabs.studio",
   ),
   openGraph: {
     type: "website",
