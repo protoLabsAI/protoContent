@@ -16,7 +16,7 @@
   "examples": {
     "on_voice": [
       "Six months ago we ran every feature through a single LLM agent that wrote the code and reviewed its own PR. The setup was fast — 14 minutes from feature ticket to merged code — and the failure mode was invisible. Roughly a third of merged PRs had defects the same agent had been asked to catch, because the writer and the reviewer shared the same blind spots.\n\nThis post is about what happened when we stopped asking one agent to do both jobs.",
-      "protoLabs.studio is two people and a fleet of agents. The fleet is louder than the people. This is a post about how we keep the people in charge anyway — and where, specifically, we've decided to let go."
+      "protoLabs.studio is one person and a fleet of agents. The fleet is louder than the person. This is a post about how I keep the person in charge anyway — and where, specifically, we've decided to let go."
     ],
     "off_voice": [
       {

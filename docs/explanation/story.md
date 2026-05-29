@@ -208,14 +208,14 @@ Append-only record of decisions about this doc. Don't rewrite history; add new e
 Locked: *"Most AI work runs on someone else's stack. We went the other way — six layers, all open, growing a community of practitioners doing the same."*
 
 Candidates considered and dropped:
-- *"Two people, a homelab, a fleet of agents, no permission asked."* — P6 violation; founder-thirst even when humble.
+- *"One person, a homelab, a fleet of agents, no permission asked."* — P6 violation; founder-thirst even when humble.
 - *"Vertical integration is back."* — Correct but incomplete; didn't carry the open-source + community move.
 - *"Owned-stack AI is the new shape."* — Too close to vague trend framing without the community part.
 
 The locked version names the opposition (someone else's stack), the move (six layers, all open), and the multiplier (community).
 
 ### 2026-05-20 — D2. Founder framing dropped
-"Two people" framing as a story hook is out. The story centers the work + the community, not the founder count. Numbers (4000+ commits, $8.56/feature, etc.) stay as evidence; "two people" as headline goes.
+"One person" framing as a story hook is out. The story centers the work + the community, not the founder count. Numbers (4000+ commits, $8.56/feature, etc.) stay as evidence; operator-count as headline goes.
 
 Enforces north-star P6 (de-center the founder) at the narrative level, not just the sentence level.
 
@@ -269,4 +269,4 @@ Reshapes recorded with the lock:
 - **This repo: `studio-brand` → `contentMachine` → `protoContent`** (the content machine; went private with the rename). The earlier separate `protoContent` repo (the sandboxed nanobot content agent) was renamed away to free the name. So `protoContent` now = this Payload/marketing/content-pipeline repo, not the old engine.
 - `protoSDK` is a package **inside protoCLI**, not a standalone repo.
 
-INTERNAL-ONLY (not public story): the studio runs **two dark factories** — Josh's primary + **Matt's Dark Factory** (own protoMaker/protoCLI/protoAgent instance, own experiments like tidyBot). Public brand stays at the "two people" abstraction; it does not name the operator split. Full map in `docs/explanation/portfolio.md`.
+INTERNAL-ONLY (not public story): the studio is built for two dark factories (only the first active today) — Josh's primary + **Matt's Dark Factory** (own protoMaker/protoCLI/protoAgent instance, own experiments like tidyBot). Public brand stays at the "one person and a fleet of agents" framing; it does not name the operator split. Full map in `docs/explanation/portfolio.md`.
