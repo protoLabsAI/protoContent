@@ -17,7 +17,7 @@
     "id": "em-dash",
     "title": "Em dash",
     "kind": "mechanics",
-    "rule": "The em dash is — , with no spaces around it. Use it freely; it is part of the voice.",
+    "rule": "The em dash is — , with no spaces around it. It is part of the voice, but cap its frequency near the human rate (about 3 per 1,000 words). Over-frequency is the AI tell — the presence is fine, the density is the giveaway. See voice-anti-patterns.md §3.",
     "status": "locked"
   },
   {
@@ -53,6 +53,13 @@
     "title": "Tagline casing",
     "kind": "mechanics",
     "rule": "The tagline is title-leading and ends with a period: \"We build systems that build themselves.\" Capital W on \"We\", no other words capitalized, period at the end. Never all-lowercase, never all-caps, never deformed. Don't pluralize it, don't reword it, don't drop the period.",
+    "status": "locked"
+  },
+  {
+    "id": "no-ai-tells",
+    "title": "No AI tells",
+    "kind": "pattern-ban",
+    "rule": "Cut the machine signatures cataloged in voice-anti-patterns.md before shipping: fronted participial padding (\"Leveraging X, we…\"), reflexive rule-of-three, false \"it's not X — it's Y\" antithesis, signposting (\"it's worth noting,\" \"in conclusion,\" \"let's dive in\"), summary-restatement closers, listicle bias on what is really an argument, and the overused style-words in lexicon.json (category 'ai-tell'). Vary sentence length for meaning (burstiness), never as staccato. Optimize for good human prose, never for beating AI detectors.",
     "status": "locked"
   }
 ]
