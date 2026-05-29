@@ -99,7 +99,7 @@ The frame: **we're not here to pitch a product. We're here to show how we work a
 3. **Open `specs/voice/principles.json`.** "Concrete data. 14 voice principles right now. Editing this is how the brand voice changes — diff this file and you see the brand drift."
 4. **`uv run voice-server`** in a terminal pane. **`curl /v1/voice/context?surface=release-notes`** → the composed system prompt comes back as plain text. "This is what an agent loads before drafting a release note. The whole voice — principles, lexicon, surface-specific rules — in one request."
 5. **Open the repo in Claude Code.** Show the MCP server registering. Ask Claude: "What voice surfaces do we have?" Watch it call `mcp__studio_brand__voice_surfaces`. "Every agent in the studio gets this for free. Voice in, content out, signal banked."
-6. **Open `protoMaker` (if there's time).** Show the Kanban board. If auto-mode has run overnight, show the agents picking features off the backlog. "This is the dark factory. Two people did not do this."
+6. **Open `protoMaker` (if there's time).** Show the Kanban board. If auto-mode has run overnight, show the agents picking features off the backlog. "This is the dark factory. One person did not do this."
 
 **Total walkthrough: ~5–7 minutes if pressed, can stretch to 15 with discussion.**
 

@@ -189,7 +189,7 @@ Each surface gets: skeleton with `[slots]`, two worked on-voice examples, one of
 > This post is about what happened when we stopped asking one agent to do both jobs.
 
 **On-voice**
-> protoLabs.studio is two people and a fleet of agents. The fleet is louder than the people. This is a post about how we keep the people in charge anyway — and where, specifically, we've decided to let go.
+> protoLabs.studio is one person and a fleet of agents. The fleet is louder than the person. This is a post about how I keep the person in charge anyway — and where, specifically, we've decided to let go.
 
 **Off-voice**
 > In today's blog post, I want to take you on a journey through our experience building autonomous AI agent systems and share some valuable insights we've learned along the way. Hopefully you'll find this content interesting!

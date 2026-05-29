@@ -49,7 +49,7 @@ The purpose has three legs:
 2. **Run the dark factory.** **protoMaker** is the dark factory — a fleet of agents running autonomously to ship the experiments above. It is a **byproduct + production line**, not a product. We open-source it (and `release-tools`, etc.) as **a pattern**, not as a product — our audience builds its own productivity tools; we share the working demonstration. See north-star P7.
 3. **Educate, in public.** YouTube breakdowns, code, replay viewers, design docs — show the work.
 
-The dark-factory framing matters: when people see the experiments, the natural question is "how did two people ship that?" The answer is protoMaker. We let the work pull the curtain back instead of leading with the toolkit.
+The dark-factory framing matters: when people see the experiments, the natural question is "how did one person ship that?" The answer is protoMaker. We let the work pull the curtain back instead of leading with the toolkit.
 
 ---
 
