@@ -22,6 +22,9 @@ WORKDIR /app
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 COPY apps/payload/package.json ./apps/payload/
 COPY apps/mcp-server/package.json ./apps/mcp-server/
+# Workspace packages the payload app depends on (design tokens + components).
+COPY packages/design-system/package.json ./packages/design-system/
+COPY packages/ui/package.json ./packages/ui/
 
 # Fetch deps for the payload workspace (resolves workspace links too).
 RUN pnpm install --frozen-lockfile --filter "@protolabsai/payload..."
