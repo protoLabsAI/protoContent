@@ -134,5 +134,29 @@
     "kind": "north-star",
     "body": "Audience-facing monetization is opt-in, never gated. Pay-what-you-want and donations are the only paths protoLabs.studio offers the audience to support the work. No microtransactions, no paid tiers, no subscriptions, no premium-feature ladders, no waitlists used as scarcity theater. The work earns interest; interest converts on terms the audience picks, when they pick. Professional services (consulting, contract work, paid speaking) are a separate channel — the business buying expertise, not the audience supporting the work.",
     "status": "locked"
+  },
+  {
+    "id": "V10",
+    "slug": "lead-with-what-we-learned",
+    "title": "Lead with what we learned",
+    "kind": "voice",
+    "body": "The piece is knowledge handed to a peer, not the author's achievement. Open on the specific thing we figured out and the wall someone else might hit — not on who did it or how far we've come. De-centered (P6): the writer's judgment shows, the writer's self stays off the stage. See voice-anti-patterns.md §2.",
+    "status": "locked"
+  },
+  {
+    "id": "V11",
+    "slug": "vary-for-meaning",
+    "title": "Vary for meaning, never mechanically",
+    "kind": "voice",
+    "body": "Sentence length varies because the content demands it: a long sentence carries a full thought, a short one lands a point. That variation — burstiness — is what reads as human; mechanical uniformity reads as a machine, and fragment/staccato cadence as a default is an AI tell. Vary organically, never as a pattern. See voice-anti-patterns.md §4.",
+    "status": "locked"
+  },
+  {
+    "id": "V12",
+    "slug": "no-ai-tells",
+    "title": "No AI tells",
+    "kind": "voice",
+    "body": "Avoid the machine signatures cataloged in voice-anti-patterns.md: overused style-words (delve, intricate, realm, showcasing, underscores, tapestry, boasts, testament…), fronted participial padding (\"Leveraging X, we…\"), reflexive rule-of-three, false \"it's not X — it's Y\" antithesis, signposting (\"it's worth noting,\" \"in conclusion\"), and summary-restatement. Optimize for genuinely good human prose — never for evading AI detectors, which are unreliable and a moving target.",
+    "status": "locked"
   }
 ]
