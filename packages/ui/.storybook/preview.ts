@@ -11,6 +11,10 @@ const preview: Preview = {
     controls: { expanded: true, matchers: { color: /(background|color)$/i } },
     // The design CSS owns the ground; don't let the backgrounds addon fight it.
     backgrounds: { disable: true },
+    // Land on the Introduction page first, then Foundations, then components.
+    options: {
+      storySort: { order: ["Introduction", "Foundations", "Components"] },
+    },
   },
 };
 
