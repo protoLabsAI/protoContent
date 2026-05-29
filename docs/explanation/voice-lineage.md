@@ -30,7 +30,7 @@ Four moves from the essays are squarely on-voice and should keep showing up.
 
 Everything in this section is something the essays do and current voice does not. Each maps to an existing principle.
 
-**Founder-as-protagonist.** "I quit coding. So can you." "I haven't hand-written code in months." "I didn't stumble into this. I've been building toward it for three years." The essays are first-person hero narratives — the writer's transformation is the story. North-star **P6** de-centers the founder: the brand foregrounds the work, the team, and the community. The voice shifts from *I* to *we* — and "we" is real: protoLabs.studio is two people and a fleet of agents, not one protagonist. ("I" still fits operator-tone breakdowns; founder mythology does not.)
+**Founder-as-protagonist.** "I quit coding. So can you." "I haven't hand-written code in months." "I didn't stumble into this. I've been building toward it for three years." The essays are first-person hero narratives — the writer's transformation is the story. North-star **P6** de-centers the founder: the brand foregrounds the work, the team, and the community. The voice shifts from *I* to *we* — and "we" is real: protoLabs.studio is one person and a fleet of agents, not one protagonist. ("I" still fits operator-tone breakdowns; founder mythology does not.)
 
 **Manufactured urgency and FOMO.** "The window to respond is closing fast." "The squeeze doesn't wait." "Sign up below to make sure you don't get left behind." This is the race-to-the-bottom marketing that north-star **P3** bans outright — countdowns, fake scarcity, fear as a conversion lever. The rebrand sells nothing this way.
 

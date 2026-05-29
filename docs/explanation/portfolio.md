@@ -16,7 +16,7 @@
 
 **Tools and Experiments are both "patterns people can follow"** — that's the umbrella the old "patterns to steal" framing now lives under. The difference: a Tool is built to be *reused* (bespoke to us, but the shape transfers); an Experiment is built to *learn* (the pattern transfers, the thing itself isn't meant to be adopted).
 
-We build systems that build themselves. Two people. (Internal: two operators, two dark factories — see below.)
+We build systems that build themselves. One person and a fleet of agents. (Internal: a second operator and factory is anticipated, not yet onboarded — see below.)
 
 ---
 
@@ -132,12 +132,12 @@ External surfaces (Linear · Social Media · Discord · Google Workspace · GitH
 
 ### Multi-operator (INTERNAL ONLY — not in public story)
 
-The studio runs **two dark factories**, same tooling, separate work:
+The studio is built to run two dark factories (only the first is active today), same tooling, separate work:
 
 - **Josh's factory** — the primary. protoMaker + protoCLI + protoAgent + the protoLabs API + protoBanana.
 - **Matt's Dark Factory** — a second operator running his own protoMaker + protoCLI + protoAgent instance, with his own experiments (`tidyBot`). Related repos: `mattLab`, `protoMatt` (Matt's personal brand/content).
 
-The public brand stays at the "two people" abstraction — it does **not** name the operator split, Matt specifically, or the multi-factory model. Foreground the work, not the org chart. (P6.)
+The public brand stays at the "one person and a fleet of agents" framing — it does **not** name the operator split, Matt specifically, or the multi-factory model. Foreground the work, not the org chart. (P6.)
 
 ---
 
@@ -169,7 +169,7 @@ LiteLLM gateway · Langfuse tracing · Tailscale mesh · Cloudflare DNS + Caddy 
 - *"How we run a 2-person studio on a homelab"* — the BOM, real costs
 - *"Self-hosting LiteLLM + Langfuse + vLLM behind Caddy + Cloudflare + Tailscale"* — exact stack, what broke
 - *"CUDA graphs on Blackwell — 37–470% speedup"* — protoLab findings as a video
-- *"Worktree-isolated parallel agents"* — the protoMaker pattern that lets two people ship at fleet scale
+- *"Worktree-isolated parallel agents"* — the protoMaker pattern that lets one person ship at fleet scale
 - *"Deterministic agent worlds"* — the mythxengine determinism guarantee
 - *"Antagonistic review across the stack"* — protoMaker (Quinn QA) + protoPatch + protoContent (Jon)
 
