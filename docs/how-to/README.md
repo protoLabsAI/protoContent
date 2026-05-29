@@ -10,6 +10,7 @@ If you're brand new, start at [Tutorials](../tutorials/). If you want to know th
 - **[Add a voice spec](add-a-voice-spec.md)** — add a principle, lexicon entry, style rule, or surface template.
 - **[Use the MCP tools](use-the-mcp-tools.md)** — drive studio-brand from Claude Code.
 - **[Issue agent API keys](agent-api-keys.md)** — create per-agent identities so the MCP server authenticates to Payload with role scope.
+- **[Set up Postiz](setup-postiz.md)** — connect X / LinkedIn / Reddit / Discord etc. to self-hosted Postiz (per-platform OAuth apps) and wire it into the pipeline.
 - **[Cut a release](cut-a-release.md)** — tag a version; release-tools posts the summary to Discord.
 - **[Mine content ideas](mine-content-ideas.md)** — capture Ideas into the pipeline from historical repos, decisions, quotes, community signals.
 - **[Prep a podcast](prep-a-podcast.md)** — voice-aligned talking-points template + example.
