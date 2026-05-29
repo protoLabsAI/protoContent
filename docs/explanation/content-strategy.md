@@ -106,9 +106,9 @@ Schedule (drip across days/weeks, not a launch-day burst)
 Engage (Josh + partner monitor responses, answer in-thread)
 ```
 
-**Scheduling / cross-posting tool:** likely **[Postiz](https://postiz.com)** (`[draft]` — pending validation). Open-source, multi-channel, fits the patterns-over-products ethos (P7) better than Buffer/Hootsuite/Hypefury. Worth a real evaluation before commit.
+**Scheduling / cross-posting tool:** **Postiz, self-hosted** `[locked]`. Open-source, multi-channel, fits patterns-over-products (P7). Validated and deployed in the homelab `stacks/studio/` on the ava node (postiz.protolabs.studio); the Payload pipeline publishes through it via the `Cuts.afterChange` hook → optimistic-publish + reconciliation poll (ADR 0003). Per-platform account wiring: [`docs/how-to/setup-postiz.md`](../how-to/setup-postiz.md). Self-hosted over hosted because we own the substrate and there's no per-seat cost; the one real recurring cost is X's API tier (see the how-to).
 
-> `[needs input]` Where does AI-assisted drafting fit? The existing protoMaker content pipeline (`libs/flows/src/content/` inside the engine) is a real piece of software that already does multi-format content gen with antagonistic review. Do we adopt it, evolve it, or treat it as inspiration for a lighter studio-brand tool?
+**AI-assisted drafting** `[locked]`. The studio runs **its own lightweight pipeline**, not protoMaker's `libs/flows/src/content/`. Ideas → Outlines → Drafts → Cuts → Publications live as Payload collections; the `/api/ai/{rewrite,generate,complete}` endpoints compose the voice system prompt from `specs/voice/` before every call. protoMaker's heavier multi-format-gen-with-antagonistic-review stays **inspiration, not a dependency** — if a piece ever needs that machinery we invoke it deliberately, but the default drafting loop is the studio's own + the `/cindi` skill.
 
 ---
 
@@ -128,17 +128,13 @@ Voice rules and lexicon: see `docs/brand/foundation.md` §§5–8. Brand-level r
 
 ---
 
-## 7. Editorial calendar `[needs input]`
+## 7. Editorial calendar `[locked]`
 
-The mechanism for tracking what's drafted, scheduled, and shipped. To be defined.
+**The `publications` Payload collection IS the calendar.** Filtering Publications by `scheduled_date` gives the editorial view; filtering by `pub_status` gives the queue/published view. No separate markdown/Linear/beads tracker — the calendar is a query over the same data the pipeline already produces, so it can't drift from reality.
 
-Candidates:
-- Lightweight markdown files in `docs/content/calendar/YYYY-MM.md`
-- A linked Linear project (matches the existing "Linear as high-level planning" pattern)
-- A `beads_rust` task graph if we adopt it (matches Chukz's stated direction)
-- A `studio-brand` Python tool that we build (most aligned with the monorepo's reason to exist)
-
-> `[needs input]` Pick a mechanism. Recommendation: ship the smallest thing now (markdown in-repo), upgrade to a built tool as a future package once the workflow is real.
+- The markdown / Linear / custom-Python candidates are **rejected** — they'd be a second source of truth that desyncs from what's actually scheduled.
+- The only remaining gap is a **view** over Publications (a calendar-shaped read in the admin or a small CLI). That's a build task, not a mechanism decision — tracked separately, not a strategy open-question.
+- `beads` still tracks *operator/agent running-work* (voice gates, ops, decisions pending) — never content state. Content state is the pipeline; the two don't overlap (see CLAUDE.md).
 
 ---
 
@@ -161,18 +157,27 @@ Add to the shelf as we find more.
 
 ## 9. Open questions
 
-- [ ] Add Bluesky, Mastodon, HN to channel list? (§2)
-- [ ] Tournament / showmatch — branded recurring property or episodic content? (§3 P4)
-- [ ] Validate **Postiz** as the scheduling tool — self-host or hosted? (§5)
-- [ ] Adopt/evolve/replace the existing protoMaker content pipeline? (§5)
-- [ ] Editorial calendar mechanism — markdown, Linear, beads, custom tool? (§7)
-- [ ] Discord channel structure for community vs. internal — provisioned but layout TBD
-- [ ] First three breakdowns to seed the YouTube channel — *parked, Josh working out thoughts*
+Resolved (2026-05-28):
+
+- [x] ~~Validate Postiz — self-host or hosted?~~ → **Self-hosted, deployed.** §5.
+- [x] ~~Adopt/evolve/replace protoMaker's content pipeline?~~ → **Studio runs its own; protoMaker's stays inspiration.** §5.
+- [x] ~~Editorial calendar mechanism?~~ → **The `publications` collection is the calendar.** §7.
+
+Recommendation pending Josh's call:
+
+- [ ] **Add Bluesky, Mastodon, HN?** Recommendation: **Bluesky + Mastodon as distribution mirrors only** (Postiz already supports both; near-zero marginal cost; not new *creation* surfaces — they receive cross-posts, they don't earn their own cadence target). **HN stays distribution-for-major-releases only** — manual `Show HN` on a real release, never a cadence target, never self-promoted into. This keeps the §2 "creation priority, not distribution volume" model intact. Default-to-no on anything beyond mirrors.
+
+Still parked (correctly):
+
+- [ ] **Tournament / showmatch — branded property or episodic?** Parked until ≥3 tournaments ship (foundation §14). Don't pre-commit. PilotProtocol3d breakdowns ship as episodic P1 content in the meantime.
+- [ ] **Discord channel structure** (community vs. internal) — provisioned, layout TBD. Operational, not gating; Josh's call when the community arc activates.
+- [ ] **First three YouTube breakdowns** — *Josh's pick.* Candidates now exist in the mined idea backlog (`apps/payload/src/scripts/seed-ideas.ts`); the released, demoable ones read as the strongest openers: **rabbit-hole.io** (topic+budget → knowledge graph), **protoVoice** (full-duplex, live at voice.proto-labs.ai), and **release-tools** (the release pattern, meta but concrete). Final call + ordering is Josh's.
 
 ---
 
 ## Changelog
 
+- **2026-05-28** — v1.3. Resolved three long-standing open questions against what's now built: Postiz locked as self-hosted + deployed (§5), AI-drafting locked to the studio's own pipeline with protoMaker's as inspiration only (§5), editorial calendar locked to the `publications` collection (§7, markdown/Linear/beads rejected as second sources of truth). §9 reorganized into resolved / recommendation-pending / parked. Bluesky + Mastodon recommended as distribution mirrors only; HN as major-release distribution only. First-three-breakdowns candidates surfaced from the mined idea backlog.
 - **2026-05-20** — v1.2. Aligned with brand foundation locks v3.7–v3.9. North star (§1) cites the audience filter (§3), P7 patterns-over-products, P8 PWYW + donations. Pillar P3 renamed "Open-source patterns" (was "byproducts"). New "What we don't produce" subsection under §3 mirroring `foundation.md` §11 "What we reject." Production constraints (§6) gain a "no softening for accessibility" line citing V9. Antifragile-takes pillar (P5) reworded to drop the old "non-douche people who like technology" framing in favor of the §3 filter.
 - **2026-05-19** — v1.1. Postiz noted as likely scheduling tool (pending validation). First-three-breakdowns question parked. SVGVal removed (abandoned).
 - **2026-05-19** — v1. Initial strategy doc. Pulls forward "show the work," "one effort many surfaces," and the open-source-first revenue philosophy from the legacy brand bible. Inverts Twitter/YouTube priority. De-personifies the pipeline (no Cindi/Jon at the strategy level).

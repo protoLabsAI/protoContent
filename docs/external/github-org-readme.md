@@ -1,77 +1,86 @@
 <!--
 Source-of-truth draft for the org-level README at:
-  https://github.com/protoLabsAI  (rendered from .github/profile/README.md
-  OR protoLabsAI/protoLabsAI/README.md)
+  https://github.com/protoLabsAI  (rendered from protoLabsAI/.github → profile/README.md)
 
-Voice-aligned with studio-brand foundation v3.9+. Update here, then paste/sync
-to the org-readme repo. Numbers refreshed periodically.
+Voice: protoContent foundation v4.0 — see docs/reference/voice-anti-patterns.md.
+Edit here, then sync to the .github repo. Before syncing:
+  1. REFRESH + VERIFY the numbers (stale since 2026-05-21, and inconsistent with recent figures).
+  2. HOST the banner publicly — the .github/profile dir has no assets yet, and the old
+     studio-brand raw URL is dead (repo renamed to protoContent and went private).
+     Copy docs/assets/brand/readme-banner.png into protoLabsAI/.github/profile/assets/.
+  3. Confirm every linked repo is public (private repos 404 for visitors).
 
-Last sync: 2026-05-21
+Last sync: 2026-05-21 · Last edit: 2026-05-28 (v4.0 voice pass — NOT yet synced)
 -->
 
-![protoLabs](https://raw.githubusercontent.com/protoLabsAI/studio-brand/main/docs/assets/brand/readme-banner.png)
+![protoLabs.studio](https://raw.githubusercontent.com/protoLabsAI/.github/main/profile/assets/readme-banner.png)
 
 # protoLabs.studio
 
 **An AI-native indie studio with an open-source habit.** We build systems that build themselves.
 
-Two people. Hardware through brand, all open. A fleet of agents that ships the work. Games, simulators, and specialized agents shipping on top. Patterns open-sourced as they fall out.
+We're two people and a fleet of agents that ships the work. We build games, simulators, and specialized agents on top of infrastructure we run ourselves, from the hardware up. The patterns that fall out of building them (orchestration, voice-as-code, release automation) get open-sourced as we go, for anyone who wants to read them and build their own.
 
-## What we run on
+## Patterns you can take
 
-| Repo | What it does |
-|---|---|
-| [`studio-brand`](https://github.com/protoLabsAI/studio-brand) | Voice-as-code, corpus capture, content pipeline. The marketing hub + this site. |
-| [`protoMaker`](https://github.com/protoLabsAI/protoMaker) | Multi-agent dev orchestration. Named agents, worktree isolation, antagonistic review, 159 MCP tools. The dark factory. |
-| [`mythxengine-sdk`](https://github.com/protoLabsAI/mythxengine-sdk) | Deterministic multi-agent worlds in Rust. Genre-agnostic; games are packs. |
-| [`protoLab`](https://github.com/protoLabsAI/protoLab) | LLM eval, training, inference. LiteLLM gateway, Langfuse, vLLM. 2× RTX PRO 6000 Blackwell (192 GB). |
-| [`homelab-iac`](https://github.com/protoLabsAI/homelab-iac) | Self-hosted Proxmox cluster. Terraform + Ansible + Docker Compose. Caddy + Cloudflare + Tailscale + Infisical. |
+Infrastructure we ship as patterns to study and steal, not products you wait on us to improve.
 
-## Specialized agents
+- [`release-tools`](https://github.com/protoLabsAI/release-tools) — release-notes generator and Discord embed as one GitHub Action. Runs on every repo here.
+- [`rabbit-hole.io`](https://github.com/protoLabsAI/rabbit-hole.io) — research agent that turns a topic and a budget into a knowledge graph instead of a pile of links.
+- [`protoCLI`](https://github.com/protoLabsAI/protoCLI) — an AI agent that lives in your terminal.
+- [`protoPatch`](https://github.com/protoLabsAI/protoPatch) — reviews code, patches the bugs it finds, and lands the PR.
+- [`protoBanana`](https://github.com/protoLabsAI/protoBanana) — chat-native image generation and editing, served as an OpenAI-compatible provider on top of ComfyUI.
+- [`protoWorkstacean`](https://github.com/protoLabsAI/protoWorkstacean) — a pluggable pubsub bus for agentic action.
 
-- [`pwnDeck`](https://github.com/protoLabsAI/pwnDeck) — autonomous security research + pen-testing on a Steam Deck. LangGraph + hardware-in-the-loop (PortaPack H4M, Flipper Zero, WiFi Marauder).
-- `rabbit-hole` — multi-source research agent. Takes a topic and a budget; builds a knowledge graph.
-- `protoVoice` — sub-200ms voice agent. Whisper + Kokoro + vLLM at `voice.proto-labs.ai`.
+## The engine
 
-## Experiences
+[`protoMaker`](https://github.com/protoLabsAI/protoMaker) is the dark factory: the orchestrator that ships most of what's here. Named agents pick features off a board, work in isolated git worktrees so they don't collide, and merge through the same CI any human PR goes through. A separate agent reviews the plan before code gets written, and the system escalates to a stronger model when a feature fails twice. 159 MCP tools wire it into the rest of the stack.
 
-What walks out the front door.
+## What runs it
 
-- **PilotProtocol** — mech-vs-mech agent battling on a hex grid. LLM agents reason in real time; click-through replay viewer shows each model's reasoning.
-- **MythXEngine** — AI-driven TTRPG world + story generator. Built on `mythxengine-sdk`.
-- **AGI-4X** — 4X / strategy direction. In development.
+The substrate the experiments sit on. Most of it stays private; the parts worth sharing surface as the repos above.
 
-## How it actually works
+- **protoLab** — LLM eval, training, and inference on 2× RTX PRO 6000 Blackwell (192 GB). LiteLLM gateway, Langfuse, vLLM.
+- **mythxengine-sdk** — deterministic multi-agent worlds in Rust. Genre-agnostic; games plug in as packs.
+- **homelab-iac** — the self-hosted Proxmox cluster it all runs on, behind Caddy, Cloudflare, and Tailscale.
+
+## What we build with it
+
+- **PilotProtocol** — mech-vs-mech agents fighting on a hex grid, with a click-through replay viewer that shows each model's reasoning a move at a time.
+- **MythXEngine** — a TTRPG world-and-story generator built on mythxengine-sdk.
+- [`protoVoice`](https://github.com/protoLabsAI/protoVoice) — a full-duplex voice agent you can interrupt mid-sentence. Live at [voice.proto-labs.ai](https://voice.proto-labs.ai).
+
+## How it works
 
 ```
-Idea → decision records → task graph → agents pick up → worktree
+idea → decision record → task graph → agent picks it up → worktree
 isolation → implementation → antagonistic review → CI → PR → merge
 ```
 
-Hard-gated phases at every transition. The work shapes the pipeline; the pipeline shapes the work.
-
-## Patterns shipped open-source
-
-- [`release-tools`](https://github.com/protoLabsAI/release-tools) — reusable release-notes generator + Discord embed action. Used across every protoLabs repo.
-- [`create-protolab`](https://github.com/protoLabsAI/create-protolab) — `npx`-runnable scaffolder for new projects with the studio's methodology + conventions.
-- [`studio-brand`](https://github.com/protoLabsAI/studio-brand) — JSON Schema → JSON specs → composed system prompts. The voice-as-code pattern.
+Every transition is a gate. Work that fails one goes back a step or escalates to a stronger model, and nothing merges that didn't pass the same checks a person would.
 
 ## The numbers
 
+<!-- VERIFY + REFRESH before sync. The 2026-05-21 set (4,000+ commits / 1,700+ PRs /
+     194 features / $8.56 per feature) is stale and the per-feature cost conflicts with
+     earlier published figures. Pull current numbers from the engine, then fill in. -->
+
 | Metric | Value |
 |---|---|
-| Commits | 4,000+ |
-| Pull requests | 1,700+ |
-| Features shipped | 194 |
-| Avg agent cost / feature | $8.56 |
+| Commits | _(refresh before sync)_ |
+| Pull requests | _(refresh before sync)_ |
+| Features shipped | _(refresh before sync)_ |
+| Avg agent cost / feature | _(refresh before sync)_ |
+
+We keep these visible because a claim without a number is just marketing.
 
 ## Where to find us
 
-- [**protolabs.studio**](https://protolabs.studio) — Home + blog
-- [**hello@protolabs.consulting**](mailto:hello@protolabs.consulting) — Consulting (pattern transfer, not retainer work)
-- [**@protoLabsAI**](https://x.com/protoLabsAI) — Twitter / X
-- [**Substack**](https://substack.com/@protolabsai) — Long-form
+- [**protolabs.studio**](https://protolabs.studio) — home and blog
+- [**hello@protolabs.consulting**](mailto:hello@protolabs.consulting) — consulting: pattern transfer, not retainer work
+- [**@protoLabsAI**](https://x.com/protoLabsAI) — X
+- [**Substack**](https://substack.com/@protolabsai) — long-form
 
 ---
 
-**MIT licensed.** No subscriptions, no microtransactions, no gated tiers. PWYW + donations only. Infrastructure ships as patterns to study and steal — bring your own hacking.
+**MIT licensed. No subscriptions, no microtransactions, no gated tiers** — pay-what-you-want and donations only. The infrastructure ships as patterns to study and steal. Bring your own hacking.
