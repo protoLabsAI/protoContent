@@ -6,6 +6,10 @@ node_modules
 dist
 .turbo
 
+# ...but @protolabsai/design ships COMMITTED generated tokens in dist/ — the
+# CSS the site imports (../dist/tokens.css) lives there. Keep it in context.
+!packages/design-system/dist
+
 # Local dev DB + env
 *.db
 *.db-journal
