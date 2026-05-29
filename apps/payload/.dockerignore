@@ -3,12 +3,10 @@
 
 node_modules
 .next
-dist
 .turbo
-
-# ...but @protolabsai/design ships COMMITTED generated tokens in dist/ — the
-# CSS the site imports (../dist/tokens.css) lives there. Keep it in context.
-!packages/design-system/dist
+# NB: no bare `dist` exclusion — @protolabsai/design ships COMMITTED generated
+# tokens in packages/design-system/dist/ (the site imports ../dist/tokens.css).
+# Other build-output dirs are excluded explicitly (e.g. apps/mcp-server/dist).
 
 # Local dev DB + env
 *.db
