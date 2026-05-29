@@ -48,10 +48,13 @@ async function recentBlogPosts(): Promise<PublicationSummary[]> {
   }
 }
 
+// The spine, top to bottom: orchestrate → execute → runtime → fleet, then
+// the tools that fall out of running it.
 const TOOLS = [
-  { layer: "Orchestration", name: "protoMaker", desc: "Multi-agent dev orchestration. Worktree isolation, named agents, 159 MCP tools.", href: "https://github.com/protoLabsAI/protoMaker" },
-  { layer: "Terminal", name: "protoCLI", desc: "An AI agent that lives in your terminal.", href: "https://github.com/protoLabsAI/protoCLI" },
-  { layer: "Bus", name: "protoWorkstacean", desc: "An opinionated pluggable pubsub bus for agentic action.", href: "https://github.com/protoLabsAI/protoWorkstacean" },
+  { layer: "Orchestration", name: "protoWorkstacean", desc: "Event orchestrator and fleet switchboard. Routes work across the portfolio.", href: "https://github.com/protoLabsAI/protoWorkstacean" },
+  { layer: "Execution", name: "protoMaker", desc: "The dark factory. Board → features → worktrees → PRs. 159 MCP tools.", href: "https://github.com/protoLabsAI/protoMaker" },
+  { layer: "Runtime", name: "protoCLI", desc: "An AI agent that lives in your terminal; ships @protolabsai/sdk.", href: "https://github.com/protoLabsAI/protoCLI" },
+  { layer: "Fleet", name: "protoAgent", desc: "Distributed A2A fleet-agent substrate on LangGraph.", href: "https://github.com/protoLabsAI/protoAgent" },
   { layer: "Review", name: "protoPatch", desc: "Review code. Patch bugs. Land PRs.", href: "https://github.com/protoLabsAI/protoPatch" },
   { layer: "Images", name: "protoBanana", desc: "Chat-native image generation + editing, open-source.", href: "https://github.com/protoLabsAI/protoBanana" },
 ];

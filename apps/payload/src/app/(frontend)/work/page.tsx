@@ -17,11 +17,13 @@ type Item = {
 
 // Tools — patterns people can follow, bespoke to us. The dark-factory
 // machinery + the infra patterns that fall out. All public + forkable.
+// Ordered as the spine runs: orchestrate → execute → runtime → fleet, then
+// the supporting tools.
 const TOOLS: Item[] = [
-  { name: "protoMaker", desc: "Multi-agent dev orchestration. Named agents, worktree isolation, antagonistic review, 159 MCP tools. The dark factory.", href: "https://github.com/protoLabsAI/protoMaker", status: "Active" },
-  { name: "protoCLI", desc: "An AI agent that lives in your terminal.", href: "https://github.com/protoLabsAI/protoCLI", status: "Active" },
-  { name: "protoAgent", desc: "Template for building A2A agents on LangGraph.", href: "https://github.com/protoLabsAI/protoAgent", status: "Active" },
-  { name: "protoWorkstacean", desc: "An opinionated pluggable pubsub bus for agentic action.", href: "https://github.com/protoLabsAI/protoWorkstacean", status: "Active" },
+  { name: "protoWorkstacean", desc: "Event orchestrator and fleet switchboard. Intakes lifecycle + external events and routes work across the portfolio.", href: "https://github.com/protoLabsAI/protoWorkstacean", status: "Active" },
+  { name: "protoMaker", desc: "The dark factory. Board → features → worktrees → PRs. Named agents, worktree isolation, antagonistic review, 159 MCP tools.", href: "https://github.com/protoLabsAI/protoMaker", status: "Active" },
+  { name: "protoCLI", desc: "An AI agent that lives in your terminal; ships @protolabsai/sdk.", href: "https://github.com/protoLabsAI/protoCLI", status: "Active" },
+  { name: "protoAgent", desc: "Distributed A2A fleet-agent substrate on LangGraph.", href: "https://github.com/protoLabsAI/protoAgent", status: "Active" },
   { name: "protoPatch", desc: "Review code. Patch bugs. Land PRs.", href: "https://github.com/protoLabsAI/protoPatch", status: "Active" },
   { name: "protoBanana", desc: "Chat-native image generation + editing, open-source.", href: "https://github.com/protoLabsAI/protoBanana", status: "Active" },
   { name: "release-tools", desc: "Reusable release-notes generator + Discord embed action. Used across every protoLabs repo.", href: "https://github.com/protoLabsAI/release-tools", status: "Released" },
@@ -76,7 +78,10 @@ export default function WorkPage() {
       <section className="section">
         <div className="container">
           <div className="eyebrow">Tools</div>
-          <p className="section-intro">Built for our own use. Fork what&apos;s useful.</p>
+          <p className="section-intro">
+            The spine, top to bottom: orchestrate → execute → runtime → fleet, plus the tools
+            that fall out of running it. Built for our own use; fork what&apos;s useful.
+          </p>
           <RepoList items={TOOLS} />
         </div>
       </section>
