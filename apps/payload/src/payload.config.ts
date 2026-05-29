@@ -40,6 +40,7 @@ import { voiceEndpoints } from "./endpoints/voice";
 import { aiEndpoints } from "./endpoints/ai";
 import { healthEndpoints } from "./endpoints/health";
 import { postizEndpoints } from "./endpoints/postiz";
+import { contentIntakeEndpoints } from "./endpoints/contentIntake";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -123,6 +124,8 @@ export default buildConfig({
     ...healthEndpoints,
     // Postiz integration — /api/postiz/reconcile, /api/postiz/integrations
     ...postizEndpoints,
+    // Fleet → pipeline bridge — POST /api/content-intake (protoContent#12)
+    ...contentIntakeEndpoints,
   ],
   typescript: {
     outputFile: path.resolve(__dirname, "payload-types.ts"),
