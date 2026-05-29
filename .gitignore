@@ -58,3 +58,6 @@ corpus/drafts/
 .automaker/features/
 .automaker/checkpoints/
 .automaker/trajectory/
+
+# Storybook static build
+storybook-static/
