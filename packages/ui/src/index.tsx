@@ -133,11 +133,11 @@ export function Step({ n, title, children }: { n: ReactNode; title: ReactNode; c
 export function Checks({ className, ...rest }: HTMLAttributes<HTMLDivElement>) {
   return <div className={cx("pl-checks", className)} {...rest} />;
 }
-export function Check({ children }: { children: ReactNode }) {
+export function Check({ children, mark = "✓" }: { children: ReactNode; mark?: ReactNode }) {
   return (
     <div className="pl-check">
       <span className="pl-check__mark" aria-hidden>
-        ✓
+        {mark}
       </span>
       <span>{children}</span>
     </div>

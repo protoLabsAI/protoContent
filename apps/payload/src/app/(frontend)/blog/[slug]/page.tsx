@@ -3,6 +3,7 @@ import Link from "next/link";
 import { getPayload } from "payload";
 import config from "@payload-config";
 import { RichText } from "@payloadcms/richtext-lexical/react";
+import { Eyebrow, Lead, Prose, Section } from "@protolabsai/ui";
 
 type PublicationDetail = {
   id: string | number;
@@ -58,34 +59,30 @@ export default async function BlogPost({ params }: { params: Promise<{ slug: str
   const date = post.published_date ?? post.scheduled_date;
 
   return (
-    <section className="section">
-      <article className="container">
-        <Link href="/blog" style={{ fontSize: 12, color: "var(--fg-muted)", fontFamily: "var(--font-mono)" }}>
+    <Section>
+      <article className="pl-container">
+        <Link href="/blog" className="pl-link" style={{ fontSize: 12, fontFamily: "var(--pl-font-mono)" }}>
           ← Blog
         </Link>
         <h1 style={{ fontSize: "1.85rem", margin: "1.5rem 0 0.5rem", fontWeight: 500, letterSpacing: "-0.025em" }}>
           {post.title}
         </h1>
-        <div className="post-meta">
+        <Eyebrow>
           {date?.slice(0, 10) ?? "Unpublished"}
           {post.is_backdated && post.original_written_date && (
             <> · originally written {post.original_written_date.slice(0, 10)}</>
           )}
-        </div>
-        {post.excerpt && (
-          <p style={{ color: "var(--fg-muted)", fontSize: "1.05rem", lineHeight: 1.55, marginBottom: "2rem" }}>
-            {post.excerpt}
-          </p>
-        )}
-        <div className="post-body">
+        </Eyebrow>
+        {post.excerpt && <Lead style={{ marginTop: "1rem" }}>{post.excerpt}</Lead>}
+        <Prose>
           {post.body ? (
             // eslint-disable-next-line @typescript-eslint/no-explicit-any
             <RichText data={post.body as any} />
           ) : (
-            <p style={{ color: "var(--fg-muted)" }}>No body content yet.</p>
+            <p style={{ color: "var(--pl-color-fg-muted)" }}>No body content yet.</p>
           )}
-        </div>
+        </Prose>
       </article>
-    </section>
+    </Section>
   );
 }
