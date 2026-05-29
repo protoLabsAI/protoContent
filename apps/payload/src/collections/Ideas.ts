@@ -60,6 +60,17 @@ export const Ideas: CollectionConfig = {
       type: "array",
       fields: [{ name: "tag", type: "text" }],
     },
+    {
+      name: "intake_key",
+      type: "text",
+      index: true,
+      admin: {
+        readOnly: true,
+        position: "sidebar",
+        description:
+          "Dedup key for fleet-surfaced ideas (source + first link). Set by POST /api/content-intake; empty for manually-created ideas. See protoContent#12.",
+      },
+    },
   ],
   timestamps: true,
 };
