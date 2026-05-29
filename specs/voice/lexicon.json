@@ -89,5 +89,8 @@
   { "rule": "avoid", "term": "elevate", "replacement": "The actual mechanism.", "category": "ai-tell" },
   { "rule": "avoid", "term": "navigating the landscape", "replacement": "Name the actual terrain and the actual move.", "category": "ai-tell" },
   { "rule": "avoid", "term": "it's worth noting", "replacement": "Just note it.", "rationale": "Signposting — an AI tell. Delete and say the next thing.", "category": "ai-tell" },
-  { "rule": "avoid", "term": "in conclusion", "replacement": "Just conclude, or don't restate.", "category": "ai-tell" }
+  { "rule": "avoid", "term": "in conclusion", "replacement": "Just conclude, or don't restate.", "category": "ai-tell" },
+
+  { "rule": "avoid", "term": "The thing nobody tells you / what nobody tells you / here's the thing", "replacement": "State the point directly.", "rationale": "Revelation-hook cliché — promises secret knowledge instead of stating the insight. Content-marketing + AI tell.", "category": "ai-tell" },
+  { "rule": "avoid", "term": "Where it breaks: (as a colon-label signpost)", "replacement": "State the limitation in running prose; don't announce it with a label. P2 requires stating limits — it does not require labeling them. Applies to any 'X:' template header dropped into prose (\"The catch:\", \"The problem:\", \"Here's the kicker:\").", "rationale": "Signposting tell (V12). The honesty is mandatory; the section-label framing is the giveaway.", "category": "signpost" }
 ]
