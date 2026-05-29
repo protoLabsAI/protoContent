@@ -17,7 +17,6 @@ Patterns people can follow, bespoke to us. The dark-factory machinery + infra pa
 | **protoAgent** | public | Active | Template for building protoLabs A2A agents on LangGraph. |
 | **protoWorkstacean** | public | Active | Opinionated pluggable pubsub bus for agentic action. The `workstacean` orchestration bus. |
 | **protoBanana** | public | Active | OSS chat-native image generation + editing. |
-| **protoPatch** | public | Active | Review code. Patch bugs. Land PRs. The studio's own code-review-and-patch tool. |
 | **release-tools** | public | Released | Reusable release-notes generator + Discord embed GitHub Action. Used across every protoLabs repo. |
 | **create-protolab** | public | Released | `npx` scaffolder for new projects with the studio's methodology. |
 | **pwnDeck** | private | Active | Autonomous security research + pen-testing on a Steam Deck. LangGraph + hardware-in-the-loop. Engagement modes PASSIVE / ACTIVE / REDTEAM. *(Renamed from protoPen 2026-05-21.)* |
@@ -69,7 +68,7 @@ Not public-facing.
 
 - **beads_rust** — Steve Yegge / Dicklesworthstone task tracker. Used for in-repo running-work tracking.
 - **Linear** — high-level planning surface.
-- **CodeRabbit** — third-party code review (org has it installed; `protoPatch` is our own alternative).
+- **CodeRabbit** — third-party code review (org has it installed).
 
 ## Naming conventions
 

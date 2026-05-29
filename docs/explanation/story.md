@@ -257,7 +257,7 @@ Retroactive absorption strategy locked: **option (b) — staggered backdates.** 
 
 The "six substrates" framing is **retired.** The studio's surface area now sorts into five domains, defined by intent rather than by layer:
 
-- **Tools** — patterns people can follow, **bespoke to us.** The dark-factory machinery (protoMaker, protoCLI [carries protoSDK], protoAgent, protoWorkstacean, protoBanana, protoPatch, release-tools, pwnDeck). Built to be reused; the shape transfers.
+- **Tools** — patterns people can follow, **bespoke to us.** The dark-factory machinery (protoMaker, protoCLI [carries protoSDK], protoAgent, protoWorkstacean, protoBanana, release-tools, pwnDeck). Built to be reused; the shape transfers.
 - **Experiments** — patterns people can follow, **not products.** What we build with the tools (protoLab, mythxengine-sdk, PilotProtocol3d, escape-from-qud, ORBIS, protoVoice, rabbit-hole). Built to learn; the pattern transfers, the thing doesn't.
 - **Sites** — funnels + marketing surfaces (wip). `protolabs.studio`, blog, social.
 - **Products** — things to bring to market. **Empty.** First experiment→product graduation is unscoped.

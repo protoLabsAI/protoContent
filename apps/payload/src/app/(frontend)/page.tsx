@@ -55,7 +55,6 @@ const TOOLS = [
   { layer: "Execution", name: "protoMaker", desc: "The dark factory. Board → features → worktrees → PRs. 159 MCP tools.", href: "https://github.com/protoLabsAI/protoMaker" },
   { layer: "Runtime", name: "protoCLI", desc: "An AI agent that lives in your terminal; ships @protolabsai/sdk.", href: "https://github.com/protoLabsAI/protoCLI" },
   { layer: "Fleet", name: "protoAgent", desc: "Distributed A2A fleet-agent substrate on LangGraph.", href: "https://github.com/protoLabsAI/protoAgent" },
-  { layer: "Review", name: "protoPatch", desc: "Review code. Patch bugs. Land PRs.", href: "https://github.com/protoLabsAI/protoPatch" },
   { layer: "Images", name: "protoBanana", desc: "Chat-native image generation + editing, open-source.", href: "https://github.com/protoLabsAI/protoBanana" },
 ];
 
