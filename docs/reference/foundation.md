@@ -348,7 +348,7 @@ Cross-references commonly needed in content:
 
 ## 13. Visual identity
 
-**Source of truth:** [`docs/reference/visual-identity.md`](visual-identity.md). That doc has the actual logo files, the full color palette, the gradient + glow recipes, the do/don't list. This section is the summary.
+**Source of truth:** [`docs/reference/visual-identity.md`](visual-identity.md) for the rules; [`@protolabsai/design`](../../packages/design-system/) (`packages/design-system/src/tokens.js`) for the exact token **values** every site consumes (CSS vars + Tailwind preset + assets). This section is the summary.
 
 ### North stars
 **Linear** for restraint, **Vercel** for clean monochrome + Geist typography, **shadcn/ui** for the token discipline. Competence through restraint. The content is the hero, not the chrome.
@@ -363,9 +363,9 @@ Cross-references commonly needed in content:
 **One accent, maximum restraint.** Everything else is gray.
 
 - **Color space:** OKLCH for tokens; hex for the brand palette (since the deployed logos and the marketing site speak hex).
-- **Brand accent:** **violet `#7c3aed`** (≈ `oklch(0.54 0.281 293)`). This is the deployed brand color — the icon background, primary actions, brand moments. *Note: an earlier draft of this section documented the Linear-style indigo (`#5E6AD2`, hue 265). That was the UI-system token carried from the legacy automaker design philosophy doc. The brand uses the violet shipped in the actual logos; when the two disagreed, the deployed artwork won. See [reference/visual-identity.md](visual-identity.md) for the full color set including the gradient (`#a78bfa → #818cf8 → #6366f1`) and the violet glow.*
+- **Brand accent:** **violet `#7c3aed`** (≈ `oklch(0.54 0.281 293)`). This is the deployed brand color — the icon background, the tagline gradient, brand moments. Not button fills: primary buttons ship as a strong border (brand restraint), the violet stays reserved. *Note: an earlier draft of this section documented the Linear-style indigo (`#5E6AD2`, hue 265). That was the UI-system token carried from the legacy automaker design philosophy doc. The brand uses the violet shipped in the actual logos; when the two disagreed, the deployed artwork won. See [reference/visual-identity.md](visual-identity.md) for the full color set including the gradient (`#a78bfa → #818cf8 → #6366f1`) and the violet glow.*
 - **Neutrals:** chroma 0.005–0.01 — a subtle cool undertone, never visibly tinted.
-- **Ground:** `#09090b` (zinc-950). Foreground: `#fafafa` (zinc-50).
+- **Ground:** `#0a0a0c`. Foreground: `#ededed` (never pure white — eye strain).
 - **Status colors** (low chroma, 0.12–0.16 — never neon):
   - Success — hue 145
   - Warning — hue 75
@@ -387,7 +387,7 @@ Dark mode first. Light mode is a fully-designed alternative, not an afterthought
 Primary foreground is `oklch(0.93 0 0)`, never pure white (eye strain).
 
 ### Geometry `[locked]`
-- **Border radius:** 6px base (`--radius: 0.375rem`). Reads as "engineered." Never 0 (harsh), never 12px+ (bubbly).
+- **Border radius:** 4px base (`--radius: 4px`). Reads as "engineered." Never 0 (harsh), never 12px+ (bubbly).
 - **Spacing:** 4px grid — 4, 8, 12, 16, 24, 32, 48.
 - **Borders:** 1px solid, low contrast (`oklch(0.22 0.005 260)`). Borders for structure; shadows reserved for popovers, command palette, toasts.
 - **Density target:** compact — rows 32–36px, card padding 12–16px. We build tools for power users.
@@ -454,6 +454,7 @@ What we kept:
 
 ## Changelog
 
+- **2026-05-29** — v4.2. **Design system shipped as code.** New [`@protolabsai/design`](../../packages/design-system/) package (`packages/design-system`) is the machine source of truth for token *values* — one `src/tokens.js` generates the `--pl-*` CSS custom properties + a Tailwind preset + `tokens.json`, and bundles the brand assets. Every site consumes it, so the brand can't drift across surfaces. Reconciled the spec-vs-shipped token drift (shipped won): radius 6px→4px, ground `#09090b`→`#0a0a0c`, foreground `#fafafa`→`#ededed`, primary buttons bordered (not violet fills). §13 + `visual-identity.md` updated to the locked values and now point at the package for exact values (they remain source of truth for the *rules*).
 - **2026-05-29** — v4.1. **Positioning + team-size reconciled to reality.** §4 Category updated to match the marketing-site hero: *"An indie studio running experiments in the open — and sharing the patterns that build them."* Supersedes the v3.6 framing *"AI-native indie studio with an open-source habit"* (operator: that line is out of date). Team size corrected throughout — **one operator and a fleet of agents**, not two; the second operator isn't onboarded yet, so the internal multi-operator (two-dark-factory) model is reframed as built-for-but-only-the-first-active. Swept "two people" → "one person" across the org README, voice specs/examples, podcast prep, portfolio, and story; consulting-page + org-README stats refreshed to current GitHub aggregates (6,795 merged PRs, 82 repos, ~14k contributions/yr). Rebrand-notes table + v3.6 entry left as historical record.
 - **2026-05-28** — v4.0. **The voice gains its generative half.** The locked voice was defined almost entirely in the negative (what to cut); v4 adds what to *do* and names the AI-writing tells to avoid, grounded in a deep-research pass over primary sources (Science Advances, PNAS, Cell *Patterns*, CHI 2026). New reference doc [`voice-anti-patterns.md`](voice-anti-patterns.md) is the cited catalog. Three new voice principles: **V10 Lead with what we learned** (de-centered knowledge-sharing — the piece is what we figured out, not what the author achieved; reinforces P6), **V11 Vary for meaning, never mechanically** (burstiness from content, not staccato — resolves the "no fragments" prior against legitimate rhythm-variation craft), **V12 No AI tells** (avoid style-words, participial padding, rule-of-three, false antithesis, signposting; optimize for good prose, not for evading detectors). Lexicon gains an `ai-tell` category (delve, intricate, realm, showcasing, underscores, tapestry, boasts, testament, …) flagged as a *living* list that drifts as models coevolve. Style: em-dash rule changed from "use freely" to **cap near the human rate** (~3/1k words; over-frequency is the tell, not presence), plus a `no-ai-tells` pattern-ban. Operator priors held: no staccato, no founder-flex. Total voice principles now 12 (V1–V12); north-stars unchanged (P1–P8); 20 principles total. *Follow-ups: sync the §6 prose enumeration to V10–V12; re-derive surface `off_voice` examples to include AI-tell failures; re-run `pnpm seed`.*
 - **2026-05-20** — v3.10. **Tagline casing locked** (§1) — title-leading, period at end. Added as `tagline-casing` style rule in `specs/voice/style.json` (8 style rules now). §14 logo/wordmark item also resolved (assets pulled into `docs/assets/brand/`, full reference at `docs/reference/visual-identity.md`). Tournament-series item refined: parked until ≥3 tournaments have shipped, so we have something to brand by.
