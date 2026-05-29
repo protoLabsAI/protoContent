@@ -3,14 +3,11 @@ Source-of-truth draft for the org-level README at:
   https://github.com/protoLabsAI  (rendered from protoLabsAI/.github → profile/README.md)
 
 Voice: protoContent foundation v4.0 — see docs/reference/voice-anti-patterns.md.
-Edit here, then sync to the .github repo. Before syncing:
-  1. REFRESH + VERIFY the numbers (stale since 2026-05-21, and inconsistent with recent figures).
-  2. HOST the banner publicly — the .github/profile dir has no assets yet, and the old
-     studio-brand raw URL is dead (repo renamed to protoContent and went private).
-     Copy docs/assets/brand/readme-banner.png into protoLabsAI/.github/profile/assets/.
-  3. Confirm every linked repo is public (private repos 404 for visitors).
+This is the source-of-truth draft; the live copy lives in protoLabsAI/.github →
+profile/README.md, kept in sync from here. Numbers are rough GitHub aggregates
+(refresh periodically). Banner hosted at protoLabsAI/.github/profile/assets/.
 
-Last sync: 2026-05-21 · Last edit: 2026-05-28 (v4.0 voice pass — NOT yet synced)
+Last edit: 2026-05-29 (v4.0 voice pass + GitHub-aggregate numbers; synced to .github)
 -->
 
 ![protoLabs.studio](https://raw.githubusercontent.com/protoLabsAI/.github/main/profile/assets/readme-banner.png)
@@ -59,20 +56,18 @@ isolation → implementation → antagonistic review → CI → PR → merge
 
 Every transition is a gate. Work that fails one goes back a step or escalates to a stronger model, and nothing merges that didn't pass the same checks a person would.
 
-## The numbers
+## By the numbers
 
-<!-- VERIFY + REFRESH before sync. The 2026-05-21 set (4,000+ commits / 1,700+ PRs /
-     194 features / $8.56 per feature) is stale and the per-feature cost conflicts with
-     earlier published figures. Pull current numbers from the engine, then fill in. -->
+Rough aggregates across the protoLabsAI org, from GitHub (May 2026):
 
-| Metric | Value |
+| | |
 |---|---|
-| Commits | _(refresh before sync)_ |
-| Pull requests | _(refresh before sync)_ |
-| Features shipped | _(refresh before sync)_ |
-| Avg agent cost / feature | _(refresh before sync)_ |
+| Repositories | 82 (26 public, open to fork) |
+| Merged pull requests | 6,795 |
+| Stack | TypeScript · Python · Rust |
+| Operator contributions, last 12 months | ~14,000 |
 
-We keep these visible because a claim without a number is just marketing.
+Two people and a fleet of agents. We keep the numbers visible because a claim without one is just marketing.
 
 ## Where to find us
 
