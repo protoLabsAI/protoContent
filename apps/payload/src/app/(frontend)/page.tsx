@@ -7,7 +7,19 @@ import {
   HERO_HEADLINE_PREFIX,
   HERO_LEDE,
 } from "./_lib/marketing-copy";
-import { Container, Section, Eyebrow, Row } from "@protolabsai/ui";
+import {
+  Container,
+  Empty,
+  Eyebrow,
+  GradientText,
+  Hero,
+  HeroActions,
+  Lead,
+  PostItem,
+  PostList,
+  Row,
+  Section,
+} from "@protolabsai/ui";
 
 // Opt out of static prerender. Two reasons:
 //   1. `payload.find()` below queries the DB for the latest blog posts; with
@@ -70,22 +82,22 @@ export default async function HomePage() {
 
   return (
     <>
-      <section className="hero">
+      <Hero>
         <Container>
           <Eyebrow>protoLabs.studio</Eyebrow>
           <h1>
             {HERO_HEADLINE_PREFIX}{" "}
-            <span className="pl-gradient-text">{HERO_HEADLINE_HIGHLIGHT}</span>
+            <GradientText>{HERO_HEADLINE_HIGHLIGHT}</GradientText>
           </h1>
-          <p className="hero-lead">{HERO_LEDE}</p>
-          <div className="hero-cta">
+          <Lead>{HERO_LEDE}</Lead>
+          <HeroActions>
             <Link href="/blog" className="pl-btn pl-btn--primary">Breakdowns</Link>
             <a href="https://github.com/protoLabsAI" target="_blank" rel="noreferrer noopener" className="pl-btn">
               GitHub
             </a>
-          </div>
+          </HeroActions>
         </Container>
-      </section>
+      </Hero>
 
       <Section>
         <Container>
@@ -113,23 +125,19 @@ export default async function HomePage() {
         <Container>
           <Eyebrow>Recent</Eyebrow>
           {posts.length === 0 ? (
-            <div className="empty">No posts yet.</div>
+            <Empty>No posts yet.</Empty>
           ) : (
-            <div className="post-list">
+            <PostList>
               {posts.map((p) => (
-                <Link
+                <PostItem
                   key={p.id}
                   href={p.slug ? `/blog/${p.slug}` : `/blog/${p.id}`}
-                  className="post-list-item"
-                >
-                  <div className="post-meta">
-                    {(p.published_date ?? p.scheduled_date)?.slice(0, 10)}
-                  </div>
-                  <div className="post-title">{p.title}</div>
-                  {p.excerpt && <div className="post-excerpt">{p.excerpt}</div>}
-                </Link>
+                  meta={(p.published_date ?? p.scheduled_date)?.slice(0, 10)}
+                  title={p.title}
+                  excerpt={p.excerpt ?? undefined}
+                />
               ))}
-            </div>
+            </PostList>
           )}
           <div style={{ marginTop: "1.25rem" }}>
             <Link href="/blog" className="pl-btn">All posts →</Link>

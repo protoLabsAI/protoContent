@@ -1,6 +1,6 @@
-import Link from "next/link";
 import { getPayload } from "payload";
 import config from "@payload-config";
+import { Container, Empty, Eyebrow, PostItem, PostList, Section, SectionIntro } from "@protolabsai/ui";
 
 export const metadata = {
   title: "Blog",
@@ -40,37 +40,37 @@ export default async function BlogIndex() {
   }
 
   return (
-    <section className="section">
-      <div className="container">
-        <div className="eyebrow">Blog</div>
+    <Section>
+      <Container>
+        <Eyebrow>Blog</Eyebrow>
         <h1>Breakdowns</h1>
-        <p className="section-intro" style={{ marginTop: "1rem" }}>
+        <SectionIntro style={{ marginTop: "1rem" }}>
           What we built, what broke, what we changed.
-        </p>
+        </SectionIntro>
 
         {posts.length === 0 ? (
-          <div className="empty">No posts yet.</div>
+          <Empty>No posts yet.</Empty>
         ) : (
-          <div className="post-list">
+          <PostList>
             {posts.map((p) => (
-              <Link
+              <PostItem
                 key={p.id}
                 href={p.slug ? `/blog/${p.slug}` : `/blog/${p.id}`}
-                className="post-list-item"
-              >
-                <div className="post-meta">
-                  {(p.published_date ?? p.scheduled_date)?.slice(0, 10) ?? "—"}
-                  {p.is_backdated && p.original_written_date && (
-                    <> · originally written {p.original_written_date.slice(0, 10)}</>
-                  )}
-                </div>
-                <div className="post-title">{p.title}</div>
-                {p.excerpt && <div className="post-excerpt">{p.excerpt}</div>}
-              </Link>
+                meta={
+                  <>
+                    {(p.published_date ?? p.scheduled_date)?.slice(0, 10) ?? "—"}
+                    {p.is_backdated && p.original_written_date && (
+                      <> · originally written {p.original_written_date.slice(0, 10)}</>
+                    )}
+                  </>
+                }
+                title={p.title}
+                excerpt={p.excerpt ?? undefined}
+              />
             ))}
-          </div>
+          </PostList>
         )}
-      </div>
-    </section>
+      </Container>
+    </Section>
   );
 }

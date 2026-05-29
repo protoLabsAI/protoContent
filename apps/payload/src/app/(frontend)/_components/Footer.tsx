@@ -6,7 +6,7 @@ export function Footer() {
   const year = new Date().getFullYear();
   return (
     <footer className="footer">
-      <div className="container">
+      <div className="pl-container">
         <div>
           <div style={{ fontFamily: "var(--font-mono)", color: "var(--fg)" }}>
             protoLabs.studio
