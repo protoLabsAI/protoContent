@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Container, Eyebrow, Hero, HeroActions, Lead, Row, Section, SectionIntro } from "@protolabsai/ui";
 
 export const metadata = {
   title: "Work",
@@ -41,21 +42,16 @@ const EXPERIMENTS: Item[] = [
 function RepoList({ items }: { items: Item[] }) {
   return (
     <div>
-      {items.map((it) =>
-        it.href ? (
-          <a key={it.name} href={it.href} className="row row-wide" target="_blank" rel="noreferrer noopener">
-            <span className="row-label">{it.name}</span>
-            <span className="row-desc">{it.desc}</span>
-            {it.status && <span className="row-status">{it.status.toLowerCase()}</span>}
-          </a>
-        ) : (
-          <div key={it.name} className="row row-wide">
-            <span className="row-label">{it.name}</span>
-            <span className="row-desc">{it.desc}</span>
-            {it.status && <span className="row-status">{it.status.toLowerCase()}</span>}
-          </div>
-        ),
-      )}
+      {items.map((it) => (
+        <Row
+          key={it.name}
+          label={it.name}
+          desc={it.desc}
+          status={it.status?.toLowerCase()}
+          href={it.href}
+          external={Boolean(it.href)}
+        />
+      ))}
     </div>
   );
 }
@@ -63,52 +59,52 @@ function RepoList({ items }: { items: Item[] }) {
 export default function WorkPage() {
   return (
     <>
-      <section className="hero">
-        <div className="container">
-          <div className="eyebrow">Work</div>
+      <Hero>
+        <Container>
+          <Eyebrow>Work</Eyebrow>
           <h1>The tools, and what we build with them.</h1>
-          <p className="hero-lead">
+          <Lead>
             Tools are built for our own use first — forkable, bespoke to us. Experiments are
             what we build with them: patterns to study, not products to buy.
-          </p>
-        </div>
-      </section>
+          </Lead>
+        </Container>
+      </Hero>
 
-      <section className="section">
-        <div className="container">
-          <div className="eyebrow">Tools</div>
-          <p className="section-intro">
+      <Section>
+        <Container>
+          <Eyebrow>Tools</Eyebrow>
+          <SectionIntro>
             The spine, top to bottom: orchestrate → execute → runtime → fleet, plus the tools
             that fall out of running it. Built for our own use; fork what&apos;s useful.
-          </p>
+          </SectionIntro>
           <RepoList items={TOOLS} />
-        </div>
-      </section>
+        </Container>
+      </Section>
 
-      <section className="section">
-        <div className="container">
-          <div className="eyebrow">Experiments</div>
-          <p className="section-intro">
+      <Section>
+        <Container>
+          <Eyebrow>Experiments</Eyebrow>
+          <SectionIntro>
             What the tools produce. Patterns to learn from — repos open as they mature.
-          </p>
+          </SectionIntro>
           <RepoList items={EXPERIMENTS} />
-        </div>
-      </section>
+        </Container>
+      </Section>
 
-      <section className="section">
-        <div className="container">
-          <div className="eyebrow">Install in your codebase</div>
-          <p className="section-intro">
+      <Section>
+        <Container>
+          <Eyebrow>Install in your codebase</Eyebrow>
+          <SectionIntro>
             That&apos;s what consulting is for — pattern transfer, not retainer work.
-          </p>
-          <div style={{ display: "flex", gap: "0.75rem", flexWrap: "wrap" }}>
-            <Link href="/consulting" className="btn btn-primary">Consulting</Link>
-            <a href="https://github.com/protoLabsAI" target="_blank" rel="noreferrer noopener" className="btn">
+          </SectionIntro>
+          <HeroActions>
+            <Link href="/consulting" className="pl-btn pl-btn--primary">Consulting</Link>
+            <a href="https://github.com/protoLabsAI" target="_blank" rel="noreferrer noopener" className="pl-btn">
               All repos
             </a>
-          </div>
-        </div>
-      </section>
+          </HeroActions>
+        </Container>
+      </Section>
     </>
   );
 }

@@ -133,11 +133,11 @@ export function Step({ n, title, children }: { n: ReactNode; title: ReactNode; c
 export function Checks({ className, ...rest }: HTMLAttributes<HTMLDivElement>) {
   return <div className={cx("pl-checks", className)} {...rest} />;
 }
-export function Check({ children }: { children: ReactNode }) {
+export function Check({ children, mark = "✓" }: { children: ReactNode; mark?: ReactNode }) {
   return (
     <div className="pl-check">
       <span className="pl-check__mark" aria-hidden>
-        ✓
+        {mark}
       </span>
       <span>{children}</span>
     </div>
@@ -180,4 +180,48 @@ export function Empty({ className, ...rest }: HTMLAttributes<HTMLDivElement>) {
 /** Long-form rich-text wrapper (blog post body, docs). */
 export function Prose({ className, ...rest }: HTMLAttributes<HTMLDivElement>) {
   return <div className={cx("pl-prose", className)} {...rest} />;
+}
+
+/** Hairline rule. */
+export function Divider({ className, ...rest }: HTMLAttributes<HTMLHRElement>) {
+  return <hr className={cx("pl-divider", className)} {...rest} />;
+}
+
+/** Bordered note block — left-accent keyed to the status tone. */
+export function Callout({
+  tone = "neutral",
+  title,
+  children,
+}: {
+  tone?: Status;
+  title?: ReactNode;
+  children: ReactNode;
+}) {
+  return (
+    <div className={cx("pl-callout", tone !== "neutral" && `pl-callout--${tone}`)}>
+      {title != null && <div className="pl-callout__title">{title}</div>}
+      <div className="pl-callout__body">{children}</div>
+    </div>
+  );
+}
+
+/** Keyboard / inline-token chip. */
+export function Kbd({ children }: { children: ReactNode }) {
+  return <kbd className="pl-kbd">{children}</kbd>;
+}
+
+/** Standalone styled link (underline-offset treatment). Use the app's router
+ *  Link for internal navigation; this is for plain anchors. */
+export function TextLink({
+  className,
+  external,
+  ...rest
+}: HTMLAttributes<HTMLAnchorElement> & { href?: string; external?: boolean }) {
+  return (
+    <a
+      className={cx("pl-link", className)}
+      {...(external ? { target: "_blank", rel: "noreferrer noopener" } : {})}
+      {...rest}
+    />
+  );
 }

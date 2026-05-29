@@ -1,4 +1,22 @@
 import Link from "next/link";
+import {
+  Check,
+  Checks,
+  Container,
+  Deliverable,
+  Deliverables,
+  Eyebrow,
+  Heading,
+  Hero,
+  HeroActions,
+  Lead,
+  Section,
+  SectionIntro,
+  Stat,
+  Stats,
+  Step,
+  Steps,
+} from "@protolabsai/ui";
 
 export const metadata = {
   title: "Consulting",
@@ -42,166 +60,131 @@ const REJECT = [
 export default function ConsultingPage() {
   return (
     <>
-      <section className="hero">
-        <div className="container">
-          <div className="eyebrow">Consulting</div>
+      <Hero>
+        <Container>
+          <Eyebrow>Consulting</Eyebrow>
           <h1>We install the patterns. You ship the work.</h1>
-          <p className="hero-lead">
+          <Lead>
             The hard part isn&apos;t the tool. It&apos;s learning to think in terms of
             orchestration instead of implementation, data instead of intuition, owned stacks
             instead of rented ones. That&apos;s what we transfer.
-          </p>
-          <div className="hero-cta">
-            <a href="mailto:hello@protolabs.consulting?subject=Consulting%20inquiry" className="btn btn-primary">
+          </Lead>
+          <HeroActions>
+            <a href="mailto:hello@protolabs.consulting?subject=Consulting%20inquiry" className="pl-btn pl-btn--primary">
               hello@protolabs.consulting
             </a>
-            <a href="https://github.com/protoLabsAI" target="_blank" rel="noreferrer noopener" className="btn">
+            <a href="https://github.com/protoLabsAI" target="_blank" rel="noreferrer noopener" className="pl-btn">
               GitHub
             </a>
-          </div>
+          </HeroActions>
 
-          <div className="stats">
-            <div>
-              <div className="stat-num">6,795</div>
-              <div className="stat-label">PRs merged</div>
-            </div>
-            <div>
-              <div className="stat-num">14,000+</div>
-              <div className="stat-label">contributions, past year</div>
-            </div>
-            <div>
-              <div className="stat-num">82</div>
-              <div className="stat-label">repos · 26 open source</div>
-            </div>
-            <div>
-              <div className="stat-num">$8.56</div>
-              <div className="stat-label">avg agent cost / feature</div>
-            </div>
+          <div style={{ marginTop: "2rem" }}>
+            <Stats>
+              <Stat value="6,795" label="PRs merged" />
+              <Stat value="14,000+" label="contributions, past year" />
+              <Stat value="82" label="repos · 26 open source" />
+              <Stat value="$8.56" label="avg agent cost / feature" />
+            </Stats>
           </div>
-        </div>
-      </section>
+        </Container>
+      </Hero>
 
-      <section className="section">
-        <div className="container">
-          <div className="eyebrow">Problem</div>
-          <h2>The gap isn&apos;t tools. It&apos;s architecture.</h2>
-          <p className="section-intro">
+      <Section>
+        <Container>
+          <Eyebrow>Problem</Eyebrow>
+          <Heading>The gap isn&apos;t tools. It&apos;s architecture.</Heading>
+          <SectionIntro>
             Most teams trying agents are still running a human-shaped workflow underneath —
             humans decomposing tasks, humans reviewing each diff, humans holding the gates. Diff
             quality goes up; throughput doesn&apos;t.
-          </p>
-          <p className="section-intro" style={{ marginBottom: 0 }}>
+          </SectionIntro>
+          <SectionIntro style={{ marginBottom: 0 }}>
             Moving past that needs concrete decisions: how to decompose work so agents can own
             a feature; where to put trust boundaries; what to automate, what to keep human, and
             the failure modes both create. None of those decisions are in a vendor doc.
-          </p>
-        </div>
-      </section>
+          </SectionIntro>
+        </Container>
+      </Section>
 
-      <section className="section">
-        <div className="container">
-          <div className="eyebrow">What you get</div>
-          <div className="deliverables">
+      <Section>
+        <Container>
+          <Eyebrow>What you get</Eyebrow>
+          <Deliverables>
             {DELIVERABLES.map((d) => (
-              <div key={d.title} className="deliverable">
-                <div className="deliverable-title">{d.title}</div>
-                <div className="deliverable-body">{d.body}</div>
-              </div>
+              <Deliverable key={d.title} title={d.title}>
+                {d.body}
+              </Deliverable>
             ))}
-          </div>
-        </div>
-      </section>
+          </Deliverables>
+        </Container>
+      </Section>
 
-      <section className="section">
-        <div className="container">
-          <div className="eyebrow">How it works</div>
-          <div className="steps">
-            <div className="step">
-              <div className="step-num">01</div>
-              <div>
-                <div className="step-title">Audit</div>
-                <div className="step-body">
-                  Read codebase, CI, team structure, current workflow. What can be automated
-                  today, what needs architectural change, what stays human. Concrete assessment,
-                  not a generic playbook.
-                </div>
-              </div>
-            </div>
-            <div className="step">
-              <div className="step-num">02</div>
-              <div>
-                <div className="step-title">Install</div>
-                <div className="step-body">
-                  Architect and stand up the pipeline alongside your team. Agents tuned to your
-                  code, gates wired into your CI, observability hooked into your stack. Every
-                  decision made in the open so your team understands it.
-                </div>
-              </div>
-            </div>
-            <div className="step">
-              <div className="step-num">03</div>
-              <div>
-                <div className="step-title">Transfer</div>
-                <div className="step-body">
-                  Your team runs it. We&apos;re available for questions. No vendor lock-in, no
-                  recurring fees, no dependency on us shipping something for you to keep working.
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
+      <Section>
+        <Container>
+          <Eyebrow>How it works</Eyebrow>
+          <Steps>
+            <Step n="01" title="Audit">
+              Read codebase, CI, team structure, current workflow. What can be automated
+              today, what needs architectural change, what stays human. Concrete assessment,
+              not a generic playbook.
+            </Step>
+            <Step n="02" title="Install">
+              Architect and stand up the pipeline alongside your team. Agents tuned to your
+              code, gates wired into your CI, observability hooked into your stack. Every
+              decision made in the open so your team understands it.
+            </Step>
+            <Step n="03" title="Transfer">
+              Your team runs it. We&apos;re available for questions. No vendor lock-in, no
+              recurring fees, no dependency on us shipping something for you to keep working.
+            </Step>
+          </Steps>
+        </Container>
+      </Section>
 
-      <section className="section">
-        <div className="container">
-          <div className="eyebrow">Who this is for</div>
-          <div className="checks">
+      <Section>
+        <Container>
+          <Eyebrow>Who this is for</Eyebrow>
+          <Checks>
             {AUDIENCE.map((a) => (
-              <div key={a.label} className="check">
-                <span className="check-mark">✓</span>
-                <span>
-                  <strong>{a.label}</strong> {a.body}
-                </span>
-              </div>
+              <Check key={a.label}>
+                <strong>{a.label}</strong> {a.body}
+              </Check>
             ))}
-          </div>
-          <p className="section-intro" style={{ marginTop: "1.5rem", marginBottom: 0 }}>
+          </Checks>
+          <SectionIntro style={{ marginTop: "1.5rem", marginBottom: 0 }}>
             If you need someone to convince leadership AI matters, we&apos;re not the right
             engagement. We work with teams that already know.
-          </p>
-        </div>
-      </section>
+          </SectionIntro>
+        </Container>
+      </Section>
 
-      <section className="section">
-        <div className="container">
-          <div className="eyebrow">What we don&apos;t do</div>
-          <div className="checks">
+      <Section>
+        <Container>
+          <Eyebrow>What we don&apos;t do</Eyebrow>
+          <Checks>
             {REJECT.map((r) => (
-              <div key={r.title} className="check">
-                <span className="check-mark">—</span>
-                <span>
-                  <strong>{r.title}</strong> {r.body}
-                </span>
-              </div>
+              <Check key={r.title} mark="—">
+                <strong>{r.title}</strong> {r.body}
+              </Check>
             ))}
-          </div>
-        </div>
-      </section>
+          </Checks>
+        </Container>
+      </Section>
 
-      <section className="section">
-        <div className="container">
-          <div className="eyebrow">Start</div>
-          <p className="section-intro">
+      <Section>
+        <Container>
+          <Eyebrow>Start</Eyebrow>
+          <SectionIntro>
             One email opens a 30-minute scoping call. Free. No deck — just your architecture and ours.
-          </p>
-          <div style={{ display: "flex", gap: "0.75rem", flexWrap: "wrap" }}>
-            <a href="mailto:hello@protolabs.consulting?subject=Consulting%20inquiry" className="btn btn-primary">
+          </SectionIntro>
+          <HeroActions>
+            <a href="mailto:hello@protolabs.consulting?subject=Consulting%20inquiry" className="pl-btn pl-btn--primary">
               hello@protolabs.consulting
             </a>
-            <Link href="/work" className="btn">See the work</Link>
-          </div>
-        </div>
-      </section>
+            <Link href="/work" className="pl-btn">See the work</Link>
+          </HeroActions>
+        </Container>
+      </Section>
     </>
   );
 }
