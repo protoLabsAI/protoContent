@@ -20,6 +20,23 @@ We build systems that build themselves. Two people. (Internal: two operators, tw
 
 ---
 
+## Platform spine
+
+The domain sort above groups repos by *what they are for the audience*. This groups the core repos by *role in the platform* — the chain that actually runs the studio: **orchestrate → execute → runtime + SDK → fleet → deploy → story.** This is the planning map (issue #19): the source for upstream architecture, content, and cross-repo decisions.
+
+| Repo | Role in the spine | Owns | Integrates with | Boundary correction |
+|---|---|---|---|---|
+| `protoWorkstacean` | Orchestrator + fleet switchboard | Portfolio-level event intake, classification, routing | Linear / GitHub / Discord / etc. inbound → protoMaker + protoContent outbound | Elevated from "pubsub bus" — it's the switchboard that routes work, not just transport (the pubsub core is the mechanism, not the role) |
+| `protoMaker` | Execution engine — the dark factory | Project-level execution: board → features → worktrees → PRs, agent teams, the merge loop | Consumes `@protolabsai/sdk` (from protoCLI) and `protoAgent`; receives routed work from workstacean | Executes a project; it does not orchestrate the portfolio (that's workstacean) |
+| `protoCLI` | Terminal agent runtime + SDK home | The runtime and the `@protolabsai/sdk` package | protoMaker consumes the SDK; an operator also drives protoCLI directly | The SDK is `@protolabsai/sdk`, sourced from protoCLI — not a standalone repo |
+| `protoAgent` | Distributed A2A fleet-agent substrate | The A2A fleet-agent runtime (LangGraph) | protoMaker's building block for distributed fleet agents | A substrate for fleet agents, not just a starter "template" |
+| `homelab-iac` | Deploy substrate | The self-hosted infra everything runs on | Deploys every repo above; hosts the `proto-labs.ai` services TLD | — |
+| `protoContent` | Story / content layer — source of truth | Brand voice, the content pipeline, the narrative | Receives work from workstacean; publishes outward | Owns the story layer (this repo) |
+
+**Current reality vs. intended direction.** The spine above is the assessed target shape. Today an operator drives `protoMaker` through `protoCLI` directly, and `protoWorkstacean`'s routing is only partly wired: content-surfacing into `protoContent` went live with the content-intake endpoint (#12), while broader portfolio event routing is in progress. Where reality lags the target, treat it as in-progress, not done.
+
+---
+
 ## Tools
 
 Patterns people can follow, bespoke to us. The dark-factory machinery + the infra patterns that fall out.
@@ -27,9 +44,9 @@ Patterns people can follow, bespoke to us. The dark-factory machinery + the infr
 | Repo | Vis | What it does |
 |---|---|---|
 | [`protoMaker`](https://github.com/protoLabsAI/protoMaker) | public | Autonomous-engineering orchestrator. Named agents, worktree isolation, antagonistic review, 159 MCP tools. **The dark factory.** |
-| [`protoCLI`](https://github.com/protoLabsAI/protoCLI) | public | AI agent that lives in the terminal. **`protoSDK` is a package inside protoCLI** — not a separate repo. |
-| [`protoAgent`](https://github.com/protoLabsAI/protoAgent) | public | Template for building protoLabs A2A agents on LangGraph. |
-| [`protoWorkstacean`](https://github.com/protoLabsAI/protoWorkstacean) | public | Opinionated pluggable pubsub bus for agentic action. The orchestration bus (`workstacean`). |
+| [`protoCLI`](https://github.com/protoLabsAI/protoCLI) | public | AI agent that lives in the terminal; the SDK home. **`@protolabsai/sdk` ships inside protoCLI** — not a separate repo. protoMaker consumes it. |
+| [`protoAgent`](https://github.com/protoLabsAI/protoAgent) | public | Distributed A2A fleet-agent substrate on LangGraph. protoMaker's building block for fleet agents. |
+| [`protoWorkstacean`](https://github.com/protoLabsAI/protoWorkstacean) | public | Portfolio/event orchestrator and fleet switchboard (`workstacean`) — intakes lifecycle + external events, classifies, routes work. Pluggable pubsub core underneath. |
 | [`protoBanana`](https://github.com/protoLabsAI/protoBanana) | public | OSS chat-native image generation + editing. |
 | [`protoPatch`](https://github.com/protoLabsAI/protoPatch) | public | Review code. Patch bugs. Land PRs. The studio's own code-review-and-patch tool (CodeRabbit/Clawpatch alternative). |
 | [`release-tools`](https://github.com/protoLabsAI/release-tools) | public | Reusable release-notes generator + Discord embed GitHub Action. Used across every protoLabs repo. |
@@ -161,6 +178,6 @@ These are *patterns we shipped*. The breakdowns surface them; the public repos a
 ## Open questions
 
 - **Products is empty.** First experiment→product graduation is unscoped. What crosses, and what does "bring to market" mean for the studio (PWYW per P8)?
-- **protoSDK packaging.** Lives inside protoCLI today. If it ever needs independent versioning, it splits out — not before.
+- **`@protolabsai/sdk` packaging.** Ships inside protoCLI today. If it ever needs independent versioning, it splits out — not before.
 - **`escape-from-qud` / `ORBIS` descriptions.** Listed, undescribed. Need a one-liner each.
 - **Per-domain briefs.** This doc is the index. Per-tool detail (FAQ, design rationale, failure modes) gets its own file under `docs/portfolio/` if/when wanted.
