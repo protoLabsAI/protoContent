@@ -107,9 +107,9 @@ The filter does **not** soften for them. They are the buyers, not the audience w
 
 ### Category
 
-> **An AI-native indie studio with an open-source habit.**
+> **An indie studio running experiments in the open — and sharing the patterns that build them.**
 
-This is the line. Existing category (indie studio), AI-native modifier, open-source habit as the differentiator. We're not trying to coin a new category — we're being a great citizen in one that already exists, with our own angle.
+This is the line (matches the marketing-site hero). Existing category (indie studio); the angle is running the work in public and open-sourcing the patterns that fall out. We're not coining a new category — we're a great citizen in one that already exists, with our own angle. (Supersedes the v3 "AI-native indie studio with an open-source habit" framing — see changelog v4.1.)
 
 ### One-liner
 
@@ -118,7 +118,7 @@ This is the line. Existing category (indie studio), AI-native modifier, open-sou
 We ship **experiences as products** and **infrastructure as patterns** — never the other way around (north-star P7).
 
 ### What we are
-- A **studio** — small team, real taste, a portfolio of weird things.
+- A **studio** — one operator and a fleet of agents, real taste, a portfolio of weird things.
 - A **build-deploy-engage-repeat** operation — release first, monetize later, audience-funded eventually.
 - A producer of **experiments + breakdowns + open-source patterns**, in that bundle.
 
@@ -454,6 +454,7 @@ What we kept:
 
 ## Changelog
 
+- **2026-05-29** — v4.1. **Positioning + team-size reconciled to reality.** §4 Category updated to match the marketing-site hero: *"An indie studio running experiments in the open — and sharing the patterns that build them."* Supersedes the v3.6 framing *"AI-native indie studio with an open-source habit"* (operator: that line is out of date). Team size corrected throughout — **one operator and a fleet of agents**, not two; the second operator isn't onboarded yet, so the internal multi-operator (two-dark-factory) model is reframed as built-for-but-only-the-first-active. Swept "two people" → "one person" across the org README, voice specs/examples, podcast prep, portfolio, and story; consulting-page + org-README stats refreshed to current GitHub aggregates (6,795 merged PRs, 82 repos, ~14k contributions/yr). Rebrand-notes table + v3.6 entry left as historical record.
 - **2026-05-28** — v4.0. **The voice gains its generative half.** The locked voice was defined almost entirely in the negative (what to cut); v4 adds what to *do* and names the AI-writing tells to avoid, grounded in a deep-research pass over primary sources (Science Advances, PNAS, Cell *Patterns*, CHI 2026). New reference doc [`voice-anti-patterns.md`](voice-anti-patterns.md) is the cited catalog. Three new voice principles: **V10 Lead with what we learned** (de-centered knowledge-sharing — the piece is what we figured out, not what the author achieved; reinforces P6), **V11 Vary for meaning, never mechanically** (burstiness from content, not staccato — resolves the "no fragments" prior against legitimate rhythm-variation craft), **V12 No AI tells** (avoid style-words, participial padding, rule-of-three, false antithesis, signposting; optimize for good prose, not for evading detectors). Lexicon gains an `ai-tell` category (delve, intricate, realm, showcasing, underscores, tapestry, boasts, testament, …) flagged as a *living* list that drifts as models coevolve. Style: em-dash rule changed from "use freely" to **cap near the human rate** (~3/1k words; over-frequency is the tell, not presence), plus a `no-ai-tells` pattern-ban. Operator priors held: no staccato, no founder-flex. Total voice principles now 12 (V1–V12); north-stars unchanged (P1–P8); 20 principles total. *Follow-ups: sync the §6 prose enumeration to V10–V12; re-derive surface `off_voice` examples to include AI-tell failures; re-run `pnpm seed`.*
 - **2026-05-20** — v3.10. **Tagline casing locked** (§1) — title-leading, period at end. Added as `tagline-casing` style rule in `specs/voice/style.json` (8 style rules now). §14 logo/wordmark item also resolved (assets pulled into `docs/assets/brand/`, full reference at `docs/reference/visual-identity.md`). Tournament-series item refined: parked until ≥3 tournaments have shipped, so we have something to brand by.
 - **2026-05-20** — v3.9. **Monetization model locked: pay-what-you-want + donations only.** Microtransactions explicitly out (no roadmap, no maybe). New north-star **P8 Money is voluntary** — audience-facing monetization is opt-in, never gated; PWYW + donations are the only paths; professional services are a separate channel. §11 gains a **Monetization** subsection codifying the method and a **What we reject** subsection codifying the classes of idea that default to "no" without further debate (compulsion monetization, sponsored content, hand-holding, founder-thirst, algorithm-chasing, influencer-loop tactics, mascots). Total principles now 17 (9 voice V1–V9, 8 north-star P1–P8).
