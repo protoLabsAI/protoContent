@@ -29,6 +29,7 @@ studio-brand docs follow the [Diátaxis](https://diataxis.fr) framework — four
 - [Run the stack](how-to/run-the-stack.md) — boot Payload, seed, verify endpoints.
 - [Add a voice spec](how-to/add-a-voice-spec.md) — principles, lexicon, style rules, surfaces.
 - [Use the MCP tools](how-to/use-the-mcp-tools.md) — from Claude Code.
+- [Set up Postiz](how-to/setup-postiz.md) — connect social accounts to self-hosted Postiz + wire it into the pipeline.
 - [Prep a podcast](how-to/prep-a-podcast.md) — voice-aligned talking-points template.
 
 ### Reference (information-oriented)
