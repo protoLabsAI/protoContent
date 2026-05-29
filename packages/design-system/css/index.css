@@ -1,0 +1,5 @@
+/* @protolabsai/design — the bundle. Import this:
+ *   @import "@protolabsai/design/css";
+ * Pulls the generated tokens (custom properties) then the base layer. */
+@import "../dist/tokens.css";
+@import "./base.css";

@@ -1,0 +1,31 @@
+{
+  "name": "@protolabsai/design",
+  "version": "0.1.0",
+  "description": "protoLabs.studio brand design system — canonical tokens, CSS custom properties, a Tailwind preset, and brand assets. One source, every site.",
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": [
+    "*.css"
+  ],
+  "files": [
+    "src",
+    "dist",
+    "css",
+    "tailwind",
+    "assets",
+    "README.md"
+  ],
+  "exports": {
+    "./tokens": "./src/tokens.js",
+    "./tokens.json": "./dist/tokens.json",
+    "./css": "./css/index.css",
+    "./css/tokens": "./dist/tokens.css",
+    "./css/base": "./css/base.css",
+    "./tailwind": "./tailwind/preset.cjs",
+    "./assets/*": "./assets/*"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "prepublishOnly": "node scripts/build.mjs"
+  }
+}

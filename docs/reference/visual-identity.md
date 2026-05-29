@@ -1,6 +1,8 @@
 # Visual identity
 
-The locked visual contract for protoLabs.studio. Source of truth for logos, color, typography, motion, and usage rules.
+The locked visual contract for protoLabs.studio. Source of truth for the **rules** — logos, color, typography, motion, usage.
+
+> The token **values** are generated from [`@protolabsai/design`](../../packages/design-system/) (`src/tokens.js`) — that package is the machine source of truth consumed by every site (CSS custom properties + Tailwind preset + assets). This doc governs *when to use what* and *what we don't do*; the package governs the exact values. If a value here ever disagrees with the package, the package wins. Locked 2026-05-29: where this doc and the shipped site disagreed, the shipped site won (4px radius, `#0a0a0c` ground, `#ededed` foreground, bordered primary buttons).
 
 > Note on lineage: this reference reflects the actual deployed brand as of 2026-05-20 (artwork in `docs/assets/brand/`, colors in production at `protolabs.studio` and `protolabs-icon.svg`). The token table in `reference/foundation.md` §13 originally documented a Linear-style indigo at hue 265 (`#5E6AD2`) — that was the **UI-system token** carried from the legacy automaker design philosophy. The **brand** uses the violet shipped in the actual logos. When the two disagreed, the deployed artwork won. Foundation §13 has been updated to match.
 
@@ -54,7 +56,7 @@ Three weights, one mark:
 
 | Token | Value | OKLCH | Use |
 |---|---|---|---|
-| **Brand violet** | `#7c3aed` | `oklch(0.54 0.281 293)` | The brand accent. Icon background, primary actions, headings that need emphasis. |
+| **Brand violet** | `#7c3aed` | `oklch(0.54 0.281 293)` | The brand accent. Icon background + the tagline gradient + brand moments. **Not** primary-button fills — buttons ship as a strong border (brand restraint); the violet stays reserved. |
 | **Brand violet light** | `#a78bfa` | `oklch(0.74 0.151 295)` | Gradient start, hover states. |
 | **Brand indigo** | `#6366f1` | `oklch(0.59 0.207 277)` | Gradient end, secondary accent. |
 | **Brand indigo bright** | `#818cf8` | `oklch(0.68 0.149 279)` | Gradient midpoint. |
@@ -79,10 +81,10 @@ Subtle violet halo for hero containers, cards on dark grounds, brand moments. Ne
 
 | Token | Value | Use |
 |---|---|---|
-| **Ground (zinc-950)** | `#09090b` | Default dark background. Body backgrounds, hero sections. |
-| **Foreground (zinc-50)** | `#fafafa` | Default body text on dark ground. |
-| **Surface raise** | `oklch(0.16 0.005 260)` | Cards, slight elevation above ground. |
-| **Border** | `oklch(0.22 0.005 260)` | Subtle dividers (1px, not 2px). |
+| **Ground** | `#0a0a0c` | Default dark background. Body backgrounds, hero sections. |
+| **Foreground** | `#ededed` | Default body text on dark ground. |
+| **Surface raise** | `#131316` | Cards, slight elevation above ground. |
+| **Border** | `rgba(255,255,255,0.08)` — strong `0.18` | Subtle dividers (1px, not 2px). Strong variant for buttons + emphasis. |
 
 ### Status colors
 
@@ -120,7 +122,7 @@ Text hierarchy (dark mode):
 
 ## Geometry
 
-- **Border radius:** 6px base. Reads as engineered. Never 0 (harsh), never 12+ (bubbly).
+- **Border radius:** 4px base. Reads as engineered. Never 0 (harsh), never 12+ (bubbly).
 - **Spacing:** 4px grid — 4, 8, 12, 16, 24, 32, 48.
 - **Borders:** 1px solid, low contrast. Shadows reserved for popovers, command palette, toasts.
 - **Density:** compact — rows 32-36px, card padding 12-16px. Power-user tooling.
