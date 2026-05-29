@@ -7,6 +7,7 @@ import {
   HERO_HEADLINE_PREFIX,
   HERO_LEDE,
 } from "./_lib/marketing-copy";
+import { Container, Section, Eyebrow, Row } from "@protolabsai/ui";
 
 // Opt out of static prerender. Two reasons:
 //   1. `payload.find()` below queries the DB for the latest blog posts; with
@@ -71,56 +72,47 @@ export default async function HomePage() {
   return (
     <>
       <section className="hero">
-        <div className="container">
-          <div className="eyebrow">protoLabs.studio</div>
+        <Container>
+          <Eyebrow>protoLabs.studio</Eyebrow>
           <h1>
             {HERO_HEADLINE_PREFIX}{" "}
-            <span className="gradient-text">{HERO_HEADLINE_HIGHLIGHT}</span>
+            <span className="pl-gradient-text">{HERO_HEADLINE_HIGHLIGHT}</span>
           </h1>
           <p className="hero-lead">{HERO_LEDE}</p>
           <div className="hero-cta">
-            <Link href="/blog" className="btn btn-primary">Breakdowns</Link>
-            <a href="https://github.com/protoLabsAI" target="_blank" rel="noreferrer noopener" className="btn">
+            <Link href="/blog" className="pl-btn pl-btn--primary">Breakdowns</Link>
+            <a href="https://github.com/protoLabsAI" target="_blank" rel="noreferrer noopener" className="pl-btn">
               GitHub
             </a>
           </div>
-        </div>
+        </Container>
       </section>
 
-      <section className="section">
-        <div className="container">
-          <div className="eyebrow">Tools</div>
+      <Section>
+        <Container>
+          <Eyebrow>Tools</Eyebrow>
           <div>
             {TOOLS.map((s) => (
-              <a key={s.name} href={s.href} className="row" target="_blank" rel="noreferrer noopener">
-                <span className="row-label">{s.layer}</span>
-                <span>
-                  <div className="row-name">{s.name}</div>
-                  <div className="row-desc">{s.desc}</div>
-                </span>
-              </a>
+              <Row key={s.name} label={s.layer} name={s.name} desc={s.desc} href={s.href} external />
             ))}
           </div>
-        </div>
-      </section>
+        </Container>
+      </Section>
 
-      <section className="section">
-        <div className="container">
-          <div className="eyebrow">Experiments</div>
+      <Section>
+        <Container>
+          <Eyebrow>Experiments</Eyebrow>
           <div>
             {EXPERIMENTS.map((e) => (
-              <a key={e.name} href={e.href} className="row" target="_blank" rel="noreferrer noopener">
-                <span className="row-label">{e.name}</span>
-                <span className="row-desc">{e.blurb}</span>
-              </a>
+              <Row key={e.name} label={e.name} desc={e.blurb} href={e.href} external />
             ))}
           </div>
-        </div>
-      </section>
+        </Container>
+      </Section>
 
-      <section className="section">
-        <div className="container">
-          <div className="eyebrow">Recent</div>
+      <Section>
+        <Container>
+          <Eyebrow>Recent</Eyebrow>
           {posts.length === 0 ? (
             <div className="empty">No posts yet.</div>
           ) : (
@@ -141,10 +133,10 @@ export default async function HomePage() {
             </div>
           )}
           <div style={{ marginTop: "1.25rem" }}>
-            <Link href="/blog" className="btn">All posts →</Link>
+            <Link href="/blog" className="pl-btn">All posts →</Link>
           </div>
-        </div>
-      </section>
+        </Container>
+      </Section>
     </>
   );
 }

@@ -4,27 +4,26 @@
  */
 
 :root {
-  /* Brand — gradient + violet kept ONLY for the tagline. */
-  --brand-violet: #7c3aed;
-  --brand-violet-light: #a78bfa;
-  --brand-gradient: linear-gradient(135deg, #a78bfa 0%, #818cf8 50%, #6366f1 100%);
+  /* Local names now ALIAS the @protolabsai/design tokens (--pl-*), so the
+   * site's CSS is driven by the locked design system — one source. The bare
+   * names stay so the page-specific classes below don't all need rewriting. */
+  --brand-violet: var(--pl-color-brand-violet);
+  --brand-violet-light: var(--pl-color-brand-violet-light);
+  --brand-gradient: var(--pl-gradient-brand);
 
-  /* Surfaces. Two values, not five. */
-  --bg: #0a0a0c;
-  --bg-raised: #131316;
+  --bg: var(--pl-color-bg);
+  --bg-raised: var(--pl-color-bg-raised);
 
-  /* Type. Two values. */
-  --fg: #ededed;
-  --fg-muted: #8b8b94;
+  --fg: var(--pl-color-fg);
+  --fg-muted: var(--pl-color-fg-muted);
 
-  /* One border value. */
-  --border: rgba(255, 255, 255, 0.08);
-  --border-strong: rgba(255, 255, 255, 0.18);
+  --border: var(--pl-color-border);
+  --border-strong: var(--pl-color-border-strong);
 
-  --font-sans: "Geist", system-ui, -apple-system, sans-serif;
-  --font-mono: "Geist Mono", ui-monospace, "SF Mono", monospace;
+  --font-sans: var(--pl-font-sans);
+  --font-mono: var(--pl-font-mono);
 
-  --radius: 4px;
+  --radius: var(--pl-radius);
 }
 
 * {
@@ -102,11 +101,8 @@ pre {
   letter-spacing: -0.02em;
 }
 
-@media (prefers-color-scheme: light) {
-  :root {
-    --brand-gradient: linear-gradient(135deg, #7c3aed 0%, #6366f1 50%, #4f46e5 100%);
-  }
-}
+/* Light-mode gradient is handled by @protolabsai/design (the --pl-gradient-brand
+ * token flips under prefers-color-scheme: light, and --brand-gradient aliases it). */
 
 /* ───────────────────────── layout ───────────────────────── */
 

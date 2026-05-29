@@ -4,6 +4,11 @@ import { Nav } from "./_components/Nav";
 import { Footer } from "./_components/Footer";
 import { HERO_HEADLINE, HERO_LEDE } from "./_lib/marketing-copy";
 
+// Brand design system: tokens + base layer, then the component styles.
+// styles.css now only aliases the local var names to these and carries the
+// page-specific layout that isn't (yet) in the component lib.
+import "@protolabsai/design/css";
+import "@protolabsai/ui/styles.css";
 import "./styles.css";
 
 export const metadata = {

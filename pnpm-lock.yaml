@@ -50,6 +50,12 @@ importers:
       '@payloadcms/ui':
         specifier: ^3.0.0
         version: 3.84.1(@types/react@19.2.15)(monaco-editor@0.55.1)(next@15.4.11(react-dom@19.2.6(react@19.2.6))(react@19.2.6)(sass@1.77.4))(payload@3.84.1(graphql@16.14.0)(typescript@5.9.3))(react-dom@19.2.6(react@19.2.6))(react@19.2.6)(typescript@5.9.3)
+      '@protolabsai/design':
+        specifier: workspace:*
+        version: link:../../packages/design-system
+      '@protolabsai/ui':
+        specifier: workspace:*
+        version: link:../../packages/ui
       graphql:
         specifier: ^16.9.0
         version: 16.14.0
