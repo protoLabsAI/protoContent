@@ -48,7 +48,6 @@ Patterns people can follow, bespoke to us. The dark-factory machinery + the infr
 | [`protoAgent`](https://github.com/protoLabsAI/protoAgent) | public | Distributed A2A fleet-agent substrate on LangGraph. protoMaker's building block for fleet agents. |
 | [`protoWorkstacean`](https://github.com/protoLabsAI/protoWorkstacean) | public | Portfolio/event orchestrator and fleet switchboard (`workstacean`) — intakes lifecycle + external events, classifies, routes work. Pluggable pubsub core underneath. |
 | [`protoBanana`](https://github.com/protoLabsAI/protoBanana) | public | OSS chat-native image generation + editing. |
-| [`protoPatch`](https://github.com/protoLabsAI/protoPatch) | public | Review code. Patch bugs. Land PRs. The studio's own code-review-and-patch tool (CodeRabbit/Clawpatch alternative). |
 | [`release-tools`](https://github.com/protoLabsAI/release-tools) | public | Reusable release-notes generator + Discord embed GitHub Action. Used across every protoLabs repo. |
 | [`pwnDeck`](https://github.com/protoLabsAI/pwnDeck) | private | Autonomous security research + pen-testing on a Steam Deck. LangGraph + hardware-in-the-loop. (Renamed from protoPen.) |
 
@@ -145,7 +144,7 @@ The public brand stays at the "one person and a fleet of agents" framing — it 
 
 | Pattern | Examples | Notes |
 |---|---|---|
-| **`proto-*` prefix** | `protoMaker`, `protoCLI`, `protoAgent`, `protoBanana`, `protoPatch`, `protoWorkstacean`, `protoLab`, `protoVoice` | Studio-owned tools + infra. camelCase. |
+| **`proto-*` prefix** | `protoMaker`, `protoCLI`, `protoAgent`, `protoBanana`, `protoWorkstacean`, `protoLab`, `protoVoice` | Studio-owned tools + infra. camelCase. |
 | **agent-coded name** | `pwnDeck` | Specialized agents that signal identity through naming (security culture); camelCase, no `proto-` prefix. |
 | **machine names** | `workstacean`, `protoContent` | The orchestration-layer boxes (bus + content machine). |
 | **Custom-cased experience name** | `PilotProtocol3d`, `MythXEngine`, `AGI-4X`, `ORBIS` | Experiments. Each capitalized verbatim. |
@@ -171,7 +170,7 @@ LiteLLM gateway · Langfuse tracing · Tailscale mesh · Cloudflare DNS + Caddy 
 - *"CUDA graphs on Blackwell — 37–470% speedup"* — protoLab findings as a video
 - *"Worktree-isolated parallel agents"* — the protoMaker pattern that lets one person ship at fleet scale
 - *"Deterministic agent worlds"* — the mythxengine determinism guarantee
-- *"Antagonistic review across the stack"* — protoMaker (Quinn QA) + protoPatch + protoContent (Jon)
+- *"Antagonistic review across the stack"* — protoMaker (Quinn QA) + protoContent (Jon)
 
 These are *patterns we shipped*. The breakdowns surface them; the public repos are forkable.
 
