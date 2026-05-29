@@ -1,0 +1,50 @@
+/* GENERATED from src/tokens.js by scripts/build.mjs — do not edit by hand. */
+:root {
+  --pl-color-brand-violet: #7c3aed;
+  --pl-color-brand-violet-light: #a78bfa;
+  --pl-color-brand-indigo: #6366f1;
+  --pl-color-brand-indigo-bright: #818cf8;
+  --pl-color-bg: #0a0a0c;
+  --pl-color-bg-raised: #131316;
+  --pl-color-fg: #ededed;
+  --pl-color-fg-muted: #8b8b94;
+  --pl-color-border: rgba(255, 255, 255, 0.08);
+  --pl-color-border-strong: rgba(255, 255, 255, 0.18);
+  --pl-color-status-success: oklch(0.72 0.13 145);
+  --pl-color-status-warning: oklch(0.78 0.12 75);
+  --pl-color-status-error: oklch(0.64 0.16 25);
+  --pl-color-status-info: oklch(0.68 0.12 230);
+  --pl-gradient-brand: linear-gradient(135deg, #a78bfa 0%, #818cf8 50%, #6366f1 100%);
+  --pl-gradient-brand-light: linear-gradient(135deg, #7c3aed 0%, #6366f1 50%, #4f46e5 100%);
+  --pl-shadow-glow: 0 0 80px rgba(167, 139, 250, 0.08);
+  --pl-font-sans: "Geist", system-ui, -apple-system, sans-serif;
+  --pl-font-mono: "Geist Mono", ui-monospace, "SF Mono", monospace;
+  --pl-font-base-size: 14px;
+  --pl-font-line-height-body: 1.6;
+  --pl-font-line-height-heading: 1.2;
+  --pl-radius: 4px;
+  --pl-space-1: 4px;
+  --pl-space-2: 8px;
+  --pl-space-3: 12px;
+  --pl-space-4: 16px;
+  --pl-space-6: 24px;
+  --pl-space-8: 32px;
+  --pl-space-12: 48px;
+  --pl-border-width: 1px;
+  --pl-motion-fast: 120ms;
+  --pl-motion-base: 200ms;
+  --pl-motion-theme: 400ms;
+  --pl-motion-loading: 1000ms;
+  --pl-motion-status: 2000ms;
+  --pl-motion-ease: ease;
+  --pl-motion-ease-in-out: ease-in-out;
+  --pl-motion-linear: linear;
+}
+
+/* Light-ground sites: the dark-mode gradient stops wash out, so swap to the
+ * saturated variant. The rest of the palette is dark-first by design. */
+@media (prefers-color-scheme: light) {
+  :root {
+    --pl-gradient-brand: linear-gradient(135deg, #7c3aed 0%, #6366f1 50%, #4f46e5 100%);
+  }
+}

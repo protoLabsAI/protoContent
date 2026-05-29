@@ -5,6 +5,10 @@ node_modules/
 dist/
 build/
 *.tsbuildinfo
+# @protolabsai/design ships its generated tokens as committed artifacts (the
+# package README's contract: consumers + the Docker build read them directly).
+!packages/design-system/dist/
+!packages/design-system/dist/**
 
 # Python (legacy/ only — kept for reference)
 .venv/
