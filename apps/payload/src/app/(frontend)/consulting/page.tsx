@@ -62,20 +62,20 @@ export default function ConsultingPage() {
 
           <div className="stats">
             <div>
-              <div className="stat-num">4,000+</div>
-              <div className="stat-label">commits shipped</div>
+              <div className="stat-num">6,795</div>
+              <div className="stat-label">PRs merged</div>
             </div>
             <div>
-              <div className="stat-num">1,700+</div>
-              <div className="stat-label">PRs merged</div>
+              <div className="stat-num">14,000+</div>
+              <div className="stat-label">contributions, past year</div>
+            </div>
+            <div>
+              <div className="stat-num">82</div>
+              <div className="stat-label">repos · 26 open source</div>
             </div>
             <div>
               <div className="stat-num">$8.56</div>
               <div className="stat-label">avg agent cost / feature</div>
-            </div>
-            <div>
-              <div className="stat-num">6</div>
-              <div className="stat-label">repos we run on</div>
             </div>
           </div>
         </div>
