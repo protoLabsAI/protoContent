@@ -9,6 +9,7 @@ on:
     branches: [main]
     paths:
       - "apps/payload/**"
+      - "packages/**"
       - "schemas/**"
       - "specs/**"
       - "package.json"
