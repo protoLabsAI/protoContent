@@ -13,32 +13,18 @@
 # All stages use node:22-slim (Debian/glibc) — see #1 for the Alpine/libsql
 # native-binding rabbit hole.
 
-# ─────────────────────────── deps ──────────────────────────────
-FROM node:22-slim AS deps
-RUN corepack enable
-WORKDIR /app
-
-# Workspace manifests first — cacheable until any package.json changes.
-COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
-COPY apps/payload/package.json ./apps/payload/
-COPY apps/mcp-server/package.json ./apps/mcp-server/
-# Workspace packages the payload app depends on (design tokens + components).
-COPY packages/design-system/package.json ./packages/design-system/
-COPY packages/ui/package.json ./packages/ui/
-
-# Fetch deps for the payload workspace (resolves workspace links too).
-RUN pnpm install --frozen-lockfile --filter "@protolabsai/payload..."
-
 # ─────────────────────────── builder ──────────────────────────────
 FROM node:22-slim AS builder
 RUN corepack enable
 WORKDIR /app
 
-COPY --from=deps /app/node_modules ./node_modules
-COPY --from=deps /app/apps/payload/node_modules ./apps/payload/node_modules
-
-# Sources
+# Full source, then a workspace install IN PLACE. A previous split deps stage
+# copied node_modules for root + apps/payload only — packages/ui +
+# packages/design-system got none, so @protolabsai/ui's React types couldn't
+# resolve during `next build`. Installing here creates every workspace
+# package's node_modules correctly (this is what works locally).
 COPY . .
+RUN pnpm install --frozen-lockfile --filter "@protolabsai/payload..."
 
 ENV NEXT_TELEMETRY_DISABLED=1
 
