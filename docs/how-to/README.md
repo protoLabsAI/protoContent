@@ -13,6 +13,7 @@ If you're brand new, start at [Tutorials](../tutorials/). If you want to know th
 - **[Set up Postiz](setup-postiz.md)** — connect X / LinkedIn / Reddit / Discord etc. to self-hosted Postiz (per-platform OAuth apps) and wire it into the pipeline.
 - **[Cut a release](cut-a-release.md)** — tag a version; release-tools posts the summary to Discord.
 - **[Mine content ideas](mine-content-ideas.md)** — turn any source into grounded Ideas: the automated miner (repos + media — YouTube/blog/PDF via rabbit-hole) and manual single capture.
+- **[Brand a VitePress site](brand-a-vitepress-site.md)** — style any studio docs site from the design tokens via `@protolabsai/vitepress-theme` (one source, no drift).
 - **[Prep a podcast](prep-a-podcast.md)** — voice-aligned talking-points template + example.
 
 ## What's coming
