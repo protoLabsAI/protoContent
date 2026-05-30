@@ -15,6 +15,8 @@ const question = typeof args === 'string' ? args : args?.question
 if (!question) throw new Error('gap-research needs a question (args = "..." or {question})')
 const MAX_ROUNDS = (typeof args === 'object' && args?.maxRounds) || 3
 const BREADTH = (typeof args === 'object' && args?.breadth) || 4 // sub-questions per round cap
+// Structural backstop: enough well-sourced sub-questions = stop, even if reflect stays greedy.
+const MIN_HIGH_CONF = (typeof args === 'object' && args?.minHighConf) || 6
 
 const FINDINGS = {
   type: 'object', additionalProperties: false,
@@ -86,9 +88,19 @@ while (open.length && round < MAX_ROUNDS) {
   )
   allFindings.push(...results.filter(Boolean))
 
+  // Structural backstop: once enough sub-questions are well-sourced, stop.
+  const highConf = allFindings.filter((f) => f?.confidence === 'high').length
+  if (highConf >= MIN_HIGH_CONF) { log(`${highConf} high-confidence sub-questions ≥ ${MIN_HIGH_CONF} — backstop stop`); break }
+
+  // Coverage so reflect chases THIN/weak spots, not just new tangents.
+  const coverage = allFindings
+    .map((f) => `- "${f.sub_question?.slice(0, 70)}": ${f.findings?.length ?? 0} findings, confidence=${f.confidence}`)
+    .join('\n') || '(none yet)'
+  const askedList = [...asked].map((q, i) => `${i + 1}. ${q}`).join('\n') || '(none yet)'
+
   phase('Reflect')
   const reflection = await agent(
-    `You are the reflection step of a research loop. The question is: "${question}". Here is all evidence gathered so far (JSON):\n${JSON.stringify(allFindings, null, 2)}\n\nEvaluate: is this enough to answer the question well, with specifics and credible sources? Identify GAPS — claims that are unsourced/weak, sub-angles not yet covered, contradictions to resolve. Return NEW sub-questions (max ${BREADTH}) that would fill the gaps; return sufficient=true with empty gaps only if the evidence is genuinely solid. Don't repeat already-answered sub-questions.`,
+    `You are the reflection step of a research loop. The question is: "${question}". Here is all evidence gathered so far (JSON):\n${JSON.stringify(allFindings, null, 2)}\n\nCoverage by sub-question — chase the THIN and low-confidence ones first; an angle with weak sourcing matters more than an entirely new tangent:\n${coverage}\n\nAlready investigated — do NOT propose these again, and do NOT propose rephrasings/sub-cases of them:\n${askedList}\n\nEvaluate: is this enough to answer the question well, with specifics and credible sources? Identify genuinely NEW gaps, prioritizing thin/low-confidence coverage over fresh tangents — unsourced/weak claims, sub-angles not yet covered, contradictions to resolve. Return NEW sub-questions (max ${BREADTH}) that would fill the gaps; return sufficient=true with empty gaps if coverage is solid or the only remaining gaps are rephrasings of what's already investigated.`,
     { label: `reflect:r${round}`, phase: 'Reflect', schema: REFLECT },
   )
   lastNotes = reflection.notes
