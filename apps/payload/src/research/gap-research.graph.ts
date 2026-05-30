@@ -9,46 +9,13 @@
  * twin stays for interactive Claude Code use.
  */
 import { Annotation, StateGraph, START, END } from "@langchain/langgraph";
-import { ChatOpenAI } from "@langchain/openai";
+import { llm, ask, grabObject, tavily } from "./gateway";
 
-const MODEL = process.env.RESEARCH_MODEL ?? "protolabs/smart";
 const MAX_ROUNDS = Number(process.env.RESEARCH_MAX_ROUNDS ?? 3);
 const BREADTH = Number(process.env.RESEARCH_BREADTH ?? 4);
 // Structural backstop: once this many high-confidence findings are in, stop even
 // if the reflect step is still greedy for "one more gap".
 const MIN_HIGH_CONF = Number(process.env.RESEARCH_MIN_HIGH_CONF ?? 12);
-
-const llm = () =>
-  new ChatOpenAI({
-    model: MODEL,
-    temperature: 0.2,
-    // The LiteLLM gateway needs its own token (GATEWAY_API_KEY), not a raw
-    // OpenAI key — protolabs/* model aliases live behind it.
-    apiKey: process.env.GATEWAY_API_KEY ?? process.env.OPENAI_API_KEY,
-    configuration: { baseURL: process.env.OPENAI_BASE_URL ?? "https://api.proto-labs.ai/v1" },
-  });
-
-// Gateway models may not all support tool/JSON-mode, so prompt for JSON and
-// parse — same robustness choice as mine-from-digest.
-async function ask<T>(prompt: string, pick: (raw: string) => T): Promise<T> {
-  const res = await llm().invoke(prompt);
-  const raw = typeof res.content === "string" ? res.content : JSON.stringify(res.content);
-  return pick(raw);
-}
-const grabObject = (raw: string) => JSON.parse(raw.match(/\{[\s\S]*\}/)?.[0] ?? "{}");
-
-// Runtime-independent web search.
-async function tavily(query: string, max = 5) {
-  if (!process.env.TAVILY_API_KEY) return [];
-  const res = await fetch("https://api.tavily.com/search", {
-    method: "POST",
-    headers: { "content-type": "application/json" },
-    body: JSON.stringify({ api_key: process.env.TAVILY_API_KEY, query, max_results: max, search_depth: "advanced" }),
-  }).catch(() => null);
-  if (!res?.ok) return [];
-  const d = await res.json();
-  return (d.results ?? []).map((r: { title: string; url: string; content: string }) => ({ title: r.title, url: r.url, content: r.content }));
-}
 
 export type Finding = { sub_question: string; claim: string; source_url: string; snippet?: string; confidence: string };
 
