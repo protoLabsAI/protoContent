@@ -72,9 +72,10 @@ const TOOLS = [
 ];
 
 const EXPERIMENTS = [
+  { name: "ORBIS", blurb: "Voice-first AI companion. An orb that talks, remembers you, and routes the heavy lifting to your agents. Live.", href: "https://orbis.protolabs.studio" },
   { name: "protoVoice", blurb: "Full-duplex voice agent. Whisper + Kokoro + vLLM, adaptive barge-in.", href: "https://github.com/protoLabsAI/protoVoice" },
   { name: "rabbit-hole", blurb: "Multi-source research agent. A topic + a budget; out comes a knowledge graph.", href: "https://github.com/protoLabsAI/rabbit-hole.io" },
-  { name: "mythxengine-sdk", blurb: "Deterministic multi-agent worlds in Rust. Games are packs.", href: "https://github.com/protoLabsAI" },
+  { name: "mythxengine-sdk", blurb: "Deterministic multi-agent worlds in Rust. Games are packs.", href: "https://github.com/protoLabsAI/mythxengine" },
 ];
 
 export default async function HomePage() {
@@ -117,6 +118,9 @@ export default async function HomePage() {
             {EXPERIMENTS.map((e) => (
               <Row key={e.name} label={e.name} desc={e.blurb} href={e.href} external />
             ))}
+          </div>
+          <div style={{ marginTop: "1.25rem" }}>
+            <Link href="/work" className="pl-btn">All the work →</Link>
           </div>
         </Container>
       </Section>
