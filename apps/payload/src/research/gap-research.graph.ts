@@ -14,6 +14,9 @@ import { ChatOpenAI } from "@langchain/openai";
 const MODEL = process.env.RESEARCH_MODEL ?? "protolabs/smart";
 const MAX_ROUNDS = Number(process.env.RESEARCH_MAX_ROUNDS ?? 3);
 const BREADTH = Number(process.env.RESEARCH_BREADTH ?? 4);
+// Structural backstop: once this many high-confidence findings are in, stop even
+// if the reflect step is still greedy for "one more gap".
+const MIN_HIGH_CONF = Number(process.env.RESEARCH_MIN_HIGH_CONF ?? 12);
 
 const llm = () =>
   new ChatOpenAI({
@@ -92,10 +95,27 @@ async function searchNode(s: S) {
   return { findings: collected, asked: fresh.map(norm), round: s.round + 1 };
 }
 
+// Per-sub-question coverage so reflect chases THIN/weak spots, not just new tangents.
+function coverageSummary(s: S) {
+  const rank: Record<string, number> = { high: 3, medium: 2, low: 1 };
+  const by = new Map<string, { n: number; best: number }>();
+  for (const f of s.findings) {
+    const c = by.get(f.sub_question) ?? { n: 0, best: 0 };
+    c.n += 1;
+    c.best = Math.max(c.best, rank[f.confidence] ?? 1);
+    by.set(f.sub_question, c);
+  }
+  return (
+    [...by.entries()]
+      .map(([q, c]) => `- "${q.slice(0, 70)}": ${c.n} findings, best-confidence=${["none", "low", "medium", "high"][c.best]}`)
+      .join("\n") || "(none yet)"
+  );
+}
+
 async function reflectNode(s: S) {
   const askedList = s.asked.map((q, i) => `${i + 1}. ${q}`).join("\n") || "(none yet)";
   const out = await ask(
-    `Question: "${s.question}". Evidence gathered so far (JSON):\n${JSON.stringify(s.findings).slice(0, 8000)}\n\nAlready investigated — do NOT propose these again, and do NOT propose rephrasings/sub-cases of them:\n${askedList}\n\nIs the evidence enough to answer well, with specifics and credible sources? Find genuinely NEW gaps only: an angle none of the above covered, a claim that's asserted but unsourced, an unreconciled contradiction. Return ONLY JSON {"sufficient":boolean,"gaps":string[],"notes":string} — gaps = new sub-questions (max ${BREADTH}); if the only remaining gaps are rephrasings of what's already investigated, return sufficient=true with an empty gaps array.`,
+    `Question: "${s.question}". Evidence gathered so far (JSON):\n${JSON.stringify(s.findings).slice(0, 8000)}\n\nCoverage by sub-question — chase the THIN and low-confidence ones first; an angle with zero high/medium findings matters more than an entirely new tangent:\n${coverageSummary(s)}\n\nAlready investigated — do NOT propose these again, and do NOT propose rephrasings/sub-cases of them:\n${askedList}\n\nIs the evidence enough to answer well, with specifics and credible sources? Find genuinely NEW gaps only, prioritizing thin/low-confidence coverage over fresh tangents: a sub-question with weak sourcing, an angle none of the above covered, an unreconciled contradiction. Return ONLY JSON {"sufficient":boolean,"gaps":string[],"notes":string} — gaps = new sub-questions (max ${BREADTH}); if coverage is solid and the only remaining gaps are rephrasings, return sufficient=true with an empty gaps array.`,
     grabObject,
   );
   const gaps = (out.gaps ?? []).filter((g: string) => !s.asked.includes(norm(g))).slice(0, BREADTH);
@@ -111,7 +131,13 @@ async function synthesizeNode(s: S) {
   return { report: typeof res.content === "string" ? res.content : JSON.stringify(res.content) };
 }
 
-const route = (s: S) => (s.sufficient || s.round >= MAX_ROUNDS ? "synthesize" : "search");
+const route = (s: S) => {
+  const highConf = s.findings.filter((f) => f.confidence === "high").length;
+  if (highConf >= MIN_HIGH_CONF && !s.sufficient) {
+    console.error(`[route] ${highConf} high-confidence findings ≥ ${MIN_HIGH_CONF} — backstop stop`);
+  }
+  return s.sufficient || s.round >= MAX_ROUNDS || highConf >= MIN_HIGH_CONF ? "synthesize" : "search";
+};
 
 export const gapResearchGraph = new StateGraph(State)
   .addNode("plan", planNode)
