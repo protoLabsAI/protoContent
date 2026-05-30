@@ -1,0 +1,20 @@
+{
+  "name": "@protolabsai/vitepress-theme",
+  "version": "0.1.0",
+  "description": "protoLabs.studio VitePress theme — VitePress styled from the @protolabsai/design tokens. One token source; no per-repo drift.",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": "./theme/index.ts",
+    "./brand.css": "./theme/brand.css"
+  },
+  "files": [
+    "theme"
+  ],
+  "peerDependencies": {
+    "vitepress": ">=1.0.0"
+  },
+  "dependencies": {
+    "@protolabsai/design": "workspace:*"
+  }
+}
