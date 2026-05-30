@@ -76,6 +76,7 @@ async function planNode(s: S) {
 
 async function searchNode(s: S) {
   const fresh = s.open.filter((q) => !s.asked.includes(norm(q)));
+  console.error(`[round ${s.round + 1}] search ${fresh.length}: ${fresh.join(" | ")}`);
   const collected: Finding[] = [];
   await Promise.all(
     fresh.map(async (sq) => {
@@ -92,12 +93,15 @@ async function searchNode(s: S) {
 }
 
 async function reflectNode(s: S) {
+  const askedList = s.asked.map((q, i) => `${i + 1}. ${q}`).join("\n") || "(none yet)";
   const out = await ask(
-    `Question: "${s.question}". Evidence gathered so far (JSON):\n${JSON.stringify(s.findings).slice(0, 8000)}\n\nIs this enough to answer well, with specifics and credible sources? Find GAPS: unsourced/weak claims, uncovered angles, unreconciled contradictions. Return ONLY JSON {"sufficient":boolean,"gaps":string[],"notes":string} — gaps = NEW sub-questions (max ${BREADTH}) for the holes; sufficient=true with empty gaps only if genuinely solid. Don't repeat answered sub-questions.`,
+    `Question: "${s.question}". Evidence gathered so far (JSON):\n${JSON.stringify(s.findings).slice(0, 8000)}\n\nAlready investigated — do NOT propose these again, and do NOT propose rephrasings/sub-cases of them:\n${askedList}\n\nIs the evidence enough to answer well, with specifics and credible sources? Find genuinely NEW gaps only: an angle none of the above covered, a claim that's asserted but unsourced, an unreconciled contradiction. Return ONLY JSON {"sufficient":boolean,"gaps":string[],"notes":string} — gaps = new sub-questions (max ${BREADTH}); if the only remaining gaps are rephrasings of what's already investigated, return sufficient=true with an empty gaps array.`,
     grabObject,
   );
   const gaps = (out.gaps ?? []).filter((g: string) => !s.asked.includes(norm(g))).slice(0, BREADTH);
-  return { sufficient: Boolean(out.sufficient) || gaps.length === 0, open: gaps, notes: out.notes ?? "" };
+  const sufficient = Boolean(out.sufficient) || gaps.length === 0;
+  console.error(`[reflect] sufficient=${sufficient} new-gaps=${gaps.length}${gaps.length ? ": " + gaps.join(" | ") : ""}`);
+  return { sufficient, open: gaps, notes: out.notes ?? "" };
 }
 
 async function synthesizeNode(s: S) {
