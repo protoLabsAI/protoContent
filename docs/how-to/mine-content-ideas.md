@@ -20,9 +20,14 @@ One shape, many sources. Every source becomes a universal **`digest` JSON**; one
 ```
 digest-repo.mjs        (local repo: git window + README/CHANGELOG/commits)   ┐
 digest-media.mjs       (URL/file via rabbit-hole: HTML/PDF/transcript)        ┤
-digest-github.mjs      (GitHub API: a repo/org/search — no clone needed)      ┼─→ digest JSON ─→ mine-from-digest.ts ─→ Ideas
-digest-huggingface.mjs (HF API: model/dataset search or a model card)        ┘     (host)            (in container)
+digest-github.mjs      (GitHub API: a repo/org/search — no clone needed)      ┤
+digest-huggingface.mjs (HF API: model/dataset search or a model card)        ┤
+digest-research.ts     (gap-research workflow: deep, gap-filled, cited)       ┼─→ digest JSON ─→ mine-from-digest.ts ─→ Ideas
 ```
+
+`digest-research` runs the [gap-research workflow](deep-research.md) on a topic
+and emits the report as a digest — so deep, cited research becomes grounded Ideas
+through the same seam. It's the front of the research → content flywheel.
 
 The `digest-github` / `digest-huggingface` adapters (harvested from protoResearcher) extend discovery **beyond repos on disk** — our own GitHub releases (`--org protoLabsAI` = show-the-work), any external repo (`--repo o/n`), or a topic search. `sources.config.json` holds the tracked topics + sources. A Discord adapter is the next one (needs `DISCORD_TOKEN`).
 
