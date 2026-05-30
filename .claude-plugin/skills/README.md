@@ -6,6 +6,8 @@ Skills shipped with the `studio-brand` Claude Code plugin. Auto-discovered from 
 |---|---|---|
 | [`jon`](jon/SKILL.md) | **GTM strategist.** Writes briefs, not copy. Positioning checks, channel sequencing, competitive surveys, launch coordination. | `/jon <task>` |
 | [`cindi`](cindi/SKILL.md) | **Content writer.** Drafts against a specific surface, captures ai-draft / human-edited pairs to the corpus, validates against the locked voice. | `/cindi <task>` |
+| [`beads`](beads/SKILL.md) | **Running work tracker.** Operator + agent work that persists between sessions — voice gates, ops, watch items, decisions pending. | `/beads` |
+| [`rabbit-hole`](rabbit-hole/SKILL.md) | **Research + retrieval (tool).** The `rh` CLI — web search, recall over the ingested corpus, multi-step deep research, ingest (parse/transcribe URLs/PDFs/audio/video). Grounds work + feeds the idea miner's media path. Not part of the jon→cindi flow; the agent shells out to `rh`. | (auto) |
 
 ## How they fit together
 

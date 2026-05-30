@@ -125,8 +125,9 @@ This repo ships team skills that already know the locked brand. Invoke when the 
 - **`/jon`** — GTM strategist. Writes briefs (not copy), runs positioning checks, sequences channels. Use for "what should we publish about X and where."
 - **`/cindi`** — Content writer. Drafts against a specific surface; captures ai-draft / human-edited pairs to the corpus. Use for "draft X for surface Y."
 - **`/beads`** — Running work tracker (beads_rust). Use for high-level operator + agent work that persists between sessions — voice gates, ops, watch items, decisions pending. *Not* for technical/architectural state (that's `handoffs/` + ADRs) and *not* for content state (that's the Payload pipeline).
+- **`rabbit-hole`** — Research + retrieval tool (the `rh` CLI). Web search, recall over the ingested corpus, multi-step deep research, and ingest (parse/transcribe URLs/PDFs/audio/video). The agent shells out to `rh` (on PATH); it grounds work and feeds the idea miner's media path. Not a content-team skill — no voice context.
 
-All three pull voice context via the protoContent MCP server when relevant. Definitions at `.claude-plugin/skills/{jon,cindi,beads}/SKILL.md`. New skills land as sibling subdirectories.
+The first three pull voice context via the protoContent MCP server when relevant. Definitions at `.claude-plugin/skills/{jon,cindi,beads,rabbit-hole}/SKILL.md`. New skills land as sibling subdirectories.
 
 `/standup` in this repo automatically surfaces beads (`br ready` + in-progress) as a section in the report. If standup identifies running work that should be a bead but isn't, it creates the bead before reporting.
 
