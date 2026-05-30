@@ -32,6 +32,7 @@ const TOOLS: Item[] = [
 // Experiments — patterns people can follow, not products. What we build
 // with the tools. Public ones link; in-development ones are named.
 const EXPERIMENTS: Item[] = [
+  { name: "ORBIS", desc: "Voice-first AI companion. An orb that talks, remembers you, and routes the heavy lifting to your agents.", href: "https://orbis.protolabs.studio", status: "Active" },
   { name: "protoVoice", desc: "Full-duplex voice agent on Pipecat. Whisper + Kokoro + vLLM, adaptive barge-in.", href: "https://github.com/protoLabsAI/protoVoice", status: "Active" },
   { name: "rabbit-hole", desc: "Multi-source research agent. Takes a topic and a budget; builds a knowledge graph.", href: "https://github.com/protoLabsAI/rabbit-hole.io", status: "Released" },
   { name: "mythxengine-sdk", desc: "Deterministic multi-agent worlds in Rust. Genre-agnostic; games are packs.", status: "In progress" },
