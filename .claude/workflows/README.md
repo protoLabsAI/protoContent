@@ -44,11 +44,40 @@ infisical run --projectId <<infisical-project-id>> --env=prod --domain https://s
 
 Env: `GATEWAY_API_KEY` (the LiteLLM gateway token — NOT a raw OpenAI key), `OPENAI_BASE_URL`, `TAVILY_API_KEY`; knobs `RESEARCH_MODEL` (default `protolabs/smart`), `RESEARCH_MAX_ROUNDS`, `RESEARCH_BREADTH`. Keep the two in sync as the pattern evolves.
 
+## `claim-check`
+
+Fact-check a draft before it ships. Extract every falsifiable claim → verify each adversarially → flag the unsupported and contradicted ones. Enforces **V1** (specific over abstract) and **P2** (honesty about limits): a draft full of sharp-sounding numbers with no source fails here.
+
+It splits claims two ways: **external** (checkable on the public web — verified by one adversarial agent each, defaulting to "unsupported" unless a source affirms it) and **internal** (about our own work/metrics — routed to the operator, since only Josh can confirm them). The pipeline reports each claim the moment its check finishes.
+
+```
+Workflow({ name: "claim-check", args: "<the draft prose>" })
+Workflow({ name: "claim-check", args: { text: "...", title: "draft title" } })
+```
+Returns `{ report, claims_total, must_fix, needs_operator, clear }`.
+
+## `source-gap`
+
+For the idea miner: given a topic, find the sources we **haven't** mined yet. Map the full source landscape → subtract what's already known → verify each candidate exists, is accessible, and which `digest-*` adapter fits → rank by signal and emit the exact mine commands.
+
+```
+Workflow({ name: "source-gap", args: "multi-agent state hand-off" })
+Workflow({ name: "source-gap", args: { topic: "...", known: ["protoLabsAI/protoLab", "https://…"] } })
+```
+Pass `known` = sources already mined so it only surfaces the gaps. Returns `{ report, mapped, gaps, mineable, commands }` — `commands` are ready to run through the [miner](../../docs/how-to/mine-content-ideas.md).
+
+## `topic-brief`
+
+Pre-draft research for **`/jon`**. Decompose a content topic → a light parallel grounding pass → output a GTM **brief** (not copy): the bet, audience-fit against §3, a grounded spine with sources, surface + channel recommendation, and the off-brand angles to avoid. Hands to `/cindi` to draft.
+
+```
+Workflow({ name: "topic-brief", args: "why we run antagonistic review" })
+Workflow({ name: "topic-brief", args: { topic: "...", surface: "blog-opening" } })
+```
+Pass `surface` and it pulls that surface's `voice_context` (via the brand MCP server) into the brief. Returns `{ brief, angle, surface, points_count }`.
+
+> All three are **Claude Code** workflows (they use Claude's WebSearch/WebFetch and the brand MCP). `claim-check` is the strongest candidate for a runtime-independent **LangGraph twin** next — it could gate drafts in CI the way `gap-research.graph.ts` runs without Claude.
+
 ## Adding workflows
 
-Drop a `<name>.ts` here. Each starts with `export const meta = { name, description, whenToUse?, phases? }` (a pure literal) then uses `agent()` / `parallel()` / `phase()` / `log()`. Parameterize via the `args` global. See `gap-research.ts` for the loop-until-sufficient shape (`while (open.length && round < MAX_ROUNDS)`).
-
-Candidates tuned to our needs (build as we want them):
-- **claim-check** — fact-check a draft's specific claims (extract claims → verify each adversarially → flag the unsupported ones). For the voice's V1 "specific over abstract" + P2 "honesty about limits."
-- **source-gap** — for the idea miner: given a topic, find the *missing* sources we haven't mined yet, then digest them.
-- **topic-brief** — pre-draft research for `/jon`: decompose a content topic, gather grounding, output a brief skeleton.
+Drop a `<name>.ts` here. Each starts with `export const meta = { name, description, whenToUse?, phases? }` (a pure literal) then uses `agent()` / `parallel()` / `pipeline()` / `phase()` / `log()`. Parameterize via the `args` global. See `gap-research.ts` for the loop-until-sufficient shape (`while (open.length && round < MAX_ROUNDS)`), or `claim-check.ts` for the `pipeline()` shape (each item streams through all stages without a barrier).
