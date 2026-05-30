@@ -33,10 +33,11 @@
   --vp-c-bg-elv: var(--pl-color-bg-raised);
   --vp-c-bg-mute: var(--pl-color-bg-raised);
 
-  /* brand-1 carries link/active text on the dark ground — the lighter violet
-   * keeps contrast; the deeper violet is the button fill. */
-  --vp-c-brand-1: var(--pl-color-brand-violet-light);
-  --vp-c-brand-2: var(--pl-color-brand-violet);
+  /* brand-1 carries link/active text on the near-black ground. The raw
+   * violet-light reads too dark there, so lift it toward white for legible
+   * links; the deeper violet stays the button fill. */
+  --vp-c-brand-1: color-mix(in srgb, var(--pl-color-brand-violet-light) 82%, #ffffff);
+  --vp-c-brand-2: var(--pl-color-brand-violet-light);
   --vp-c-brand-3: var(--pl-color-brand-indigo);
   --vp-c-brand-soft: color-mix(in srgb, var(--pl-color-brand-violet) 16%, transparent);
 
@@ -59,4 +60,12 @@
 
   --vp-home-hero-name-color: transparent;
   --vp-home-hero-name-background: var(--pl-gradient-brand);
+}
+
+/* Geist at 400 reads thin on the dark ground. Use the brand's body weight token
+ * (VitePress resets body to 400, so re-assert it here). Headings keep their own. */
+body,
+.vp-doc,
+.vp-doc :is(p, li, td, blockquote) {
+  font-weight: var(--pl-font-weight-body);
 }

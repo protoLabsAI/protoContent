@@ -22,7 +22,7 @@ export const tokens = {
     bg: "#0a0a0c", // default dark ground
     bgRaised: "#131316", // cards, slight elevation
     fg: "#ededed", // primary text
-    fgMuted: "#8b8b94", // labels, secondary text
+    fgMuted: "#a1a1aa", // labels, secondary text — lifted one step for legibility on the dark ground
     border: "rgba(255, 255, 255, 0.08)", // subtle 1px dividers
     borderStrong: "rgba(255, 255, 255, 0.18)", // emphasized borders, buttons
     // Status — low-chroma, never neon. They mean something; not decoration.
@@ -47,6 +47,7 @@ export const tokens = {
     baseSize: "14px", // tools-grade density
     lineHeightBody: "1.6",
     lineHeightHeading: "1.2",
+    weight: { body: "440", medium: "500" }, // Geist 400 reads thin on dark — a subtle lift, not bold
   },
   radius: "4px", // reads engineered; never 0, never bubbly
   space: { 1: "4px", 2: "8px", 3: "12px", 4: "16px", 6: "24px", 8: "32px", 12: "48px" },
