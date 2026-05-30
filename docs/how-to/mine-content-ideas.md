@@ -85,6 +85,7 @@ The gateway key only allows the aliases, not raw model names. Set the model via 
 
 - **The job-processor** (container `rabbit-hole-job-processor`, port `8680`, running on the ava node) does the parse/transcribe using its own gateway creds. API: `POST /ingest`, `GET /ingest/:id/{status,result,stream}`; `result.text` + `result.metadata.title` is the extracted content.
 - Beyond ingest, `rh` also has `research`, `recall`, and `search` for deeper passes on a source.
+- **YouTube needs `yt-dlp` on PATH.** The job-processor treats a `youtube.com/watch` URL as an HTML page (you get the page chrome, not the talk), so `digest-media.mjs` detects YouTube URLs and pulls the auto-captions + upload date via `yt-dlp` instead. No captions → it tells you to grab the audio (`yt-dlp -f bestaudio -o a.m4a "<url>"`) and run `digest-media` on the file, which `rh` transcribes.
 
 If the miner runs somewhere other than ava, point `RH_JOB_PROCESSOR_URL` at the tailnet address (`http://<tailnet-ip>:8680`) instead of localhost.
 
