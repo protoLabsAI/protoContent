@@ -1,22 +1,98 @@
-# How-to: Mine content ideas from historical repos
+# How-to: Mine content ideas (repos, media, anything)
 
-The studio's content pipeline (Idea → Outline → Draft → Cut → Publication) is the same regardless of where the Idea comes from. This guide covers **mining** — capturing Ideas from sources outside fresh thinking: historical repos, decision records, breakthrough commits, Josh quotes during work, community signals.
+The content pipeline (Idea → Outline → Draft → Cut → Publication) is the same regardless of where the Idea comes from. **Mining** is the front of it: turning sources outside fresh thinking — historical repos, YouTube videos, blog posts, PDFs, decision records, Josh quotes — into grounded candidate Ideas.
 
-Why: dogfooding the pipeline against a backlog of real material is how we dial it in before voice locks. Every captured Idea exercises the system once.
+There are **two ways in**:
 
-## When to mine
+| | Tool | Use when |
+|---|---|---|
+| **Automated source mining** | `digest-* → mine-from-digest` | You have a *source* (a repo, a video, an article) and want it turned into several grounded Ideas, framed in the studio voice, dated to the source. Bulk + backfill. |
+| **Manual single capture** | `mine-idea.ts` | You already have the *exact* Idea in your head (a quote, a commit you just saw). Drive-by. |
 
-- A historical commit/PR/decision contains a specific bet, tradeoff, or breakthrough worth retelling.
-- A README or CHANGELOG has a number, name, or before/after that hooks a post.
-- A Discord/Reddit thread surfaced a pattern multiple practitioners hit.
-- A Josh-quote during work crystallizes a workflow point (see Idea id=1: "Split the prototype, don't refactor it").
-- An ADR or handoff doc captures architectural reasoning that should be public.
+Both land Ideas at `idea_status='raw'` in the live pipeline. Capture never bypasses voice — drafting still gates on the voice rules.
 
-If it's specific enough to anchor a post (V1 — specific over abstract), it's mine-worthy.
+---
 
-## The helper
+## The miner (automated, multi-modal)
 
-`apps/payload/src/scripts/mine-idea.ts` is the standing capture script. One Idea per invocation; idempotent on title match.
+One shape, many sources. Every source becomes a universal **`digest` JSON**; one extractor turns a digest into Ideas. Adapters are pluggable.
+
+```
+digest-repo.mjs   (repo: git window + README/CHANGELOG/commits)  ┐
+digest-media.mjs  (URL/file via rabbit-hole: HTML/PDF/transcript) ┼─→ digest JSON ─→ mine-from-digest.ts ─→ Ideas (prod)
+  …future: a docs adapter, a Discord-export adapter             ┘        (host)            (in container)
+```
+
+**Why the container hop:** the extractor runs *inside the `studio-payload` container* because that's where the gateway credentials and the prod database live. The host adapters are pure (git / `rh`) and just emit JSON.
+
+### Mine a repo
+
+```bash
+# 1. digest on the host (where the repos are)
+node apps/payload/src/scripts/digest-repo.mjs ~/dev/proto > /tmp/digest.json
+
+# 2. hand the digest to the extractor in the container
+docker cp /tmp/digest.json studio-payload:/tmp/digest.json
+docker exec -e NOTES_REWRITE_MODEL=protolabs/smart studio-payload \
+  sh -c 'cd /app/apps/payload && node_modules/.bin/tsx src/scripts/mine-from-digest.ts /tmp/digest.json --max 6'
+```
+
+Add `--dry` to preview the generated titles **without writing**. Re-runs are idempotent (skips on title match).
+
+### Mine media — video, blog, PDF (via rabbit-hole)
+
+Same flow, different adapter. `digest-media.mjs` runs the source through the rabbit-hole job-processor (`rh ingest`), which parses HTML/PDF and **transcribes audio/video** server-side, then emits the same digest.
+
+```bash
+# a YouTube video, a blog URL, a PDF URL, or a local file:
+RH_WINDOW_START=2024-03-01 RH_WINDOW_END=2024-03-01 \
+  node apps/payload/src/scripts/digest-media.mjs "https://www.youtube.com/watch?v=…" > /tmp/digest.json
+
+docker cp /tmp/digest.json studio-payload:/tmp/digest.json
+docker exec -e NOTES_REWRITE_MODEL=protolabs/smart studio-payload \
+  sh -c 'cd /app/apps/payload && node_modules/.bin/tsx src/scripts/mine-from-digest.ts /tmp/digest.json --max 5'
+```
+
+Media has no git history, so set `RH_WINDOW_START` / `RH_WINDOW_END` to the source's date if you want the eventual Publication backdated to it.
+
+### What the miner does for you
+
+- **Composes the studio voice** into the extraction prompt, so titles are claims (not questions), practitioner-framed, with no AI tells.
+- **Grounds** every Idea in the source content (no generic topics).
+- **Carries the source window** in the Idea's `source` field (`repo:proto @ 2023-05-09..2024-05-19`) so backfill can date the Publication to when the work actually happened.
+- Idempotent by title; `--max N` caps the batch; `--dry` previews.
+
+### Gateway model — use the `protolabs/*` aliases
+
+The gateway key only allows the aliases, not raw model names. Set the model via env: `NOTES_REWRITE_MODEL=protolabs/smart` (also `protolabs/reasoning`, `protolabs/fast`). Without it the extractor 401s on `claude-sonnet-4-6`.
+
+### Curation — mine your work, not your forks
+
+`~/dev` contains third-party forks (`vllm`, `ComfyUI`, `quivr`, `R2R`, `llama.cpp`, `open-webui`, `csm`, `so-vits-svc-fork`). **Don't mine those** — they surface upstream's features, not the studio's work, and clutter the pipeline with off-brand Ideas. Mine studio-authored repos. The richest lineage repos (`ava`, `acai.so`, `ac-scripts`) live on GitHub, not locally — clone them first.
+
+---
+
+## rabbit-hole / media setup (one-time, on the ava host)
+
+`digest-media.mjs` needs the `rh` CLI on PATH and the job-processor reachable.
+
+- **`rh` CLI:** built in the rabbit-hole monorepo at `~/dev/rabbit-hole.io/packages/cli/dist/index.js`. Symlinked to `~/.local/bin/rh` (`ln -sf` the dist file). Rebuild with `pnpm --filter @protolabsai/rabbit-hole-cli build` if it's stale.
+- **Config:** `~/.config/rh/config.yaml` →
+
+  ```yaml
+  job_processor_url: http://localhost:8680
+  ```
+
+- **The job-processor** (container `rabbit-hole-job-processor`, port `8680`, running on the ava node) does the parse/transcribe using its own gateway creds. API: `POST /ingest`, `GET /ingest/:id/{status,result,stream}`; `result.text` + `result.metadata.title` is the extracted content.
+- Beyond ingest, `rh` also has `research`, `recall`, and `search` for deeper passes on a source.
+
+If the miner runs somewhere other than ava, point `RH_JOB_PROCESSOR_URL` at the tailnet address (`http://100.101.189.45:8680`) instead of localhost.
+
+---
+
+## Manual single capture (`mine-idea.ts`)
+
+When you already have the exact Idea, one invocation is faster than a digest. Idempotent on title.
 
 ```bash
 cd apps/payload
@@ -29,101 +105,55 @@ pnpm tsx src/scripts/mine-idea.ts \
   --tags "workflow-patterns,protoMaker"
 ```
 
-Required: `--title`. Everything else is optional but **strongly encouraged** — sparse Ideas at `idea_status='raw'` are noise; Ideas with source + summary + grounding notes promote cleanly.
+> Note: `mine-idea.ts` uses the local-API default DB (`file:./payload.db`) unless `DATABASE_URI` points at prod — it writes **locally**, not to the live pipeline. To capture into prod, run it in the container, or set `DATABASE_URI`. (The automated miner already writes to prod because it runs in-container.)
 
-## Field guide
+Required: `--title`. Everything else is optional but **strongly encouraged** — sparse raw Ideas are noise; Ideas with source + summary + grounding notes promote cleanly.
+
+### Field guide
 
 | Field | What to put |
 |---|---|
 | `--title` | The bet, claim-shaped. "Most X is Y. We did Z." Not a question. Not a topic. |
 | `--source` | Where this came from. `repo:protoMaker @ <sha>`, `quote:Josh 2026-05-21`, `discord:#protomaker-dev 2026-04-15`, `pr:protoLabsAI/protoLab#42`. Specific. |
 | `--summary` | One sentence the operator could read in 5 seconds and decide whether to promote. |
-| `--notes` | The grounding. Quotes, numbers, links, sibling-pattern references. Cindi will lean on this when drafting. |
-| `--surfaces` | CSV of `surface_id`s — which surfaces this might ship on. Common: `twitter-single`, `twitter-thread`, `blog-opening`, `release-notes`. Pull `voice_surfaces()` if unsure. |
-| `--tags` | CSV of free-form tags. Suggested taxonomy below. |
+| `--notes` | The grounding. Quotes, numbers, links, sibling-pattern references. Cindi leans on this when drafting. |
+| `--surfaces` | CSV of `surface_id`s. Common: `twitter-single`, `twitter-thread`, `blog-opening`, `release-notes`. Pull `voice_surfaces()` if unsure. |
+| `--tags` | CSV of free-form tags. Taxonomy below. |
 
-## Tag taxonomy
-
-A small consistent set helps later filtering. Pick one or more:
+### Tag taxonomy
 
 | Category | Tags |
 |---|---|
-| **Substrate provenance** | `homelab`, `protoLab`, `protoMaker`, `mythxengine`, `protoLedger`, `studio-brand`, `avaLab` |
+| **Provenance (repo/substrate)** | `homelab`, `protoLab`, `protoMaker`, `mythxengine`, `protoVoice`, `rabbit-hole`, `studio-brand`, `avaLab` |
 | **Topic** | `workflow-patterns`, `agent-orchestration`, `voice-as-code`, `eval`, `model-serving`, `worldsim`, `decision-records`, `iac` |
-| **Provenance type** | `operator-quote`, `commit-mined`, `pr-mined`, `discord-mined`, `community-signal`, `failure-mode`, `breakthrough` |
+| **Provenance type** | `operator-quote`, `commit-mined`, `pr-mined`, `discord-mined`, `community-signal`, `failure-mode`, `breakthrough`, `mined` |
 | **Shape** | `tutorial`, `breakdown`, `postmortem`, `release-note`, `pattern-explainer` |
 
-Don't overthink — tags get curated when promoting to outline.
+The automated miner tags every Idea `mined` plus the source name; don't overthink the rest — tags get curated at promotion.
+
+---
 
 ## Promotion path
 
 Mining lands the Idea at `idea_status='raw'`. From there:
 
-1. **Refine** — Josh (or future Jon-skill workflow) reviews raw Ideas, sharpens the title, fills missing fields, marks `idea_status='refined'`.
-2. **Promote to outline** — `/jon` writes a brief against the chosen surface; an Outline record references the Idea.
+1. **Refine** — review raw Ideas, sharpen the title, fill missing fields, mark `idea_status='refined'`.
+2. **Promote to outline** — `/jon` writes a brief against the chosen surface; an Outline references the Idea.
 3. **Draft** — `/cindi` drafts against the outline + voice context; captures the corpus pair on edit.
 4. **Cut** — channel-specific derivatives.
-5. **Publish** — operator approves; release-flow + Postiz (when wired) push it out.
-
-Capture doesn't bypass voice. Drafting still gates on voice locking.
-
-## Mining cadence
-
-Two patterns work:
-
-- **Batch mining session** — set a 30-min timer; pick one historical repo; mine 5-10 Ideas in one pass. Higher coverage, lower depth per item; refine later.
-- **Drive-by mining** — while doing other work, when something catches your eye in a doc or commit, fire one `mine-idea.ts` call. Lower volume, but the freshest context lands in `--notes`.
-
-The studio probably wants both — batch sessions for the initial runway, drive-by for ongoing capture.
-
-## Examples
-
-**Workflow-pattern quote:**
-
-```bash
-pnpm tsx src/scripts/mine-idea.ts \
-  --title "Split the prototype, don't refactor it" \
-  --source "quote:Josh 2026-05-21" \
-  --summary "Refactoring too early kills prototype velocity. Fork the repo — one stays quick-and-loose, the other absorbs the refactor in parallel." \
-  --surfaces "twitter-thread,twitter-single,blog-opening" \
-  --tags "workflow-patterns,operator-quote,ai-assisted-dev"
-```
-
-(This was id=1 — the first Idea we ever captured. The script for it was a one-shot; the helper here is the same shape, parameterized.)
-
-**Commit-mined breakthrough:**
-
-```bash
-pnpm tsx src/scripts/mine-idea.ts \
-  --title "CUDA graphs on Blackwell — 37 to 470% throughput, the gotcha was warmup" \
-  --source "repo:protoLab @ <sha>; eval results in protoLab/evals/cuda-graphs/" \
-  --summary "Blackwell + CUDA graphs is a real speedup, but the eval shape changes wildly between models; one-size doesn't fit." \
-  --notes "Findings from protoLab evals: dense models see 37-90% gains, MoE models see 200-470%. Caveat: cold-start latency rises significantly with graph capture; pays off only on sustained load. Real-time inference may not benefit. Specific repo paths + numbers in protoLab/evals/cuda-graphs/." \
-  --surfaces "blog-opening,twitter-thread" \
-  --tags "protoLab,model-serving,breakthrough,eval"
-```
-
-**PR-mined failure mode:**
-
-```bash
-pnpm tsx src/scripts/mine-idea.ts \
-  --title "INT4 quantization is safe on dense models but corrupts MoE expert routing" \
-  --source "pr:protoLabsAI/protoLab#<n>" \
-  --summary "Watched perplexity rise specifically on MoE routing decisions — INT4 below the router introduced enough noise to misroute experts. Dense models showed no measurable quality loss." \
-  --surfaces "blog-opening,twitter-thread" \
-  --tags "protoLab,failure-mode,model-serving,eval"
-```
+5. **Publish** — operator approves; backdate via the Publication's `original_written_date` / `is_backdated` (story.md D8, staggered backdates); release-flow + Postiz push it out.
 
 ## Anti-patterns
 
-- **Topics, not Ideas.** "AI agents" is a topic. "We replaced single-agent with antagonistic review at 14 features/day and the failure rate halved" is an Idea. Mine the latter.
-- **Vague summaries.** If `--summary` doesn't contain a number, a name, or a specific tradeoff, it'll fail V1 at promotion time. Sharpen at capture.
-- **Skipping the source.** If you can't say where this came from, it probably isn't grounded enough to draft.
-- **Fabricating numbers.** Capture only what's verifiable. If the number is approximate, note it: "≈40% throughput" not "40% throughput."
+- **Topics, not Ideas.** "AI agents" is a topic. "We replaced single-agent with antagonistic review at 14 features/day and the failure rate halved" is an Idea.
+- **Vague summaries.** No number, name, or tradeoff → fails V1 at promotion. Sharpen at capture.
+- **Skipping the source.** If you can't say where it came from, it isn't grounded enough to draft.
+- **Fabricating numbers.** Capture only what's verifiable. "≈40% throughput", not "40%".
+- **Mining forks.** See curation above.
 
 ## See also
 
-- `apps/payload/src/scripts/mine-idea.ts` — the helper
-- `apps/payload/src/scripts/add-workflow-split-idea.ts` — the one-shot pattern (Idea id=1 — kept as template)
-- `.claude-plugin/skills/{jon,cindi}/SKILL.md` — the downstream skills
-- Bead `studio-content-3ux` — the mining track (reframed 2026-05-21 from "Phase 9" to "ongoing pipeline source")
+- `apps/payload/src/scripts/digest-repo.mjs` · `digest-media.mjs` · `mine-from-digest.ts` — the miner
+- `apps/payload/src/scripts/mine-idea.ts` — manual single capture
+- `docs/explanation/content-strategy.md` §5 — the pipeline
+- Bead `studio-content-3ux` — the mining track
