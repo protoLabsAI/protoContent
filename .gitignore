@@ -61,3 +61,7 @@ corpus/drafts/
 
 # Storybook static build
 storybook-static/
+
+# VitePress
+docs/.vitepress/cache/
+docs/.vitepress/dist/
