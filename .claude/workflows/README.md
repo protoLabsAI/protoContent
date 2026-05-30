@@ -76,7 +76,15 @@ Workflow({ name: "topic-brief", args: { topic: "...", surface: "blog-opening" } 
 ```
 Pass `surface` and it pulls that surface's `voice_context` (via the brand MCP server) into the brief. Returns `{ brief, angle, surface, points_count }`.
 
-> All three are **Claude Code** workflows (they use Claude's WebSearch/WebFetch and the brand MCP). `claim-check` is the strongest candidate for a runtime-independent **LangGraph twin** next — it could gate drafts in CI the way `gap-research.graph.ts` runs without Claude.
+> `source-gap` and `topic-brief` are **Claude Code** workflows (they use Claude's WebSearch/WebFetch and the brand MCP). `claim-check` now also has a **runtime-independent LangGraph twin** at `apps/payload/src/research/claim-check.graph.ts` — same extract → verify → report shape, but gateway LLM + Tavily, no Claude. Run it (or gate CI) with:
+>
+> ```bash
+> cd apps/payload
+> infisical run --projectId <<infisical-project-id>> --env=prod --domain https://secrets.proto-labs.ai/api -- \
+>   tsx src/scripts/claim-check.ts <draft.md> --gate   # exits non-zero on any unsupported/contradicted claim
+> ```
+>
+> Both research twins (`gap-research`, `claim-check`) share `apps/payload/src/research/gateway.ts` (the gateway LLM + Tavily helpers).
 
 ## Adding workflows
 
