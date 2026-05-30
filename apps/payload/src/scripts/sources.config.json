@@ -1,0 +1,33 @@
+{
+  "_comment": "Declarative source coverage for the idea miner's discovery adapters (digest-github / digest-huggingface / digest-discord). Lifted from protoResearcher's research-config; nanobot scheduling (scan intervals, daily/weekly digests) stripped — cadence lives in cron/CI, not here.",
+
+  "topics": [
+    { "name": "moe-scaling", "keywords": ["mixture of experts", "MoE", "sparse models", "expert routing"], "priority": 1 },
+    { "name": "quantization", "keywords": ["quantization", "GPTQ", "AWQ", "INT4", "FP8", "model compression"], "priority": 1 },
+    { "name": "inference-optimization", "keywords": ["vLLM", "speculative decoding", "KV cache", "PagedAttention", "continuous batching"], "priority": 1 },
+    { "name": "agentic-systems", "keywords": ["tool use", "agent", "function calling", "multi-agent", "MCP"], "priority": 1 },
+    { "name": "video-generation", "keywords": ["video generation", "video diffusion", "LTX", "CogVideo", "Sora"], "priority": 2 },
+    { "name": "training-methods", "keywords": ["DPO", "RLHF", "LoRA", "fine-tuning", "alignment"], "priority": 2 },
+    { "name": "open-source-models", "keywords": ["open source", "open weights", "model release", "Qwen", "Llama"], "priority": 1 },
+    { "name": "multimodal", "keywords": ["vision-language", "VLM", "multimodal", "image understanding"], "priority": 2 }
+  ],
+
+  "tracked": {
+    "_note": "What the discovery adapters scan. Our own org is here for show-the-work (P1) — 'we shipped X' → idea. External repos/orgs are field-signal (research / P5).",
+    "github_self_orgs": ["protoLabsAI"],
+    "github_external_repos": [
+      "vllm-project/vllm",
+      "huggingface/transformers",
+      "QwenLM/Qwen3",
+      "pytorch/pytorch",
+      "NVIDIA/TensorRT-LLM",
+      "sgl-project/sglang"
+    ],
+    "huggingface_orgs": ["Qwen", "meta-llama", "deepseek-ai"]
+  },
+
+  "discord": {
+    "_note": "For the future digest-discord adapter (needs DISCORD_TOKEN + read access). Channel IDs from the research feed.",
+    "channels": ["1469054764833701942", "1471642542540849284", "1469054768675557460", "1469054774338125929"]
+  }
+}

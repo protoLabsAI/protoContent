@@ -18,9 +18,18 @@ Both land Ideas at `idea_status='raw'` in the live pipeline. Capture never bypas
 One shape, many sources. Every source becomes a universal **`digest` JSON**; one extractor turns a digest into Ideas. Adapters are pluggable.
 
 ```
-digest-repo.mjs   (repo: git window + README/CHANGELOG/commits)  ┐
-digest-media.mjs  (URL/file via rabbit-hole: HTML/PDF/transcript) ┼─→ digest JSON ─→ mine-from-digest.ts ─→ Ideas (prod)
-  …future: a docs adapter, a Discord-export adapter             ┘        (host)            (in container)
+digest-repo.mjs        (local repo: git window + README/CHANGELOG/commits)   ┐
+digest-media.mjs       (URL/file via rabbit-hole: HTML/PDF/transcript)        ┤
+digest-github.mjs      (GitHub API: a repo/org/search — no clone needed)      ┼─→ digest JSON ─→ mine-from-digest.ts ─→ Ideas
+digest-huggingface.mjs (HF API: model/dataset search or a model card)        ┘     (host)            (in container)
+```
+
+The `digest-github` / `digest-huggingface` adapters (harvested from protoResearcher) extend discovery **beyond repos on disk** — our own GitHub releases (`--org protoLabsAI` = show-the-work), any external repo (`--repo o/n`), or a topic search. `sources.config.json` holds the tracked topics + sources. A Discord adapter is the next one (needs `DISCORD_TOKEN`).
+
+```bash
+node apps/payload/src/scripts/digest-github.mjs --org protoLabsAI --since 14d > /tmp/d.json
+node apps/payload/src/scripts/digest-huggingface.mjs --search "quantization" > /tmp/d.json
+# → docker cp → mine-from-digest.ts  (same as the others)
 ```
 
 **Why the container hop:** the extractor runs *inside the `studio-payload` container* because that's where the gateway credentials and the prod database live. The host adapters are pure (git / `rh`) and just emit JSON.
