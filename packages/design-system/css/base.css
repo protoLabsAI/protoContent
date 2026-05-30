@@ -19,6 +19,7 @@ body {
   color: var(--pl-color-fg);
   font-family: var(--pl-font-sans);
   font-size: var(--pl-font-base-size);
+  font-weight: var(--pl-font-weight-body);
   line-height: var(--pl-font-line-height-body);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;

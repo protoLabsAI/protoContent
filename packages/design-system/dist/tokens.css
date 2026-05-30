@@ -7,7 +7,7 @@
   --pl-color-bg: #0a0a0c;
   --pl-color-bg-raised: #131316;
   --pl-color-fg: #ededed;
-  --pl-color-fg-muted: #8b8b94;
+  --pl-color-fg-muted: #a1a1aa;
   --pl-color-border: rgba(255, 255, 255, 0.08);
   --pl-color-border-strong: rgba(255, 255, 255, 0.18);
   --pl-color-status-success: oklch(0.72 0.13 145);
@@ -22,6 +22,8 @@
   --pl-font-base-size: 14px;
   --pl-font-line-height-body: 1.6;
   --pl-font-line-height-heading: 1.2;
+  --pl-font-weight-body: 440;
+  --pl-font-weight-medium: 500;
   --pl-radius: 4px;
   --pl-space-1: 4px;
   --pl-space-2: 8px;
