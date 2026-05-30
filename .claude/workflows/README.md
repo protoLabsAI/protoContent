@@ -30,6 +30,20 @@ Workflow({ name: "gap-research", args: { question: "...", maxRounds: 3, breadth:
 
 Returns `{ report (cited markdown), rounds_run, sub_questions_explored, findings_count }`.
 
+### Two implementations
+
+This `.claude/workflows/gap-research.ts` is the **Claude Code** version — for when Claude is already in the loop (it uses Claude's built-in WebSearch).
+
+The **built-in, runtime-independent** version is a **LangGraph** graph at `apps/payload/src/research/gap-research.graph.ts` — same pattern (plan → search → reflect/gap-fill loop → synthesize), but it runs without Claude: LLM via the gateway, search via Tavily. That's the one the app/pipeline calls. Run it:
+
+```bash
+cd apps/payload
+infisical run --projectId <<infisical-project-id>> --env=prod --domain https://secrets.proto-labs.ai/api -- \
+  tsx src/scripts/research.ts "your question"
+```
+
+Env: `GATEWAY_API_KEY` (the LiteLLM gateway token — NOT a raw OpenAI key), `OPENAI_BASE_URL`, `TAVILY_API_KEY`; knobs `RESEARCH_MODEL` (default `protolabs/smart`), `RESEARCH_MAX_ROUNDS`, `RESEARCH_BREADTH`. Keep the two in sync as the pattern evolves.
+
 ## Adding workflows
 
 Drop a `<name>.ts` here. Each starts with `export const meta = { name, description, whenToUse?, phases? }` (a pure literal) then uses `agent()` / `parallel()` / `phase()` / `log()`. Parameterize via the `args` global. See `gap-research.ts` for the loop-until-sufficient shape (`while (open.length && round < MAX_ROUNDS)`).
