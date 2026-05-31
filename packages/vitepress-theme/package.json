@@ -2,7 +2,7 @@
   "name": "@protolabsai/vitepress-theme",
   "version": "0.2.0",
   "publishConfig": {
-    "access": "restricted",
+    "access": "public",
     "registry": "https://registry.npmjs.org/"
   },
   "description": "protoLabs.studio VitePress theme — VitePress styled from the @protolabsai/design tokens. One token source; no per-repo drift.",

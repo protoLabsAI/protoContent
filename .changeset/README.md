@@ -20,7 +20,7 @@ On merge to `main`, the `release-packages` workflow runs the changesets action:
 1. If changesets are pending, it opens (or updates) a **"Version Packages" PR**
    that bumps versions + writes CHANGELOGs.
 2. Merging that PR triggers the workflow again, which **publishes** the bumped
-   packages to npm (restricted scope, `NPM_TOKEN`).
+   packages to npm (public scope — matching `@protolabsai/sdk`/`proto` — auth via `NPM_TOKEN`).
 
 So: changeset in your PR → merge → merge the Version PR → published. See
 `docs/how-to/cut-a-release.md` for the repo-level (`v*` tag → Discord) flow,
