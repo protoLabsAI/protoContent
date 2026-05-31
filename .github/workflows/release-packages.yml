@@ -1,0 +1,75 @@
+name: Release packages → npm
+
+# Publishes the brand packages (@protolabsai/design, /ui, /vitepress-theme) to
+# npm via changesets. The two apps (payload, mcp-server) are private and ignored.
+#
+# Flow (see .changeset/README.md):
+#   1. A PR lands with a `.changeset/*.md` describing the bump.
+#   2. On merge to main, this workflow runs the changesets action:
+#      - pending changesets present  → opens/updates a "Version Packages" PR
+#        (bumps versions + writes CHANGELOGs).
+#      - no changesets, versions bumped → publishes the changed packages to npm.
+#   3. Merging the Version PR re-runs this and publishes.
+#
+# This is SEPARATE from release.yml (the `v*`-tag → Discord/GitHub-Release flow
+# for the repo as a whole). Package versions are independent of repo tags.
+#
+# Required repo secret (mirror from Infisical — same NPM_TOKEN that publishes
+# @protolabsai/sdk + @protolabsai/proto; classic automation token, NOT OIDC):
+#   NPM_TOKEN — npm automation token with publish rights on the @protolabsai scope.
+
+on:
+  push:
+    branches:
+      - main
+
+# Don't run concurrent publishes / race the Version PR.
+concurrency:
+  group: release-packages
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  release:
+    runs-on: namespace-profile-protolabs-linux
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 9.12.0
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+          registry-url: "https://registry.npmjs.org"
+
+      - name: Install
+        run: pnpm install --frozen-lockfile
+
+      # Build the one package that ships compiled output; ui + vitepress-theme
+      # ship source. `release` (below) also guards this, but building here keeps
+      # the publish step from depending on lifecycle-script ordering.
+      - name: Build publishable packages
+        run: pnpm --filter @protolabsai/design build
+
+      - name: Create Version PR or publish
+        uses: changesets/action@v1
+        with:
+          version: pnpm changeset version
+          publish: pnpm release
+          commit: "chore: release packages"
+          title: "chore: release packages"
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}

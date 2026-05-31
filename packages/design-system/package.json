@@ -1,6 +1,10 @@
 {
   "name": "@protolabsai/design",
   "version": "0.1.0",
+  "publishConfig": {
+    "access": "restricted",
+    "registry": "https://registry.npmjs.org/"
+  },
   "description": "protoLabs.studio brand design system — canonical tokens, CSS custom properties, a Tailwind preset, and brand assets. One source, every site.",
   "license": "MIT",
   "type": "module",
