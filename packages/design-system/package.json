@@ -1,6 +1,6 @@
 {
   "name": "@protolabsai/design",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "publishConfig": {
     "access": "restricted",
     "registry": "https://registry.npmjs.org/"
