@@ -11,11 +11,15 @@
     "lint": "pnpm -r lint",
     "test": "pnpm -r test",
     "typecheck": "pnpm -r typecheck",
+    "changeset": "changeset",
+    "version-packages": "changeset version",
+    "release": "pnpm --filter @protolabsai/design build && changeset publish",
     "docs:dev": "vitepress dev docs",
     "docs:build": "vitepress build docs",
     "docs:preview": "vitepress preview docs"
   },
   "devDependencies": {
+    "@changesets/cli": "^2.31.0",
     "@protolabsai/design": "workspace:*",
     "@protolabsai/vitepress-theme": "workspace:*",
     "vitepress": "^1.6.3"
