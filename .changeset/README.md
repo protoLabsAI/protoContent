@@ -13,7 +13,22 @@ pnpm changeset            # pick the changed packages + bump level, write a summ
 
 Commit the generated `.changeset/*.md` with your PR.
 
-## How a release happens
+## ⚠️ Publishing is manual for now
+
+The version-bump half is automated (the Version PR below), but the final `npm`
+push is **hand-run** until the CI token is widened. `NPM_PUBLISH_TOKEN` is a
+granular token scoped to specific existing packages, so it 404s on the brand
+packages; until it's granted the `@protolabsai` scope, publish each from an
+interactive session (the org enforces 2FA on writes, which a headless runner /
+agent shell can't satisfy):
+
+```bash
+pnpm --filter @protolabsai/design publish --access public --no-git-checks   # first (it builds)
+pnpm --filter @protolabsai/ui publish --access public --no-git-checks
+pnpm --filter @protolabsai/vitepress-theme publish --access public --no-git-checks
+```
+
+## How a release happens (once the token is widened)
 
 On merge to `main`, the `release-packages` workflow runs the changesets action:
 
