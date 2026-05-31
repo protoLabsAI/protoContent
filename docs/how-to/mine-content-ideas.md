@@ -11,6 +11,8 @@ There are **two ways in**:
 
 Both land Ideas at `idea_status='raw'` in the live pipeline. Capture never bypasses voice — drafting still gates on the voice rules.
 
+A third way in is a [GitHub blog-proposal issue](intake-blog-ideas-from-github.md) — an intake channel for human-pitched posts, promoted into the pipeline by hand and closed once a draft begins.
+
 ---
 
 ## The miner (automated, multi-modal)

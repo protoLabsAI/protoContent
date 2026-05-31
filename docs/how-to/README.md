@@ -13,6 +13,7 @@ If you're brand new, start at [Tutorials](../tutorials/). If you want to know th
 - **[Set up Postiz](setup-postiz.md)** — connect X / LinkedIn / Reddit / Discord etc. to self-hosted Postiz (per-platform OAuth apps) and wire it into the pipeline.
 - **[Cut a release](cut-a-release.md)** — tag a version; release-tools posts the summary to Discord.
 - **[Mine content ideas](mine-content-ideas.md)** — turn any source into grounded Ideas: the automated miner (repos + media — YouTube/blog/PDF via rabbit-hole) and manual single capture.
+- **[Intake a blog idea from GitHub](intake-blog-ideas-from-github.md)** — promote a `documentation` blog-proposal issue into the Idea → Outline → Draft pipeline and close the loop on the issue. GitHub is an intake channel, not the source of truth.
 - **[Brand a VitePress site](brand-a-vitepress-site.md)** — style any studio docs site from the design tokens via `@protolabsai/vitepress-theme` (one source, no drift).
 - **[Deep research with `gap-research`](deep-research.md)** — the gap-filling research workflow (LangGraph built-in + Claude twin) and the research → grounded-Ideas content flow.
 - **[Prep a podcast](prep-a-podcast.md)** — voice-aligned talking-points template + example.
