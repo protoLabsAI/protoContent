@@ -1,6 +1,6 @@
 {
   "name": "@protolabsai/design",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "publishConfig": {
     "access": "public",
     "registry": "https://registry.npmjs.org/"
@@ -17,8 +17,12 @@
     "css",
     "tailwind",
     "assets",
+    "bin",
     "README.md"
   ],
+  "bin": {
+    "protolabs-sync-assets": "./bin/sync-assets.mjs"
+  },
   "exports": {
     "./tokens": "./src/tokens.js",
     "./tokens.json": "./dist/tokens.json",

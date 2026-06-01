@@ -5,7 +5,7 @@
   <!-- Logo Icon (Bot on rounded square) -->
   <g transform="translate(105, 65)">
     <!-- Rounded square background -->
-    <rect width="200" height="200" rx="50" fill="#7c3aed" />
+    <rect width="200" height="200" rx="50" fill="#9b87f2" />
 
     <!-- Bot icon (mirrored) -->
     <g transform="translate(172, 28) scale(-6, 6)" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -20,6 +20,6 @@
 
   <!-- Text: proto (white) + Labs (brand violet) -->
   <text x="345" y="215" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="160" font-weight="800" letter-spacing="-4" fill="#FFFFFF">
-    proto<tspan fill="#a78bfa">Labs</tspan>
+    proto<tspan fill="#b8a6f5">Labs</tspan>
   </text>
 </svg>

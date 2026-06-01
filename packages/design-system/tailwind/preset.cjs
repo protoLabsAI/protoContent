@@ -17,9 +17,9 @@ module.exports = {
     extend: {
       colors: {
         brand: {
-          DEFAULT: c.brand.violet,
-          violet: c.brand.violet,
-          "violet-light": c.brand.violetLight,
+          DEFAULT: c.brand.lavender,
+          lavender: c.brand.lavender,
+          "lavender-light": c.brand.lavenderLight,
           indigo: c.brand.indigo,
           "indigo-bright": c.brand.indigoBright,
         },

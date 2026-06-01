@@ -41,7 +41,7 @@ module.exports = { presets: [require("@protolabsai/design/tailwind")] };
 
 ```js
 import { tokens } from "@protolabsai/design/tokens";
-tokens.color.brand.violet; // "#7c3aed"
+tokens.color.brand.lavender; // "#9b87f2"
 ```
 
 **Assets** — logos, icon treatments, banner, favicon:
@@ -50,6 +50,32 @@ tokens.color.brand.violet; // "#7c3aed"
 @protolabsai/design/assets/protolabs-icon-outline.svg
 @protolabsai/design/assets/readme-banner.png
 ```
+
+`assets/` is the **one source of truth** for the brand marks, same as `src/tokens.js`
+is for the values. A browser can't load a favicon from `node_modules`, so each
+surface needs the mark in its own served dir — but those copies are *generated, not
+committed*. This package ships a bin, **`protolabs-sync-assets`**, that copies from
+`assets/` into the served dirs a repo declares; the copies are gitignored, so there's
+nothing to drift. Recolor/replace a mark **here**, re-sync, and every surface follows.
+
+The fleet pattern — any repo consuming this package:
+
+1. Add a `brand-assets.config.json` at the repo root mapping surfaces → dest dirs:
+   ```json
+   {
+     "surfaces": {
+       "docs": { "docs/public": { "favicon.svg": "favicon.svg" } },
+       "gallery": { "docs/assets/brand": "*" }
+     }
+   }
+   ```
+   A map of `"*"` mirrors every asset (for a GitHub-rendered gallery, kept committed).
+2. Prefix builds with the sync: `"docs:build": "protolabs-sync-assets docs && vitepress build docs"`.
+3. Gitignore the generated served copies; for a committed mirror, guard it in CI with
+   `protolabs-sync-assets gallery && git diff --exit-code -- <dir>`.
+
+The bin finds the config by walking up from cwd, so it works from the repo root or a
+nested app's `prebuild`. See this repo's `brand-assets.config.json` for a live example.
 
 **Fonts** — Geist + Geist Mono (self-host or):
 

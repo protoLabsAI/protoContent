@@ -14,9 +14,11 @@
     "changeset": "changeset",
     "version-packages": "changeset version",
     "release": "pnpm --filter @protolabsai/design build && changeset publish",
-    "docs:dev": "vitepress dev docs",
-    "docs:build": "vitepress build docs",
-    "docs:preview": "vitepress preview docs"
+    "sync:assets": "protolabs-sync-assets",
+    "sync:assets:check": "protolabs-sync-assets gallery && git diff --exit-code -- docs/assets/brand",
+    "docs:dev": "protolabs-sync-assets docs && vitepress dev docs",
+    "docs:build": "protolabs-sync-assets docs && vitepress build docs",
+    "docs:preview": "protolabs-sync-assets docs && vitepress preview docs"
   },
   "devDependencies": {
     "@changesets/cli": "^2.31.0",

@@ -68,7 +68,7 @@ a:hover {
   letter-spacing: -0.02em;
 }
 
-/* Subtle violet halo — hero containers + brand moments only. Never on dense UI. */
+/* Subtle lavender halo — hero containers + brand moments only. Never on dense UI. */
 .pl-glow {
   box-shadow: var(--pl-shadow-glow);
 }

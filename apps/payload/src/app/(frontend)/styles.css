@@ -11,8 +11,8 @@
 :root {
   /* Local names ALIAS the @protolabsai/design tokens (--pl-*) so the chrome
    * CSS below is driven by the locked design system — one source. */
-  --brand-violet: var(--pl-color-brand-violet);
-  --brand-violet-light: var(--pl-color-brand-violet-light);
+  --brand-lavender: var(--pl-color-brand-lavender);
+  --brand-lavender-light: var(--pl-color-brand-lavender-light);
   --brand-gradient: var(--pl-gradient-brand);
 
   --bg: var(--pl-color-bg);
