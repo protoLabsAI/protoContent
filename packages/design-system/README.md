@@ -51,6 +51,16 @@ tokens.color.brand.lavender; // "#9b87f2"
 @protolabsai/design/assets/readme-banner.png
 ```
 
+`assets/` is the **one source of truth** for the brand marks, same as `src/tokens.js`
+is for the values. A browser can't load a favicon from `node_modules`, so each
+surface needs the mark in its own served dir — but those copies are *generated, not
+committed*. A sync script copies from this package into each served dir and the
+copies are gitignored, so there's nothing to drift. Recolor/replace a mark **here**,
+re-sync, and every surface follows. See `scripts/sync-brand-assets.mjs` (run via
+`pnpm sync:assets`, and inlined into `docs:build` / payload's `prebuild`). The fleet
+pattern: any repo consuming this package drops in the same script, mapping its own
+served dirs, and prefixes its build with it.
+
 **Fonts** — Geist + Geist Mono (self-host or):
 
 ```html

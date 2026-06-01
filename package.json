@@ -14,9 +14,10 @@
     "changeset": "changeset",
     "version-packages": "changeset version",
     "release": "pnpm --filter @protolabsai/design build && changeset publish",
-    "docs:dev": "vitepress dev docs",
-    "docs:build": "vitepress build docs",
-    "docs:preview": "vitepress preview docs"
+    "sync:assets": "node scripts/sync-brand-assets.mjs",
+    "docs:dev": "node scripts/sync-brand-assets.mjs docs && vitepress dev docs",
+    "docs:build": "node scripts/sync-brand-assets.mjs docs && vitepress build docs",
+    "docs:preview": "node scripts/sync-brand-assets.mjs docs && vitepress preview docs"
   },
   "devDependencies": {
     "@changesets/cli": "^2.31.0",

@@ -14,8 +14,8 @@
     "lint": "next lint",
     "typecheck": "tsc --noEmit",
     "generate:importmap": "payload generate:importmap",
-    "prebuild": "payload generate:importmap",
-    "predev": "payload generate:importmap"
+    "prebuild": "node ../../scripts/sync-brand-assets.mjs payload && payload generate:importmap",
+    "predev": "node ../../scripts/sync-brand-assets.mjs payload && payload generate:importmap"
   },
   "dependencies": {
     "@langchain/langgraph": "^1.3.2",

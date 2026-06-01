@@ -10,6 +10,14 @@ build/
 !packages/design-system/dist/
 !packages/design-system/dist/**
 
+# Brand marks synced from @protolabsai/design/assets by scripts/sync-brand-assets.mjs.
+# Generated at build time — the design package is the one tracked source. Don't edit
+# or commit these; recolor/replace the mark in the package and re-sync.
+docs/public/favicon.svg
+docs/public/protolabs-icon-outline.svg
+apps/payload/public/favicon.svg
+apps/payload/public/protolabs-icon-outline.svg
+
 # Python (legacy/ only — kept for reference)
 .venv/
 __pycache__/
