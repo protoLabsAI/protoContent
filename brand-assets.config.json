@@ -1,0 +1,20 @@
+{
+  "$comment": "Consumed by `protolabs-sync-assets` (from @protolabsai/design). The package's assets/ is the one source of truth; these dest dirs are filled from it. docs/payload served marks are gitignored (generated at build); the gallery is a committed mirror, guarded by `pnpm sync:assets:check` in CI.",
+  "surfaces": {
+    "docs": {
+      "docs/public": {
+        "favicon.svg": "favicon.svg",
+        "protolabs-icon-outline.svg": "protolabs-icon-outline.svg"
+      }
+    },
+    "payload": {
+      "apps/payload/public": {
+        "favicon.svg": "favicon.svg",
+        "protolabs-icon-outline.svg": "protolabs-icon-outline.svg"
+      }
+    },
+    "gallery": {
+      "docs/assets/brand": "*"
+    }
+  }
+}

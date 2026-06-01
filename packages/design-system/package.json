@@ -17,8 +17,12 @@
     "css",
     "tailwind",
     "assets",
+    "bin",
     "README.md"
   ],
+  "bin": {
+    "protolabs-sync-assets": "./bin/sync-assets.mjs"
+  },
   "exports": {
     "./tokens": "./src/tokens.js",
     "./tokens.json": "./dist/tokens.json",
