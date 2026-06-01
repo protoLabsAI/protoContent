@@ -41,7 +41,7 @@ module.exports = { presets: [require("@protolabsai/design/tailwind")] };
 
 ```js
 import { tokens } from "@protolabsai/design/tokens";
-tokens.color.brand.violet; // "#7c3aed"
+tokens.color.brand.lavender; // "#9b87f2"
 ```
 
 **Assets** — logos, icon treatments, banner, favicon:

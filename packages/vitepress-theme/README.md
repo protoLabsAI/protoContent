@@ -35,7 +35,7 @@ mapping; your content and config are otherwise unchanged.
 ## What it maps
 
 `--vp-c-bg`/`-alt`/`-soft` → the dark ground · `--vp-c-brand-1/2/3` → the brand
-violet/indigo · `--vp-c-text-1/2` → fg/fg-muted · `--vp-c-divider` → border ·
+lavender/indigo · `--vp-c-text-1/2` → fg/fg-muted · `--vp-c-divider` → border ·
 `--vp-font-family-base`/`-mono` → Geist / Geist Mono · the home-hero gradient →
 `--pl-gradient-brand`. The dark ground is pinned (docs are dark-first like the
 marketing site); the brand accent flows live from the tokens.
