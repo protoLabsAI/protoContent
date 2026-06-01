@@ -43,7 +43,7 @@ Delete the old `custom.css` color block. That's the whole conversion.
 | VitePress var | → token |
 |---|---|
 | `--vp-c-bg` / `-alt` / `-soft` / `-mute` | the dark ground |
-| `--vp-c-brand-1` / `-2` / `-3` | brand violet / indigo |
+| `--vp-c-brand-1` / `-2` / `-3` | brand lavender / indigo |
 | `--vp-c-text-1` / `-2` | `--pl-color-fg` / `-fg-muted` |
 | `--vp-c-divider`, `--vp-c-border` | `--pl-color-border` |
 | `--vp-font-family-base` / `-mono` | Geist / Geist Mono |
@@ -76,7 +76,7 @@ and set `base` to `/<repo>/` (project Pages) or `/` (custom domain).
 ## Why this exists
 
 Before the shared theme, each repo hand-rolled its colors and drifted —
-homelab-iac's docs shipped **cyan**, off the brand violet entirely. Token-sourced
+homelab-iac's docs shipped **cyan**, off the brand accent entirely. Token-sourced
 theming means there's one place to change the brand, and every site follows.
 
 ## See also

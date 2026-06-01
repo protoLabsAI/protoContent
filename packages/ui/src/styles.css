@@ -25,7 +25,7 @@
 .pl-btn:hover {
   border-color: var(--pl-color-fg);
 }
-/* Primary ships as a stronger border, not a violet fill — brand restraint. */
+/* Primary ships as a stronger border, not a lavender fill — brand restraint. */
 .pl-btn--primary {
   border-color: var(--pl-color-fg);
 }

@@ -49,5 +49,11 @@ jobs:
       - name: Typecheck
         run: pnpm typecheck
 
+      - name: Brand assets in sync
+        # docs/assets/brand is a committed mirror of @protolabsai/design/assets
+        # (it's rendered on GitHub). Re-run the sync and fail if it drifted — the
+        # package is the source of truth; the mirror must match it.
+        run: pnpm sync:assets:check
+
       - name: Test
         run: pnpm -r --if-present test

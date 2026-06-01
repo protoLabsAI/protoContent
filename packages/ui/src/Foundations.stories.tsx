@@ -5,8 +5,8 @@ export default meta;
 type Story = StoryObj;
 
 const COLORS: Array<[string, string]> = [
-  ["Brand violet", "--pl-color-brand-violet"],
-  ["Violet light", "--pl-color-brand-violet-light"],
+  ["Brand lavender", "--pl-color-brand-lavender"],
+  ["Lavender light", "--pl-color-brand-lavender-light"],
   ["Indigo", "--pl-color-brand-indigo"],
   ["Indigo bright", "--pl-color-brand-indigo-bright"],
   ["Ground", "--pl-color-bg"],
@@ -58,7 +58,7 @@ export const Geometry: Story = {
     <div style={{ display: "flex", gap: 16, alignItems: "flex-end", color: "var(--pl-color-fg-muted)", fontFamily: "var(--pl-font-mono)", fontSize: 11 }}>
       {["1", "2", "3", "4", "6", "8", "12"].map((s) => (
         <div key={s} style={{ textAlign: "center" }}>
-          <div style={{ width: `var(--pl-space-${s})`, height: `var(--pl-space-${s})`, background: "var(--pl-color-brand-violet)", borderRadius: "var(--pl-radius)" }} />
+          <div style={{ width: `var(--pl-space-${s})`, height: `var(--pl-space-${s})`, background: "var(--pl-color-brand-lavender)", borderRadius: "var(--pl-radius)" }} />
           <div style={{ marginTop: 6 }}>space-{s}</div>
         </div>
       ))}

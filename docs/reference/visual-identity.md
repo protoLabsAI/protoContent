@@ -46,7 +46,7 @@ Three weights, one mark:
 ### Usage rules
 
 - **Never deform the wordmark.** `protoLabs.studio` — lowercase `p`, capital `L`, the dot is part of the mark, not punctuation. Same rule for the SVG: do not stretch, rotate, or recolor.
-- **Recolor only the icon background**, and only when there's a compelling reason. The default `#7c3aed` is the brand.
+- **Recolor only the icon background**, and only when there's a compelling reason. The brand accent is lavender `#9b87f2`. *The SVG assets in `docs/assets/brand/` are recolored to lavender; the raster PNGs (`protolabs-icon-neon.png`, `readme-banner.png`, `protolabs-icon-256/512.png`) still bake the legacy violet `#7c3aed` and need regeneration from source — until then those raster marks lag the token.*
 - **Padding.** Minimum clear space around the mark equals the width of the icon's rounded-square radius (14px in the 400×80 SVG, scale proportionally).
 - **Dark backgrounds preferred.** The mark was designed for `#09090b` (zinc-950) ground. On light backgrounds it still works but verify legibility.
 
@@ -56,26 +56,26 @@ Three weights, one mark:
 
 | Token | Value | OKLCH | Use |
 |---|---|---|---|
-| **Brand violet** | `#7c3aed` | `oklch(0.54 0.281 293)` | The brand accent. Icon background + the tagline gradient + brand moments. **Not** primary-button fills — buttons ship as a strong border (brand restraint); the violet stays reserved. |
-| **Brand violet light** | `#a78bfa` | `oklch(0.74 0.151 295)` | Gradient start, hover states. |
+| **Brand lavender** | `#9b87f2` | `oklch(0.70 0.158 290)` | The brand accent. Icon background + the tagline gradient + brand moments. **Not** primary-button fills — buttons ship as a strong border (brand restraint); the lavender stays reserved. |
+| **Brand lavender light** | `#b8a6f5` | `oklch(0.77 0.118 293)` | Hover states, link-lift on dark grounds. |
 | **Brand indigo** | `#6366f1` | `oklch(0.59 0.207 277)` | Gradient end, secondary accent. |
 | **Brand indigo bright** | `#818cf8` | `oklch(0.68 0.149 279)` | Gradient midpoint. |
 
 ### Brand gradient
 
 ```css
-background: linear-gradient(135deg, #a78bfa 0%, #818cf8 50%, #6366f1 100%);
+background: linear-gradient(135deg, #9b87f2 0%, #818cf8 50%, #6366f1 100%);
 ```
 
-Used for hero text fills and large-format brand moments. Not for UI chrome. The 135° angle goes from violet (top-left) through indigo (middle) to deeper indigo (bottom-right).
+Used for hero text fills and large-format brand moments. Not for UI chrome. The 135° angle goes from lavender (top-left) through indigo (middle) to deeper indigo (bottom-right).
 
 ### Brand glow
 
 ```css
-box-shadow: 0 0 80px rgba(167, 139, 250, 0.08);
+box-shadow: 0 0 80px rgba(155, 135, 242, 0.08);
 ```
 
-Subtle violet halo for hero containers, cards on dark grounds, brand moments. Never on dense UI — it adds visual noise.
+Subtle lavender halo for hero containers, cards on dark grounds, brand moments. Never on dense UI — it adds visual noise.
 
 ### Ground
 

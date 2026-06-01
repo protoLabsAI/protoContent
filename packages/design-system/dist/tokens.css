@@ -1,7 +1,7 @@
 /* GENERATED from src/tokens.js by scripts/build.mjs — do not edit by hand. */
 :root {
-  --pl-color-brand-violet: #7c3aed;
-  --pl-color-brand-violet-light: #a78bfa;
+  --pl-color-brand-lavender: #9b87f2;
+  --pl-color-brand-lavender-light: #b8a6f5;
   --pl-color-brand-indigo: #6366f1;
   --pl-color-brand-indigo-bright: #818cf8;
   --pl-color-bg: #0a0a0c;
@@ -14,9 +14,9 @@
   --pl-color-status-warning: oklch(0.78 0.12 75);
   --pl-color-status-error: oklch(0.64 0.16 25);
   --pl-color-status-info: oklch(0.68 0.12 230);
-  --pl-gradient-brand: linear-gradient(135deg, #a78bfa 0%, #818cf8 50%, #6366f1 100%);
-  --pl-gradient-brand-light: linear-gradient(135deg, #7c3aed 0%, #6366f1 50%, #4f46e5 100%);
-  --pl-shadow-glow: 0 0 80px rgba(167, 139, 250, 0.08);
+  --pl-gradient-brand: linear-gradient(135deg, #9b87f2 0%, #818cf8 50%, #6366f1 100%);
+  --pl-gradient-brand-light: linear-gradient(135deg, #7355e8 0%, #6366f1 50%, #4f46e5 100%);
+  --pl-shadow-glow: 0 0 80px rgba(155, 135, 242, 0.08);
   --pl-font-sans: "Geist", system-ui, -apple-system, sans-serif;
   --pl-font-mono: "Geist Mono", ui-monospace, "SF Mono", monospace;
   --pl-font-base-size: 14px;
@@ -47,6 +47,6 @@
  * saturated variant. The rest of the palette is dark-first by design. */
 @media (prefers-color-scheme: light) {
   :root {
-    --pl-gradient-brand: linear-gradient(135deg, #7c3aed 0%, #6366f1 50%, #4f46e5 100%);
+    --pl-gradient-brand: linear-gradient(135deg, #7355e8 0%, #6366f1 50%, #4f46e5 100%);
   }
 }

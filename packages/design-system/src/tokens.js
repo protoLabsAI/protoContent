@@ -14,8 +14,8 @@
 export const tokens = {
   color: {
     brand: {
-      violet: "#7c3aed", // the brand accent
-      violetLight: "#a78bfa", // gradient start, hover
+      lavender: "#9b87f2", // the brand accent
+      lavenderLight: "#b8a6f5", // hover, link-lift
       indigo: "#6366f1", // gradient end, secondary accent
       indigoBright: "#818cf8", // gradient midpoint
     },
@@ -35,11 +35,12 @@ export const tokens = {
   },
   gradient: {
     // The one gradient — hero text fills + large brand moments only. Not UI chrome.
-    brand: "linear-gradient(135deg, #a78bfa 0%, #818cf8 50%, #6366f1 100%)",
-    brandLight: "linear-gradient(135deg, #7c3aed 0%, #6366f1 50%, #4f46e5 100%)",
+    // Lavender → indigo-bright → indigo.
+    brand: "linear-gradient(135deg, #9b87f2 0%, #818cf8 50%, #6366f1 100%)",
+    brandLight: "linear-gradient(135deg, #7355e8 0%, #6366f1 50%, #4f46e5 100%)",
   },
   shadow: {
-    glow: "0 0 80px rgba(167, 139, 250, 0.08)", // subtle violet halo; brand moments only
+    glow: "0 0 80px rgba(155, 135, 242, 0.08)", // subtle lavender halo; brand moments only
   },
   font: {
     sans: '"Geist", system-ui, -apple-system, sans-serif',
