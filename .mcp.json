@@ -5,7 +5,8 @@
       "args": ["--silent", "--filter", "@protolabsai/mcp-server", "start"],
       "cwd": "${CLAUDE_PLUGIN_ROOT}",
       "env": {
-        "PAYLOAD_API_URL": "http://127.0.0.1:3000"
+        "PAYLOAD_API_URL": "https://protolabs.studio",
+        "PAYLOAD_API_KEY": "${PAYLOAD_API_KEY}"
       }
     }
   }
