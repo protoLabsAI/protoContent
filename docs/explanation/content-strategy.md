@@ -31,6 +31,7 @@ Listed in **creation priority**, not distribution volume. This is an inversion o
 | 4        | **Discord**   | Community gravity. Already provisioned. Real-time, peer register.                                              |
 | 5        | **Twitter/X** | Distribution surface, not creation surface. One specific claim + one image or repo link per post. Threads only when the thesis earns them. |
 | 6        | **LinkedIn**  | Minimal. Cross-post substantive long-form. Skip if it'd require LinkedIn-flavored rewrite.                    |
+| 7        | **Substack**  | Owned email audience, off-algorithm `[committed 2026-06-02]`. Digestible standalone pieces that funnel to the canonical blog deep-dive (the blog stays source-of-truth). Manual publish — newsletter, outside the Postiz social fan-out. Surface: `substack`. |
 
 > `[needs input]` Add `bluesky`, `mastodon`, `Hacker News` as creation surfaces? Or treat HN as a distribution play for major releases only?
 
@@ -78,6 +79,7 @@ These are *floors*, not ceilings. The cadence matters more than the polish.
 | Discord       | Real-time, no quota                                                   |
 | Twitter/X     | **2–3 substantive posts / week** (cross-posted from breakdowns)       |
 | LinkedIn      | **As earned** — cross-post anything that survives a LinkedIn lens     |
+| Substack      | **1–2 / month** — a digestible cut of a blog deep-dive that funnels back to it |
 
 **Frontload + drip model:** during heavy build phases, bank a backlog of content drafts. Release at steady cadence even when in deep work. The work itself is the source material — don't try to write evergreen content disconnected from what's actually shipping.
 
@@ -177,6 +179,7 @@ Still parked (correctly):
 
 ## Changelog
 
+- **2026-06-02** — v1.4. **Substack added as a committed distribution channel** (Josh): §2 priority 7 + §4 cadence (1–2/month). Owned-email funnel — digestible standalone pieces that point to the canonical blog deep-dive (blog stays source-of-truth). Manual publish, outside the Postiz social fan-out (newsletter, not a social cut). New `substack` voice surface registered (`specs/voice/surfaces/substack.json`, status: draft).
 - **2026-05-28** — v1.3. Resolved three long-standing open questions against what's now built: Postiz locked as self-hosted + deployed (§5), AI-drafting locked to the studio's own pipeline with protoMaker's as inspiration only (§5), editorial calendar locked to the `publications` collection (§7, markdown/Linear/beads rejected as second sources of truth). §9 reorganized into resolved / recommendation-pending / parked. Bluesky + Mastodon recommended as distribution mirrors only; HN as major-release distribution only. First-three-breakdowns candidates surfaced from the mined idea backlog.
 - **2026-05-20** — v1.2. Aligned with brand foundation locks v3.7–v3.9. North star (§1) cites the audience filter (§3), P7 patterns-over-products, P8 PWYW + donations. Pillar P3 renamed "Open-source patterns" (was "byproducts"). New "What we don't produce" subsection under §3 mirroring `foundation.md` §11 "What we reject." Production constraints (§6) gain a "no softening for accessibility" line citing V9. Antifragile-takes pillar (P5) reworded to drop the old "non-douche people who like technology" framing in favor of the §3 filter.
 - **2026-05-19** — v1.1. Postiz noted as likely scheduling tool (pending validation). First-three-breakdowns question parked. SVGVal removed (abandoned).
