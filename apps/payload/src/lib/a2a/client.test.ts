@@ -76,6 +76,14 @@ describe("callSkill", () => {
     expect(body.params.message.metadata.skillHint).toBe("content_review");
   });
 
+  it("sends X-API-Key when apiKey is provided", async () => {
+    const fn = mockFetch(resp({ result: { parts: [] } }));
+    await callSkill({ ...opts, apiKey: "secret-key" });
+    const headers = (fn.mock.calls[0][1] as RequestInit).headers as Record<string, string>;
+    expect(headers["X-API-Key"]).toBe("secret-key");
+    expect(headers.Authorization).toBeUndefined();
+  });
+
   it("polls tasks/get until a terminal state", async () => {
     vi.useFakeTimers();
     const fn = mockFetch(

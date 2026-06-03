@@ -113,7 +113,8 @@ export async function reviewDraft(payload: Payload, draft: DraftLike): Promise<v
   try {
     const res = await callSkill<ContentReviewV1>({
       baseUrl: process.env.JON_A2A_URL as string,
-      token: process.env.JON_A2A_TOKEN,
+      // jon enforces X-API-Key == JON_API_KEY (the fleet <AGENT>_API_KEY scheme).
+      apiKey: process.env.JON_A2A_TOKEN,
       skillHint: CONTENT_REVIEW_SKILL,
       text: prompt,
       resultMime: CONTENT_REVIEW_MIME,
