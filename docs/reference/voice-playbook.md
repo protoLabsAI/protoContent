@@ -387,6 +387,90 @@ Each surface gets: skeleton with `[slots]`, two worked on-voice examples, one of
 
 ---
 
+> **Register shift — the next two surfaces are PAID LEARNER surfaces (v5 §3).** Everything above (3.1–3.10) is a *free practitioner* surface: peer-voice, assume competence, V9 applies, no hand-holding. The two below are where v5 opened the gates. On `course-lesson` and `sales-page` the audience is the newcomer who's paying to be walked through the build, so **V9 and the explainer-preface lexicon bans lift** — explaining is the product. What does NOT lift: V1 (ground every claim), V2 (verbs), the hype/AI-tell bans, P6 (de-center the founder), and — on `sales-page` especially — the absolute ban on compulsion mechanics. Teaching-voice is *patient*, never *soft*, never *hyped*.
+
+### 3.11 Course lesson — paid build-your-own-system
+
+**Role:** one lesson in a paid course. Teaching-voice. Walk a newcomer through building one piece of the system; end with something runnable. This is the surface where explaining context, tokens, and the basics is the *product*, not a violation.
+
+**Rules**
+- Explain on purpose. Define terms the first time. The learner is smart but new to *this* — meet them there.
+- Patient is not soft. Still a real repo path, a real command, real output (V1). Still verbs (V2). Still no hype, no AI-tells, no founder story (P6).
+- Runnable by the end. The learner types real commands against the open-core repo and sees real output — no toy abstractions, no "left as an exercise" for the load-bearing step.
+- Teach on top of the open core, and say it's free. You're selling the guided build, not access to the code (P8).
+- No engineered "unlock the next module" cliffhangers, no fake scarcity (P3/P8). Each lesson is complete on its own terms.
+- Graduating the learner into the practitioner audience is a win, not a lost customer. Say when they've outgrown the lesson and should read the docs like a peer.
+
+**Skeleton**
+```
+[what you'll be able to do after this lesson — one concrete capability]
+[the concept, explained plainly — define the terms; this is the place for it]
+[the build — real commands against the open-core repo, real output shown]
+[where it breaks / what's next / when you've outgrown this]
+[the open core is free to fork: <repo>. This lesson is the guided path through it.]
+```
+
+**On-voice**
+> By the end of this lesson you'll have an agent that reviews a pull request and posts its findings as a comment — running against your own fork.
+>
+> First, the piece most build-your-own-agent guides skip: the agent needs a *contract*, not just an API key. A contract is the shape of the message it sends and the shape it expects back. Skip it and the agent reaches the model fine but can't reliably act on the reply — it'll "work" once and break on the third run.
+>
+> Clone the open core and run the starter:
+> ```
+> git clone https://github.com/protoLabsAI/protoMaker && cd protoMaker
+> pnpm install && pnpm review:starter --pr 1
+> ```
+> You'll get back a structured review object — look at the `findings` array. That structure is the contract. Next step, we make the agent post it.
+>
+> Where this breaks: the starter assumes one reviewer. Past ~3 in parallel you need the queue from Lesson 6. If that's already obvious to you, skip ahead — the docs cover the rest at the peer level.
+
+**Off-voice**
+> Welcome back, future AI builder! 🚀 In this exclusive module you'll unlock the SECRET to autonomous agents that 99% of developers will never know. Don't skip ahead — the magic only works if you follow every step! Ready to supercharge your workflow?
+
+**Diagnosis:** wrong even for a paid surface — hype ("SECRET", "supercharge", "99%"), emoji decoration, manufactured exclusivity/FOMO ("unlock", "exclusive", "never know"), an engineered no-skip-ahead upsell hook (compulsion, banned P3/P8), zero runnable substance. Teaching-voice lets you explain the basics; it does not license hype, scarcity theater, or hand-waving. (And the inverse failure: *"obviously you already know what a token is, so I won't explain the contract"* — that's practitioner-gatekeeping leaking onto a learner surface, killing the thing they paid for.)
+
+### 3.12 Sales page — paid offer (course / hosted / premium)
+
+**Role:** the page that sells a paid offer. Operator-voice, not marketer-voice. Sells by showing what the buyer can *do* and what it costs — never by manufacturing urgency. Always states that the open core is free to fork.
+
+**Rules**
+- Lead with what the buyer can do after (V2 verbs), not adjectives about the product.
+- Name the price plainly and early. No "contact us," no buried cost, no decoy tier engineered to push the middle option. PWYW: state the suggested number and that lower is fine (P8).
+- State the open-core promise out loud: the substrate is MIT and free to fork; you're paying for the guided/hosted/premium layer, not for access.
+- Honesty sells (P2). Say what it does *not* do, who it's *not* for, and when forking the free repo is the better call.
+- **The hard line that survived v5:** no countdown timers, no "only N spots left," no fake-scarcity waitlists, no FOMO, no decoy pricing, no roach-motel cancellation. Honest payment yes; manipulation never (P3/P8).
+- One clear CTA. Name it, link it, stop. No exit-intent popups, no urgency banners.
+
+**Skeleton**
+```
+[what you'll be able to do after — one concrete, verb-led outcome]
+[what's in it, plainly — modules / what the hosted tier runs / which premium features]
+[the price, stated plainly — and PWYW/donation option if applicable]
+[who it's NOT for, and where forking the free open core is the better call]
+[one CTA — name it and link it]
+[the open core is MIT and free: <repo>. This is the paid layer on top.]
+```
+
+**On-voice**
+> **Build your own dark factory.** Eight lessons from one agent that writes code to a reviewed, CI-gated fleet shipping features while you sleep. By the end you run the loop on your own repo.
+>
+> **What you get:** the full course (8 build-along lessons, real commands against the open-core repo), the private Discord for questions, lifetime updates as the patterns change.
+>
+> **Price:** $180 once. Pay-what-you-want from $80 if that's where you are — same content, no difference.
+>
+> **Don't buy this if:** you already run a multi-agent loop in production (you'll be bored — fork the repo and read the ADRs), or you want a no-code tool (this teaches you to build one; it isn't one).
+>
+> The substrate is MIT and free to fork right now: github.com/protoLabsAI/protoMaker. You're paying for the guided path and someone to ask when it breaks.
+>
+> [ Get the course → ]
+
+**Off-voice**
+> 🔥 LAST CHANCE: Only 5 spots left at this price! The Autonomous Agent Masterclass helping devs 10x their output closes enrollment in 02:59:47. Don't get left behind — join 10,000+ builders and unlock the future. Normally $997, today just $497!
+
+**Diagnosis:** every compulsion mechanic v5 still bans — a countdown, fake scarcity ("5 spots left"), FOMO ("left behind"), a fabricated anchor-discount ("$997 → $497"), and hype ("10x", "unlock the future", "masterclass"). v5 permits *selling*, not this. Honest offers state the real price plainly and let the value carry it; manufactured urgency is the line that did not move.
+
+---
+
 ## 4. Voice in action — extra before/after pairs
 
 Beyond the per-surface counter-examples. Use these for fast intuition-building.
@@ -465,5 +549,6 @@ This playbook is meant to be a reference, not a checklist. When drafting:
 
 ## Changelog
 
+- **2026-06-03** — v1.2. **Paid learner surfaces added (§3.11–3.12), per the v5 open-core flip.** New templates for `course-lesson` (teaching-voice — V9 and the explainer-preface bans lift; explaining is the product) and `sales-page` (operator-voice honest pitch — sells without compulsion; countdowns / fake scarcity / FOMO / decoy pricing stay banned). A register-shift note before §3.11 marks the boundary: §3.1–3.10 are free practitioner surfaces (peer-voice), §3.11–3.12 are paid learner surfaces (teaching/sales-voice). Mirrors `specs/voice/surfaces/{course-lesson,sales-page}.json` and `foundation.md` v5.0.
 - **2026-05-20** — v1.1. Synced drifted examples with the surface specs (audit findings E1–E3): the Twitter thread example links the real repo; the single-agent-loop example no longer overloads the number 14. Fixed the `foundation.md` §§5–10 citation so it includes the north-star principles.
 - **2026-05-19** — v1. Initial playbook. Covers Twitter (post + thread), YouTube (intro + outro), blog opening, release notes, README, Discord, Reddit (commenting + submitting), LinkedIn. Plus cheat sheet, litmus test, extra before/after pairs, drafting workflow.
