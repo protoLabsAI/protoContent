@@ -63,7 +63,7 @@ Entries land in `corpus/data/<voice_spec_revision>/entries.jsonl`. Git-ignored. 
 
 1. Find the schema in `schemas/<domain>/<thing>.schema.json`.
 2. Drop the JSON in `specs/<domain>/`.
-3. Re-seed Payload: `cd apps/payload && pnpm seed` (idempotent — upserts by stable identifier).
+3. Re-seed Payload: `cd apps/payload && pnpm seed` (idempotent — upserts by stable identifier). That's the **local** DB; to make it live in **prod**, seed the prod DB after the image rebuilds — see [`docs/how-to/seed-the-voice-db.md`](docs/how-to/seed-the-voice-db.md).
 4. Update the human-readable mirror in `docs/reference/` (foundation, voice-playbook) if affected.
 5. For the legacy Python validate path: `cd legacy && uv run voice-validate <path>`. Optional; the JSON-Schema validation still works there.
 
