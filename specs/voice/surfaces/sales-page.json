@@ -1,0 +1,30 @@
+{
+  "id": "sales-page",
+  "name": "Sales page — paid offer (course / hosted / premium)",
+  "channel": "marketing-site",
+  "role": "The page that sells a paid offer: a course, the hosted/managed version, or premium features. The honest-pitch surface (v5 §3, P8). Operator-voice, not marketer-voice. Sells by showing what the buyer can do and what it costs — never by manufacturing urgency. Always states that the open core is free to fork.",
+  "tone_register": "Direct, confident, honest. The operator telling a peer what the paid thing does and what it doesn't — not a funnel page performing scarcity.",
+  "length": "As long as it takes to be honest; shorter beats padded.",
+  "status": "draft",
+  "rules": [
+    "Lead with what the buyer can DO after (V2 verbs), not adjectives about the product. 'Ship an agent that reviews your PRs by Friday,' not 'the most powerful agent course ever.'",
+    "Name the price plainly and early. No 'contact us for pricing,' no buried cost, no decoy tiers engineered to push the middle option. If it's PWYW, say the suggested number and that lower is fine (P8).",
+    "State the open-core promise out loud: the substrate is MIT and free to fork — you're paying for the guided build / hosting / support / premium layer, not for access to the code. Pretending the paid thing is the only way is a P8 violation.",
+    "Honesty about limits sells (P2). Say what it does NOT do, who it's NOT for, and when forking the free repo is the better call. A clear 'this isn't for you if…' earns more trust than a feature wall.",
+    "No compulsion mechanics — this is the hard line that survived v5 (P3/P8). No countdown timers, no 'only 3 spots left' theater, no fake-scarcity waitlists, no FOMO, no dark-pattern decoy pricing or roach-motel cancellation. Honest payment: yes. Manipulation: never.",
+    "One clear call to action. Name it, link it, stop. No exit-intent popups, no nag modals, no urgency banners.",
+    "Same lexicon bans as the free surfaces (no 'revolutionary', 'supercharge', 'unlock', 'game-changing'). This surface is allowed to SELL; it is not allowed to HYPE. Ground every claim (V1)."
+  ],
+  "skeleton": "[what you'll be able to do after — one concrete, verb-led outcome]\n\n[what's in it, plainly — modules / what the hosted tier runs / which premium features]\n\n[the price, stated plainly — and PWYW/donation option if applicable]\n\n[who it's NOT for, and where forking the free open core is the better call (P2)]\n\n[one CTA — name it and link it]\n\n[the open core is MIT and free: <repo link>. This is the paid, guided/hosted layer on top.]",
+  "examples": {
+    "on_voice": [
+      "**Build your own dark factory.** Eight lessons that take you from one agent that writes code to a reviewed, CI-gated fleet shipping features while you sleep. By the end you'll run the loop on your own repo.\n\n**What you get:** the full course (8 build-along lessons, real commands against the open-core repo), the private Discord for questions, and lifetime updates as the patterns change.\n\n**Price:** $180, once. Pay-what-you-want from $80 if that's where you are — same content, no difference.\n\n**Don't buy this if:** you already run a multi-agent loop in production (you'll be bored — fork the repo and read the ADRs instead), or you want a no-code tool (this teaches you to build one, it isn't one).\n\nThe substrate is MIT and free to fork right now: github.com/protoLabsAI/protoMaker. You're paying for the guided path through it and someone to ask when it breaks.\n\n[ Get the course → ]"
+    ],
+    "off_voice": [
+      {
+        "text": "🔥 LAST CHANCE: Only 5 spots left at this price! The Autonomous Agent Masterclass that's helping developers 10x their output is closing enrollment in 02:59:47. Don't get left behind — join 10,000+ builders and unlock the future of AI development. Normally $997, today just $497!",
+        "diagnosis": "Every compulsion mechanic v5 still bans: a countdown timer, fake scarcity ('5 spots left'), FOMO ('left behind'), a fabricated anchor-price discount ('$997 → $497'), and hype ('10x', 'unlock the future', 'masterclass'). v5 permits selling, not this. Honest paid offers state the real price plainly and let the value carry it; manufactured urgency is the dark-pattern line that did not move."
+      }
+    ]
+  }
+}
