@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import {
   CONTENT_REVIEW_MIME,
+  DEFAULT_REVIEW_SURFACE,
   isReviewConfigured,
   reviewDraft,
   richTextToPlain,
@@ -92,6 +93,14 @@ describe("reviewDraft", () => {
     await reviewDraft(payload, { id: 2, body: { root: { children: [] } } });
     expect(fetchMock).not.toHaveBeenCalled();
     expect(payload.update).not.toHaveBeenCalled();
+  });
+
+  it("sends a resolvable surface so jon's content_review can pick a register", async () => {
+    const fetchMock = vi.fn().mockResolvedValue(verdictResp({ verdict: "pass", summary: "", findings: [] }));
+    vi.stubGlobal("fetch", fetchMock);
+    await reviewDraft(fakePayload(), draft);
+    const sent = JSON.parse((fetchMock.mock.calls[0][1] as RequestInit).body as string);
+    expect(sent.params.message.parts[0].text).toContain(`surface: ${DEFAULT_REVIEW_SURFACE}`);
   });
 
   it("advances draft → reviewed on a clean pass", async () => {

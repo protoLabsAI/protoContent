@@ -21,6 +21,15 @@ import { callSkill } from "./a2a/client";
 export const CONTENT_REVIEW_MIME = "application/vnd.protolabs.content-review-v1+json";
 export const CONTENT_REVIEW_SKILL = "content_review";
 
+/**
+ * Drafts are surface-agnostic (the surface lives on the Cut), but v5 voice is
+ * surface-scoped and jon's content_review *requires* a resolvable surface — it
+ * returns `error` without one. So we default a draft review to the long-form
+ * free-practitioner register; per-surface review happens later at the Cut.
+ * (Future: a per-draft target-surface hint instead of a fixed default.)
+ */
+export const DEFAULT_REVIEW_SURFACE = "blog-opening";
+
 export type ContentReviewVerdict = "pass" | "changes_requested" | "error";
 
 export interface ContentReviewFinding {
@@ -85,12 +94,13 @@ export async function reviewDraft(payload: Payload, draft: DraftLike): Promise<v
 
   const prompt = [
     "Review this protoLabs.studio content draft against the locked brand voice.",
-    "It is a long-form draft (surface-agnostic — surface adaptation happens at the Cut),",
-    "so check it against the general voice: V1–V12, P1–P8, the banned lexicon, and the",
-    "§3 audience register. Return a content-review-v1 verdict.",
-    "",
+    `surface: ${DEFAULT_REVIEW_SURFACE}`,
     `voice_spec_revision: ${draft.voice_spec_revision ?? "unknown"}`,
     `title: ${draft.title ?? "(untitled)"}`,
+    "",
+    `Drafts are the surface-agnostic source of truth, so review against the ${DEFAULT_REVIEW_SURFACE}`,
+    "register (long-form, free-practitioner); per-surface review happens later at the Cut.",
+    "Return a content-review-v1 verdict.",
     "",
     "--- DRAFT ---",
     text,
