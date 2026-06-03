@@ -119,6 +119,8 @@ Idempotent. Re-running matches existing records by stable identifier:
 
 If a field changes, the seed updates the existing record. If a record is removed from the JSON, the seed does **not** delete it from Payload — you have to delete from the admin UI manually. (Future enhancement: a `--prune` flag.)
 
+> **`pnpm seed` here is the local DB.** To make the change live in **prod**, you also have to seed the prod DB after the image rebuilds — see **[Seed the voice DB](seed-the-voice-db.md)** for the full local + prod loop and how to verify it landed.
+
 ## Where the data lives at runtime
 
 After seeding, the data is in Payload's database (`apps/payload/payload.db` for SQLite dev). It's accessible via:

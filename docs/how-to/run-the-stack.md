@@ -77,7 +77,7 @@ pnpm seed
 # Expected: ... created, ... updated (same totals)
 ```
 
-Voice updates flow: edit `specs/voice/*.json` → `pnpm seed` → API reflects the change.
+Voice updates flow: edit `specs/voice/*.json` → `pnpm seed` → API reflects the change. This is the **local** path; to push a spec change to **prod**, see [Seed the voice DB](seed-the-voice-db.md).
 
 ## When things go wrong
 
@@ -88,4 +88,6 @@ Voice updates flow: edit `specs/voice/*.json` → `pnpm seed` → API reflects t
 
 ## Production deployment
 
-This how-to covers local dev. Production deployment to the homelab lives in [ADR 0002](../decisions/0002-studio-stack-payload-postiz-in-homelab.md). Not built yet.
+This how-to covers **local dev.** Prod is the `studio` compose on the **ava** node — `ghcr.io/protolabsai/payload:latest` behind Caddy/cloudflared at `protolabs.studio`, with the image auto-built on every `main` push by [`payload-image.yml`](../../.github/workflows/payload-image.yml). Design + rationale: [ADR 0002](../decisions/0002-studio-stack-payload-postiz-in-homelab.md) + [ADR 0003](../decisions/0003-deploy-v0-1-and-postiz-integration.md). The compose lives in `homelab-iac/stacks/studio/` (staged copy at [`stacks/studio/`](../../stacks/studio/)).
+
+To push a **spec change** live in prod, see **[Seed the voice DB](seed-the-voice-db.md)** — the running container serves voice from the DB, so a merged spec edit only goes live once the prod DB is re-seeded.
