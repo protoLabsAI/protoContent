@@ -56,7 +56,7 @@ Things we want to bring to market. **ORBIS is the first Experiment→Product gra
 
 | Name | Vis | Status | One-liner |
 |---|---|---|---|
-| **ORBIS** | private | alpha | Local-first, Apple-Silicon-first realtime voice pipeline; also an A2A-capable agent that can delegate work. Graduated from Experiments 2026-06. |
+| **ORBIS** | private → open (planned) | alpha | Local-first, Apple-Silicon-first realtime voice pipeline; also an A2A-capable agent that can delegate work. Graduated from Experiments 2026-06. **First paid product**: open source + a one-time lifetime convenience license for the prebuilt signed download — build from source for everything free ([ADR 0005](../decisions/0005-orbis-first-paid-product.md)). |
 
 ## Internal
 
