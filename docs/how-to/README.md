@@ -8,6 +8,7 @@ If you're brand new, start at [Tutorials](../tutorials/). If you want to know th
 
 - **[Run the stack](run-the-stack.md)** — boot Payload, run the seed, verify endpoints.
 - **[Add a voice spec](add-a-voice-spec.md)** — add a principle, lexicon entry, style rule, or surface template.
+- **[Seed the voice DB](seed-the-voice-db.md)** — make a spec change live (local `pnpm seed` + the prod on-demand `seed` service). Voice is DB-driven, so editing a spec does nothing until it's seeded.
 - **[Use the MCP tools](use-the-mcp-tools.md)** — drive studio-brand from Claude Code.
 - **[Issue agent API keys](agent-api-keys.md)** — create per-agent identities so the MCP server authenticates to Payload with role scope.
 - **[Set up Postiz](setup-postiz.md)** — connect X / LinkedIn / Reddit / Discord etc. to self-hosted Postiz (per-platform OAuth apps) and wire it into the pipeline.
