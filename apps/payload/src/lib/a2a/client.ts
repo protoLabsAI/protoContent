@@ -22,7 +22,9 @@ const MAX_POLLS = 30;
 export interface CallSkillOptions {
   /** Agent base URL — `/a2a` is appended. */
   baseUrl: string;
-  /** Optional bearer token. */
+  /** Optional `X-API-Key` credential — the fleet `<AGENT>_API_KEY` scheme (jon). */
+  apiKey?: string;
+  /** Optional `Authorization: Bearer` token (only if the agent configures one). */
   token?: string;
   /** Routes to the skill (lands in `message.metadata.skillHint`). */
   skillHint: string;
@@ -95,6 +97,7 @@ function readData(part: A2APart): { mime: string | null; value: unknown } {
 export async function callSkill<T>(opts: CallSkillOptions): Promise<CallSkillResult<T>> {
   const url = `${opts.baseUrl.replace(/\/+$/, "")}/a2a`;
   const headers: Record<string, string> = { "content-type": "application/json" };
+  if (opts.apiKey) headers["X-API-Key"] = opts.apiKey;
   if (opts.token) headers.Authorization = `Bearer ${opts.token}`;
   const timeoutMs = opts.timeoutMs ?? 30_000;
 
