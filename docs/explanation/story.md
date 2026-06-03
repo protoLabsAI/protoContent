@@ -95,7 +95,7 @@ The shape looks like:
 
 Reference patterns of this shape (in the AI-tooling space alone): viral OSS dev-assistant projects that spawned satellite registries, ecosystems, and social/identity layers; long-running OSS labs that became foundations; agent-tooling startups that grew the open community alongside the company. **We are not any of these.** We are pointing at a shape, not picking a winner.
 
-The validation outcomes — acquisition, foundation, hand-off — are **not in conflict with P8** (money is voluntary). P8 forbids monetizing the audience that uses the open work. None of the validation paths above do that. The thing P8 keeps clean is the trajectory's main artifact, which is *the work the community can stand around without paying for it*.
+The validation outcomes — acquisition, foundation, hand-off — sit comfortably with **P8** (open core, paid edges). The open core stays forkable and free; what's monetized is the edge — hosted/managed access, premium features, paid teaching, the productized experiences. The thing P8 keeps clean is the *open core* — the substrate the community can always fork and stand around without paying. The paid layers ride on top of that floor, they don't replace it. *(Updated v5.0 — superseded the v3.9 "money is voluntary" framing; see foundation.md changelog.)*
 
 ### What this trajectory needs that we don't yet do
 
@@ -194,7 +194,7 @@ The bet doesn't change; the *entry point* into the bet does.
 - It isn't the brand commitments — see `foundation.md` §§2–10.
 - It isn't a content schedule — see `docs/explanation/content-strategy.md`.
 - It isn't a portfolio reference — see `docs/explanation/portfolio.md`.
-- It isn't a sales pitch — there's nothing to sell here yet; the bet is the product.
+- It isn't a sales pitch — but as of v5.0 there *is* something to sell (open core, paid edges: hosted/premium features, paid courses, the experiences). The narrative still leads with the bet, not the pitch; the pitch lives on the paid surfaces.
 
 This doc is the **narrative architecture** — the through-line, the cast, the opposition, the arc, the community, the opening moves. It feeds every other piece of writing without being any of them.
 
@@ -245,9 +245,9 @@ The repo's purpose tightens: **output content.** Brand foundation, voice tooling
 
 Locked an explicit trajectory framing in §5: **personal experiment → community forms around the work → satellites take on their own gravity → validation moments arrive (foundation, acquisition, hand-off, or none).**
 
-Validation outcomes are observable signals that the work is real, not targets to optimize for. None of them conflict with P8 (money is voluntary) because P8 forbids monetizing the *audience that uses the open work* — foundations and acquisitions don't.
+Validation outcomes are observable signals that the work is real, not targets to optimize for. They sit comfortably with P8 (open core, paid edges) — the open core stays free to fork; revenue comes from the edges on top.
 
-This is one of many reference patterns in the AI-tooling space; we're not picking a winner, we're pointing at a shape. The studio's job is to ship work the community can stand around without paying for it. The rest follows or doesn't.
+This is one of many reference patterns in the AI-tooling space; we're not picking a winner, we're pointing at a shape. The studio's job is to ship an open core the community can stand around and fork without paying — and to sell the edges on top (hosted/premium, teaching, experiences) to fund the work. The rest follows or doesn't.
 
 §5 also captures four operational gaps this trajectory implies: a visible community surface from the marketing site, a reliable cadence, a derivative-work spotlight, and an explicit gesture at what we're building toward. They're flagged so the work that closes them is recognizable when it lands.
 
@@ -270,3 +270,15 @@ Reshapes recorded with the lock:
 - `protoSDK` is a package **inside protoCLI**, not a standalone repo.
 
 INTERNAL-ONLY (not public story): the studio is built for two dark factories (only the first active today) — Josh's primary + **Matt's Dark Factory** (own protoMaker/protoCLI/protoAgent instance, own experiments like tidyBot). Public brand stays at the "one person and a fleet of agents" framing; it does not name the operator split. Full map in `docs/explanation/portfolio.md`.
+
+### 2026-06-03 — D10. Monetization flipped: open core + paid edges; gates open
+
+**Operator decision (Josh).** The studio now monetizes. This overturns D8's P8-reconciliation and the v3.9 "money is voluntary, never gated" lock. The canonical change lives in `foundation.md` v5.0 (P7, P8, V9, §3, §11); this entry records the *narrative* consequence.
+
+What changed:
+- **Open core, paid edges.** The open patterns/substrates stay MIT-licensed and forkable — the core is never paywalled, "all open" survives in the through-line. Revenue now comes from the edges: licensed/gated premium features, a hosted/managed version, **paid educational products** (build-your-own-system courses), and the productized experiences. PWYW + donations stay *alongside* the paid paths.
+- **Gates open (§3).** The exclusion filter ("done hand-holding," "not the AI-curious") is retired as a wall. Two audiences now: free practitioner surfaces in peer-voice; paid learner surfaces in teaching-voice. The newcomer the brand used to turn away is now the buyer the paid teaching is built for.
+
+The risk being accepted, recorded so it's a chosen bet not an oversight: **v4's §3 explicitly warned that re-tuning content for buyers could alienate the credibility audience that the whole brand runs on.** v5 accepts that risk and bets that two cleanly-separated registers hold the line — *contingent on the free practitioner surfaces staying exactly as sharp as they were.* If teaching-voice ever bleeds into the practitioner surfaces, this bet fails. That's the watch item.
+
+Downstream still open (flagged, not yet done): re-seed Payload (spec bodies changed); surface-scope the lexicon's `explainer-preface`/hand-holding bans (free vs paid); add paid-surface voice surfaces (`course-lesson`, `sales-page`) when those surfaces ship; the "Products" domain now has a live first graduation (ORBIS) so D9's "Products — Empty" is stale.

@@ -77,4 +77,4 @@ One person and a fleet of agents. We keep the numbers visible because a claim wi
 
 ---
 
-**MIT licensed. No subscriptions, no microtransactions, no gated tiers** — pay-what-you-want and donations only. The infrastructure ships as patterns to study and steal. Bring your own hacking.
+**MIT licensed — the open core is always free to fork.** Open core, paid edges: the patterns ship as infrastructure to study and steal, and the paid layers on top (a hosted version, premium features, guided courses, the experiences) fund the work. Pay-what-you-want and donations stay available too. No dark patterns, no manufactured scarcity. Bring your own hacking.
