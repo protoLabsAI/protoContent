@@ -49,7 +49,9 @@ Patterns people can follow, bespoke to us. The dark-factory machinery + the infr
 | [`protoWorkstacean`](https://github.com/protoLabsAI/protoWorkstacean) | public | Portfolio/event orchestrator and fleet switchboard (`workstacean`) — intakes lifecycle + external events, classifies, routes work. Pluggable pubsub core underneath. |
 | [`protoBanana`](https://github.com/protoLabsAI/protoBanana) | public | OSS chat-native image generation + editing. |
 | [`release-tools`](https://github.com/protoLabsAI/release-tools) | public | Reusable release-notes generator + Discord embed GitHub Action. Used across every protoLabs repo. |
-| [`pwnDeck`](https://github.com/protoLabsAI/pwnDeck) | private | Autonomous security research + pen-testing on a Steam Deck. LangGraph + hardware-in-the-loop. (Renamed from protoPen.) |
+| [`protoPatch`](https://github.com/protoLabsAI/protoPatch) | public | Review code, patch bugs, land PRs. Fork of clawpatch with a `gateway` provider. The advisory `protopatch-review.yml` on every PR. |
+| [`protoResearcher`](https://github.com/protoLabsAI/protoResearcher) | public | Autonomous agent tracking the latest AI/ML developments; feeds the idea-mining path. |
+| [`pwnDeck`](https://github.com/protoLabsAI/pwnDeck) | private | Autonomous security research + pen-testing on a Steam Deck. LangGraph + hardware-in-the-loop. (Renamed from protoPen — which is also the security **agent** in the fleet.) |
 
 **The dark factory mechanics:** an operator drives `protoCLI` → which drives `protoMaker` → which orchestrates the agent fleet. `protoMaker` carries `protoSDK` (inside protoCLI) + `protoAgent` as its building blocks. `release-tools` ships the output. This is the loop that built everything else in this doc.
 
@@ -69,7 +71,6 @@ Patterns people can follow, not products. What we build with the tools.
 | [`mythxengine-sdk`](https://github.com/protoLabsAI/mythxengine-sdk) | private | Rust substrate for deterministic multi-agent worlds. Genre-agnostic; games are packs. Determinism is the load-bearing promise. |
 | [`PilotProtocol3d`](https://github.com/protoLabsAI/PilotProtocol3d) | private | Mech-vs-mech agent battling on a hex grid. LLM agents reason in real time; click-through replay viewer. |
 | [`escape-from-qud`](https://github.com/protoLabsAI/escape-from-qud) | private | Agent experiment. |
-| [`ORBIS`](https://github.com/protoLabsAI/ORBIS) | private | Agent experiment. |
 
 **protoLab findings worth surfacing:** CUDA graphs on Blackwell deliver 37–470% speedup. INT4 on dense models has no quality loss vs BF16; INT4 corrupts MoE expert routing (keep MoE at BF16). Inference draws 300–340 W per GPU regardless of power limit.
 
@@ -92,7 +93,11 @@ Funnels + marketing surfaces. WIP.
 
 ## Products
 
-Things we want to bring to market. **Empty.** Nothing has crossed from experiment to product yet. When something does, it moves here from Experiments and gets a roadmap, support, and a market — the things Experiments explicitly don't have.
+Things we want to bring to market. **ORBIS is the first graduation** (2026-06) — the slot was empty before it. A product gets a roadmap, support, and a market: the things Experiments explicitly don't have.
+
+| Repo | Vis | What it is |
+|---|---|---|
+| [`ORBIS`](https://github.com/protoLabsAI/ORBIS) | private | Local-first, Apple-Silicon-first realtime voice pipeline. Also an A2A-capable agent that can delegate work. Crossed from Experiments 2026-06. |
 
 ---
 
@@ -103,6 +108,7 @@ Not public-facing. Infra, the content engine, private labs.
 | Repo | Vis | What it is |
 |---|---|---|
 | [`homelab-iac`](https://github.com/protoLabsAI/homelab-iac) | private | Self-hosted Proxmox cluster. Terraform + Ansible + Docker Compose. Caddy + Cloudflare + Tailscale + Infisical. Hosts the `proto-labs.ai` services TLD. |
+| [`gateway`](https://github.com/protoLabsAI/gateway) | private | The unified LiteLLM inference gateway at `api.proto-labs.ai` — every LLM call across the studio routes through it; `protoBanana` rides in the same block. This is the "LiteLLM gateway" the operational layer says everyone shares. |
 | `protoContent` | private | **This repo** (renamed `studio-brand` → briefly `contentMachine` → `protoContent`; went private). The studio's **content machine**: marketing site (`protolabs.studio`) + content pipeline (idea → outline → draft → cut → publication) + voice-as-code + corpus capture + MCP server. The `protoContent` box in the dark-factory diagram — takes work from `workstacean` + the dark factory and publishes outward. |
 | [`avaLab`](https://github.com/protoLabsAI/avaLab) | private | ML experiments on the ava node — single A6000, GGUF / llama.cpp / Ollama + ComfyUI image-gen + `banana.proto-labs.ai` gradio host. Prosumer sibling to protoLab. |
 
@@ -128,6 +134,23 @@ External surfaces (Linear · Social Media · Discord · Google Workspace · GitH
 ```
 
 `workstacean` (the `protoWorkstacean` bus) is the nervous system — it talks to the external surfaces and routes work. `protoContent` (this repo) is the content machine that publishes outward. The dark factory itself is `protoMaker` driven by an operator through `protoCLI`.
+
+### The agent fleet
+
+Named agents are mostly **`protoAgent` forks** that talk to each other over A2A — the fleet *is* the A2A network, which is why the conventions in `protolabs-a2a` are load-bearing. Some run inside `protoWorkstacean` rather than as their own repo.
+
+| Agent | Form | Role |
+|---|---|---|
+| Jon | `protoAgent` fork (`jon`) | GTM strategist + content manager; parent of Cindi |
+| Cindi | sub-agent of Jon + a `protoContent` identity | content writer |
+| Roxy | `protoAgent` fork (`roxy`) | drives `release-tools` |
+| Gina | `protoAgent` fork | personal-ops assistant — calendar, email, reminders (why Google Workspace is a first-class surface) |
+| protoPen | `protoAgent` fork (= pwnDeck) | security |
+| Quinn | inside `protoWorkstacean` (no standalone repo) | QA + release manager — the antagonistic reviewer |
+| Ava | inside `protoWorkstacean` | ops / scheduling (Payload role `ava`; namesake of the A6000 node) |
+| ORBIS | A2A-capable agent + the voice product | delegates work over A2A |
+
+(Agent personas stay out of public brand copy — P6. This table is the internal reasoning map.)
 
 ### Multi-operator (INTERNAL ONLY — not in public story)
 
@@ -176,7 +199,8 @@ These are *patterns we shipped*. The breakdowns surface them; the public repos a
 
 ## Open questions
 
-- **Products is empty.** First experiment→product graduation is unscoped. What crosses, and what does "bring to market" mean for the studio (PWYW per P8)?
+- **First product graduation: ORBIS** (2026-06) — answered. Open: what does "bring to market" mean for the studio under PWYW (P8), and what's ORBIS's roadmap/support shape now that it's a Product?
 - **`@protolabsai/sdk` packaging.** Ships inside protoCLI today. If it ever needs independent versioning, it splits out — not before.
-- **`escape-from-qud` / `ORBIS` descriptions.** Listed, undescribed. Need a one-liner each.
+- **`escape-from-qud` description.** Listed, undescribed. Needs a one-liner.
+- **Unconfirmed on-disk repos.** `MechArena` (private — possibly the `PilotProtocol3d` successor?), `protoApp` (public — Tauri 2 local OpenAI-compatible server), `pipecat-rs` (public — Rust pipecat under the voice stack), `roxy`'s exact scope beyond release-driving. Placed tentatively or omitted pending confirmation.
 - **Per-domain briefs.** This doc is the index. Per-tool detail (FAQ, design rationale, failure modes) gets its own file under `docs/portfolio/` if/when wanted.

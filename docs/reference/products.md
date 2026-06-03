@@ -18,6 +18,8 @@ Patterns people can follow, bespoke to us. The dark-factory machinery + infra pa
 | **protoWorkstacean** | public | Active | Opinionated pluggable pubsub bus for agentic action. The `workstacean` orchestration bus. |
 | **protoBanana** | public | Active | OSS chat-native image generation + editing. |
 | **release-tools** | public | Released | Reusable release-notes generator + Discord embed GitHub Action. Used across every protoLabs repo. |
+| **protoPatch** | public | Active | Review code, patch bugs, land PRs. Fork of clawpatch with a `gateway` provider for OpenAI-compatible endpoints. Runs as the advisory `protopatch-review.yml` on every PR. |
+| **protoResearcher** | public | Active | Autonomous agent that tracks the latest AI/ML developments. Feeds the idea-mining path. |
 | **create-protolab** | public | Released | `npx` scaffolder for new projects with the studio's methodology. |
 | **pwnDeck** | private | Active | Autonomous security research + pen-testing on a Steam Deck. LangGraph + hardware-in-the-loop. Engagement modes PASSIVE / ACTIVE / REDTEAM. *(Renamed from protoPen 2026-05-21.)* |
 
@@ -31,9 +33,9 @@ Patterns people can follow, not products. What we build with the tools.
 |---|---|---|---|
 | **protoLab** | private | Active | LLM eval, training, inference on the heavy rig (2× RTX PRO 6000 Blackwell, 192 GB VRAM). LiteLLM gateway, Langfuse, vLLM. |
 | **mythxengine-sdk** | private | In progress | Rust substrate for deterministic multi-agent worlds. Genre-agnostic; games are packs. |
+| **mythxengine** | private | In progress | AI Game Master tabletop-RPG experience built on the `mythxengine-sdk` substrate (the experience to the SDK's substrate). |
 | **PilotProtocol3d** | private | Pre-alpha | Mech-vs-mech agent battling on a hex grid; reasoning panels; click-through replay viewer. |
 | **escape-from-qud** | private | Active | Agent experiment. `[needs one-liner]` |
-| **ORBIS** | private | Active | Agent experiment. `[needs one-liner]` |
 | **protoVoice** | public | Active | Full-duplex voice agent on Pipecat. Whisper + Kokoro + vLLM. `voice.proto-labs.ai`. |
 | **rabbit-hole.io** | public | Released | Multi-source research agent that builds a knowledge graph from a topic + a budget. |
 | **AGI-4X** | private | Active | `[needs input]` — 4X / strategy direction. |
@@ -50,7 +52,11 @@ Funnels + marketing surfaces (wip).
 
 ## Products
 
-Things we want to bring to market. **Empty** — nothing has crossed from experiment to product yet. When something graduates here it gains a roadmap, support, and a market (per P8, monetization is PWYW + donations).
+Things we want to bring to market. **ORBIS is the first Experiment→Product graduation** (2026-06) — the slot was empty before it. A product gains a roadmap, support, and a market: the things Experiments explicitly don't have (per P8, monetization is PWYW + donations).
+
+| Name | Vis | Status | One-liner |
+|---|---|---|---|
+| **ORBIS** | private | alpha | Local-first, Apple-Silicon-first realtime voice pipeline; also an A2A-capable agent that can delegate work. Graduated from Experiments 2026-06. |
 
 ## Internal
 
@@ -59,6 +65,7 @@ Not public-facing.
 | Name | Vis | One-liner |
 |---|---|---|
 | **homelab-iac** | private | Self-hosted Proxmox cluster + IaC. Hosts the `proto-labs.ai` services TLD. |
+| **gateway** | private | The unified LiteLLM inference gateway at `api.proto-labs.ai` — every LLM call across the studio routes through it. `protoBanana` (image-gen) rides in the same block. The "LiteLLM gateway" the operational layer says everyone shares is this repo. |
 | **protoContent** | private | **This repo** (renamed `studio-brand` → `contentMachine` → `protoContent`; went private). The content machine — marketing site + content pipeline + voice-as-code + corpus + MCP. |
 | **avaLab** | private | ML experiments on the ava node (A6000) — GGUF / llama.cpp / Ollama + ComfyUI. Prosumer sibling to protoLab. |
 
