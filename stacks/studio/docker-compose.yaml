@@ -49,7 +49,7 @@ services:
   payload:
     image: ghcr.io/protolabsai/payload:latest
     restart: unless-stopped
-    environment:
+    environment: &payload-env
       NODE_ENV: production
       PAYLOAD_SECRET: ${PAYLOAD_SECRET}
       PAYLOAD_PUBLIC_SERVER_URL: https://protolabs.studio
@@ -80,6 +80,28 @@ services:
       timeout: 10s
       retries: 3
       start_period: 30s
+
+  # ─────────── Seed (on-demand) ───────────
+  # One-shot job: upsert the voice specs (specs/voice/*) baked into the
+  # payload image into the payload DB. Idempotent — upserts by stable id
+  # (principles by id_code, surfaces by surface_id, lexicon by rule+term),
+  # so re-running is safe and never deletes. Profile-gated, so it never
+  # starts with `up -d` — only on demand. Run after a payload image update
+  # to push spec changes live (the running container serves voice from the
+  # DB, so seeding is what makes a spec edit go live):
+  #   docker compose run --rm seed
+  # Shares payload's env via the *payload-env anchor so the two can't drift.
+  seed:
+    image: ghcr.io/protolabsai/payload:latest
+    pull_policy: always
+    profiles: ["seed"]
+    restart: "no"
+    environment: *payload-env
+    networks:
+      - studio_net
+    depends_on:
+      - postgres
+    command: ["pnpm", "seed"]
 
   # ─────────── Postiz (scheduling) ───────────
   # Upstream postiz-app v2.21+ requires:
