@@ -206,7 +206,7 @@ These are *patterns we shipped*. The breakdowns surface them; the public repos a
 
 ## Open questions
 
-- **First product graduation: ORBIS** (2026-06) — answered. Open: what does "bring to market" mean for the studio under PWYW (P8), and what's ORBIS's roadmap/support shape now that it's a Product?
+- **First product graduation: ORBIS** (2026-06) — answered. **"Bring to market" is now defined** (v5.0, foundation.md): open core, paid edges — the substrate stays forkable/MIT, revenue comes from a hosted/managed version, premium features, paid teaching, and the productized experience. Still open: ORBIS's specific roadmap/support shape and exactly which layer (hosted? premium features? PWYW?) it leads with.
 - **`@protolabsai/sdk` packaging.** Ships inside protoCLI today. If it ever needs independent versioning, it splits out — not before.
 - **`escape-from-qud` description.** Listed, undescribed. Needs a one-liner.
 - **Unconfirmed on-disk repos.** `MechArena` (private — possibly the `PilotProtocol3d` successor?), `protoApp` (public — Tauri 2 local OpenAI-compatible server), `pipecat-rs` (public — Rust pipecat under the voice stack), `roxy`'s exact scope beyond release-driving. Placed tentatively or omitted pending confirmation.

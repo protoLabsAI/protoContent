@@ -7,11 +7,11 @@
   "length": "~600–900 words",
   "status": "draft",
   "rules": [
-    "Digestible is not intro-to. The §3 audience filter still holds — no 'what is an agent', no token primers, no hand-holding. Shorter, not dumber.",
+    "This is a free practitioner surface — peer register (v5 §3). Digestible is not intro-to: no 'what is an agent', no token primers, no hand-holding. Shorter, not dumber. (Teaching-voice belongs on the paid learner surfaces, never here.)",
     "One idea, one concrete hook. Open with a failure, a number, or a specific moment — not 'Hey folks' or a newsletter-y throat-clear (V7: lead with the thing).",
     "Stands alone. A reader who never clicks through still got a complete, useful thought — the funnel is a reward, not a paywall on the point.",
     "The blog is the source of truth; this points there, never the reverse. End with exactly one earned link to the canonical deep-dive (the full teardown / the ADR / the repo).",
-    "No subscribe-begging, no 'smash the button', no countdowns or fake scarcity (P3), no gated cliffhangers (P8 — money is voluntary, attention isn't extracted).",
+    "No subscribe-begging, no 'smash the button', no countdowns or fake scarcity (P3), no gated cliffhangers (P8 — this free funnel surface uses no compulsion mechanics; attention isn't extracted). Paid offers live on their own surfaces, not smuggled into the free funnel.",
     "Same voice as everywhere (V1–V9) and the same banned lexicon. Ground every claim (V1) — brevity is not license to hand-wave. No emoji as decoration."
   ],
   "skeleton": "[concrete hook — a failure, a number, or a moment]\n\n[the one idea, with the load-bearing mechanic]\n\n[why it matters for a reader who already operates here (§3)]\n\n[earned funnel: the full teardown lives on the blog — <link>]",
