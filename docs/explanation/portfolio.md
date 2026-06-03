@@ -11,7 +11,7 @@
 | **Tools** | Patterns people can follow — **bespoke to us.** The dark-factory machinery + infra patterns. Forkable; built for our own use first. | yes (mostly) |
 | **Experiments** | Patterns people can follow — **not products.** What we build *with* the tools. Study-and-steal, no roadmap, no support. | mixed |
 | **Sites** | Funnels + marketing surfaces (wip). Where the audience meets the work. | yes |
-| **Products** | Things we want to bring to market. Currently empty — nothing has crossed from experiment to product yet. | — |
+| **Products** | Things we want to bring to market. `ORBIS` is the first graduation (2026-06); the slot was empty before it. | `ORBIS` |
 | **Internal** | Not public-facing. Infra + content engine + private labs. | no |
 
 **Tools and Experiments are both "patterns people can follow"** — that's the umbrella the old "patterns to steal" framing now lives under. The difference: a Tool is built to be *reused* (bespoke to us, but the shape transfers); an Experiment is built to *learn* (the pattern transfers, the thing itself isn't meant to be adopted).
@@ -49,7 +49,7 @@ Patterns people can follow, bespoke to us. The dark-factory machinery + the infr
 | [`protoWorkstacean`](https://github.com/protoLabsAI/protoWorkstacean) | public | Portfolio/event orchestrator and fleet switchboard (`workstacean`) — intakes lifecycle + external events, classifies, routes work. Pluggable pubsub core underneath. |
 | [`protoBanana`](https://github.com/protoLabsAI/protoBanana) | public | OSS chat-native image generation + editing. |
 | [`release-tools`](https://github.com/protoLabsAI/release-tools) | public | Reusable release-notes generator + Discord embed GitHub Action. Used across every protoLabs repo. |
-| [`protoPatch`](https://github.com/protoLabsAI/protoPatch) | public | Review code, patch bugs, land PRs. Fork of clawpatch with a `gateway` provider. The advisory `protopatch-review.yml` on every PR. |
+| [`protoPatch`](https://github.com/protoLabsAI/protoPatch) | public | Review code, patch bugs, land PRs. Fork of clawpatch with a `gateway` provider. Runs as the advisory `protopatch-review.yml` on every PR. |
 | [`protoResearcher`](https://github.com/protoLabsAI/protoResearcher) | public | Autonomous agent tracking the latest AI/ML developments; feeds the idea-mining path. |
 | [`pwnDeck`](https://github.com/protoLabsAI/pwnDeck) | private | Autonomous security research + pen-testing on a Steam Deck. LangGraph + hardware-in-the-loop. (Renamed from protoPen — which is also the security **agent** in the fleet.) |
 
@@ -69,6 +69,7 @@ Patterns people can follow, not products. What we build with the tools.
 |---|---|---|
 | [`protoLab`](https://github.com/protoLabsAI/protoLab) | private | LLM eval, training, inference on the heavy rig (2× RTX PRO 6000 Blackwell, 192 GB VRAM). LiteLLM gateway, Langfuse, vLLM. CUDA-graph + quantization findings. |
 | [`mythxengine-sdk`](https://github.com/protoLabsAI/mythxengine-sdk) | private | Rust substrate for deterministic multi-agent worlds. Genre-agnostic; games are packs. Determinism is the load-bearing promise. |
+| [`mythxengine`](https://github.com/protoLabsAI/mythxengine) | private | AI Game Master tabletop-RPG experience built on the `mythxengine-sdk` substrate (the experience to the SDK's substrate). |
 | [`PilotProtocol3d`](https://github.com/protoLabsAI/PilotProtocol3d) | private | Mech-vs-mech agent battling on a hex grid. LLM agents reason in real time; click-through replay viewer. |
 | [`escape-from-qud`](https://github.com/protoLabsAI/escape-from-qud) | private | Agent experiment. |
 

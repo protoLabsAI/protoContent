@@ -4,7 +4,7 @@ Running list of what we're building. Source-of-truth for how products are *named
 
 Status: `concept` · `pre-alpha` · `alpha` · `released` · `paused` · `archived`
 
-> **Domain model locked 2026-05-25.** The studio sorts into five domains: **Tools** (patterns people can follow, bespoke to us), **Experiments** (patterns people can follow, not products), **Sites** (funnels + marketing surfaces), **Products** (things to bring to market — empty for now), **Internal** (not public). Full reasoning in `docs/explanation/portfolio.md`.
+> **Domain model locked 2026-05-25.** The studio sorts into five domains: **Tools** (patterns people can follow, bespoke to us), **Experiments** (patterns people can follow, not products), **Sites** (funnels + marketing surfaces), **Products** (things to bring to market — `ORBIS` is the first graduation, 2026-06), **Internal** (not public). Full reasoning in `docs/explanation/portfolio.md`.
 
 ## Tools
 
