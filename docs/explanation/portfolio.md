@@ -145,10 +145,14 @@ Named agents are mostly **`protoAgent` forks** that talk to each other over A2A 
 | Cindi | sub-agent of Jon + a `protoContent` identity | content writer |
 | Roxy | `protoAgent` fork (`roxy`) | drives `release-tools` |
 | Gina | `protoAgent` fork | personal-ops assistant — calendar, email, reminders (why Google Workspace is a first-class surface) |
-| protoPen | `protoAgent` fork (= pwnDeck) | security |
+| protoPen | `protoAgent` fork (= pwnDeck); runs on the Steam Deck (hardware-in-the-loop), connects via external A2A | security — recon, pentest, threat-intel |
 | Quinn | inside `protoWorkstacean` (no standalone repo) | QA + release manager — the antagonistic reviewer |
 | Ava | inside `protoWorkstacean` | ops / scheduling (Payload role `ava`; namesake of the A6000 node) |
+| proto | inside `protoWorkstacean` (proto-sdk runtime) | code execute/review, codebase research, upstream porting |
+| protoResearcher | inside `protoWorkstacean` (DeepAgent) | tracks the latest AI/ML developments; feeds the idea-mining path |
 | ORBIS | A2A-capable agent + the voice product | delegates work over A2A |
+
+`protoWorkstacean` runs the in-process agents (Ava, Quinn, proto, protoResearcher) as DeepAgents/proto-sdk; `protoPen` connects to it as an external A2A service. The fork-based agents (jon, roxy, gina) live in their own repos.
 
 (Agent personas stay out of public brand copy — P6. This table is the internal reasoning map.)
 
