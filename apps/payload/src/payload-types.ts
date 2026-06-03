@@ -412,6 +412,10 @@ export interface Idea {
         id?: string | null;
       }[]
     | null;
+  /**
+   * Dedup key for fleet-surfaced ideas (source + first link). Set by POST /api/content-intake; empty for manually-created ideas. See protoContent#12.
+   */
+  intake_key?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -508,6 +512,30 @@ export interface Draft {
    * For ai-draft-human-edited drafts — the AI version before the human edit. Forms a preference pair for corpus capture.
    */
   ai_previous_output?: string | null;
+  /**
+   * Fleet content-review verdict (pass / changes_requested / error). Written by jon's content_review skill via the afterChange hook — advisory, like protopatch-review for code.
+   */
+  review_verdict?: string | null;
+  /**
+   * One-line gist from the last content review.
+   */
+  review_summary?: string | null;
+  /**
+   * Structured per-rule findings (content-review-v1) from the last review.
+   */
+  review_findings?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  /**
+   * When the last content review ran.
+   */
+  reviewed_at?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -902,6 +930,7 @@ export interface IdeasSelect<T extends boolean = true> {
         tag?: T;
         id?: T;
       };
+  intake_key?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -942,6 +971,10 @@ export interface DraftsSelect<T extends boolean = true> {
   model_used?: T;
   ai_origin?: T;
   ai_previous_output?: T;
+  review_verdict?: T;
+  review_summary?: T;
+  review_findings?: T;
+  reviewed_at?: T;
   updatedAt?: T;
   createdAt?: T;
 }

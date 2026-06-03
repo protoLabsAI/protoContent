@@ -9,6 +9,7 @@
 import type { CollectionConfig } from "payload";
 
 import { canReadPipeline, hasRole, isOperator } from "../lib/access";
+import { reviewDraft } from "../lib/content-review";
 
 export const Drafts: CollectionConfig = {
   slug: "drafts",
@@ -72,6 +73,55 @@ export const Drafts: CollectionConfig = {
         description: "For ai-draft-human-edited drafts — the AI version before the human edit. Forms a preference pair for corpus capture.",
       },
     },
+    // ── Fleet content review (protoContent#81 / jon#4) — written by the
+    //    afterChange hook below. Advisory; never auto-locks. Read-only in admin.
+    {
+      name: "review_verdict",
+      type: "text",
+      admin: {
+        readOnly: true,
+        description:
+          "Fleet content-review verdict (pass / changes_requested / error). Written by jon's content_review skill via the afterChange hook — advisory, like protopatch-review for code.",
+      },
+    },
+    {
+      name: "review_summary",
+      type: "textarea",
+      admin: { readOnly: true, description: "One-line gist from the last content review." },
+    },
+    {
+      name: "review_findings",
+      type: "json",
+      admin: {
+        readOnly: true,
+        description: "Structured per-rule findings (content-review-v1) from the last review.",
+      },
+    },
+    {
+      name: "reviewed_at",
+      type: "date",
+      admin: { readOnly: true, description: "When the last content review ran." },
+    },
   ],
+  hooks: {
+    afterChange: [
+      async ({ doc, previousDoc, operation, req, context }) => {
+        // Skip the internal write the review itself makes (no recursion).
+        if ((context as Record<string, unknown> | undefined)?.contentReview) return;
+        // Only review drafts sitting in `draft` status.
+        if (doc.draft_status !== "draft") return;
+        // Fire on create, when the body changed, or when it just entered `draft`.
+        const bodyChanged = JSON.stringify(doc.body) !== JSON.stringify(previousDoc?.body);
+        const enteredDraft = previousDoc?.draft_status !== "draft";
+        if (operation === "update" && !bodyChanged && !enteredDraft) return;
+
+        // Fire-and-forget: don't block the save on an LLM review. The persistent
+        // server keeps the promise alive; the verdict lands via a follow-up write.
+        void reviewDraft(req.payload, doc as Parameters<typeof reviewDraft>[1]).catch((err) => {
+          req.payload.logger.error({ msg: "[content-review] hook error", draftId: doc.id, err });
+        });
+      },
+    ],
+  },
   timestamps: true,
 };
