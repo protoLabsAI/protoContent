@@ -16,7 +16,9 @@ You are working in the **brand & content system for protoLabs.studio**. Read [`R
 - `mcp__studio_brand__voice_surfaces()` → discoverability — list of registered surfaces.
 
 Available surfaces (see `specs/voice/surfaces/*.json`):
-`twitter-single`, `twitter-thread`, `youtube-intro`, `youtube-outro`, `blog-opening`, `release-notes`, `readme-hero`, `discord-announcement`, `reddit-comment`, `reddit-submission`, `linkedin`.
+
+- **Free practitioner surfaces** (peer-voice, V9 applies): `twitter-single`, `twitter-thread`, `youtube-intro`, `youtube-outro`, `blog-opening`, `release-notes`, `readme-hero`, `discord-announcement`, `reddit-comment`, `reddit-submission`, `linkedin`, `substack`.
+- **Paid learner surfaces** (teaching-/sales-voice, V9 lifts — v5): `course-lesson`, `sales-page`.
 
 ## Audience (§3) — two registers since v5
 
