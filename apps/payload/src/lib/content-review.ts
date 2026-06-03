@@ -49,7 +49,7 @@ export function isReviewConfigured(): boolean {
 }
 
 /** Walk a Lexical richText value and concatenate its text nodes into plaintext. */
-function richTextToPlain(node: unknown): string {
+export function richTextToPlain(node: unknown): string {
   if (node == null) return "";
   if (typeof node === "string") return node;
   if (Array.isArray(node)) return node.map(richTextToPlain).join("");
