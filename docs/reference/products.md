@@ -52,7 +52,7 @@ Funnels + marketing surfaces (wip).
 
 ## Products
 
-Things we want to bring to market. **ORBIS is the first Experiment→Product graduation** (2026-06) — the slot was empty before it. A product gains a roadmap, support, and a market: the things Experiments explicitly don't have (per P8, monetization is PWYW + donations).
+Things we want to bring to market. **ORBIS is the first Experiment→Product graduation** (2026-06) — the slot was empty before it. A product gains a roadmap, support, and a market: the things Experiments explicitly don't have. Monetization follows the v5 open-core model (P8) — the substrate stays forkable/MIT, revenue comes from the paid edges (hosted/managed version, premium features, paid teaching, the experience itself), with PWYW + donations alongside.
 
 | Name | Vis | Status | One-liner |
 |---|---|---|---|

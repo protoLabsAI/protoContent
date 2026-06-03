@@ -53,17 +53,25 @@ The dark-factory framing matters: when people see the experiments, the natural q
 
 ---
 
-## 3. Audience `[locked]`
+## 3. Audience `[v5 — gates open]`
 
-We're in this space for **people who are ready for where we are at in it.** Not the AI-curious. Not the technical hobbyist wanting a walk-through. Not the decision-maker evaluating "what AI looks like" through a demo reel. We are done hand-holding.
+> **Changed in v5.0.** The §3 filter was the load-bearing exclusion for v3.7–v4.3 — "people ready for where we are at; we are done hand-holding." v5 **opens the gates.** We now serve two audiences with two registers, because the monetization model (P8, open-core) now includes paid teaching that walks newcomers through building the system. The practitioner audience still gets peer-voice; the learner audience gets teaching-voice. Neither dilutes the other because they live on different surfaces. The historical filter is preserved below as the *free-practitioner-surface* register, not a wall at the door.
 
-### The filter — three tests
+We serve **two audiences, segmented by surface — not turned away at the door.**
 
-- **If we have to explain context or tokens to them — not our audience.** They already understand the substrate.
-- **If they need more than the quickstart, example code, and docs to figure something out — not our audience.** They read code and docs as the primary interface.
-- **If they can't read the experience via CLI output and the data the system generates — not our audience.** They evaluate artifacts in raw form; no UI required to see what's there.
+### Audience A — practitioners (free surfaces: README, breakdowns, release notes, social)
 
-This filter is the single most important thing in this document. Every downstream decision — what surfaces we publish on, what register we write in, what we never produce — derives from it.
+People already operating where we operate. The register here is unchanged from v4: peer-to-peer, assume competence (V9), no walkthroughs. The three old tests now describe *who this register is for*, not who we exclude from the studio:
+
+- **If you don't need context or tokens explained — this register is for you.** You already understand the substrate.
+- **If the quickstart, example code, and docs are enough — this register is for you.** You read code and docs as the primary interface.
+- **If you read the experience via CLI output and raw data — this register is for you.** No UI required to see what's there.
+
+### Audience B — learners (paid surfaces: courses, build-your-own-system guides, the hosted product)
+
+People entering the agent space who want to be walked through building what we built. **This is the monetized audience, and serving them is now a product, not a brand violation.** The teaching register explains terms, shows the basics, and holds hands on purpose — because that's the thing being sold (P8, open-core). V9 does **not** apply here; explanation *is* the product on these surfaces.
+
+The discipline that replaces the old wall: **know which surface you're on.** Never blur teaching-voice into the practitioner surfaces (it reads as condescension to peers), and never write peer-gatekeeping into the learner surfaces (it kills the thing they paid for). Two registers, cleanly separated.
 
 ### Open-source carve-out
 
@@ -85,21 +93,19 @@ Two audiences in sequence. This one is first.
 
 We earn their trust by being a peer with taste. Not by being patient with where they're not yet.
 
-### The monetization audience — later
+### The credibility engine — the risk we're accepting
 
-**New users entering the agent space.** When monetization kicks in, it's aimed here — people getting curious about LLM agents *now*, drawn in by the work, with money to spend on tools that lower the entry barrier.
+The v4 brand argued credibility flows one way: practitioner content makes us credible → credibility pulls in newcomers → newcomers buy, but *we never re-tune content for the buyer* because that would alienate the audience that earned the credibility. **v5 deliberately accepts that risk.** We now do re-tune — on the paid learner surfaces. The bet is that two cleanly-separated registers (free peer-voice vs paid teaching-voice) let us sell to learners without the practitioner audience reading it as a sell-out, *as long as the free practitioner surfaces stay exactly as sharp as they were.* If the teaching-voice ever bleeds into the practitioner surfaces, this bet fails — that's the thing to watch.
 
-The filter does **not** soften for them. They are the buyers, not the audience we re-tune content for. The content audience makes us credible; credibility pulls in newcomers; newcomers become buyers. We never re-tune the content for the buyer; that would alienate the audience that earned the credibility in the first place.
+### Who we're still not for
 
-### Who we're not for — ever
-
-- **The AI-curious developer** still asking what a context window is.
-- **The technical hobbyist** wanting hand-holding through the basics.
 - **The decision-maker** evaluating AI through demo reels instead of repos.
-- **Non-technical buyers** shopping for "an AI assistant."
+- **Non-technical buyers** shopping for "an AI assistant" with no intent to build.
 - **Enterprises** requiring procurement cycles.
 - Anyone responsive to "supercharged," "revolutionary," or countdown timers.
 - The Peter Steinberger marketing aesthetic. Explicitly.
+
+(Note what left this list in v5: the AI-curious developer and the technical hobbyist wanting to learn the basics. They moved from "never our audience" to **Audience B — the people the paid teaching is built for.**)
 
 ---
 
@@ -286,8 +292,8 @@ Brand commitments — not writing rules. Where the voice principles (§6) govern
 4. **The wordmark is sacred.** `protoLabs.studio` — never deformed for design convenience.
 5. **Byproducts are gifts.** When we open-source a tool, the README assumes the reader is smart and busy.
 6. **De-center the founder.** The brand foregrounds the work, the team, and the community — not founder mythology. "I" voice fits operator-tone breakdowns; founder-influencer narratives ("Three years deep in agentic AI, 10x'd my workflow…") do not.
-7. **Patterns over products.** Two kinds of output: **experiences** (games, simulators) ship as products to be consumed; **infrastructure** (protoMaker, voice-as-code, the dark factory) ships as **patterns** to be studied and stolen — never as products to be used. Our audience builds their own productivity tools; what they want from us is a working demonstration, not a tool they have to wait on us to improve. No roadmaps for fork users; no smoothing for newcomers; no feature requests from people who haven't read the docs.
-8. **Money is voluntary.** Audience-facing monetization is **opt-in, never gated**. Pay-what-you-want and donations are the only paths protoLabs.studio offers the audience to support the work. No microtransactions, no paid tiers, no subscriptions, no premium-feature ladders, no waitlists used as scarcity theater. The work earns interest; interest converts on terms the audience picks, when they pick. Professional services (consulting, contract work, paid speaking) are a separate channel — the business buying expertise, not the audience supporting the work.
+7. **Patterns over products (open core).** Two kinds of output: **experiences** (games, simulators) ship as products to be consumed; **infrastructure** (protoMaker, voice-as-code, the dark factory) ships as **open patterns** to be studied, forked, and stolen — MIT-licensed, free to hack. The open core stays open. *On top of* it we also build paid layers — a hosted/managed version, premium features, and guided teaching (courses that walk newcomers through building the system). The free pattern and the paid on-ramp coexist: forkers get the working demonstration with no roadmap owed to them; buyers get convenience, support, and the guided build. Roadmaps and support are part of the *paid* layer, not a debt to free forks. (Revised in v5 — "no smoothing for newcomers" is retired; smoothing for newcomers is now a product, governed by P8.)
+8. **Open core, paid edges.** The core stays open — patterns and substrates ship MIT-licensed and forkable (P1, P7); **you can always fork the substrate, the core is never paywalled.** Revenue comes from the *edges* built on top: gated/licensed premium features, a hosted or managed version, paid educational products (build-your-own-system courses, deep guides), and the productized experiences (games). **Pay-what-you-want and donations stay available alongside** the paid paths, for those who'd rather support voluntarily — and they still double as interest gauges. Professional services (consulting, contract work, paid speaking) remain a separate channel. What we still refuse: paywalling the open core itself, and *compulsion* mechanics — dark-pattern upsells, manufactured scarcity, FOMO countdowns. Honest paid tiers: in. Manipulation: out. (Supersedes the v3.9 "money is voluntary, never gated" lock — see changelog v5.0.)
 
 ---
 
@@ -306,20 +312,21 @@ Hard constraints that shape what we ship and how. Lock-in rate is high — these
 - **Open-source the patterns.** Infrastructure we use to build the experiments gets published with real READMEs — as patterns to study and steal (see P7), not products to be used.
 - **Front-load content; drip-feed releases.** Bank a backlog, ship steadily.
 
-### Monetization `[locked]`
-The only audience-facing monetization paths protoLabs.studio offers are **pay-what-you-want** and **donations** (see P8). They double as **interest gauges** — voluntary support tells us which work people value, without us having to invent compulsion to measure it.
+### Monetization `[v5 — open core]`
+protoLabs.studio runs an **open-core** model (see P8). The open patterns and substrates stay free to fork; revenue comes from the paid layers built on top.
 
-- **Microtransactions are out.** Not a feature roadmap, not a stretch goal, not a "maybe later." Out.
-- **Paid tiers, subscriptions, premium content, gated features** — all out.
-- **Waitlists** as scarcity theater — out. (Waitlists used because we genuinely can't admit everyone yet are fine; the difference is whether we engineer the scarcity.)
-- **Professional services** (consulting, contract work, paid speaking) are a separate channel and outside this constraint.
+- **The open core is never paywalled.** Anyone can fork the substrate and run it themselves. That's the floor and it doesn't move.
+- **Paid layers are in:** licensed/gated premium features, a hosted or managed version, paid educational products (build-your-own-system courses, deep guides), and the productized experiences (games).
+- **Pay-what-you-want + donations stay** as a voluntary path alongside the paid ones, and still double as **interest gauges**.
+- **Compulsion mechanics stay out.** Dark-pattern upsells, manufactured scarcity, FOMO countdowns, scarcity-theater waitlists. (Waitlists because we genuinely can't admit everyone yet are fine; engineered scarcity is not.) Honest paid tiers are in; manipulation is out.
+- **Professional services** (consulting, contract work, paid speaking) remain a separate channel.
 
-### What we reject `[locked]`
+### What we reject `[updated v5]`
 When new strategies or content ideas surface, we test them against the locked brand (§§2–10) before anything else. The following classes of idea are **explicit rejections** — don't re-litigate without flagging a foundation change first.
 
-- **Compulsion monetization.** Microtransactions, paid tiers, subscriptions, gated features, "premium" anything, scarcity-theater waitlists (see P8).
+- **Compulsion / dark-pattern monetization.** Manufactured scarcity, FOMO countdowns, dark-pattern upsells, scarcity-theater waitlists (see P8). *Note: honest paid tiers, licenses, and gated premium/hosted features are no longer rejected — they're the v5 open-core model. What stays rejected is manipulation, not payment.*
 - **Sponsored content.** Paid product placement in breakdowns or videos. The credibility we earn isn't for rent.
-- **Hand-holding content.** Intro-to pieces, "AI for beginners" tutorials, "what's a token?" explainers (see §3 audience filter and V9).
+- **Hand-holding on the free practitioner surfaces.** Intro-to padding, "what's a token?" explainers, and walkthroughs **do not belong on the peer-facing surfaces** (README, breakdowns, social) — there they're still a V9 violation. On the *paid learner surfaces* (courses, guides), teaching the basics is the product, not a violation. The rejection is now surface-scoped, not absolute (see §3, P8).
 - **Founder-thirst content.** Selfies, "my AI journey," "I built a fleet of agents in a weekend" reels (see P6).
 - **Algorithm chasing.** SEO-first content, listicles tuned to search, trending-topic chasing, hot-take arbitrage (see P3).
 - **Influencer-loop tactics.** Follow-for-follow, drama-bait, ragebait, parasocial cultivation.
@@ -454,6 +461,7 @@ What we kept:
 
 ## Changelog
 
+- **2026-06-03** — v5.0. **Monetization model flipped: open core + paid edges, gates open.** Supersedes the v3.9 "money is voluntary, never gated" lock. Operator decision (Josh): the studio now monetizes. **P8 reframed** from *Money is voluntary* → **Open core, paid edges** — the open patterns/substrates stay MIT-licensed and forkable (the core is never paywalled), but revenue now comes from the edges: licensed/gated premium features, a hosted/managed version, paid educational products (build-your-own-system courses), and the productized experiences. PWYW + donations stay *alongside* the paid paths (mixed model, not replaced). **§3 Audience opens the gates** — the v3.7 exclusion filter ("done hand-holding," "not the AI-curious") is retired as a wall and reframed as the *register for the free practitioner surfaces*; a second audience (learners) is now served by paid teaching-voice surfaces. **P7 revised** — "no smoothing for newcomers" retired; smoothing is now a paid product. **V9 scoped** — "assume competence" now applies to practitioner surfaces only; explanation is the product on the paid learner surfaces. **§11 Monetization + What-we-reject rewritten** — the line moved from "no paid anything" to "no *compulsion/manipulation*"; honest paid tiers/licenses/gated premium features are in, dark patterns stay out. **Risk recorded:** v4's §3 explicitly warned that re-tuning content for buyers could alienate the credibility audience; v5 accepts that risk, betting that two cleanly-separated registers hold the line — contingent on the free practitioner surfaces staying exactly as sharp. *Follow-ups: re-run `pnpm seed` (P7/P8/V9 spec bodies changed); lexicon `explainer-preface`/`hand-holding` bans need surface-scoping (free vs paid); add paid-surface voice surfaces (course-lesson, sales-page) when those surfaces ship; rebuild VitePress `dist/`.*
 - **2026-05-31** — v4.3. **Brand accent shifts to lavender.** The accent lifts from the saturated violet `#7c3aed` to lavender `#9b87f2` (≈ `oklch(0.70 0.158 290)`); indigo `#6366f1` stays as the second anchor / gradient end. Renamed the design tokens to match the brand truth: `brand.violet`/`violetLight` → `brand.lavender`/`lavenderLight` (CSS vars `--pl-color-brand-violet*` → `--pl-color-brand-lavender*`) — a **breaking change** for downstream consumers of `@protolabsai/design`. Brand gradient now `#9b87f2 → #818cf8 → #6366f1`; glow halo re-tinted to the lavender. Updated across `src/tokens.js` (source of truth), the Tailwind preset, the VitePress theme, the Payload frontend aliases, the Storybook Foundations story, `visual-identity.md`, and this section. The SVG marks (icon, outline, wordmark, banner, favicon) across all three asset copies were recolored to lavender. *Follow-up: the raster PNGs (neon icon, README banner, 256/512 icons) still bake the legacy violet and need regeneration from source.*
 - **2026-05-29** — v4.2. **Design system shipped as code.** New [`@protolabsai/design`](../../packages/design-system/) package (`packages/design-system`) is the machine source of truth for token *values* — one `src/tokens.js` generates the `--pl-*` CSS custom properties + a Tailwind preset + `tokens.json`, and bundles the brand assets. Every site consumes it, so the brand can't drift across surfaces. Reconciled the spec-vs-shipped token drift (shipped won): radius 6px→4px, ground `#09090b`→`#0a0a0c`, foreground `#fafafa`→`#ededed`, primary buttons bordered (not violet fills). §13 + `visual-identity.md` updated to the locked values and now point at the package for exact values (they remain source of truth for the *rules*).
 - **2026-05-29** — v4.1. **Positioning + team-size reconciled to reality.** §4 Category updated to match the marketing-site hero: *"An indie studio running experiments in the open — and sharing the patterns that build them."* Supersedes the v3.6 framing *"AI-native indie studio with an open-source habit"* (operator: that line is out of date). Team size corrected throughout — **one operator and a fleet of agents**, not two; the second operator isn't onboarded yet, so the internal multi-operator (two-dark-factory) model is reframed as built-for-but-only-the-first-active. Swept "two people" → "one person" across the org README, voice specs/examples, podcast prep, portfolio, and story; consulting-page + org-README stats refreshed to current GitHub aggregates (6,795 merged PRs, 82 repos, ~14k contributions/yr). Rebrand-notes table + v3.6 entry left as historical record.
