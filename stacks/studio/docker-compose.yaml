@@ -68,6 +68,11 @@ services:
       # port (5000) per upstream v2.21+, not the legacy 3000.
       POSTIZ_API_URL: http://postiz:5000/public/v1
       POSTIZ_API_KEY: ${POSTIZ_API_KEY}
+      # Fleet content review (protoContent#81 / jon#4). Optional — the Drafts
+      # afterChange hook no-ops when JON_A2A_URL is unset, so this stays empty
+      # until jon ships the content_review skill.
+      JON_A2A_URL: ${JON_A2A_URL:-}
+      JON_A2A_TOKEN: ${JON_A2A_TOKEN:-}
     expose:
       - "3000"
     networks:
