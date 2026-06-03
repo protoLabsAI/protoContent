@@ -68,6 +68,17 @@ corpus/drafts/
 .automaker/features/
 .automaker/checkpoints/
 .automaker/trajectory/
+.automaker/.backups/
+.automaker/authority/
+.automaker/projects/
+.automaker/categories.json
+.automaker/knowledge.db
+# (.automaker/settings.json stays tracked — it's the committed workspace config)
+
+# .proto/ — local content workspace (drafts, PRDs, staged edits, agent keys).
+# Working artifacts + secrets; never committed. Drafts live in the Payload
+# pipeline, not here.
+.proto/
 
 # Storybook static build
 storybook-static/
