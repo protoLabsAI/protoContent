@@ -144,16 +144,18 @@ Named agents are mostly **`protoAgent` forks** that talk to each other over A2A 
 |---|---|---|
 | Jon | `protoAgent` fork (`jon`) | GTM strategist + content manager; parent of Cindi |
 | Cindi | sub-agent of Jon + a `protoContent` identity | content writer |
-| Roxy | `protoAgent` fork (`roxy`) | drives `release-tools` |
+| Roxy | `protoAgent` fork (`roxy`) | autonomous PM for the `protoMaker` board — sitrep, board-sweep, decompose, unblock |
 | Gina | `protoAgent` fork | personal-ops assistant — calendar, email, reminders (why Google Workspace is a first-class surface) |
 | protoPen | `protoAgent` fork (= pwnDeck); runs on the Steam Deck (hardware-in-the-loop), connects via external A2A | security — recon, pentest, threat-intel |
 | Quinn | inside `protoWorkstacean` (no standalone repo) | QA + release manager — the antagonistic reviewer |
 | Ava | inside `protoWorkstacean` | ops / scheduling (Payload role `ava`; namesake of the A6000 node) |
 | proto | inside `protoWorkstacean` (proto-sdk runtime) | code execute/review, codebase research, upstream porting |
 | protoResearcher | inside `protoWorkstacean` (DeepAgent) | tracks the latest AI/ML developments; feeds the idea-mining path |
-| ORBIS | A2A-capable agent + the voice product | delegates work over A2A |
+| ORBIS | A2A **client** + the voice product | delegates work into the fleet over A2A (a caller, not a registered skill provider) |
 
 `protoWorkstacean` runs the in-process agents (Ava, Quinn, proto, protoResearcher) as DeepAgents/proto-sdk; `protoPen` connects to it as an external A2A service. The fork-based agents (jon, roxy, gina) live in their own repos.
+
+**The A2A wiring** is a four-layer stack: `protolabs-a2a` (v0.2.0, Python + TS mirror) is the thin conventions layer — envelope, the four `proto-labs.ai/a2a/ext/*` extensions, the schema-bound submit-tool, the agent-card builder — sitting on top of the upstream `a2a-sdk` 1.0 (which owns version negotiation). `protoAgent` is the runtime each fork builds on: it serves `/a2a` (JSON-RPC 2.0, SSE) + `/.well-known/agent-card.json`, with a model-driven LangGraph loop (**no skillHint routing in the agent** — the advertised skills are a manifest; routing-by-hint is a *caller* concern). The forks (jon `:7870`, roxy, protoPen on the Deck) are servers; callers are `protoWorkstacean` (the hub — `SkillBroker` polls agent-cards, `A2AExecutor` dispatches), a peer mesh (`peer_tools` / `PEER_<HANDLE>_URL`, agent→agent direct), and ORBIS (a pure client delegating into the fleet). Cindi is Jon's in-process subagent (the `task` tool), not a separate A2A service — and Jon is the bridge from the fleet into protoContent's MCP + Payload pipeline.
 
 (Agent personas stay out of public brand copy — P6. This table is the internal reasoning map.)
 
