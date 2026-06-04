@@ -117,7 +117,7 @@ export const ideaRefineHook = agentHook<IdeaLike, IdeaRefineV1>({
     const enteredRaw = previousDoc?.idea_status !== "raw";
     return operation === "create" || contentChanged || enteredRaw;
   },
-  buildText: (doc) => buildRefinePrompt(doc),
+  buildText: ({ doc }) => buildRefinePrompt(doc),
   apply: async ({ payload, doc, outcome, update }) => {
     const { data, recommendation, advance } = refineToData(outcome);
     await update(data);

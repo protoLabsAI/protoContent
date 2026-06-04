@@ -10,6 +10,7 @@ import type { CollectionConfig } from "payload";
 
 import { canReadPipeline, hasRole, isOperator } from "../lib/access";
 import { contentReviewHook } from "../lib/content-review";
+import { cutGenHook } from "../lib/cut-gen";
 
 export const Drafts: CollectionConfig = {
   slug: "drafts",
@@ -104,8 +105,9 @@ export const Drafts: CollectionConfig = {
     },
   ],
   hooks: {
-    // Content review as a reusable agent-edge (the agentHook factory).
-    afterChange: [contentReviewHook],
+    // Agent-edges (the agentHook factory), mutually exclusive by status:
+    // content_review fires on `draft`, cut_gen on the transition to `locked`.
+    afterChange: [contentReviewHook, cutGenHook],
   },
   timestamps: true,
 };

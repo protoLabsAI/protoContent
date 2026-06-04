@@ -72,8 +72,12 @@ export interface AgentHookConfig<TDoc, TResult> {
   contextKey: string;
   /** Fire only when this returns true. */
   when: (args: { doc: TDoc; previousDoc: TDoc | undefined; operation: "create" | "update" }) => boolean;
-  /** Build the prompt to send; return null to skip (e.g. empty input). */
-  buildText: (doc: TDoc) => string | null;
+  /**
+   * Build the prompt to send; return null to skip (e.g. empty input). May be
+   * async and use `payload` — create/review edges often resolve a relationship
+   * (e.g. a surface slug) to build the prompt.
+   */
+  buildText: (args: { doc: TDoc; payload: Payload }) => string | null | Promise<string | null>;
   /**
    * Apply the outcome. `update` is pre-bound to the collection + doc id + the
    * recursion-guard context, so an edge just decides *what fields to write*.
@@ -114,7 +118,7 @@ export function agentHook<TDoc extends { id: string | number }, TResult>(
         payload.logger.info({ msg: `[agent-hook:${cfg.skillHint}] skipped — JON_A2A_URL not set`, id: doc.id });
         return;
       }
-      const text = cfg.buildText(doc as TDoc);
+      const text = await cfg.buildText({ doc: doc as TDoc, payload });
       if (!text) {
         payload.logger.info({ msg: `[agent-hook:${cfg.skillHint}] skipped — empty input`, id: doc.id });
         return;

@@ -17,7 +17,7 @@ import type { Payload } from "payload";
 
 import { type AgentOutcome, agentHook } from "./a2a/agent-hook";
 import { richTextToPlain } from "./content-review";
-import { DEFAULT_REVIEW_SURFACE } from "./content-review";
+import { resolveSurfaceId } from "./surfaces";
 
 export const OUTLINE_GEN_MIME = "application/vnd.protolabs.outline-gen-v1+json";
 export const OUTLINE_GEN_SKILL = "outline_gen";
@@ -41,20 +41,6 @@ interface IdeaLike {
   idea_status?: string;
   refine_summary?: string | null;
   refine_findings?: { angle?: string } | null;
-}
-
-/** Resolve a surface slug to a surface-template doc id, falling back to the default. */
-export async function resolveSurfaceId(payload: Payload, slug: string | undefined): Promise<string | number | null> {
-  for (const candidate of [slug, DEFAULT_REVIEW_SURFACE].filter(Boolean) as string[]) {
-    const res = await payload.find({
-      collection: "surface-templates" as never,
-      where: { surface_id: { equals: candidate } } as never,
-      limit: 1,
-      depth: 0,
-    });
-    if (res.docs.length > 0) return (res.docs[0] as { id: string | number }).id;
-  }
-  return null;
 }
 
 /** The outline_gen prompt for a promoted idea; null when there's nothing to build from. */
@@ -137,7 +123,7 @@ export const outlineGenHook = agentHook<IdeaLike, OutlineGenV1>({
   // out-of-band script, not by re-saving — re-saving doesn't re-enter promoted.)
   when: ({ doc, previousDoc, operation }) =>
     doc.idea_status === "promoted" && (operation === "create" || previousDoc?.idea_status !== "promoted"),
-  buildText: (doc) => buildOutlinePrompt(doc),
+  buildText: ({ doc }) => buildOutlinePrompt(doc),
   apply: async ({ payload, doc, outcome }) => {
     await applyOutline(payload, doc.id, outcome);
   },
