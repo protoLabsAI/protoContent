@@ -159,6 +159,27 @@ export async function aiRewrite(text: string, instruction: string, surface?: str
   return (json.output ?? "").trim();
 }
 
+/**
+ * Inline autocomplete — the ghost-text transport. Hits Payload's
+ * `POST /api/ai/complete` (latency-tuned, fast tier). Returns the continuation,
+ * or "" on any miss (the extension treats empty as "no suggestion").
+ */
+export async function aiComplete(context: string, currentLine: string, surface?: string): Promise<string> {
+  const { base } = getConfig();
+  try {
+    const res = await fetch(`${base}/api/ai/complete`, {
+      method: "POST",
+      headers: headers(),
+      body: JSON.stringify({ context, current_line: currentLine, surface }),
+    });
+    if (!res.ok) return "";
+    const json = (await res.json()) as { output?: string };
+    return (json.output ?? "").trim();
+  } catch {
+    return "";
+  }
+}
+
 /** Flatten a Lexical richText value to plaintext (drafts store Lexical). */
 export function lexicalToText(node: unknown): string {
   if (node == null) return "";
