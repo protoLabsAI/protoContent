@@ -225,6 +225,23 @@ export async function aiComplete(context: string, currentLine: string, surface?:
   }
 }
 
+/**
+ * Slash-command generation — the `/` menu transport. Hits Payload's
+ * `POST /api/ai/generate` (command verb + preceding context → generated text,
+ * voice-grounded; also stashes the corpus pair). Returns the generated text.
+ */
+export async function aiGenerate(command: string, context: string, surface?: string): Promise<string> {
+  const { base } = getConfig();
+  const res = await fetch(`${base}/api/ai/generate`, {
+    method: "POST",
+    headers: headers(),
+    body: JSON.stringify({ command, context, surface }),
+  });
+  if (!res.ok) throw new Error(`generate: HTTP ${res.status}`);
+  const json = (await res.json()) as { output?: string };
+  return (json.output ?? "").trim();
+}
+
 /** Flatten a Lexical richText value to plaintext (drafts store Lexical). */
 export function lexicalToText(node: unknown): string {
   if (node == null) return "";

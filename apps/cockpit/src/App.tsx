@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { Dashboard } from "./components/Dashboard";
 import { Drawer } from "./components/Drawer";
 import { Inbox } from "./components/Inbox";
+import { OfflineBar } from "./components/OfflineBar";
 import { Workspace } from "./components/Workspace";
 import { getConfig, setConfig } from "./lib";
 import { useCockpit } from "./store";
@@ -52,6 +53,7 @@ export function App() {
     <div className="app">
       <Drawer />
       <div className="main">
+        <OfflineBar />
         <ConnectBar />
         {view === "board" ? <Dashboard /> : view === "inbox" ? <Inbox /> : <Workspace />}
       </div>
