@@ -11,6 +11,7 @@
 import type { CollectionConfig } from "payload";
 
 import { canReadPipeline, isOperator } from "../lib/access";
+import { corpusCaptureHook } from "../lib/corpus-capture";
 
 export const Publications: CollectionConfig = {
   slug: "publications",
@@ -133,5 +134,10 @@ export const Publications: CollectionConfig = {
       admin: { description: "Internal notes — why this was scheduled now, what to watch for after publish, etc." },
     },
   ],
+  hooks: {
+    // Capture the piece to the corpus on publish (training signal). A plain
+    // data hook — the one pipeline edge that needs no agent.
+    afterChange: [corpusCaptureHook],
+  },
   timestamps: true,
 };
