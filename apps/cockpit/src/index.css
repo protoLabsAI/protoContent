@@ -27,6 +27,7 @@ body {
 .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--pl-color-fg-muted); flex: none; }
 
 .main { display: flex; flex-direction: column; min-height: 0; min-width: 0; }
+.offline-bar { padding: 6px 16px; font-size: 12px; text-align: center; color: #0a0a0c; background: var(--pl-color-status-warning, #f5a623); font-weight: 500; }
 .connect { display: flex; gap: 8px; align-items: center; padding: 8px 16px; border-bottom: var(--pl-border-width) solid var(--pl-color-border); font-size: 12px; color: var(--pl-color-fg-muted); }
 .connect .pl-field__input { width: auto; padding: 5px 8px; }
 .connect .grow { flex: 1; }
@@ -45,6 +46,14 @@ body {
 .prose-input p.is-editor-empty:first-child::before { content: attr(data-placeholder); color: var(--pl-color-fg-muted); float: left; height: 0; pointer-events: none; }
 .prose-input ::selection { background: color-mix(in srgb, var(--pl-color-accent, #6c8cff) 28%, transparent); }
 .ghost-text-suggestion { color: var(--pl-color-fg-muted); opacity: 0.6; pointer-events: none; }
+
+.slash-menu { display: flex; flex-direction: column; gap: 1px; max-height: 280px; overflow-y: auto; padding: 5px; background: var(--pl-color-bg); border: var(--pl-border-width) solid var(--pl-color-border); border-radius: var(--pl-radius); box-shadow: 0 8px 28px rgb(0 0 0 / 0.28); min-width: 240px; }
+.slash-empty { padding: 6px 8px; font-size: 12px; color: var(--pl-color-fg-muted); }
+.slash-item { display: grid; grid-template-columns: 1fr auto; grid-template-rows: auto auto; gap: 0 8px; text-align: left; background: none; border: none; border-radius: var(--pl-radius); padding: 6px 8px; cursor: pointer; color: var(--pl-color-fg); font: inherit; }
+.slash-item--sel { background: var(--pl-color-bg-raised); }
+.slash-item__label { font-size: 13px; font-weight: 500; }
+.slash-item__desc { grid-column: 1; font-size: 11px; color: var(--pl-color-fg-muted); }
+.slash-item__ai { grid-column: 2; grid-row: 1 / 3; align-self: center; font-size: 10px; font-weight: 600; color: var(--pl-color-fg-muted); border: var(--pl-border-width) solid var(--pl-color-border); border-radius: var(--pl-radius); padding: 1px 5px; }
 
 .editor--locked { opacity: 0.75; }
 .editor--locked .prose-input { cursor: default; }

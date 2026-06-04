@@ -13,6 +13,7 @@ export default defineConfig({
     react(),
     VitePWA({
       registerType: "autoUpdate",
+      includeAssets: ["icon.svg"],
       manifest: {
         name: "Content Cockpit — protoLabs.studio",
         short_name: "Cockpit",
@@ -20,7 +21,9 @@ export default defineConfig({
         display: "standalone",
         theme_color: "#0a0a0c",
         background_color: "#0a0a0c",
-        icons: [],
+        icons: [
+          { src: "icon.svg", sizes: "any", type: "image/svg+xml", purpose: "any maskable" },
+        ],
       },
     }),
   ],

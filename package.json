@@ -1,6 +1,6 @@
 {
   "name": "protoContent",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "description": "protoLabs.studio marketing hub + content pipeline. Payload CMS on Next.js. Brand voice and corpus live here as Payload collections backed by JSON Schemas.",
   "license": "MIT",

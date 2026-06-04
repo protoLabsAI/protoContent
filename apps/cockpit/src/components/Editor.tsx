@@ -13,11 +13,58 @@
 
 import StarterKit from "@tiptap/starter-kit";
 import Placeholder from "@tiptap/extension-placeholder";
-import { BubbleMenu, type Editor as TiptapEditor, EditorContent, useEditor } from "@tiptap/react";
+import { BubbleMenu, type Editor as TiptapEditor, EditorContent, ReactRenderer, useEditor } from "@tiptap/react";
 import { useEffect, useMemo, useRef, useState } from "react";
+import tippy, { type Instance as TippyInstance } from "tippy.js";
 
-import { aiComplete, aiRewrite, textToHtml } from "../lib";
+import { aiComplete, aiGenerate, aiRewrite, textToHtml } from "../lib";
 import { GhostText } from "./extensions/ghost-text";
+import { SlashCommands } from "./extensions/slash-commands";
+import { SlashCommandList, type SlashCommandListRef } from "./SlashCommandList";
+
+/** The `/` palette: a Tippy popup rendering the React command list. */
+const slashCommands = SlashCommands.configure({
+  suggestion: {
+    render: () => {
+      let component: ReactRenderer<SlashCommandListRef> | null = null;
+      let popup: TippyInstance[] | null = null;
+      return {
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        onStart: (props: any) => {
+          component = new ReactRenderer(SlashCommandList, { props, editor: props.editor });
+          if (!props.clientRect) return;
+          popup = tippy("body", {
+            getReferenceClientRect: props.clientRect,
+            appendTo: () => document.body,
+            content: component.element,
+            showOnCreate: true,
+            interactive: true,
+            trigger: "manual",
+            placement: "bottom-start",
+            maxWidth: 320,
+          });
+        },
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        onUpdate: (props: any) => {
+          component?.updateProps(props);
+          if (props.clientRect && popup?.[0]) popup[0].setProps({ getReferenceClientRect: props.clientRect });
+        },
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        onKeyDown: (props: any) => {
+          if (props.event.key === "Escape") {
+            popup?.[0]?.hide();
+            return true;
+          }
+          return component?.ref?.onKeyDown(props) ?? false;
+        },
+        onExit: () => {
+          popup?.[0]?.destroy();
+          component?.destroy();
+        },
+      };
+    },
+  },
+});
 
 /** Quick voice-aware rewrites; the custom prompt covers everything else. */
 const PRESETS: { label: string; instruction: string }[] = [
@@ -110,7 +157,7 @@ export function Editor({
 
   const editor = useEditor(
     {
-      extensions: [StarterKit, Placeholder.configure({ placeholder: "Write the draft…" }), ghost],
+      extensions: [StarterKit, Placeholder.configure({ placeholder: "Write the draft, or type / for commands…" }), ghost, slashCommands],
       content: textToHtml(initialText),
       editable: !locked,
       editorProps: { attributes: { class: "prose-input" } },
@@ -123,6 +170,25 @@ export function Editor({
   useEffect(() => {
     editor?.setEditable(!locked);
   }, [editor, locked]);
+
+  // Slash-command AI generation: gather the preceding context, call /api/ai/generate,
+  // insert the result at the cursor. The extension fires a window event per pick.
+  useEffect(() => {
+    const handler = async (e: Event) => {
+      const { command, editor: ed } = (e as CustomEvent).detail as { command: string; editor: TiptapEditor };
+      if (!ed) return;
+      const pos = ed.state.selection.head;
+      const context = ed.state.doc.textBetween(Math.max(0, pos - 3000), pos, "\n", "");
+      try {
+        const out = await aiGenerate(command, context, surface);
+        if (out) ed.chain().focus().insertContent(out).run();
+      } catch {
+        /* generate failed — leave the text as-is */
+      }
+    };
+    window.addEventListener("slash-command-ai", handler);
+    return () => window.removeEventListener("slash-command-ai", handler);
+  }, [surface]);
 
   // Reseed when the active draft changes out from under the editor (switching chains).
   const seeded = useRef(initialText);
