@@ -4,20 +4,28 @@ import {
   type BoardCard,
   type BoardStage,
   type Chain,
+  combineIdeas,
   createIdea,
   type Idea,
-  list,
+  killIdea,
   loadBoard,
   loadChain,
+  loadInbox,
+  loadWorkspaces,
   patch,
+  promoteIdea,
   type Stage,
 } from "./lib";
 
-type View = "board" | "workspace";
+type View = "inbox" | "board" | "workspace";
 
 interface CockpitState {
   view: View;
+  /** Workspace ideas (accepted + promoted) — the drawer. */
   ideas: Idea[];
+  /** Triage inbox (raw + refined) + its multi-select. */
+  inbox: Idea[];
+  inboxSel: Set<string | number>;
   board: Record<BoardStage, BoardCard[]> | null;
   activeIdeaId: string | number | null;
   chain: Chain | null;
@@ -27,6 +35,7 @@ interface CockpitState {
 
   setView: (view: View) => void;
   loadIdeas: () => Promise<void>;
+  loadInbox: () => Promise<void>;
   loadBoard: () => Promise<void>;
   openWorkspace: (idea: Idea) => Promise<void>;
   newWorkspace: (title: string) => Promise<void>;
@@ -36,6 +45,16 @@ interface CockpitState {
   gate: (collection: string, id: string | number, data: Record<string, unknown>) => Promise<void>;
   /** Debounced field save (PATCH) for editor edits. */
   saveField: (collection: string, id: string | number, data: Record<string, unknown>) => void;
+
+  // ── inbox triage ──
+  toggleInboxSel: (id: string | number) => void;
+  clearInboxSel: () => void;
+  /** Promote one spark → a workspace (accepted), then open it. */
+  promoteToWorkspace: (idea: Idea) => Promise<void>;
+  /** Soft-kill one spark (vanishes from the inbox). */
+  killSpark: (id: string | number) => Promise<void>;
+  /** Combine the selected sparks into one workspace, then open it. */
+  combineSelected: () => Promise<void>;
 }
 
 const saveTimers = new Map<string, ReturnType<typeof setTimeout>>();
@@ -43,6 +62,8 @@ const saveTimers = new Map<string, ReturnType<typeof setTimeout>>();
 export const useCockpit = create<CockpitState>((set, get) => ({
   view: "board",
   ideas: [],
+  inbox: [],
+  inboxSel: new Set(),
   board: null,
   activeIdeaId: null,
   chain: null,
@@ -55,8 +76,18 @@ export const useCockpit = create<CockpitState>((set, get) => ({
   loadIdeas: async () => {
     set({ loading: true, error: null });
     try {
-      const ideas = await list<Idea>("ideas", "limit=100&sort=-updatedAt&depth=0");
+      const ideas = await loadWorkspaces();
       set({ ideas, loading: false });
+    } catch (err) {
+      set({ error: (err as Error).message, loading: false });
+    }
+  },
+
+  loadInbox: async () => {
+    set({ loading: true, error: null });
+    try {
+      const inbox = await loadInbox();
+      set({ inbox, loading: false });
     } catch (err) {
       set({ error: (err as Error).message, loading: false });
     }
@@ -83,7 +114,8 @@ export const useCockpit = create<CockpitState>((set, get) => ({
   },
 
   newWorkspace: async (title) => {
-    const idea = await createIdea(title);
+    // A hand-created idea goes straight to a workspace (accepted), not the inbox.
+    const idea = await createIdea(title, "accepted");
     await get().loadIdeas();
     await get().openWorkspace(idea);
   },
@@ -128,5 +160,55 @@ export const useCockpit = create<CockpitState>((set, get) => ({
         saveTimers.delete(key);
       }, 600),
     );
+  },
+
+  toggleInboxSel: (id) =>
+    set((s) => {
+      const next = new Set(s.inboxSel);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return { inboxSel: next };
+    }),
+
+  clearInboxSel: () => set({ inboxSel: new Set() }),
+
+  promoteToWorkspace: async (idea) => {
+    set({ loading: true, error: null });
+    try {
+      await promoteIdea(idea.id);
+      await Promise.all([get().loadInbox(), get().loadIdeas()]);
+      get().clearInboxSel();
+      await get().openWorkspace({ ...idea, idea_status: "accepted" });
+    } catch (err) {
+      set({ error: (err as Error).message, loading: false });
+    }
+  },
+
+  killSpark: async (id) => {
+    try {
+      await killIdea(id);
+      set((s) => {
+        const sel = new Set(s.inboxSel);
+        sel.delete(id);
+        return { inbox: s.inbox.filter((i) => i.id !== id), inboxSel: sel };
+      });
+    } catch (err) {
+      set({ error: (err as Error).message });
+    }
+  },
+
+  combineSelected: async () => {
+    const { inbox, inboxSel } = get();
+    const picked = inbox.filter((i) => inboxSel.has(i.id));
+    if (picked.length < 2) return;
+    set({ loading: true, error: null });
+    try {
+      const merged = await combineIdeas(picked);
+      await Promise.all([get().loadInbox(), get().loadIdeas()]);
+      get().clearInboxSel();
+      await get().openWorkspace(merged);
+    } catch (err) {
+      set({ error: (err as Error).message, loading: false });
+    }
   },
 }));
