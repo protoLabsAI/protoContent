@@ -596,6 +596,30 @@ export interface Cut {
         id?: string | null;
       }[]
     | null;
+  /**
+   * cut_review verdict against THIS cut's surface register (pass / changes_requested / error).
+   */
+  review_verdict?: string | null;
+  /**
+   * One-line gist from the last per-surface review.
+   */
+  review_summary?: string | null;
+  /**
+   * Structured per-rule findings (cut-review-v1).
+   */
+  review_findings?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  /**
+   * When the last per-surface review ran.
+   */
+  reviewed_at?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -1024,6 +1048,10 @@ export interface CutsSelect<T extends boolean = true> {
         alt?: T;
         id?: T;
       };
+  review_verdict?: T;
+  review_summary?: T;
+  review_findings?: T;
+  reviewed_at?: T;
   updatedAt?: T;
   createdAt?: T;
 }

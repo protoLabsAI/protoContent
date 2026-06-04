@@ -9,6 +9,7 @@
 import type { CollectionConfig } from "payload";
 
 import { canReadPipeline, hasRole, isOperator } from "../lib/access";
+import { cutReviewHook } from "../lib/cut-review";
 import { maybePublishCutViaPostiz } from "../lib/postiz/publish";
 
 export const Cuts: CollectionConfig = {
@@ -71,9 +72,33 @@ export const Cuts: CollectionConfig = {
         { name: "alt", type: "text" },
       ],
     },
+    // ── Per-surface review (cut_review edge) — written by the afterChange hook.
+    //    Advisory; never auto-approves (approve schedules + publishes).
+    {
+      name: "review_verdict",
+      type: "text",
+      admin: { readOnly: true, description: "cut_review verdict against THIS cut's surface register (pass / changes_requested / error)." },
+    },
+    {
+      name: "review_summary",
+      type: "textarea",
+      admin: { readOnly: true, description: "One-line gist from the last per-surface review." },
+    },
+    {
+      name: "review_findings",
+      type: "json",
+      admin: { readOnly: true, description: "Structured per-rule findings (cut-review-v1)." },
+    },
+    {
+      name: "reviewed_at",
+      type: "date",
+      admin: { readOnly: true, description: "When the last per-surface review ran." },
+    },
   ],
   hooks: {
     afterChange: [
+      // Per-surface voice review on `drafted` (the agentHook factory).
+      cutReviewHook,
       async ({ doc, previousDoc, operation, req }) => {
         // Fire only on transitions INTO 'approved' (not on every save of an
         // already-approved cut). On creation, previousDoc is undefined.
