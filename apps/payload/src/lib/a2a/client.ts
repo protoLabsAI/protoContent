@@ -20,7 +20,10 @@
 import { randomUUID } from "node:crypto";
 
 const A2A_VERSION = "1.0";
-const DEFAULT_TIMEOUT_MS = 90_000; // the skill runs an LLM review (~20-30s)
+// The skill runs a voice-validated LLM review; a long draft can take a few
+// minutes. The caller (the Drafts afterChange hook) is fire-and-forget, so a
+// generous ceiling never blocks a save.
+const DEFAULT_TIMEOUT_MS = 240_000;
 
 export interface CallSkillOptions {
   /** Agent base URL — `/a2a` is appended. */
