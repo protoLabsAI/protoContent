@@ -6,19 +6,20 @@ import { useCockpit } from "../store";
 
 function stageLabel(idea: Idea): string {
   switch (idea.idea_status) {
-    case "refined":
-      return "refined";
+    case "accepted":
+      return "ready";
     case "promoted":
       return "in progress";
     case "killed":
       return "killed";
     default:
-      return "raw";
+      return idea.idea_status ?? "—";
   }
 }
 
 export function Drawer() {
   const ideas = useCockpit((s) => s.ideas);
+  const inboxCount = useCockpit((s) => s.inbox.length);
   const view = useCockpit((s) => s.view);
   const setView = useCockpit((s) => s.setView);
   const activeIdeaId = useCockpit((s) => s.activeIdeaId);
@@ -63,6 +64,14 @@ export function Drawer() {
       <div className="drawer-list">
         <button className={`ws${view === "board" ? " active" : ""}`} onClick={() => setView("board")}>
           <span className="ws-title">⊞ Overview</span>
+        </button>
+        <button className={`ws${view === "inbox" ? " active" : ""}`} onClick={() => setView("inbox")}>
+          <span className="ws-title">⬚ Inbox</span>
+          {inboxCount > 0 ? (
+            <span className="ws-meta">
+              <Badge status="info">{inboxCount}</Badge>
+            </span>
+          ) : null}
         </button>
 
         {ideas.map((idea) => (

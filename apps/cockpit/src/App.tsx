@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 
 import { Dashboard } from "./components/Dashboard";
 import { Drawer } from "./components/Drawer";
+import { Inbox } from "./components/Inbox";
 import { Workspace } from "./components/Workspace";
 import { getConfig, setConfig } from "./lib";
 import { useCockpit } from "./store";
@@ -11,12 +12,14 @@ function ConnectBar() {
   const [base, setBase] = useState(getConfig().base);
   const [key, setKey] = useState(getConfig().key);
   const loadIdeas = useCockpit((s) => s.loadIdeas);
+  const loadInbox = useCockpit((s) => s.loadInbox);
   const loadBoard = useCockpit((s) => s.loadBoard);
   const error = useCockpit((s) => s.error);
 
   const connect = () => {
     setConfig(base, key);
     void loadIdeas();
+    void loadInbox();
     void loadBoard();
   };
 
@@ -33,22 +36,24 @@ function ConnectBar() {
 
 export function App() {
   const loadIdeas = useCockpit((s) => s.loadIdeas);
+  const loadInbox = useCockpit((s) => s.loadInbox);
   const loadBoard = useCockpit((s) => s.loadBoard);
   const view = useCockpit((s) => s.view);
 
   useEffect(() => {
     if (getConfig().key) {
       void loadIdeas();
+      void loadInbox();
       void loadBoard();
     }
-  }, [loadIdeas, loadBoard]);
+  }, [loadIdeas, loadInbox, loadBoard]);
 
   return (
     <div className="app">
       <Drawer />
       <div className="main">
         <ConnectBar />
-        {view === "board" ? <Dashboard /> : <Workspace />}
+        {view === "board" ? <Dashboard /> : view === "inbox" ? <Inbox /> : <Workspace />}
       </div>
     </div>
   );
