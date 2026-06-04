@@ -10,6 +10,7 @@
 import type { CollectionConfig } from "payload";
 
 import { canReadPipeline, hasRole, isOperator } from "../lib/access";
+import { ideaRefineHook } from "../lib/idea-refine";
 
 export const Ideas: CollectionConfig = {
   slug: "ideas",
@@ -71,6 +72,36 @@ export const Ideas: CollectionConfig = {
           "Dedup key for fleet-surfaced ideas (source + first link). Set by POST /api/content-intake; empty for manually-created ideas. See protoContent#12.",
       },
     },
+    // ── Fleet idea refinement (idea_refine edge) — written by the afterChange
+    //    hook below. Advisory; a `refine` recommendation advances raw→refined.
+    {
+      name: "refine_recommendation",
+      type: "text",
+      admin: {
+        readOnly: true,
+        description:
+          "jon's idea_refine recommendation (refine / hold / kill / error). On `refine` the hook advances raw → refined; otherwise it stays raw with the recommendation attached. The promote gate stays human.",
+      },
+    },
+    {
+      name: "refine_summary",
+      type: "textarea",
+      admin: { readOnly: true, description: "Sharpened one-line summary from the last refinement." },
+    },
+    {
+      name: "refine_findings",
+      type: "json",
+      admin: { readOnly: true, description: "Structured refinement (angle, §3 audience-fit, suggested surfaces, notes)." },
+    },
+    {
+      name: "refined_at",
+      type: "date",
+      admin: { readOnly: true, description: "When the last refinement ran." },
+    },
   ],
+  hooks: {
+    // Idea refinement as a reusable agent-edge (the agentHook factory).
+    afterChange: [ideaRefineHook],
+  },
   timestamps: true,
 };

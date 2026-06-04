@@ -416,6 +416,30 @@ export interface Idea {
    * Dedup key for fleet-surfaced ideas (source + first link). Set by POST /api/content-intake; empty for manually-created ideas. See protoContent#12.
    */
   intake_key?: string | null;
+  /**
+   * jon's idea_refine recommendation (refine / hold / kill / error). On `refine` the hook advances raw → refined; otherwise it stays raw with the recommendation attached. The promote gate stays human.
+   */
+  refine_recommendation?: string | null;
+  /**
+   * Sharpened one-line summary from the last refinement.
+   */
+  refine_summary?: string | null;
+  /**
+   * Structured refinement (angle, §3 audience-fit, suggested surfaces, notes).
+   */
+  refine_findings?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  /**
+   * When the last refinement ran.
+   */
+  refined_at?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -931,6 +955,10 @@ export interface IdeasSelect<T extends boolean = true> {
         id?: T;
       };
   intake_key?: T;
+  refine_recommendation?: T;
+  refine_summary?: T;
+  refine_findings?: T;
+  refined_at?: T;
   updatedAt?: T;
   createdAt?: T;
 }
