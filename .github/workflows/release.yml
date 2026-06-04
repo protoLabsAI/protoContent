@@ -57,10 +57,16 @@ jobs:
             PREVIOUS="${{ inputs.previous_version }}"
           else
             CURRENT="${GITHUB_REF_NAME}"
-            # Previous = most recent v* tag before CURRENT, or '' for the very first release.
+            # Previous = most recent v* tag before CURRENT.
             PREVIOUS=$(git tag --list 'v*' --sort=-version:refname \
               | grep -v -F "${CURRENT}" \
               | head -n 1 || true)
+            # First release (no prior tag): fall back to the root commit so
+            # release-tools has a range. Without this it errors "Could not
+            # determine version tags." (hit on v0.3.0, worked around by hand).
+            if [[ -z "${PREVIOUS}" ]]; then
+              PREVIOUS=$(git rev-list --max-parents=0 HEAD | tail -n 1)
+            fi
           fi
           echo "current=${CURRENT}" >> "$GITHUB_OUTPUT"
           echo "previous=${PREVIOUS}" >> "$GITHUB_OUTPUT"
