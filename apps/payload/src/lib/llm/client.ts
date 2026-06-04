@@ -18,12 +18,16 @@ export function getClient(): OpenAI {
   return cachedClient;
 }
 
+// Default to the gateway's `protolabs/*` aliases, not raw model ids: the prod
+// key (OPENAI_API_KEY=GATEWAY_API_KEY) is scoped to those aliases and rejects a
+// raw `claude-*` model with a 401 (the gateway-alias gotcha). `smart` is the
+// capable tier (rewrite/generate); `fast` is the low-latency tier (autocomplete).
 export function defaultModel(): string {
-  return process.env.NOTES_REWRITE_MODEL ?? "claude-sonnet-4-6";
+  return process.env.NOTES_REWRITE_MODEL ?? "protolabs/smart";
 }
 
 export function fastModel(): string {
-  return process.env.NOTES_COMPLETE_MODEL ?? "claude-haiku-4-5-20251001";
+  return process.env.NOTES_COMPLETE_MODEL ?? "protolabs/fast";
 }
 
 export type ChatArgs = {
