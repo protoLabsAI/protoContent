@@ -18,9 +18,11 @@ function resp(json: unknown, { ok = true, status = 200 } = {}): Response {
   } as unknown as Response;
 }
 
-/** A reply carrying a structured content-review-v1 DataPart. */
+/** A reply carrying a structured content-review-v1 DataPart in the returned task. */
 function verdictResp(value: unknown): Response {
-  return resp({ result: { parts: [{ kind: "data", data: value, metadata: { mimeType: CONTENT_REVIEW_MIME } }] } });
+  return resp({
+    result: { task: { history: [{ role: "ROLE_AGENT", parts: [{ data: value, metadata: { mimeType: CONTENT_REVIEW_MIME } }] }] } },
+  });
 }
 
 function stubFetch(r: Response) {
@@ -148,8 +150,8 @@ describe("reviewDraft", () => {
   });
 
   it("records verdict=error with the text reply when no structured DataPart comes back", async () => {
-    // jon doesn't advertise content_review yet → text-only reply.
-    stubFetch(resp({ result: { parts: [{ kind: "text", text: "I don't have that skill." }] } }));
+    // No structured DataPart → text-only reply.
+    stubFetch(resp({ result: { task: { history: [{ parts: [{ text: "I don't have that skill." }] }] } } }));
     const payload = fakePayload();
     await reviewDraft(payload, draft);
     const arg = payload.update.mock.calls[0][0];
