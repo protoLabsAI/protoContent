@@ -112,12 +112,13 @@ export function Workspace() {
       <>
         <EditableField key={`d-title-${draft.id}`} label="Title" initial={draft.title ?? ""} onSave={(v) => save("drafts", draft.id, { title: v })} />
         <div className="pl-field">
-          <span className="pl-field__label">Body — select text for the inline rewrite</span>
+          <span className="pl-field__label">Body — select to rewrite · Tab to accept autocomplete</span>
           <Suspense fallback={<Field label="" multiline readOnly value={lexicalToText(draft.body).trim()} />}>
             <Editor
               key={`d-body-${draft.id}`}
               initialText={lexicalToText(draft.body).trim()}
               surface={DRAFT_SURFACE}
+              locked={draft.draft_status === "locked"}
               onChange={(text) => save("drafts", draft.id, { body: textToLexical(text) })}
             />
           </Suspense>

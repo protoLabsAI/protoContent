@@ -14,9 +14,10 @@
 import StarterKit from "@tiptap/starter-kit";
 import Placeholder from "@tiptap/extension-placeholder";
 import { BubbleMenu, type Editor as TiptapEditor, EditorContent, useEditor } from "@tiptap/react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
-import { aiRewrite, textToHtml } from "../lib";
+import { aiComplete, aiRewrite, textToHtml } from "../lib";
+import { GhostText } from "./extensions/ghost-text";
 
 /** Quick voice-aware rewrites; the custom prompt covers everything else. */
 const PRESETS: { label: string; instruction: string }[] = [
@@ -89,21 +90,39 @@ function BubbleAI({ editor, surface }: { editor: TiptapEditor; surface?: string 
 export function Editor({
   initialText,
   surface,
+  locked = false,
   onChange,
 }: {
   initialText: string;
   surface?: string;
+  /** Pipeline lock (draft promoted to cuts) → frozen: no AI rewrite, no edits. */
+  locked?: boolean;
   onChange: (text: string) => void;
 }) {
   const onChangeRef = useRef(onChange);
   onChangeRef.current = onChange;
 
-  const editor = useEditor({
-    extensions: [StarterKit, Placeholder.configure({ placeholder: "Write the draft…" })],
-    content: textToHtml(initialText),
-    editorProps: { attributes: { class: "prose-input" } },
-    onUpdate: ({ editor: e }) => onChangeRef.current(e.getText({ blockSeparator: "\n\n" })),
-  });
+  // Voice-tuned inline autocomplete; the surface is baked into the closure.
+  const ghost = useMemo(
+    () => GhostText.configure({ fetchCompletion: (context, currentLine) => aiComplete(context, currentLine, surface) }),
+    [surface],
+  );
+
+  const editor = useEditor(
+    {
+      extensions: [StarterKit, Placeholder.configure({ placeholder: "Write the draft…" }), ghost],
+      content: textToHtml(initialText),
+      editable: !locked,
+      editorProps: { attributes: { class: "prose-input" } },
+      onUpdate: ({ editor: e }) => onChangeRef.current(e.getText({ blockSeparator: "\n\n" })),
+    },
+    [ghost],
+  );
+
+  // Keep editability in sync with the pipeline lock.
+  useEffect(() => {
+    editor?.setEditable(!locked);
+  }, [editor, locked]);
 
   // Reseed when the active draft changes out from under the editor (switching chains).
   const seeded = useRef(initialText);
@@ -116,9 +135,10 @@ export function Editor({
 
   if (!editor) return null;
   return (
-    <div className="editor">
+    <div className={locked ? "editor editor--locked" : "editor"}>
+      {locked ? <div className="editor-lock">🔒 Locked — the draft is promoted to cuts. Unlock upstream to edit.</div> : null}
       <EditorContent editor={editor} />
-      <BubbleAI editor={editor} surface={surface} />
+      {locked ? null : <BubbleAI editor={editor} surface={surface} />}
     </div>
   );
 }
