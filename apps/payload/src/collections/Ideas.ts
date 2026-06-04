@@ -11,6 +11,7 @@ import type { CollectionConfig } from "payload";
 
 import { canReadPipeline, hasRole, isOperator } from "../lib/access";
 import { ideaRefineHook } from "../lib/idea-refine";
+import { outlineGenHook } from "../lib/outline-gen";
 
 export const Ideas: CollectionConfig = {
   slug: "ideas",
@@ -100,8 +101,9 @@ export const Ideas: CollectionConfig = {
     },
   ],
   hooks: {
-    // Idea refinement as a reusable agent-edge (the agentHook factory).
-    afterChange: [ideaRefineHook],
+    // Agent-edges (the agentHook factory). Mutually exclusive by status:
+    // idea_refine fires on `raw`, outline_gen fires on the transition to `promoted`.
+    afterChange: [ideaRefineHook, outlineGenHook],
   },
   timestamps: true,
 };
