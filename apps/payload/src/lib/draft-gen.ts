@@ -127,7 +127,7 @@ export const draftGenHook = agentHook<OutlineLike, DraftGenV1>({
   contextKey: "draftGen",
   when: ({ doc, previousDoc, operation }) =>
     doc.outline_status === "locked" && (operation === "create" || previousDoc?.outline_status !== "locked"),
-  buildText: (doc) => buildDraftPrompt(doc),
+  buildText: ({ doc }) => buildDraftPrompt(doc),
   apply: async ({ payload, doc, outcome }) => {
     await applyDraft(payload, doc.id, outcome);
   },
