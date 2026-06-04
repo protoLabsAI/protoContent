@@ -10,6 +10,7 @@ If you're trying to *do* something, see [How-to](../how-to/) or [Tutorials](../t
 - **[Voice lineage](voice-lineage.md)** — where the voice came from, what we kept from pre-rebrand work, what we deliberately dropped.
 - **[Content strategy](content-strategy.md)** — *why* we ship where we ship. Channels in priority order, content pillars, cadence targets, pipeline mechanics. Ladders up to the brand foundation.
 - **[Portfolio](portfolio.md)** — what we own across studio repos. The six-substrate map (homelab → models → engineering → worlds → planning → brand). Reference doc for understanding the breadth of the studio's surface area.
+- **[Agent-native pipeline](agent-native-pipeline.md)** — the pattern: a Payload hook on a status change calls a fleet agent that returns a structured verdict the hook writes back and advances the state. How the content pipeline drives itself up to the human gates. A pattern to study and steal.
 
 ## What this section is not
 
