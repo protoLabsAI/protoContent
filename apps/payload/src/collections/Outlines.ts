@@ -8,6 +8,7 @@
 import type { CollectionConfig } from "payload";
 
 import { canReadPipeline, hasRole, isOperator } from "../lib/access";
+import { draftGenHook } from "../lib/draft-gen";
 
 export const Outlines: CollectionConfig = {
   slug: "outlines",
@@ -92,5 +93,10 @@ export const Outlines: CollectionConfig = {
       admin: { description: "Free text — depends on the surface. '1500 words', '5 tweets', '30s spoken'." },
     },
   ],
+  hooks: {
+    // Draft generation on lock (the agentHook factory). Creates a Draft, which
+    // then trips the content_review edge — the pipeline chains from here.
+    afterChange: [draftGenHook],
+  },
   timestamps: true,
 };
