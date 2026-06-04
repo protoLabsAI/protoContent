@@ -69,8 +69,9 @@ approves]** → publish → capture as training signal.
 
 ## The generalization: a hook factory
 
-The first edge was bespoke. The leverage comes from extracting it into a reusable
-factory so a new agent-edge is a few lines, not a copy of the whole integration:
+The first edge was bespoke; it's now extracted into a reusable factory
+(`apps/payload/src/lib/a2a/agent-hook.ts`) that powers the shipped content-review
+edge — so a new agent-edge is a few lines, not a copy of the whole integration:
 
 ```ts
 afterChange: [agentHook({
@@ -127,8 +128,9 @@ signature at each threshold.
 ## Honest limits
 
 Two of the eight edges are wired today; the rest are the same shape but unbuilt.
-The factory is described here, not yet extracted. The job-queue migration is a
-plan, not a deployment. And the determinism story depends on a corpus that is
+The factory is extracted (`agent-hook.ts`) and powers the content-review edge, so
+the next edges are cheap — but they're not written yet. The job-queue migration is
+a plan, not a deployment. And the determinism story depends on a corpus that is
 still accumulating. The pattern is real and proven at both ends of the pipeline —
 it is not yet the whole pipeline.
 

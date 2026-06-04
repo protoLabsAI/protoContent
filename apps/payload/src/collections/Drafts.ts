@@ -9,7 +9,7 @@
 import type { CollectionConfig } from "payload";
 
 import { canReadPipeline, hasRole, isOperator } from "../lib/access";
-import { reviewDraft } from "../lib/content-review";
+import { contentReviewHook } from "../lib/content-review";
 
 export const Drafts: CollectionConfig = {
   slug: "drafts",
@@ -104,24 +104,8 @@ export const Drafts: CollectionConfig = {
     },
   ],
   hooks: {
-    afterChange: [
-      async ({ doc, previousDoc, operation, req, context }) => {
-        // Skip the internal write the review itself makes (no recursion).
-        if ((context as Record<string, unknown> | undefined)?.contentReview) return;
-        // Only review drafts sitting in `draft` status.
-        if (doc.draft_status !== "draft") return;
-        // Fire on create, when the body changed, or when it just entered `draft`.
-        const bodyChanged = JSON.stringify(doc.body) !== JSON.stringify(previousDoc?.body);
-        const enteredDraft = previousDoc?.draft_status !== "draft";
-        if (operation === "update" && !bodyChanged && !enteredDraft) return;
-
-        // Fire-and-forget: don't block the save on an LLM review. The persistent
-        // server keeps the promise alive; the verdict lands via a follow-up write.
-        void reviewDraft(req.payload, doc as Parameters<typeof reviewDraft>[1]).catch((err) => {
-          req.payload.logger.error({ msg: "[content-review] hook error", draftId: doc.id, err });
-        });
-      },
-    ],
+    // Content review as a reusable agent-edge (the agentHook factory).
+    afterChange: [contentReviewHook],
   },
   timestamps: true,
 };
