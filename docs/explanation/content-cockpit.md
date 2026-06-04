@@ -96,14 +96,15 @@ a clean follow-on — the board is the first cut.
 - **Publish tab:** the calendar view — scheduled/published, the Postiz status,
   backdating. On publish, `corpus_capture` runs silently.
 
-### The editor (mirror the notes view exactly)
-TipTap, identical config to `protoMaker apps/ui/.../tiptap-editor.tsx`:
-- StarterKit + Placeholder, Link, Underline, Highlight, TaskList/TaskItem.
-- **GhostText** AI inline completion (streamed).
-- **SlashCommands** via Tippy (`/` menu) — plus pipeline-specific commands
-  (`/tighten`, `/on-voice`, `/cut-for <surface>`) that call cindi.
-- 500ms debounced autosave → PATCH the Payload doc. Optimistic.
-- A read/write toggle so you can mark sections agent-editable, same as notes.
+### The editor (mirror the notes view)
+TipTap, modeled on `protoMaker apps/ui/.../tiptap-editor.tsx`:
+- ✅ StarterKit + Placeholder; debounced autosave → PATCH the Payload doc
+  (plaintext round-tripped to the draft pipeline's Lexical at the boundary).
+- ✅ The **bubble-menu inline rewrite** (below) — the editor's payoff.
+- *Later:* **GhostText** inline completion (`/api/ai/complete` is ready) and
+  **SlashCommands** via Tippy (`/` menu) — plus pipeline-specific commands
+  (`/tighten`, `/on-voice`, `/cut-for <surface>`). Link/Underline/Highlight/Task
+  marks and a read/write toggle ride along when the body goes rich-text.
 
 ### Inline AI — highlight a chunk, prompt an agent (the notes bubble menu)
 **Not a ⌘K modal — the notes editor's inline action.** This is the protoMaker
@@ -112,19 +113,21 @@ action (or type a prompt), and the agent rewrites *that selection in place*. It
 lives in the editor, on the text, where you're working — not in a popover.
 
 - **Trigger:** select text → TipTap `BubbleMenu` floats over the selection with
-  actions — **make on-voice**, **tighten**, **rewrite for `<surface>`**, or a free
-  prompt box ("…make this punchier").
-- **Flow:** the selection + the active surface go to a cockpit `/api/rewrite`
-  proxy → **jon over A2A** (cindi, the writer subagent; same fleet + `X-API-Key`).
-  The rewrite **streams back into the bubble** (or a diff popover); accept replaces
-  the selection, reject leaves it. No leaving the text, no modal.
-- **Grounded:** the rewrite call pulls **live voice context** (the studio-brand
-  MCP) for the surface, so cindi rewrites toward the *current locked voice*, not
-  its pretraining.
+  presets — **Sharpen**, **Tighten**, **On-voice**, **Expand** — plus a free prompt
+  box ("…make this punchier").
+- **Flow:** the selection + the stage's surface (`blog-opening` for the draft) POST
+  to Payload's **`/api/ai/rewrite`**. The rewrite comes back and replaces the
+  selection **in place** (`insertContentAt`); the prompt clears. No leaving the
+  text, no modal. Errors surface in the bubble, the selection is left untouched.
+- **Grounded:** the endpoint renders the **system prompt from the live voice DB**
+  for that surface (the same specs cindi drafts against) and calls the gateway —
+  so the rewrite tracks the *current locked voice*, not the model's pretraining —
+  and banks the original→rewrite as an ai-draft/human-edited corpus pair.
 
 This is the "improve language to be more brand-driven" loop, exactly: highlight →
-prompt → in-place rewrite. The slash commands (`/on-voice`, `/tighten`) are the
-keyboard path to the same thing.
+prompt → in-place rewrite. (Slash-command generate and ghost-text autocomplete ride
+the sibling `/api/ai/generate` + `/api/ai/complete` endpoints — server-ready, a
+later wiring pass.)
 
 ## Architecture
 
@@ -147,8 +150,9 @@ pass a gate        → PATCH status (promote / lock / approve)
                        → Payload afterChange agentHook fires (already built)
                        → agent writes the next doc / verdict
 gate → refresh     → store re-fetches the chain → the next tab populates
-select → rewrite   → highlight text → bubble menu → /api/rewrite proxy
-                       → A2A to jon (cindi, voice-grounded) → rewrite in place
+select → rewrite   → highlight text → bubble menu → POST /api/ai/rewrite
+                       → voice prompt (rendered from the live voice DB) + gateway
+                       → rewrite in place (+ stashes an ai-draft/human-edited pair)
 ```
 The cockpit issues Payload writes as the **operator** (a scoped API key). It does
 *not* re-implement any pipeline logic — the gates it exposes are the same status
@@ -158,9 +162,9 @@ transitions the hooks already watch. Build the windshield; the engine exists.
 Everything the cockpit needs already exists:
 - the **collections + relationships** (the chain),
 - the **status state machines** (the gates),
-- the **agent edges** (auto-fill + verdicts),
-- the **fleet over A2A** (the inline rewrite),
-- the **voice MCP** (grounding),
+- the **agent edges** over A2A (auto-fill + verdicts),
+- the **voice-AI endpoints** (`/api/ai/rewrite|generate|complete` — the inline rewrite),
+- the **voice MCP / voice DB** (grounding),
 - the **design system** (the look).
 
 The cockpit is composition, not new infrastructure.
@@ -175,12 +179,17 @@ The cockpit is composition, not new infrastructure.
    stage, click a card to open its workspace. The landing view.
 5. ✅ **Review panels** — surface `content_review` / `cut_review` verdicts + findings
    inline; re-review on edit.
-6. **The editor** — port the TipTap notes setup; autosave to Payload (currently the
-   draft body is read-only; fields are debounced-PATCH plain inputs).
-7. **Inline AI rewrite** — the notes **bubble menu**: highlight a chunk, prompt an
-   agent, the rewrite lands *in place* (not a ⌘K modal). Transport is a `/api/rewrite`
-   proxy → jon/A2A (cindi), voice-grounded via the MCP. *This is the editor's payoff.*
-8. **PWA polish** — offline-tolerant drafts, install, background sync.
+6. ✅ **The editor** — TipTap (StarterKit + Placeholder) on the draft body; plaintext
+   round-trips through the draft pipeline's Lexical at the boundary (`textToHtml` in,
+   `textToLexical` out); debounced autosave; lazy-loaded so the board stays light.
+7. ✅ **Inline AI rewrite** — the notes **bubble menu**: highlight a chunk, hit a
+   preset or type an instruction, the rewrite lands *in place* (not a ⌘K modal).
+   Transport is the existing **`POST /api/ai/rewrite`** — voice prompt rendered from
+   the live voice DB + the gateway, key server-side, and it banks the
+   ai-draft/human-edited pair to the corpus. *This is the editor's payoff.*
+8. **Notes-AI rest + PWA polish** — ghost-text autocomplete (`/api/ai/complete`) and
+   slash-command generate (`/api/ai/generate`) are server-ready, not yet wired;
+   offline-tolerant drafts, install, background sync.
 
 ## Open questions
 - **Real-time vs. poll.** Start with TanStack Query polling for the agent fill-ins;
@@ -190,13 +199,17 @@ The cockpit is composition, not new infrastructure.
   TipTap (HTML). Either convert at the boundary (we already have `plainToLexical` /
   `richTextToPlain`) or store the cockpit's TipTap HTML and render Lexical for the
   public site. Lean: keep Payload Lexical canonical, convert at save/load.
-- **Where the inline rewrite runs.** A cockpit `/api/rewrite` proxy to jon's A2A
-  (clean, keeps the key server-side) vs. calling A2A from the browser (needs the key
-  client-side — no). The proxy wins.
+- **Where the inline rewrite runs.** Settled: Payload's existing `POST /api/ai/rewrite`
+  — a direct, voice-grounded gateway call (the prompt is rendered from the live voice
+  DB, the same specs cindi drafts against). For an interactive editor that's the
+  latency-correct path; the heavyweight async pipeline edges still route through
+  jon/A2A. The key stays server-side either way.
 - **Multi-operator.** The drawer is per-operator today; sharing/locking a workspace
   is a later concern (story.md's two-dark-factory model).
 
 ## See also
 - [agent-native-pipeline.md](agent-native-pipeline.md) — the substrate the Cockpit drives.
-- protoMaker `apps/ui/src/components/views/notes-view/` — the editor to port.
-- protoMaker `apps/ui/src/components/views/chat-overlay/` — the ask-cindi overlay to port.
+- protoMaker `apps/ui/src/components/views/notes-view/{tiptap-editor,ai-bubble-menu}.tsx`
+  — the editor + bubble menu this is modeled on.
+- `apps/payload/src/endpoints/ai.ts` — the `/api/ai/{rewrite,generate,complete}` surface
+  the inline AI rides.

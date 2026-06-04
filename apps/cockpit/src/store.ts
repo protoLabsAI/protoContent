@@ -116,7 +116,9 @@ export const useCockpit = create<CockpitState>((set, get) => ({
   },
 
   saveField: (collection, id, data) => {
-    const key = `${collection}:${id}`;
+    // Key by field set too — editing the title and the body of the same draft
+    // must not clobber each other inside the debounce window.
+    const key = `${collection}:${id}:${Object.keys(data).sort().join(",")}`;
     const existing = saveTimers.get(key);
     if (existing) clearTimeout(existing);
     saveTimers.set(
