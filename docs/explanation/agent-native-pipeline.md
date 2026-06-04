@@ -127,12 +127,19 @@ signature at each threshold.
 
 ## Honest limits
 
-Two of the eight edges are wired today; the rest are the same shape but unbuilt.
-The factory is extracted (`agent-hook.ts`) and powers the content-review edge, so
-the next edges are cheap — but they're not written yet. The job-queue migration is
-a plan, not a deployment. And the determinism story depends on a corpus that is
-still accumulating. The pattern is real and proven at both ends of the pipeline —
-it is not yet the whole pipeline.
+Every edge of the spine is now wired in protoContent — idea_refine, outline_gen,
+draft_gen, content_review, cut_gen, cut_review, and (the lone non-agent edge)
+corpus_capture, each a thin config on the factory. What's *not* done: the
+jon/cindi skills the agent-edges call are still landing (each edge no-ops
+gracefully until its skill ships); the job-queue migration is a plan, not a
+deployment, so the chain is still fire-and-forget; and the determinism story
+depends on a corpus that is still accumulating. The pipeline can drive itself
+end to end the moment the skills are live — the substrate is done; the agents are
+catching up.
+
+(One edge breaks the pattern on purpose: `corpus_capture` is a plain data hook,
+not an agent edge. Capturing published content + its provenance is a copy, not a
+judgment — calling a model to do it would be theater.)
 
 ## The stack, for forkers
 
