@@ -1,16 +1,33 @@
 import { create } from "zustand";
 
-import { type Chain, createIdea, type Idea, list, loadChain, patch, type Stage } from "./lib";
+import {
+  type BoardCard,
+  type BoardStage,
+  type Chain,
+  createIdea,
+  type Idea,
+  list,
+  loadBoard,
+  loadChain,
+  patch,
+  type Stage,
+} from "./lib";
+
+type View = "board" | "workspace";
 
 interface CockpitState {
+  view: View;
   ideas: Idea[];
+  board: Record<BoardStage, BoardCard[]> | null;
   activeIdeaId: string | number | null;
   chain: Chain | null;
   stage: Stage;
   loading: boolean;
   error: string | null;
 
+  setView: (view: View) => void;
   loadIdeas: () => Promise<void>;
+  loadBoard: () => Promise<void>;
   openWorkspace: (idea: Idea) => Promise<void>;
   newWorkspace: (title: string) => Promise<void>;
   setStage: (stage: Stage) => void;
@@ -24,12 +41,16 @@ interface CockpitState {
 const saveTimers = new Map<string, ReturnType<typeof setTimeout>>();
 
 export const useCockpit = create<CockpitState>((set, get) => ({
+  view: "board",
   ideas: [],
+  board: null,
   activeIdeaId: null,
   chain: null,
   stage: "idea",
   loading: false,
   error: null,
+
+  setView: (view) => set({ view }),
 
   loadIdeas: async () => {
     set({ loading: true, error: null });
@@ -41,8 +62,18 @@ export const useCockpit = create<CockpitState>((set, get) => ({
     }
   },
 
+  loadBoard: async () => {
+    set({ loading: true, error: null });
+    try {
+      const board = await loadBoard();
+      set({ board, loading: false });
+    } catch (err) {
+      set({ error: (err as Error).message, loading: false });
+    }
+  },
+
   openWorkspace: async (idea) => {
-    set({ activeIdeaId: idea.id, loading: true, error: null, stage: "idea" });
+    set({ activeIdeaId: idea.id, view: "workspace", loading: true, error: null, stage: "idea" });
     try {
       const chain = await loadChain(idea);
       set({ chain, loading: false });
