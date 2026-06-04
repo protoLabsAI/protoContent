@@ -111,6 +111,54 @@ export async function loadChain(idea: Idea): Promise<Chain> {
   return { idea, outline, draft, cuts };
 }
 
+/** Escape text for safe insertion into HTML. */
+function escapeHtml(s: string): string {
+  return s.replace(/[&<>]/g, (c) => (c === "&" ? "&amp;" : c === "<" ? "&lt;" : "&gt;"));
+}
+
+/** Blank-line-separated plaintext → simple paragraph HTML (the TipTap editor's seed). */
+export function textToHtml(text: string): string {
+  const paras = text.split(/\n{2,}/).map((p) => p.trim()).filter(Boolean);
+  if (paras.length === 0) return "<p></p>";
+  return paras.map((p) => `<p>${escapeHtml(p).replace(/\n/g, "<br>")}</p>`).join("");
+}
+
+/**
+ * Blank-line-separated plaintext → minimal Lexical editor state. Mirrors the
+ * Payload-side `plainToLexical` (apps/payload/src/lib/draft-gen.ts) so the body
+ * the cockpit writes round-trips through the same draft pipeline.
+ */
+export function textToLexical(text: string): unknown {
+  const paras = text.split(/\n{2,}/).map((p) => p.trim()).filter(Boolean);
+  const children = (paras.length > 0 ? paras : [text]).map((p) => ({
+    type: "paragraph",
+    format: "",
+    indent: 0,
+    version: 1,
+    direction: "ltr",
+    children: [{ type: "text", format: 0, style: "", mode: "normal", detail: 0, text: p, version: 1 }],
+  }));
+  return { root: { type: "root", format: "", indent: 0, version: 1, direction: "ltr", children } };
+}
+
+/**
+ * Voice-grounded inline rewrite — the notes bubble menu's transport.
+ * Hits Payload's `POST /api/ai/rewrite` (text + instruction + surface → on-voice
+ * rewrite, rendered against the live voice DB; the endpoint also stashes the
+ * ai-draft/human-edited pair for the corpus). Returns the rewritten text.
+ */
+export async function aiRewrite(text: string, instruction: string, surface?: string): Promise<string> {
+  const { base } = getConfig();
+  const res = await fetch(`${base}/api/ai/rewrite`, {
+    method: "POST",
+    headers: headers(),
+    body: JSON.stringify({ text, instruction, surface }),
+  });
+  if (!res.ok) throw new Error(`rewrite: HTTP ${res.status}`);
+  const json = (await res.json()) as { output?: string };
+  return (json.output ?? "").trim();
+}
+
 /** Flatten a Lexical richText value to plaintext (drafts store Lexical). */
 export function lexicalToText(node: unknown): string {
   if (node == null) return "";

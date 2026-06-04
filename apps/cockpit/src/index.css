@@ -37,6 +37,24 @@ body {
 .review-row { display: flex; align-items: center; gap: 8px; }
 .cut-head { display: flex; align-items: center; gap: 8px; }
 
+/* ── TipTap draft editor + the inline-rewrite bubble menu ─────────────────────── */
+.editor { border: var(--pl-border-width) solid var(--pl-color-border); border-radius: var(--pl-radius); background: var(--pl-color-bg-raised); }
+.prose-input { min-height: 220px; padding: 14px 16px; outline: none; line-height: 1.65; font-family: var(--pl-font-sans, ui-sans-serif, system-ui, sans-serif); }
+.prose-input p { margin: 0 0 0.85em; }
+.prose-input p:last-child { margin-bottom: 0; }
+.prose-input p.is-editor-empty:first-child::before { content: attr(data-placeholder); color: var(--pl-color-fg-muted); float: left; height: 0; pointer-events: none; }
+.prose-input ::selection { background: color-mix(in srgb, var(--pl-color-accent, #6c8cff) 28%, transparent); }
+
+.bubble { display: flex; flex-direction: column; gap: 6px; padding: 6px; background: var(--pl-color-bg); border: var(--pl-border-width) solid var(--pl-color-border); border-radius: var(--pl-radius); box-shadow: 0 8px 28px rgb(0 0 0 / 0.28); }
+.bubble-row { display: flex; align-items: center; gap: 4px; }
+.bubble-prompt { gap: 6px; }
+.bubble-prompt .pl-field__input { flex: 1; min-width: 220px; padding: 5px 8px; font-size: 12px; }
+.bubble-btn { background: none; border: var(--pl-border-width) solid transparent; border-radius: var(--pl-radius); color: var(--pl-color-fg-muted); padding: 4px 8px; font: inherit; font-size: 12px; cursor: pointer; }
+.bubble-btn:hover:not(:disabled) { background: var(--pl-color-bg-raised); color: var(--pl-color-fg); }
+.bubble-btn:disabled { opacity: 0.5; cursor: default; }
+.bubble-send { border-color: var(--pl-color-border); padding: 4px 10px; }
+.bubble-err { color: var(--pl-color-status-error, #e5484d); font-size: 11px; padding: 0 4px; }
+
 .board-wrap { flex: 1; display: flex; flex-direction: column; min-height: 0; }
 .board-head { display: flex; align-items: center; gap: 10px; padding: 14px 20px; border-bottom: var(--pl-border-width) solid var(--pl-color-border); }
 .board-scroll { flex: 1; overflow: auto; padding: 16px 20px; }

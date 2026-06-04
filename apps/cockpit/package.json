@@ -13,6 +13,9 @@
   "dependencies": {
     "@protolabsai/design": "workspace:*",
     "@protolabsai/ui": "workspace:*",
+    "@tiptap/extension-placeholder": "^2.27.2",
+    "@tiptap/react": "^2.27.2",
+    "@tiptap/starter-kit": "^2.27.2",
     "react": "^19.1.0",
     "react-dom": "^19.1.0",
     "zustand": "^5.0.3"

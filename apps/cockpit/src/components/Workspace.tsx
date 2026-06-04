@@ -1,8 +1,14 @@
 import { Badge, Button, Card, Empty, Field, type Status, Tabs } from "@protolabsai/ui";
-import { type ReactNode, useState } from "react";
+import { lazy, type ReactNode, Suspense, useState } from "react";
 
-import { type Cut, lexicalToText, STAGES, type Stage, unlockedStages } from "../lib";
+import { type Cut, lexicalToText, STAGES, type Stage, textToLexical, unlockedStages } from "../lib";
 import { useCockpit } from "../store";
+
+// TipTap is heavy (~350kb); only pull it when a draft is actually open.
+const Editor = lazy(() => import("./Editor").then((m) => ({ default: m.Editor })));
+
+/** The long-form register the draft is written in (matches the draft_gen surface). */
+const DRAFT_SURFACE = "blog-opening";
 
 function verdictStatus(v?: string | null): Status {
   if (v === "pass") return "success";
@@ -105,7 +111,17 @@ export function Workspace() {
     draft: draft ? (
       <>
         <EditableField key={`d-title-${draft.id}`} label="Title" initial={draft.title ?? ""} onSave={(v) => save("drafts", draft.id, { title: v })} />
-        <Field label="Body (read-only here — the TipTap editor is the next phase)" multiline readOnly value={lexicalToText(draft.body).trim()} />
+        <div className="pl-field">
+          <span className="pl-field__label">Body — select text for the inline rewrite</span>
+          <Suspense fallback={<Field label="" multiline readOnly value={lexicalToText(draft.body).trim()} />}>
+            <Editor
+              key={`d-body-${draft.id}`}
+              initialText={lexicalToText(draft.body).trim()}
+              surface={DRAFT_SURFACE}
+              onChange={(text) => save("drafts", draft.id, { body: textToLexical(text) })}
+            />
+          </Suspense>
+        </div>
         <Review verdict={draft.review_verdict} summary={draft.review_summary} />
         <div className="gatebar">
           <Button variant="primary" disabled={loading || draft.draft_status === "locked"} onClick={() => void gate("drafts", draft.id, { draft_status: "locked" })}>
