@@ -14,7 +14,10 @@ that pipeline:
 
 - **A real editor** (TipTap, same setup as protoMaker's notes view) for the work
   that's actually writing — ideas, outlines, drafts.
-- **A workspace per idea→content chain**, all synced, in a left slide-out drawer.
+- **An inbox** — raw/refined sparks (from the miner, intake, manual capture) you
+  triage: promote one into a workspace, soft-delete it, or multi-select several
+  and combine them into one. Only what you accept becomes a workspace.
+- **A workspace per accepted idea→content chain**, all synced, in a left drawer.
 - **Stage tabs gated by the pipeline's own gates** — you can't open Draft until
   the outline is locked, can't open Cuts until the draft is reviewed.
 - **The fleet inline** — agents fill the next stage when you pass a gate; their
@@ -33,24 +36,27 @@ layer over the substrate. It sets a status; the `afterChange` hooks do the rest.
 Drawer (left)            Workspace (a synced idea→content chain)
 ┌───────────────┐        ┌────────────────────────────────────────────┐
 │ ⊞ Overview    │        │  Idea │ Outline │ Draft │ Cuts │ Publish     │  ← stage tabs
-│ ▸ Workspace A │        ├────────────────────────────────────────────┤
-│ ▸ Workspace B │◀────▶  │                                            │
-│ ▸ Workspace C │        │   [ TipTap editor — select text → bubble   │
-│   + new       │        │     menu → ✦ make on-voice (in-place) ]    │
-└───────────────┘        │   [ review panel: content_review verdict ] │
-                         │   [ gate button: ▸ Lock outline ]          │
+│ ⬚ Inbox  (5)  │        ├────────────────────────────────────────────┤
+│ ▸ Workspace A │◀────▶  │                                            │
+│ ▸ Workspace B │        │   [ TipTap editor — / for commands, select │
+│ ▸ Workspace C │        │     text → bubble menu → ✦ on-voice ]      │
+│   + new       │        │   [ review panel: content_review verdict ] │
+└───────────────┘        │   [ gate button: ▸ Lock outline ]          │
                          └────────────────────────────────────────────┘
-  ⊞ Overview = a kanban board of every chain by stage (where all content is).
+  ⊞ Overview = a kanban of every chain by stage.  ⬚ Inbox = sparks to triage.
 ```
 
-- **A workspace = one `Idea` and its downstream chain** — the Outline it spawned,
-  the Draft, the Cuts, the Publication. Resolved through the Payload relationships
-  we already have (`Outline.idea`, `Cut.draft`, `Publication.cut`). The drawer
-  lists every chain; selecting one opens its workspace.
+- **The inbox = untriaged sparks** (`raw` + `refined`). You promote one to a
+  workspace (→ `accepted`), soft-delete it (→ `killed`), or combine several into
+  one. Sparks are not workspaces until you accept them.
+- **A workspace = one accepted `Idea` and its downstream chain** — the Outline it
+  spawned, the Draft, the Cuts, the Publication. Resolved through the Payload
+  relationships we already have (`Outline.idea`, `Cut.draft`, `Publication.cut`).
+  The drawer lists accepted chains; selecting one opens its workspace.
 - **A stage tab = a pipeline collection** — Idea, Outline, Draft, Cuts, Publish.
   Each tab edits the corresponding Payload document(s).
 - **A gate = a pipeline human gate.** The tabs unlock in order, exactly mirroring
-  the pipeline: `refined → promoted` unlocks Outline, `outline locked` unlocks
+  the pipeline: `accepted → promoted` unlocks Outline, `outline locked` unlocks
   Draft, `draft reviewed → locked` unlocks Cuts, `cut approved` unlocks Publish.
 - **The agents fill the gaps.** Pass a gate and the agentHook fires: promote →
   `outline_gen` writes the Outline tab; lock the outline → `draft_gen` writes the
@@ -69,6 +75,25 @@ collections in ~5 queries and places each chain at its furthest-progressed stage
 The `⊞ Overview` item at the top of the drawer returns here from any workspace.
 A scheduled/published timeline lane (the Gantt half of "Gantt or combo board") is
 a clean follow-on — the board is the first cut.
+
+### The inbox (triage)
+Sparks land `raw` and the `idea_refine` agent can auto-advance them to `refined`
+("ready to promote"). Both sit in the **inbox** — a table reached from `⬚ Inbox`
+in the drawer (with a count badge). Per row: **Promote** (→ a workspace) or
+**Delete** (soft-kill — recoverable, gone from inbox + board). Checkbox
+multi-select adds a bulk bar: **Combine** several sparks into one workspace (the
+merged idea stitches each spark's title + summary, records provenance in
+`source`, and soft-kills the originals). The pipeline gained one status for this:
+
+```
+raw → refined → accepted (in a workspace) → promoted (outline_gen) → killed
+└──────── inbox ────────┘ └────────── workspaces / board ──────────┘
+```
+
+`accepted` is "in a workspace, outline still gated" — promoting doesn't auto-run
+the outline; you still hit the generate-outline gate inside (accepted → promoted).
+No hook fires on `accepted`. Hand-created ideas (drawer "+") skip the inbox and
+land `accepted` directly.
 
 ### The left drawer — workspaces
 - Slide-out drawer (the one structural difference from protoMaker's horizontal
@@ -187,9 +212,18 @@ The cockpit is composition, not new infrastructure.
    Transport is the existing **`POST /api/ai/rewrite`** — voice prompt rendered from
    the live voice DB + the gateway, key server-side, and it banks the
    ai-draft/human-edited pair to the corpus. *This is the editor's payoff.*
-8. **Notes-AI rest + PWA polish** — ghost-text autocomplete (`/api/ai/complete`) and
-   slash-command generate (`/api/ai/generate`) are server-ready, not yet wired;
-   offline-tolerant drafts, install, background sync.
+8. ✅ **Notes-AI rest** — ghost-text autocomplete (`/api/ai/complete`, Tab to accept)
+   and the slash-command `/` palette (`/api/ai/generate`). Formatting commands are
+   omitted on purpose: the body round-trips as plaintext, so marks wouldn't survive.
+9. ✅ **Inbox** — raw/refined triage table; promote/delete/combine into workspaces
+   (the `accepted` status). The drawer + board show accepted chains only.
+10. ✅ **PWA polish** — installable manifest + maskable icon, app-shell precache, an
+    offline indicator. *Deferred:* offline-tolerant write queue (drafts/gates while
+    offline) is a real feature, not polish — a later pass.
+
+**Still open (post-v0.3.0):** rich-text body marks (needs a Lexical round-trip
+that preserves marks — plaintext is the safe default today); an offline write
+queue; a scheduled/published **timeline lane** (the Gantt half) over the board.
 
 ## Open questions
 - **Real-time vs. poll.** Start with TanStack Query polling for the agent fill-ins;
