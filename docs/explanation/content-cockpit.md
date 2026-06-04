@@ -18,8 +18,10 @@ that pipeline:
 - **Stage tabs gated by the pipeline's own gates** — you can't open Draft until
   the outline is locked, can't open Cuts until the draft is reviewed.
 - **The fleet inline** — agents fill the next stage when you pass a gate; their
-  verdicts surface as review panels; an ask-cindi overlay polishes language toward
-  the brand on demand.
+  verdicts surface as review panels; and you can **highlight any chunk of text and
+  prompt an agent to rewrite it in place** toward the brand (the notes bubble menu).
+- **An overview board** — every content chain at a glance, in a kanban by stage,
+  so you can see where all of it is without opening anything.
 
 The elegant part: **almost none of this is new backend.** The pipeline, the
 gates, the agent edges, the verdicts — all built. The Cockpit is a thin operator
@@ -30,15 +32,15 @@ layer over the substrate. It sets a status; the `afterChange` hooks do the rest.
 ```
 Drawer (left)            Workspace (a synced idea→content chain)
 ┌───────────────┐        ┌────────────────────────────────────────────┐
-│ ▸ Workspace A │        │  Idea │ Outline │ Draft │ Cuts │ Publish     │  ← stage tabs
-│ ▸ Workspace B │◀────▶  ├────────────────────────────────────────────┤
-│ ▸ Workspace C │        │                                            │
-│   + new       │        │   [ TipTap editor for the active stage ]   │
-└───────────────┘        │                                            │
-                         │   [ review panel: content_review verdict ] │
+│ ⊞ Overview    │        │  Idea │ Outline │ Draft │ Cuts │ Publish     │  ← stage tabs
+│ ▸ Workspace A │        ├────────────────────────────────────────────┤
+│ ▸ Workspace B │◀────▶  │                                            │
+│ ▸ Workspace C │        │   [ TipTap editor — select text → bubble   │
+│   + new       │        │     menu → ✦ make on-voice (in-place) ]    │
+└───────────────┘        │   [ review panel: content_review verdict ] │
                          │   [ gate button: ▸ Lock outline ]          │
                          └────────────────────────────────────────────┘
-                                  ⌘K → ask cindi/jon (on-voice polish)
+  ⊞ Overview = a kanban board of every chain by stage (where all content is).
 ```
 
 - **A workspace = one `Idea` and its downstream chain** — the Outline it spawned,
@@ -56,6 +58,17 @@ Drawer (left)            Workspace (a synced idea→content chain)
   and steers; the tabs populate themselves.
 
 ## UX walkthrough
+
+### The overview board (the dashboard)
+The landing view: **where all the content is, at a glance.** A kanban board with a
+column per pipeline stage — Idea · Outline · Draft · Cuts · Scheduled · Published —
+and every content chain as a card in the column it's currently at. Each card shows
+its title, its latest voice verdict, and a cut count; clicking it opens that
+workspace. A header counts the chains in flight. (It joins the five pipeline
+collections in ~5 queries and places each chain at its furthest-progressed stage.)
+The `⊞ Overview` item at the top of the drawer returns here from any workspace.
+A scheduled/published timeline lane (the Gantt half of "Gantt or combo board") is
+a clean follow-on — the board is the first cut.
 
 ### The left drawer — workspaces
 - Slide-out drawer (the one structural difference from protoMaker's horizontal
@@ -92,32 +105,40 @@ TipTap, identical config to `protoMaker apps/ui/.../tiptap-editor.tsx`:
 - 500ms debounced autosave → PATCH the Payload doc. Optimistic.
 - A read/write toggle so you can mark sections agent-editable, same as notes.
 
-### Ask cindi/jon — the ⌘K overlay
-Reuse the ask-ava pattern wholesale (`chat-modal.tsx` + `chat-session-slot.tsx`):
-an always-mounted, CSS-hidden centered modal, `useChat()` + `DefaultChatTransport`
-over SSE, session pool for background streaming. Two changes:
-- **Different backend.** Point the transport at a cockpit `/api/chat` that proxies
-  to **jon over A2A** (the fleet endpoint we wired), `skillHint` chosen per intent:
-  a conversational `content` turn for "make this more brand-driven," or the
-  structured `content_review` for an on-demand check. cindi is jon's writer
-  subagent — same fleet, same auth (`X-API-Key`).
-- **Selection-aware.** Select text in the editor → a floating "✦ ask cindi" action
-  (tighten / make on-voice / rewrite for surface) sends the selection + the active
-  surface as context, streams the rewrite back, and offers replace/insert. This is
-  the "improve language to be more brand-driven" loop.
+### Inline AI — highlight a chunk, prompt an agent (the notes bubble menu)
+**Not a ⌘K modal — the notes editor's inline action.** This is the protoMaker
+notes pattern: select a span of text, a floating bubble menu appears, you pick an
+action (or type a prompt), and the agent rewrites *that selection in place*. It
+lives in the editor, on the text, where you're working — not in a popover.
 
-The overlay also pulls **live voice context** (the studio-brand MCP) so cindi's
-suggestions are grounded in the current locked voice — not its pretraining.
+- **Trigger:** select text → TipTap `BubbleMenu` floats over the selection with
+  actions — **make on-voice**, **tighten**, **rewrite for `<surface>`**, or a free
+  prompt box ("…make this punchier").
+- **Flow:** the selection + the active surface go to a cockpit `/api/rewrite`
+  proxy → **jon over A2A** (cindi, the writer subagent; same fleet + `X-API-Key`).
+  The rewrite **streams back into the bubble** (or a diff popover); accept replaces
+  the selection, reject leaves it. No leaving the text, no modal.
+- **Grounded:** the rewrite call pulls **live voice context** (the studio-brand
+  MCP) for the surface, so cindi rewrites toward the *current locked voice*, not
+  its pretraining.
+
+This is the "improve language to be more brand-driven" loop, exactly: highlight →
+prompt → in-place rewrite. The slash commands (`/on-voice`, `/tighten`) are the
+keyboard path to the same thing.
 
 ## Architecture
 
 ### Stack — mirror protoMaker
 A new app, `apps/cockpit/`, in this repo (it drives this repo's pipeline + Payload):
-- **TanStack Router** (file-based), **Zustand** (persisted workspace/editor state),
-  **TanStack Query** (Payload data), **@ai-sdk/react** (the ask-cindi stream).
-- **@protolabsai/ui** + Tailwind + the design tokens — same component library, so
-  it's on-brand for free and matches protoMaker visually.
-- **PWA**: the `manifest.webmanifest` + `use-pwa` service-worker pattern, installable.
+- **Vite 6 + React 19 + Zustand** (workspace/board/chain state). A thin `lib.ts`
+  fetch client talks to Payload's REST API directly — the cockpit is small enough
+  that TanStack Router/Query would be more ceremony than it earns; the store is the
+  cache and `view` is the router.
+- **@protolabsai/ui** + **@protolabsai/design** tokens — the same component library,
+  on-brand for free and visually matched to protoMaker. The board and stage tabs
+  surfaced reusable primitives, so `Tabs`, `Board`/`BoardColumn`/`BoardCard`, and
+  `Field` were contributed **back** to `@protolabsai/ui` rather than living here.
+- **PWA**: `vite-plugin-pwa` generates the manifest + service worker; installable.
 
 ### Data flow — the Cockpit is thin
 ```
@@ -125,8 +146,9 @@ editor edit        → debounced PATCH /api/<collection>/:id   (Payload REST)
 pass a gate        → PATCH status (promote / lock / approve)
                        → Payload afterChange agentHook fires (already built)
                        → agent writes the next doc / verdict
-poll / SSE         → TanStack Query revalidates → the next tab populates
-ask cindi (⌘K)     → /api/chat → A2A to jon → SSE rewrite back
+gate → refresh     → store re-fetches the chain → the next tab populates
+select → rewrite   → highlight text → bubble menu → /api/rewrite proxy
+                       → A2A to jon (cindi, voice-grounded) → rewrite in place
 ```
 The cockpit issues Payload writes as the **operator** (a scoped API key). It does
 *not* re-implement any pipeline logic — the gates it exposes are the same status
@@ -137,24 +159,28 @@ Everything the cockpit needs already exists:
 - the **collections + relationships** (the chain),
 - the **status state machines** (the gates),
 - the **agent edges** (auto-fill + verdicts),
-- the **fleet over A2A** (ask-cindi),
+- the **fleet over A2A** (the inline rewrite),
 - the **voice MCP** (grounding),
 - the **design system** (the look).
 
 The cockpit is composition, not new infrastructure.
 
 ## Build phases
-1. **Scaffold** `apps/cockpit/` from the protoMaker UI shell (router, Zustand, query,
-   @protolabsai/ui, PWA). Auth as operator.
-2. **Drawer + sync** — list idea→chains from Payload, open a workspace.
-3. **Stage tabs + gates** — the five tabs, gate-locked, each editing its Payload
+1. ✅ **Scaffold** `apps/cockpit/` (Vite + React 19 + Zustand + @protolabsai/ui +
+   vite-plugin-pwa). Auth as operator (key in localStorage).
+2. ✅ **Drawer + sync** — list idea→chains from Payload, open a workspace.
+3. ✅ **Stage tabs + gates** — the five tabs, gate-locked, each editing its Payload
    doc; the gate buttons PATCH status. (The agents already respond.)
-4. **The editor** — port the TipTap notes setup; autosave to Payload.
-5. **Review panels** — surface `content_review` / `cut_review` verdicts + findings
+4. ✅ **Overview board** — the dashboard kanban: every chain placed at its furthest
+   stage, click a card to open its workspace. The landing view.
+5. ✅ **Review panels** — surface `content_review` / `cut_review` verdicts + findings
    inline; re-review on edit.
-6. **Ask cindi** — port the ⌘K overlay, repoint the transport at jon/A2A, add the
-   selection action + the voice-grounded polish.
-7. **PWA polish** — offline-tolerant drafts, install, background sync.
+6. **The editor** — port the TipTap notes setup; autosave to Payload (currently the
+   draft body is read-only; fields are debounced-PATCH plain inputs).
+7. **Inline AI rewrite** — the notes **bubble menu**: highlight a chunk, prompt an
+   agent, the rewrite lands *in place* (not a ⌘K modal). Transport is a `/api/rewrite`
+   proxy → jon/A2A (cindi), voice-grounded via the MCP. *This is the editor's payoff.*
+8. **PWA polish** — offline-tolerant drafts, install, background sync.
 
 ## Open questions
 - **Real-time vs. poll.** Start with TanStack Query polling for the agent fill-ins;
@@ -164,9 +190,9 @@ The cockpit is composition, not new infrastructure.
   TipTap (HTML). Either convert at the boundary (we already have `plainToLexical` /
   `richTextToPlain`) or store the cockpit's TipTap HTML and render Lexical for the
   public site. Lean: keep Payload Lexical canonical, convert at save/load.
-- **Where ask-cindi runs.** A cockpit `/api/chat` proxy to jon's A2A (clean, reuses
-  the SSE UI) vs. calling A2A from the browser (needs the key client-side — no).
-  The proxy wins.
+- **Where the inline rewrite runs.** A cockpit `/api/rewrite` proxy to jon's A2A
+  (clean, keeps the key server-side) vs. calling A2A from the browser (needs the key
+  client-side — no). The proxy wins.
 - **Multi-operator.** The drawer is per-operator today; sharing/locking a workspace
   is a later concern (story.md's two-dark-factory model).
 

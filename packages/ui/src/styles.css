@@ -464,3 +464,117 @@ a.pl-row:hover {
 .pl-link:hover {
   text-decoration-color: var(--pl-color-fg);
 }
+
+/* ── Tabs ──────────────────────────────────────────────────────────────────── */
+.pl-tabs {
+  display: flex;
+  gap: 2px;
+  border-bottom: var(--pl-border-width) solid var(--pl-color-border);
+}
+.pl-tab {
+  background: none;
+  border: none;
+  border-bottom: 2px solid transparent;
+  color: var(--pl-color-fg-muted);
+  font: inherit;
+  font-family: var(--pl-font-sans);
+  padding: 8px 14px;
+  cursor: pointer;
+  border-radius: var(--pl-radius) var(--pl-radius) 0 0;
+}
+.pl-tab:hover:not(:disabled) {
+  color: var(--pl-color-fg);
+}
+.pl-tab--active {
+  color: var(--pl-color-fg);
+  border-bottom-color: var(--pl-color-fg);
+}
+.pl-tab:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+.pl-tab__lock {
+  margin-left: 5px;
+  opacity: 0.6;
+}
+
+/* ── Board (kanban) ────────────────────────────────────────────────────────── */
+.pl-board {
+  display: flex;
+  gap: 12px;
+  overflow-x: auto;
+  align-items: flex-start;
+}
+.pl-board-col {
+  flex: 1 0 200px;
+  min-width: 200px;
+  background: var(--pl-color-bg-raised);
+  border: var(--pl-border-width) solid var(--pl-color-border);
+  border-radius: var(--pl-radius);
+  display: flex;
+  flex-direction: column;
+}
+.pl-board-col__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 12px;
+  font-size: 12px;
+  font-weight: 600;
+  border-bottom: var(--pl-border-width) solid var(--pl-color-border);
+}
+.pl-board-col__count {
+  color: var(--pl-color-fg-muted);
+  font-family: var(--pl-font-mono);
+}
+.pl-board-col__body {
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 40px;
+}
+.pl-board-card {
+  text-align: left;
+  background: var(--pl-color-bg);
+  border: var(--pl-border-width) solid var(--pl-color-border);
+  border-radius: var(--pl-radius);
+  color: var(--pl-color-fg);
+  padding: 10px 12px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font: inherit;
+}
+.pl-board-card:hover {
+  border-color: var(--pl-color-fg);
+}
+
+/* ── Field ─────────────────────────────────────────────────────────────────── */
+.pl-field {
+  display: block;
+}
+.pl-field__label {
+  display: block;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--pl-color-fg-muted);
+  margin-bottom: 6px;
+}
+.pl-field__input {
+  width: 100%;
+  background: var(--pl-color-bg-raised);
+  border: var(--pl-border-width) solid var(--pl-color-border);
+  color: var(--pl-color-fg);
+  border-radius: var(--pl-radius);
+  padding: 9px 11px;
+  font: inherit;
+  font-family: var(--pl-font-sans);
+  resize: vertical;
+}
+.pl-field__input:focus {
+  outline: none;
+  border-color: var(--pl-color-fg);
+}

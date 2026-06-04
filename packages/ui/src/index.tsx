@@ -225,3 +225,87 @@ export function TextLink({
     />
   );
 }
+
+// ── App primitives (cockpit + future studio apps) ────────────────────────────
+
+export type TabItem = { id: string; label: ReactNode; disabled?: boolean; locked?: boolean };
+
+/** A horizontal tab strip with disabled/locked support (gated workflows). */
+export function Tabs({ items, active, onSelect }: { items: TabItem[]; active: string; onSelect: (id: string) => void }) {
+  return (
+    <div className="pl-tabs" role="tablist">
+      {items.map((t) => (
+        <button
+          key={t.id}
+          role="tab"
+          type="button"
+          aria-selected={t.id === active}
+          className={cx("pl-tab", t.id === active && "pl-tab--active")}
+          disabled={t.disabled}
+          onClick={() => onSelect(t.id)}
+        >
+          {t.label}
+          {t.locked ? (
+            <span className="pl-tab__lock" aria-hidden>
+              🔒
+            </span>
+          ) : null}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+/** A horizontal kanban board. Wrap BoardColumn children. */
+export function Board({ className, ...rest }: HTMLAttributes<HTMLDivElement>) {
+  return <div className={cx("pl-board", className)} {...rest} />;
+}
+
+export function BoardColumn({ title, count, children }: { title: ReactNode; count?: ReactNode; children: ReactNode }) {
+  return (
+    <div className="pl-board-col">
+      <div className="pl-board-col__head">
+        <span>{title}</span>
+        {count != null ? <span className="pl-board-col__count">{count}</span> : null}
+      </div>
+      <div className="pl-board-col__body">{children}</div>
+    </div>
+  );
+}
+
+export function BoardCard({ className, ...rest }: ButtonHTMLAttributes<HTMLButtonElement>) {
+  return <button type="button" className={cx("pl-board-card", className)} {...rest} />;
+}
+
+/** A labeled input/textarea bound to a string value (form fields, editors). */
+export function Field({
+  label,
+  value,
+  multiline,
+  readOnly,
+  placeholder,
+  onValueChange,
+  className,
+}: {
+  label: ReactNode;
+  value?: string;
+  multiline?: boolean;
+  readOnly?: boolean;
+  placeholder?: string;
+  onValueChange?: (value: string) => void;
+  className?: string;
+}) {
+  const shared = {
+    className: "pl-field__input",
+    value,
+    readOnly,
+    placeholder,
+    onChange: (e: { target: { value: string } }) => onValueChange?.(e.target.value),
+  };
+  return (
+    <label className={cx("pl-field", className)}>
+      <span className="pl-field__label">{label}</span>
+      {multiline ? <textarea {...shared} /> : <input {...shared} />}
+    </label>
+  );
+}
