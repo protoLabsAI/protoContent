@@ -60,6 +60,19 @@ body {
 .bubble-send { border-color: var(--pl-color-border); padding: 4px 10px; }
 .bubble-err { color: var(--pl-color-status-error, #e5484d); font-size: 11px; padding: 0 4px; }
 
+/* ── Inbox (triage table) ─────────────────────────────────────────────────────── */
+.inbox-bulk { display: flex; align-items: center; gap: 8px; padding: 8px 20px; border-bottom: var(--pl-border-width) solid var(--pl-color-border); background: var(--pl-color-bg-raised); font-size: 12px; }
+.inbox-bulk > span { color: var(--pl-color-fg-muted); margin-right: 4px; }
+.inbox-table { width: 100%; border-collapse: collapse; }
+.inbox-row { border-bottom: var(--pl-border-width) solid var(--pl-color-border); }
+.inbox-row--sel { background: var(--pl-color-bg-raised); }
+.inbox-cell-check { width: 28px; padding: 12px 8px 12px 4px; vertical-align: top; }
+.inbox-cell-main { padding: 12px 8px; }
+.inbox-cell-actions { padding: 12px 4px; white-space: nowrap; text-align: right; vertical-align: top; display: flex; gap: 6px; justify-content: flex-end; }
+.inbox-title { display: flex; align-items: center; gap: 8px; }
+.inbox-summary { margin: 5px 0 0; color: var(--pl-color-fg-muted); line-height: 1.5; font-size: 13px; }
+.inbox-source { display: inline-block; margin-top: 5px; font-family: var(--pl-font-mono, ui-monospace, monospace); font-size: 11px; color: var(--pl-color-fg-muted); opacity: 0.8; }
+
 .board-wrap { flex: 1; display: flex; flex-direction: column; min-height: 0; }
 .board-head { display: flex; align-items: center; gap: 10px; padding: 14px 20px; border-bottom: var(--pl-border-width) solid var(--pl-color-border); }
 .board-scroll { flex: 1; overflow: auto; padding: 16px 20px; }

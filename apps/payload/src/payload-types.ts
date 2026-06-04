@@ -375,7 +375,7 @@ export interface CorpusEntry {
 export interface Idea {
   id: number;
   title: string;
-  idea_status: 'raw' | 'refined' | 'promoted' | 'killed';
+  idea_status: 'raw' | 'refined' | 'accepted' | 'promoted' | 'killed';
   /**
    * Where the spark came from — 'Discord #general', 'r/MachineLearning', 'protoMaker PR #142', 'internal observation', etc.
    */

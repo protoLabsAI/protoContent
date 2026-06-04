@@ -12,6 +12,8 @@ export interface Idea {
   title?: string;
   idea_status?: string;
   summary?: string | null;
+  source?: string | null;
+  createdAt?: string;
   refine_recommendation?: string | null;
   refine_summary?: string | null;
 }
@@ -89,16 +91,59 @@ export async function patch<T>(collection: string, id: string | number, data: Re
   return (json.doc ?? json) as T;
 }
 
-export async function createIdea(title: string): Promise<Idea> {
+export async function createIdea(title: string, idea_status = "raw", extra: Record<string, unknown> = {}): Promise<Idea> {
   const { base } = getConfig();
   const res = await fetch(`${base}/api/ideas`, {
     method: "POST",
     headers: headers(),
-    body: JSON.stringify({ title, idea_status: "raw" }),
+    body: JSON.stringify({ title, idea_status, ...extra }),
   });
   if (!res.ok) throw new Error(`create idea: HTTP ${res.status}`);
   const json = (await res.json()) as { doc: Idea };
   return json.doc;
+}
+
+// ── inbox ↔ workspace model ──────────────────────────────────────────────────
+// Raw/refined sparks live in the *inbox* (triage queue); a human promotes one
+// to a *workspace* (→ accepted), where the outline is still gated. Killed are
+// hidden everywhere.
+export const INBOX_STATUSES = ["raw", "refined"] as const;
+export const WORKSPACE_STATUSES = ["accepted", "promoted"] as const;
+
+/** The triage inbox — raw + refined sparks not yet accepted into a workspace. */
+export function loadInbox(): Promise<Idea[]> {
+  return list<Idea>("ideas", "where[idea_status][in]=raw,refined&limit=300&sort=-createdAt&depth=0");
+}
+
+/** The workspace list — ideas a human has accepted (accepted + promoted). */
+export function loadWorkspaces(): Promise<Idea[]> {
+  return list<Idea>("ideas", "where[idea_status][in]=accepted,promoted&limit=200&sort=-updatedAt&depth=0");
+}
+
+/** Promote a spark into a workspace (raw/refined → accepted; outline still gated). */
+export function promoteIdea(id: string | number): Promise<Idea> {
+  return patch<Idea>("ideas", id, { idea_status: "accepted" });
+}
+
+/** Soft-delete — recoverable, vanishes from inbox + board (raw/refined → killed). */
+export function killIdea(id: string | number): Promise<Idea> {
+  return patch<Idea>("ideas", id, { idea_status: "killed" });
+}
+
+/**
+ * Combine several sparks into one accepted workspace: mint a merged idea
+ * (summary stitches each spark's title + summary; source records provenance),
+ * then soft-kill the originals. Returns the new idea.
+ */
+export async function combineIdeas(ideas: Idea[]): Promise<Idea> {
+  const title = (ideas[0]?.title || "Combined idea").trim();
+  const summary = ideas
+    .map((i) => `• ${i.title ?? "(untitled)"}${i.summary ? ` — ${i.summary}` : ""}`)
+    .join("\n");
+  const source = `combined: ${ideas.map((i) => i.id).join(", ")}`;
+  const merged = await createIdea(title, "accepted", { summary, source });
+  await Promise.all(ideas.map((i) => killIdea(i.id)));
+  return merged;
 }
 
 /** Resolve an Idea's downstream chain through the pipeline relationships. */
@@ -241,7 +286,8 @@ function relId(ref: unknown): string | number | null {
 /** Load every chain and place each at its current pipeline stage. ~5 queries total. */
 export async function loadBoard(): Promise<Record<BoardStage, BoardCard[]>> {
   const [ideas, outlines, drafts, cuts, pubs] = await Promise.all([
-    list<Idea & { updatedAt?: string }>("ideas", "limit=300&depth=0&where[idea_status][not_equals]=killed&sort=-updatedAt"),
+    // Board = the active pipeline (accepted+); raw/refined sparks stay in the inbox.
+    list<Idea & { updatedAt?: string }>("ideas", "limit=300&depth=0&where[idea_status][in]=accepted,promoted&sort=-updatedAt"),
     list<Outline & { idea?: unknown }>("outlines", "limit=400&depth=0"),
     list<Draft & { outline?: unknown }>("drafts", "limit=400&depth=0"),
     list<Cut & { draft?: unknown }>("cuts", "limit=600&depth=0"),

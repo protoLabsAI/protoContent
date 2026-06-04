@@ -39,6 +39,7 @@ export const Ideas: CollectionConfig = {
       options: [
         { label: "Raw — just captured", value: "raw" },
         { label: "Refined — sharpened, ready to promote", value: "refined" },
+        { label: "Accepted — promoted to a workspace (outline still gated)", value: "accepted" },
         { label: "Promoted — has an outline", value: "promoted" },
         { label: "Killed — not pursuing", value: "killed" },
       ],
