@@ -174,7 +174,7 @@ export const contentReviewHook = agentHook<DraftLike, ContentReviewV1>({
     const enteredDraft = previousDoc?.draft_status !== "draft";
     return operation === "create" || bodyChanged || enteredDraft;
   },
-  buildText: (doc) => buildReviewPrompt(doc),
+  buildText: ({ doc }) => buildReviewPrompt(doc),
   apply: async ({ payload, doc, outcome, update }) => {
     const { data, verdict, advance } = verdictToData(outcome);
     await update(data);

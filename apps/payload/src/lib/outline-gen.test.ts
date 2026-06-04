@@ -1,7 +1,8 @@
 import { describe, expect, it, vi } from "vitest";
 
 import type { AgentOutcome } from "./a2a/agent-hook";
-import { applyOutline, buildOutlinePrompt, type OutlineGenV1, resolveSurfaceId } from "./outline-gen";
+import { applyOutline, buildOutlinePrompt, type OutlineGenV1 } from "./outline-gen";
+import { resolveSurfaceId } from "./surfaces";
 
 function fakePayload(surfaceDocs: { id: number }[] = [{ id: 5 }]) {
   return {
