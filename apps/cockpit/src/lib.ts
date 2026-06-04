@@ -141,6 +141,91 @@ export const STAGES: { id: Stage; label: string }[] = [
 
 const APPROVED = new Set(["approved", "scheduled", "published"]);
 
+// ── board / overview model ───────────────────────────────────────────────────
+export type BoardStage = "idea" | "outline" | "draft" | "cuts" | "scheduled" | "published";
+
+export const BOARD_COLUMNS: { id: BoardStage; label: string }[] = [
+  { id: "idea", label: "Idea" },
+  { id: "outline", label: "Outline" },
+  { id: "draft", label: "Draft" },
+  { id: "cuts", label: "Cuts" },
+  { id: "scheduled", label: "Scheduled" },
+  { id: "published", label: "Published" },
+];
+
+export interface BoardCard {
+  idea: Idea;
+  stage: BoardStage;
+  verdict?: string | null;
+  cuts: number;
+  updatedAt?: string;
+}
+
+interface Rel {
+  id?: string | number;
+}
+function relId(ref: unknown): string | number | null {
+  if (ref == null) return null;
+  return typeof ref === "object" ? ((ref as Rel).id ?? null) : (ref as string | number);
+}
+
+/** Load every chain and place each at its current pipeline stage. ~5 queries total. */
+export async function loadBoard(): Promise<Record<BoardStage, BoardCard[]>> {
+  const [ideas, outlines, drafts, cuts, pubs] = await Promise.all([
+    list<Idea & { updatedAt?: string }>("ideas", "limit=300&depth=0&where[idea_status][not_equals]=killed&sort=-updatedAt"),
+    list<Outline & { idea?: unknown }>("outlines", "limit=400&depth=0"),
+    list<Draft & { outline?: unknown }>("drafts", "limit=400&depth=0"),
+    list<Cut & { draft?: unknown }>("cuts", "limit=600&depth=0"),
+    list<{ cut?: unknown; pub_status?: string }>("publications", "limit=400&depth=0"),
+  ]);
+
+  const outlineByIdea = new Map<string | number, Outline>();
+  for (const o of outlines) {
+    const k = relId((o as { idea?: unknown }).idea);
+    if (k != null && !outlineByIdea.has(k)) outlineByIdea.set(k, o);
+  }
+  const draftByOutline = new Map<string | number, Draft>();
+  for (const d of drafts) {
+    const k = relId((d as { outline?: unknown }).outline);
+    if (k != null && !draftByOutline.has(k)) draftByOutline.set(k, d);
+  }
+  const cutsByDraft = new Map<string | number, Cut[]>();
+  for (const c of cuts) {
+    const k = relId((c as { draft?: unknown }).draft);
+    if (k != null) (cutsByDraft.get(k) ?? cutsByDraft.set(k, []).get(k)!).push(c);
+  }
+  const pubsByCut = new Map<string | number, { pub_status?: string }[]>();
+  for (const p of pubs) {
+    const k = relId(p.cut);
+    if (k != null) (pubsByCut.get(k) ?? pubsByCut.set(k, []).get(k)!).push(p);
+  }
+
+  const board: Record<BoardStage, BoardCard[]> = { idea: [], outline: [], draft: [], cuts: [], scheduled: [], published: [] };
+
+  for (const idea of ideas) {
+    const outline = outlineByIdea.get(idea.id);
+    const draft = outline ? draftByOutline.get(outline.id) : undefined;
+    const chainCuts = draft ? (cutsByDraft.get(draft.id) ?? []) : [];
+    const chainPubs = chainCuts.flatMap((c) => pubsByCut.get(c.id) ?? []);
+
+    let stage: BoardStage = "idea";
+    if (chainPubs.some((p) => p.pub_status === "published")) stage = "published";
+    else if (chainPubs.some((p) => p.pub_status === "scheduled")) stage = "scheduled";
+    else if (draft?.draft_status === "locked") stage = "cuts";
+    else if (outline?.outline_status === "locked") stage = "draft";
+    else if (outline) stage = "outline";
+
+    board[stage].push({
+      idea,
+      stage,
+      verdict: draft?.review_verdict ?? null,
+      cuts: chainCuts.length,
+      updatedAt: idea.updatedAt,
+    });
+  }
+  return board;
+}
+
 /** Which stage tabs are unlocked, given the chain — the pipeline's gates as UI. */
 export function unlockedStages(chain: Chain | null): Record<Stage, boolean> {
   if (!chain) return { idea: true, outline: false, draft: false, cuts: false, publish: false };
