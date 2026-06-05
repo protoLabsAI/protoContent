@@ -20,9 +20,12 @@ async function main() {
   const { getPayload } = await import("payload");
   const { default: config } = await import("@payload-config");
   const { seedVoice } = await import("./voice");
+  const { seedAgenticHistorySeries } = await import("./series");
 
   const payload = await getPayload({ config });
   await seedVoice(payload);
+  // Content-pipeline seed — depends on surface-templates existing (seedVoice).
+  await seedAgenticHistorySeries(payload);
   process.exit(0);
 }
 
