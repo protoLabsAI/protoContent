@@ -63,6 +63,7 @@ export function Workspace() {
   const gate = useCockpit((s) => s.gate);
   const save = useCockpit((s) => s.saveField);
   const loading = useCockpit((s) => s.loading);
+  const generating = useCockpit((s) => s.generating);
 
   if (!chain) {
     return <Empty>Pick a workspace, or add one — each is an idea and its content chain.</Empty>;
@@ -166,6 +167,7 @@ export function Workspace() {
       <div style={{ padding: "10px 16px 0" }}>
         <Tabs items={tabItems} active={stage} onSelect={(id) => setStage(id as Stage)} />
       </div>
+      {generating ? <div className="generating">✦ The fleet is writing the next stage… it lands here when it's done (~½–2 min).</div> : null}
       <div className="stage">{panels[stage]}</div>
     </>
   );
