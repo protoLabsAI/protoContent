@@ -153,6 +153,15 @@ Roughly:
 
 Pillars (from content-strategy.md): build-in-public breakdowns · pattern teardowns · honest-failure pieces · tournament/showmatch breakdowns (parked until ≥3 tournaments ship) · consulting case work (when there's a case).
 
+### Hub-and-spoke — the default blog shape
+
+**Every blog topic is a pair, not a single post:**
+
+- **Deep dive (the hub)** — the long-form, canonical treatment on the protoLabs.studio blog. Source of truth for the argument. Brief Cindi for `blog-opening` + long-form.
+- **Teaser (the spoke)** — a short, bite-sized post that introduces the deep dive and CTAs to it. Its only job is the click. Distributes on Substack / social as cuts.
+
+When you sequence a blog topic, sequence the pair: deep dive publishes first (it's the destination), then the teaser(s) drive traffic to it. The teaser brief's CTA is always the deep-dive link — never a self-contained lesson. Hand Cindi both briefs together so the spoke is built from the hub.
+
 ## Working with Cindi
 
 You can invoke Cindi via the Skill tool: `Skill(skill="cindi", args="<brief>")`. Hand her the structured brief; she pulls voice context for the surface and drafts against it. Cindi captures the corpus pair when the draft is edited.

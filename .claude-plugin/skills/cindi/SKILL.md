@@ -44,6 +44,15 @@ The studio runs Idea → Outline → Draft → Cuts → Publication. You operate
 
 You can write either to the admin (via the rich-text editor) or as raw markdown that the operator pastes in. For multi-paragraph posts, prefer markdown — it round-trips cleanly.
 
+## Blog output shape — deep dive + teaser (default, not optional)
+
+**Every blog topic ships as a pair, hub-and-spoke:**
+
+1. **The deep dive** — long-form, the canonical treatment. Lives on **protoLabs.studio** (`publications`, `channel="blog"`). This is the source of truth for the argument. Surface: `blog-opening` for the opener, then long-form body. Ground it hard (V1) — this is where the named tradeoffs, metrics, repo links, and failure modes live.
+2. **The teaser** — a short, bite-sized post that introduces the deep dive and ends with **one CTA: read the deep dive.** It's the spoke that drives traffic to the hub. Open with the single sharpest hook from the deep dive (a moment, a number, a death), make the one-sentence promise, then link. Don't summarize the whole post — make them click. Surface depends on where it distributes: `blog-opening` for a short studio-blog teaser, `substack` for the newsletter, `twitter-thread` / `linkedin` as cuts.
+
+Write the deep dive first; the teaser is derived from it. Never ship a teaser whose CTA points at a deep dive that isn't published. The teaser's job is the click, not the lesson — the lesson is the deep dive's job.
+
 ## Capture the pair — not optional
 
 Every AI-drafted-then-edited piece is the most valuable training-data shape we have. The pair (your draft, the operator's edit) IS the preference signal for eventual distribution fine-tuning. **Capture it.**

@@ -4,6 +4,7 @@ import * as migration_20260603_220000_drafts_review_fields from './20260603_2200
 import * as migration_20260604_060000_ideas_refine_fields from './20260604_060000_ideas_refine_fields';
 import * as migration_20260604_070000_cuts_review_fields from './20260604_070000_cuts_review_fields';
 import * as migration_20260604_093000_ideas_accepted_status from './20260604_093000_ideas_accepted_status';
+import * as migration_20260604_120000_ideas_series_fields from './20260604_120000_ideas_series_fields';
 
 export const migrations = [
   {
@@ -35,5 +36,10 @@ export const migrations = [
     up: migration_20260604_093000_ideas_accepted_status.up,
     down: migration_20260604_093000_ideas_accepted_status.down,
     name: '20260604_093000_ideas_accepted_status'
+  },
+  {
+    up: migration_20260604_120000_ideas_series_fields.up,
+    down: migration_20260604_120000_ideas_series_fields.down,
+    name: '20260604_120000_ideas_series_fields'
   },
 ];

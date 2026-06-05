@@ -63,6 +63,27 @@ export const Ideas: CollectionConfig = {
       type: "array",
       fields: [{ name: "tag", type: "text" }],
     },
+    // ── Series grouping — lightweight, so the parts of a multi-part series hang
+    //    together across the pipeline. Empty for standalone ideas. The series
+    //    spine (receipts, outlines) lives in docs/explanation/<series>.md.
+    {
+      name: "series_slug",
+      type: "text",
+      index: true,
+      admin: {
+        position: "sidebar",
+        description:
+          "Series this idea belongs to (e.g. 'agentic-history'). Groups the parts of a multi-part series. Empty for standalone ideas.",
+      },
+    },
+    {
+      name: "series_part",
+      type: "number",
+      admin: {
+        position: "sidebar",
+        description: "1-based position within the series. Empty for standalone ideas.",
+      },
+    },
     {
       name: "intake_key",
       type: "text",
