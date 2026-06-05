@@ -146,9 +146,17 @@ state; confirm which experiment repos are public and nameable.
 
 ## CMS / pipeline status
 
-- Series spine: this doc.
-- Per-part pipeline: each of the four parts gets its own Idea → Outline → Draft →
-  Cut → Publication run.
-- Series linking in Payload: **open decision** — how to group the four parts so they
-  read as one series in the CMS (and render in order on the blog). Tracked here until
-  resolved.
+- **Series spine:** this doc (human source of truth — receipts, outlines).
+- **Series linking in Payload (resolved):** lightweight grouping — `series_slug` +
+  `series_part` fields on the `ideas` collection (migration
+  `20260604_120000_ideas_series_fields`). No new collection. The four parts share
+  `series_slug = "agentic-history"`, ordered 1–4.
+- **Per-part pipeline entries (resolved):** seeded via `apps/payload/src/seed/series.ts`
+  (wired into `pnpm seed`). Each part is an Idea at `accepted` status — in a workspace,
+  pre-outline — which fires no agent hook, so re-seeding is free. Each carries both
+  candidate surfaces (`blog-opening` for the deep dive, `substack` for the teaser).
+  Idempotent upsert by (`series_slug`, `series_part`).
+- **To go live:** the migration applies on boot; run `pnpm seed` against the local DB,
+  then the prod DB after the image rebuilds (see `docs/how-to/seed-the-voice-db.md`).
+- **Next:** promote part 1 (accepted → promoted) to generate its outline, or draft the
+  part-1 deep dive directly from the outline above and capture the corpus pair.
