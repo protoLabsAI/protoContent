@@ -98,7 +98,7 @@ Things we want to bring to market. **ORBIS is the first graduation** (2026-06) �
 
 | Repo | Vis | What it is |
 |---|---|---|
-| [`ORBIS`](https://github.com/protoLabsAI/ORBIS) | private | Local-first, Apple-Silicon-first realtime voice pipeline. Also an A2A-capable agent that can delegate work. Crossed from Experiments 2026-06. |
+| [`ORBIS`](https://github.com/protoLabsAI/ORBIS) | private → open (planned) | Local-first, Apple-Silicon-first realtime voice pipeline. Also an A2A-capable agent that can delegate work. Crossed from Experiments 2026-06. **First paid product** — open source + a one-time convenience license for the prebuilt download ([ADR 0005](../decisions/0005-orbis-first-paid-product.md)). |
 
 ---
 
@@ -206,7 +206,7 @@ These are *patterns we shipped*. The breakdowns surface them; the public repos a
 
 ## Open questions
 
-- **First product graduation: ORBIS** (2026-06) — answered. Open: what does "bring to market" mean for the studio under PWYW (P8), and what's ORBIS's roadmap/support shape now that it's a Product?
+- **First product graduation: ORBIS** (2026-06) — answered, and its monetization is now scoped ([ADR 0005](../decisions/0005-orbis-first-paid-product.md)). **"Bring to market" is defined** (v5.0, foundation.md): open core, paid edges. ORBIS leads with the cleanest P8 case — **open source + a one-time lifetime license for the prebuilt, signed/notarized download** (build from source = everything free; pay for convenience, not access). Still open: price point, license/download delivery, and the roadmap/support shape a Product implies.
 - **`@protolabsai/sdk` packaging.** Ships inside protoCLI today. If it ever needs independent versioning, it splits out — not before.
 - **`escape-from-qud` description.** Listed, undescribed. Needs a one-liner.
 - **Unconfirmed on-disk repos.** `MechArena` (private — possibly the `PilotProtocol3d` successor?), `protoApp` (public — Tauri 2 local OpenAI-compatible server), `pipecat-rs` (public — Rust pipecat under the voice stack), `roxy`'s exact scope beyond release-driving. Placed tentatively or omitted pending confirmation.

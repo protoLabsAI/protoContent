@@ -1,5 +1,10 @@
 import * as migration_20260522_063306_initial from './20260522_063306_initial';
 import * as migration_20260529_040000_idea_intake_key from './20260529_040000_idea_intake_key';
+import * as migration_20260603_220000_drafts_review_fields from './20260603_220000_drafts_review_fields';
+import * as migration_20260604_060000_ideas_refine_fields from './20260604_060000_ideas_refine_fields';
+import * as migration_20260604_070000_cuts_review_fields from './20260604_070000_cuts_review_fields';
+import * as migration_20260604_093000_ideas_accepted_status from './20260604_093000_ideas_accepted_status';
+import * as migration_20260604_120000_ideas_series_fields from './20260604_120000_ideas_series_fields';
 
 export const migrations = [
   {
@@ -11,5 +16,30 @@ export const migrations = [
     up: migration_20260529_040000_idea_intake_key.up,
     down: migration_20260529_040000_idea_intake_key.down,
     name: '20260529_040000_idea_intake_key'
+  },
+  {
+    up: migration_20260603_220000_drafts_review_fields.up,
+    down: migration_20260603_220000_drafts_review_fields.down,
+    name: '20260603_220000_drafts_review_fields'
+  },
+  {
+    up: migration_20260604_060000_ideas_refine_fields.up,
+    down: migration_20260604_060000_ideas_refine_fields.down,
+    name: '20260604_060000_ideas_refine_fields'
+  },
+  {
+    up: migration_20260604_070000_cuts_review_fields.up,
+    down: migration_20260604_070000_cuts_review_fields.down,
+    name: '20260604_070000_cuts_review_fields'
+  },
+  {
+    up: migration_20260604_093000_ideas_accepted_status.up,
+    down: migration_20260604_093000_ideas_accepted_status.down,
+    name: '20260604_093000_ideas_accepted_status'
+  },
+  {
+    up: migration_20260604_120000_ideas_series_fields.up,
+    down: migration_20260604_120000_ideas_series_fields.down,
+    name: '20260604_120000_ideas_series_fields'
   },
 ];

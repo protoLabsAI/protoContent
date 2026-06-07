@@ -16,17 +16,18 @@ You are working in the **brand & content system for protoLabs.studio**. Read [`R
 - `mcp__studio_brand__voice_surfaces()` → discoverability — list of registered surfaces.
 
 Available surfaces (see `specs/voice/surfaces/*.json`):
-`twitter-single`, `twitter-thread`, `youtube-intro`, `youtube-outro`, `blog-opening`, `release-notes`, `readme-hero`, `discord-announcement`, `reddit-comment`, `reddit-submission`, `linkedin`.
 
-## Audience filter (§3) — load-bearing
+- **Free practitioner surfaces** (peer-voice, V9 applies): `twitter-single`, `twitter-thread`, `youtube-intro`, `youtube-outro`, `blog-opening`, `release-notes`, `readme-hero`, `discord-announcement`, `reddit-comment`, `reddit-submission`, `linkedin`, `substack`.
+- **Paid learner surfaces** (teaching-/sales-voice, V9 lifts — v5): `course-lesson`, `sales-page`.
 
-We are in this space for **people who are ready for where we are at in it.** Three concrete tests; if any fails, they're not the audience:
+## Audience (§3) — two registers since v5
 
-- If we have to explain context or tokens — not our audience.
-- If they need more than quickstart + example code + docs — not our audience.
-- If they can't read the experience via CLI output and raw JSON — not our audience.
+**v5 opened the gates.** There is no longer a single exclusion filter. We serve **two audiences on two surfaces:**
 
-**No softening for accessibility.** No intro-to content, no hand-holding, no "AI for beginners" pieces. The open-source code itself has no audience filter — anyone can fork it — but the brand and content are filtered, and forks are expected to hack to fit.
+- **Free practitioner surfaces** (README, breakdowns, release notes, social) → **peer-voice, assume competence (V9).** The old three tests still describe this register: don't explain context/tokens, treat quickstart+code+docs as the whole onramp, expect them to read raw CLI/JSON. No hand-holding *here*.
+- **Paid learner surfaces** (courses, build-your-own-system guides, the hosted product) → **teaching-voice.** Explaining the basics is the product. Hand-holding here is correct, not a violation. V9 does not apply.
+
+**The discipline:** know which surface you're drafting for, and never blur them — teaching-voice on a practitioner surface reads as condescension to peers; peer-gatekeeping on a learner surface kills what they paid for. The open-source code still has no audience filter — anyone can fork it. (See foundation.md §3 + changelog v5.0.)
 
 ## Voice — the load-bearing rules
 
@@ -38,16 +39,16 @@ Full set lives in `specs/voice/principles.json` + `specs/voice/lexicon.json`. Th
 - **V7. Mechanics over feelings.** "We're excited to announce" is banned. Start with the thing.
 - **V9. Assume competence.** Audience is operating where we operate. Never define what the audience already knows.
 - **No techbro register.** Forbidden by lexicon: `AI-powered`, `revolutionary`, `next-gen`, `cutting-edge`, `state-of-the-art`, `supercharge`, `unlock`, `10x`, `transforming`, `just / simply / easily`, `Hey guys`, `humbled to announce`, `buckle up`, `blow your mind`.
-- **No explainer prefaces.** "For those unfamiliar…," "If you're new to…," "Let's start with the basics," "A quick primer on…" — V9 violations, all banned.
+- **No explainer prefaces — on practitioner surfaces.** "For those unfamiliar…," "If you're new to…," "Let's start with the basics," "A quick primer on…" — V9 violations on the free peer-facing surfaces. On paid learner surfaces (courses/guides), explanation is the product and this ban lifts.
 - **P6. De-center the founder.** No "Three years deep in agentic AI" narratives. Foreground work + team + community.
 - **P4. The wordmark is sacred:** `protoLabs.studio` (lowercase p, capital L, dot is part of the wordmark).
 - **Engine name:** `protoMaker` external, `Automaker` internal-codename only.
-- **P7. Patterns over products.** Open-source infrastructure ships as **patterns to study and steal**, never products to be used. No roadmaps for fork users, no smoothing for newcomers.
-- **P8. Money is voluntary.** Audience-facing monetization is opt-in. **PWYW + donations only.** Microtransactions, paid tiers, subscriptions, gated features — all explicit rejections.
+- **P7. Patterns over products (open core).** Open-source infrastructure ships as **patterns to study and steal** — MIT, free to fork; the open core stays open. Paid layers (hosted version, premium features, guided courses) ride on top. No roadmaps owed to free forks; smoothing for newcomers is now a paid product, not a refusal.
+- **P8. Open core, paid edges.** The core is never paywalled — you can always fork the substrate. Revenue comes from the edges: gated/licensed premium features, a hosted/managed version, paid courses, the experiences. **PWYW + donations stay alongside** the paid paths. Still rejected: paywalling the core, and *compulsion* mechanics (dark-pattern upsells, manufactured scarcity, FOMO countdowns). Honest paid tiers: in. Manipulation: out.
 
 ## When asked to evaluate a new monetization or content idea
 
-**Default to NO.** The brand is locked at v3.9 (foundation.md §§2–11 + V1–V9 + P1–P8). See `foundation.md` §11 "What we reject" for the explicit rejection list (compulsion monetization, sponsored content, hand-holding, founder-thirst, algorithm-chasing, influencer-loop tactics, mascots). If a proposal doesn't appear there but doesn't clearly fit the locked brand, still default to no — surface the conflict, let Josh override.
+**Default to NO for anything outside the v5 model.** The brand is locked at **v5.0** (foundation.md §§2–11 + V1–V12 + P1–P8). The v5 model *permits* honest paid tiers, licenses, gated premium/hosted features, and paid teaching (open core, paid edges — P8). Still on the explicit-rejection list (`foundation.md` §11 "What we reject"): **compulsion/dark-pattern monetization** (manufactured scarcity, FOMO, dark-pattern upsells — *not* honest payment), paywalling the open core, sponsored content, hand-holding *on the free practitioner surfaces*, founder-thirst, algorithm-chasing, influencer-loop tactics, mascots. If a proposal isn't clearly inside the v5 model, still default to no — surface the conflict, let Josh override.
 
 ## When you capture training signal
 
@@ -62,7 +63,7 @@ Entries land in `corpus/data/<voice_spec_revision>/entries.jsonl`. Git-ignored. 
 
 1. Find the schema in `schemas/<domain>/<thing>.schema.json`.
 2. Drop the JSON in `specs/<domain>/`.
-3. Re-seed Payload: `cd apps/payload && pnpm seed` (idempotent — upserts by stable identifier).
+3. Re-seed Payload: `cd apps/payload && pnpm seed` (idempotent — upserts by stable identifier). That's the **local** DB; to make it live in **prod**, seed the prod DB after the image rebuilds — see [`docs/how-to/seed-the-voice-db.md`](docs/how-to/seed-the-voice-db.md).
 4. Update the human-readable mirror in `docs/reference/` (foundation, voice-playbook) if affected.
 5. For the legacy Python validate path: `cd legacy && uv run voice-validate <path>`. Optional; the JSON-Schema validation still works there.
 

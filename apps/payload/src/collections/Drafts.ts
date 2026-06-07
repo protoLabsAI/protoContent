@@ -9,6 +9,8 @@
 import type { CollectionConfig } from "payload";
 
 import { canReadPipeline, hasRole, isOperator } from "../lib/access";
+import { contentReviewHook } from "../lib/content-review";
+import { cutGenHook } from "../lib/cut-gen";
 
 export const Drafts: CollectionConfig = {
   slug: "drafts",
@@ -72,6 +74,40 @@ export const Drafts: CollectionConfig = {
         description: "For ai-draft-human-edited drafts — the AI version before the human edit. Forms a preference pair for corpus capture.",
       },
     },
+    // ── Fleet content review (protoContent#81 / jon#4) — written by the
+    //    afterChange hook below. Advisory; never auto-locks. Read-only in admin.
+    {
+      name: "review_verdict",
+      type: "text",
+      admin: {
+        readOnly: true,
+        description:
+          "Fleet content-review verdict (pass / changes_requested / error). Written by jon's content_review skill via the afterChange hook — advisory, like protopatch-review for code.",
+      },
+    },
+    {
+      name: "review_summary",
+      type: "textarea",
+      admin: { readOnly: true, description: "One-line gist from the last content review." },
+    },
+    {
+      name: "review_findings",
+      type: "json",
+      admin: {
+        readOnly: true,
+        description: "Structured per-rule findings (content-review-v1) from the last review.",
+      },
+    },
+    {
+      name: "reviewed_at",
+      type: "date",
+      admin: { readOnly: true, description: "When the last content review ran." },
+    },
   ],
+  hooks: {
+    // Agent-edges (the agentHook factory), mutually exclusive by status:
+    // content_review fires on `draft`, cut_gen on the transition to `locked`.
+    afterChange: [contentReviewHook, cutGenHook],
+  },
   timestamps: true,
 };

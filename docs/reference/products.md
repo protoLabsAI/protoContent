@@ -52,11 +52,11 @@ Funnels + marketing surfaces (wip).
 
 ## Products
 
-Things we want to bring to market. **ORBIS is the first Experiment→Product graduation** (2026-06) — the slot was empty before it. A product gains a roadmap, support, and a market: the things Experiments explicitly don't have (per P8, monetization is PWYW + donations).
+Things we want to bring to market. **ORBIS is the first Experiment→Product graduation** (2026-06) — the slot was empty before it. A product gains a roadmap, support, and a market: the things Experiments explicitly don't have. Monetization follows the v5 open-core model (P8) — the substrate stays forkable/MIT, revenue comes from the paid edges (hosted/managed version, premium features, paid teaching, the experience itself), with PWYW + donations alongside.
 
 | Name | Vis | Status | One-liner |
 |---|---|---|---|
-| **ORBIS** | private | alpha | Local-first, Apple-Silicon-first realtime voice pipeline; also an A2A-capable agent that can delegate work. Graduated from Experiments 2026-06. |
+| **ORBIS** | private → open (planned) | alpha | Local-first, Apple-Silicon-first realtime voice pipeline; also an A2A-capable agent that can delegate work. Graduated from Experiments 2026-06. **First paid product**: open source + a one-time lifetime convenience license for the prebuilt signed download — build from source for everything free ([ADR 0005](../decisions/0005-orbis-first-paid-product.md)). |
 
 ## Internal
 

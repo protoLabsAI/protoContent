@@ -375,7 +375,7 @@ export interface CorpusEntry {
 export interface Idea {
   id: number;
   title: string;
-  idea_status: 'raw' | 'refined' | 'promoted' | 'killed';
+  idea_status: 'raw' | 'refined' | 'accepted' | 'promoted' | 'killed';
   /**
    * Where the spark came from — 'Discord #general', 'r/MachineLearning', 'protoMaker PR #142', 'internal observation', etc.
    */
@@ -412,6 +412,34 @@ export interface Idea {
         id?: string | null;
       }[]
     | null;
+  /**
+   * Dedup key for fleet-surfaced ideas (source + first link). Set by POST /api/content-intake; empty for manually-created ideas. See protoContent#12.
+   */
+  intake_key?: string | null;
+  /**
+   * jon's idea_refine recommendation (refine / hold / kill / error). On `refine` the hook advances raw → refined; otherwise it stays raw with the recommendation attached. The promote gate stays human.
+   */
+  refine_recommendation?: string | null;
+  /**
+   * Sharpened one-line summary from the last refinement.
+   */
+  refine_summary?: string | null;
+  /**
+   * Structured refinement (angle, §3 audience-fit, suggested surfaces, notes).
+   */
+  refine_findings?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  /**
+   * When the last refinement ran.
+   */
+  refined_at?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -508,6 +536,30 @@ export interface Draft {
    * For ai-draft-human-edited drafts — the AI version before the human edit. Forms a preference pair for corpus capture.
    */
   ai_previous_output?: string | null;
+  /**
+   * Fleet content-review verdict (pass / changes_requested / error). Written by jon's content_review skill via the afterChange hook — advisory, like protopatch-review for code.
+   */
+  review_verdict?: string | null;
+  /**
+   * One-line gist from the last content review.
+   */
+  review_summary?: string | null;
+  /**
+   * Structured per-rule findings (content-review-v1) from the last review.
+   */
+  review_findings?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  /**
+   * When the last content review ran.
+   */
+  reviewed_at?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -544,6 +596,30 @@ export interface Cut {
         id?: string | null;
       }[]
     | null;
+  /**
+   * cut_review verdict against THIS cut's surface register (pass / changes_requested / error).
+   */
+  review_verdict?: string | null;
+  /**
+   * One-line gist from the last per-surface review.
+   */
+  review_summary?: string | null;
+  /**
+   * Structured per-rule findings (cut-review-v1).
+   */
+  review_findings?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  /**
+   * When the last per-surface review ran.
+   */
+  reviewed_at?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -902,6 +978,11 @@ export interface IdeasSelect<T extends boolean = true> {
         tag?: T;
         id?: T;
       };
+  intake_key?: T;
+  refine_recommendation?: T;
+  refine_summary?: T;
+  refine_findings?: T;
+  refined_at?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -942,6 +1023,10 @@ export interface DraftsSelect<T extends boolean = true> {
   model_used?: T;
   ai_origin?: T;
   ai_previous_output?: T;
+  review_verdict?: T;
+  review_summary?: T;
+  review_findings?: T;
+  reviewed_at?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -963,6 +1048,10 @@ export interface CutsSelect<T extends boolean = true> {
         alt?: T;
         id?: T;
       };
+  review_verdict?: T;
+  review_summary?: T;
+  review_findings?: T;
+  reviewed_at?: T;
   updatedAt?: T;
   createdAt?: T;
 }

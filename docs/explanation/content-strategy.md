@@ -8,11 +8,11 @@
 
 ## 1. North star `[locked]`
 
-**Build → deploy → engage → repeat.** Audience-first. Monetization is **pay-what-you-want + donations only** (`foundation.md` P8); microtransactions and tiers are explicit rejections.
+**Build → deploy → engage → repeat.** Audience-first. Monetization is **open core, paid edges** (`foundation.md` P8, v5.0): the open patterns stay free to fork; revenue comes from hosted/premium features, paid courses, and the experiences, with PWYW + donations alongside. Compulsion/dark-pattern mechanics are the explicit rejection — not payment itself.
 
 Content is the funnel; the experiments are the substance; **open-sourced patterns** are the credibility (P7 — we ship infrastructure as patterns to study and steal, not as products to use). We are not running a marketing operation — we are running a build operation that publishes.
 
-**Audience filter applies to every piece.** See `foundation.md` §3: we make content for practitioners already operating in the space; we don't make intro-to or hand-holding content; the explainer-preface bans (V9) apply at sentence level.
+**Know which surface you're writing for (v5).** See `foundation.md` §3: the **free practitioner surfaces** (README, breakdowns, social) stay peer-voice — no intro-to, no hand-holding, explainer-preface bans (V9) apply at sentence level. The **paid learner surfaces** (courses, build-your-own-system guides) are teaching-voice, where explaining the basics is the product and those bans lift. Never blur the two.
 
 Operating mantra (from the founding brand thread):
 > "Front-load a shit ton of content, drip-feed over the next few weeks intermittently with the work happening in real-time."
@@ -58,8 +58,8 @@ Five pillars. Every piece of content fits one — if it doesn't, it shouldn't sh
 
 ### What we don't produce
 Direct application of `foundation.md` §11 "What we reject" + §3 audience filter:
-- **Intro-to / "AI for beginners" content.** Ever. V9 violation.
-- **Hand-holding tutorials.** Quickstart + docs + example code is the entire onramp; if that's not enough, the reader isn't our reader.
+- **Intro-to / "AI for beginners" content on the free practitioner surfaces.** V9 violation *there*. (On the paid learner surfaces it's the product — v5, see §3.)
+- **Hand-holding on free surfaces.** On the free README/breakdowns/social, quickstart + docs + example code is the entire onramp. Hand-holding belongs on the paid courses, not the free peer surfaces.
 - **Founder-thirst content.** No selfies, no "my AI journey," no "shipped X in a weekend" reels (P6).
 - **Sponsored content / paid placement.** The credibility isn't for rent.
 - **Listicles / SEO-bait / hot-take arbitrage.** Algorithm-chasing is a P3 violation.
