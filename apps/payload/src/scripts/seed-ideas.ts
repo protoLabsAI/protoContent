@@ -168,6 +168,18 @@ const IDEAS: SeedIdea[] = [
     tags: ["studio-brand", "decision-records", "breakdown"],
     pillar: "P2-show-the-work",
   },
+  {
+    title: "Your agent isn't sandboxed — what NVIDIA OpenShell taught us about isolating AI agents",
+    source:
+      "repo:protoLabsAI/protoAgent ADR 0008 (sandboxing-and-openshell) + ADR 0007 (directory-aware-operator-agent); PRs #410 (egress allowlist + OpenShell policy gen), #411 (Compose + K8s deploy), #409 (fenced fs toolset); external:NVIDIA OpenShell (docs.nvidia.com/openshell, github.com/NVIDIA/OpenShell)",
+    summary:
+      "Most 'agent sandboxes' are a vibe — a subprocess with a scrubbed env and an in-process path check. The fix isn't 'trust the model more' — it's isolation at the kernel: Landlock filesystem locking, seccomp syscall filtering, and deny-by-default network egress.",
+    notes:
+      "P2 pattern-explainer with a real confession in our own source. Open with protoAgent's execute_code docstring admitting 'isolation, not a true sandbox' — the three soft spots (subprocess runs as server user, advisory path fence, zero network egress control). Map NVIDIA OpenShell's four domains (Landlock, seccomp-BPF, netns+OPA egress proxy, inference routing) to what real isolation looks like. The two-layer fix we shipped: (1) deny-by-default egress allowlist on fetch_url (the real SSRF/exfil vector), (2) generate least-privilege OpenShell policy from protoAgent's own config (registry → Landlock paths, allowlist → egress). Two ideas to steal: one source of truth feeds both in-process and kernel layers; label your enforcement level honestly. Roxy (portfolio-manager fork) as the read-only tenant example — kernel-enforced, not persona-deep. GitHub channel. [verify: OpenShell schema pre-1.0 stability] before claiming any specific field names.",
+    surfaces: ["blog-opening", "twitter-thread", "linkedin"],
+    tags: ["protoAgent", "agent-sandboxing", "OpenShell", "security", "pattern-explainer"],
+    pillar: "P2-show-the-work",
+  },
 ];
 
 function richText(text: string) {

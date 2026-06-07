@@ -31,6 +31,8 @@ interface CockpitState {
   chain: Chain | null;
   stage: Stage;
   loading: boolean;
+  /** A gate's agent is writing the next stage — we're polling for it to land. */
+  generating: boolean;
   error: string | null;
 
   setView: (view: View) => void;
@@ -69,6 +71,7 @@ export const useCockpit = create<CockpitState>((set, get) => ({
   chain: null,
   stage: "idea",
   loading: false,
+  generating: false,
   error: null,
 
   setView: (view) => set({ view }),
@@ -134,16 +137,40 @@ export const useCockpit = create<CockpitState>((set, get) => ({
   },
 
   gate: async (collection, id, data) => {
-    set({ loading: true });
+    const prev = get().chain;
+    const prevCuts = prev?.cuts.length ?? 0;
+    // What downstream doc does this gate's agentHook produce? Promote → outline,
+    // lock outline → draft, lock draft → cuts. (Cut-approve has no agent doc.)
+    const arrived =
+      collection === "ideas"
+        ? (c: Chain) => Boolean(c.outline)
+        : collection === "outlines"
+          ? (c: Chain) => Boolean(c.draft)
+          : collection === "drafts"
+            ? (c: Chain) => c.cuts.length > prevCuts
+            : null;
+    set({ loading: true, generating: Boolean(arrived), error: null });
     try {
       await patch(collection, id, data);
-      // Give the pipeline's agent hook a beat to write the next stage, then reload.
-      await new Promise((r) => setTimeout(r, 1200));
-      await get().refreshChain();
+      if (arrived && prev) {
+        // The agent (jon over A2A) takes ~30–120s — poll until it writes the
+        // next stage instead of refreshing once and flashing empty. Each poll
+        // updates the chain, so the operator watches the stage appear.
+        const deadline = Date.now() + 120_000;
+        while (Date.now() < deadline) {
+          await new Promise((r) => setTimeout(r, 2500));
+          const fresh = await loadChain(prev.idea);
+          set({ chain: fresh });
+          if (arrived(fresh)) break;
+        }
+      } else {
+        await new Promise((r) => setTimeout(r, 600));
+        await get().refreshChain();
+      }
       await get().loadIdeas();
-      set({ loading: false });
+      set({ loading: false, generating: false });
     } catch (err) {
-      set({ error: (err as Error).message, loading: false });
+      set({ error: (err as Error).message, loading: false, generating: false });
     }
   },
 
