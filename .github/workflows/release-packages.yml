@@ -56,11 +56,12 @@ jobs:
         with:
           node-version: 22
           cache: pnpm
-          # OIDC needs the registry configured to know where to exchange the
-          # token. setup-node also writes an `_authToken=${NODE_AUTH_TOKEN}` line;
-          # with the var unset that's an empty token, which npm >= 11.5.1 ignores
-          # in favor of the OIDC trusted-publisher flow.
-          registry-url: "https://registry.npmjs.org"
+          # Deliberately NO registry-url: with no real token, setup-node writes a
+          # DUMMY `_authToken=XXXXX-XXXXX-XXXXX-XXXXX` into .npmrc, and npm uses
+          # that invalid token (→ 404) instead of falling back to OIDC. With no
+          # .npmrc token at all, npm >= 11.5.1 does the trusted-publisher exchange
+          # against its default registry (npmjs), which is also each package's
+          # publishConfig.registry.
 
       # npm OIDC trusted publishing requires npm >= 11.5.1; Node 22 ships npm 10.x.
       # `pnpm publish` delegates the actual upload to the npm CLI, so npm is the
