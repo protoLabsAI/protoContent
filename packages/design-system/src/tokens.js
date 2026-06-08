@@ -21,10 +21,13 @@ export const tokens = {
     },
     bg: "#0a0a0c", // default dark ground
     bgRaised: "#131316", // cards, slight elevation
+    bgSubtle: "#1c1c22", // one step above raised — table stripes, list hover targets
+    bgHover: "#19191d", // interactive hover wash on raised/ground surfaces
     fg: "#ededed", // primary text
     fgMuted: "#a1a1aa", // labels, secondary text — lifted one step for legibility on the dark ground
     border: "rgba(255, 255, 255, 0.08)", // subtle 1px dividers
     borderStrong: "rgba(255, 255, 255, 0.18)", // emphasized borders, buttons
+    overlay: "rgba(0, 0, 0, 0.6)", // modal / drawer scrim
     // Status — low-chroma, never neon. They mean something; not decoration.
     status: {
       success: "oklch(0.72 0.13 145)",
@@ -41,6 +44,9 @@ export const tokens = {
   },
   shadow: {
     glow: "0 0 80px rgba(155, 135, 242, 0.08)", // subtle lavender halo; brand moments only
+    // The one UI shadow family — reserved for popovers, command palette, dialogs,
+    // drawers, toasts (visual-identity §Geometry). Never on flat content.
+    popover: "0 8px 28px rgba(0, 0, 0, 0.5)",
   },
   font: {
     sans: '"Geist", system-ui, -apple-system, sans-serif',
