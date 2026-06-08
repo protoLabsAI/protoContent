@@ -14,9 +14,13 @@ name: Release packages → npm
 # This is SEPARATE from release.yml (the `v*`-tag → Discord/GitHub-Release flow
 # for the repo as a whole). Package versions are independent of repo tags.
 #
-# Required secret (org-level, mirrored from Infisical — same token that publishes
-# @protolabsai/sdk + @protolabsai/proto; classic automation token, NOT OIDC):
-#   NPM_PUBLISH_TOKEN — npm token with publish rights on the @protolabsai scope.
+# Auth: npm OIDC trusted publishing — NO token. The job mints a short-lived,
+# repo-scoped identity (id-token: write) that npm trusts via a Trusted Publisher
+# configured on each package (publisher: GitHub Actions, repo: protolabsai/
+# protoContent, workflow: release-packages.yml, no environment). Requires
+# pnpm >= 10.12 (changesets publishes via `pnpm publish`, which does the OIDC
+# token exchange). To rotate, update the Trusted Publisher on npmjs.com — there
+# is no secret to manage.
 
 on:
   push:
@@ -31,6 +35,7 @@ concurrency:
 permissions:
   contents: write
   pull-requests: write
+  id-token: write # OIDC: mint the identity npm's trusted publisher verifies
 
 jobs:
   release:
@@ -44,14 +49,16 @@ jobs:
       - name: Set up pnpm
         uses: pnpm/action-setup@v4
         with:
-          version: 9.12.0
+          version: 10.12.1
 
       - name: Set up Node
         uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: pnpm
-          registry-url: "https://registry.npmjs.org"
+          # No registry-url: it writes an `_authToken=${NODE_AUTH_TOKEN}` line that,
+          # empty under OIDC, shadows the trusted-publisher exchange. pnpm targets
+          # npmjs via each package's publishConfig.registry instead.
 
       - name: Install
         run: pnpm install --frozen-lockfile
@@ -71,5 +78,4 @@ jobs:
           title: "chore: release packages"
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          NPM_TOKEN: ${{ secrets.NPM_PUBLISH_TOKEN }}
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_PUBLISH_TOKEN }}
+          # No NPM_TOKEN — publish authenticates via OIDC (id-token: write above).
