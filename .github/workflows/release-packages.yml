@@ -14,9 +14,9 @@ name: Release packages → npm
 # This is SEPARATE from release.yml (the `v*`-tag → Discord/GitHub-Release flow
 # for the repo as a whole). Package versions are independent of repo tags.
 #
-# Required repo secret (mirror from Infisical — same NPM_TOKEN that publishes
+# Required secret (org-level, mirrored from Infisical — same token that publishes
 # @protolabsai/sdk + @protolabsai/proto; classic automation token, NOT OIDC):
-#   NPM_TOKEN — npm automation token with publish rights on the @protolabsai scope.
+#   NPM_PUBLISH_TOKEN — npm token with publish rights on the @protolabsai scope.
 
 on:
   push:
@@ -71,5 +71,5 @@ jobs:
           title: "chore: release packages"
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+          NPM_TOKEN: ${{ secrets.NPM_PUBLISH_TOKEN }}
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_PUBLISH_TOKEN }}
