@@ -18,9 +18,9 @@ name: Release packages → npm
 # repo-scoped identity (id-token: write) that npm trusts via a Trusted Publisher
 # configured on each package (publisher: GitHub Actions, repo: protolabsai/
 # protoContent, workflow: release-packages.yml, no environment). Requires
-# pnpm >= 10.12 (changesets publishes via `pnpm publish`, which does the OIDC
-# token exchange). To rotate, update the Trusted Publisher on npmjs.com — there
-# is no secret to manage.
+# npm >= 11.5.1 (changesets runs `pnpm publish`, which delegates the upload to
+# the npm CLI — npm is what performs the OIDC exchange, so it's upgraded below).
+# To rotate, update the Trusted Publisher on npmjs.com — no secret to manage.
 
 on:
   push:
@@ -56,9 +56,17 @@ jobs:
         with:
           node-version: 22
           cache: pnpm
-          # No registry-url: it writes an `_authToken=${NODE_AUTH_TOKEN}` line that,
-          # empty under OIDC, shadows the trusted-publisher exchange. pnpm targets
-          # npmjs via each package's publishConfig.registry instead.
+          # OIDC needs the registry configured to know where to exchange the
+          # token. setup-node also writes an `_authToken=${NODE_AUTH_TOKEN}` line;
+          # with the var unset that's an empty token, which npm >= 11.5.1 ignores
+          # in favor of the OIDC trusted-publisher flow.
+          registry-url: "https://registry.npmjs.org"
+
+      # npm OIDC trusted publishing requires npm >= 11.5.1; Node 22 ships npm 10.x.
+      # `pnpm publish` delegates the actual upload to the npm CLI, so npm is the
+      # binary that performs the OIDC token exchange — it must be new enough.
+      - name: Upgrade npm for OIDC publishing
+        run: npm install -g npm@latest
 
       - name: Install
         run: pnpm install --frozen-lockfile
