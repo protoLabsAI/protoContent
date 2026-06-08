@@ -18,8 +18,8 @@ name: Release packages → npm
 # repo-scoped identity (id-token: write) that npm trusts via a Trusted Publisher
 # configured on each package (publisher: GitHub Actions, repo: protolabsai/
 # protoContent, workflow: release-packages.yml, no environment). Requires
-# npm >= 11.5.1 (changesets runs `pnpm publish`, which delegates the upload to
-# the npm CLI — npm is what performs the OIDC exchange, so it's upgraded below).
+# pnpm 10.x (NOT 11 — its OIDC path 404s) + Node 24 (bundles npm >= 11.5.1, the
+# binary `pnpm publish` delegates the upload to, which performs the exchange).
 # To rotate, update the Trusted Publisher on npmjs.com — no secret to manage.
 
 on:
@@ -54,20 +54,14 @@ jobs:
       - name: Set up Node
         uses: actions/setup-node@v4
         with:
-          node-version: 22
+          # Node 24 bundles npm >= 11.5.1, which OIDC trusted publishing requires
+          # (Node 22 ships npm 10.x). `pnpm publish` delegates the upload to this
+          # bundled npm, so the whole toolchain is OIDC-capable with no upgrade
+          # hacks. Also clears the Node >= 22.14 floor. Do NOT set NODE_AUTH_TOKEN
+          # — npm 11 treats setup-node's placeholder token as "use OIDC instead".
+          node-version: 24
           cache: pnpm
-          # Deliberately NO registry-url: with no real token, setup-node writes a
-          # DUMMY `_authToken=XXXXX-XXXXX-XXXXX-XXXXX` into .npmrc, and npm uses
-          # that invalid token (→ 404) instead of falling back to OIDC. With no
-          # .npmrc token at all, npm >= 11.5.1 does the trusted-publisher exchange
-          # against its default registry (npmjs), which is also each package's
-          # publishConfig.registry.
-
-      # npm OIDC trusted publishing requires npm >= 11.5.1; Node 22 ships npm 10.x.
-      # `pnpm publish` delegates the actual upload to the npm CLI, so npm is the
-      # binary that performs the OIDC token exchange — it must be new enough.
-      - name: Upgrade npm for OIDC publishing
-        run: npm install -g npm@latest
+          registry-url: "https://registry.npmjs.org"
 
       - name: Install
         run: pnpm install --frozen-lockfile
