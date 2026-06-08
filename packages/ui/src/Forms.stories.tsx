@@ -1,0 +1,60 @@
+import type { Meta, StoryObj } from "@storybook/react";
+import { useState } from "react";
+import { Checkbox, Field, Input, Select, Switch, Textarea } from "./index";
+
+const meta: Meta = { title: "Components/Forms" };
+export default meta;
+type Story = StoryObj;
+
+export const Inputs: Story = {
+  render: () => (
+    <div style={{ display: "grid", gap: 16, maxWidth: 360 }}>
+      <Field label="Inline field (label + input)" value="streaming-router" />
+      <label style={{ display: "grid", gap: 6 }}>
+        <span style={{ fontSize: 11, textTransform: "uppercase", letterSpacing: "0.05em", color: "var(--pl-color-fg-muted)" }}>
+          Standalone Input
+        </span>
+        <Input placeholder="e.g. claude-opus-4-8" />
+      </label>
+      <label style={{ display: "grid", gap: 6 }}>
+        <span style={{ fontSize: 11, textTransform: "uppercase", letterSpacing: "0.05em", color: "var(--pl-color-fg-muted)" }}>
+          Select
+        </span>
+        <Select defaultValue="a2a">
+          <option value="in-process">in-process</option>
+          <option value="a2a">remote A2A</option>
+          <option value="fn">function handler</option>
+        </Select>
+      </label>
+      <label style={{ display: "grid", gap: 6 }}>
+        <span style={{ fontSize: 11, textTransform: "uppercase", letterSpacing: "0.05em", color: "var(--pl-color-fg-muted)" }}>
+          Textarea
+        </span>
+        <Textarea placeholder="System prompt…" />
+      </label>
+      <Input placeholder="disabled" disabled />
+    </div>
+  ),
+};
+
+export const Toggles: Story = {
+  render: () => {
+    function Demo() {
+      const [stream, setStream] = useState(true);
+      const [trace, setTrace] = useState(false);
+      const [a, setA] = useState(true);
+      const [b, setB] = useState(false);
+      return (
+        <div style={{ display: "grid", gap: 16 }}>
+          <Switch checked={stream} onCheckedChange={setStream} label="Stream responses" />
+          <Switch checked={trace} onCheckedChange={setTrace} label="Verbose tracing" />
+          <Switch checked={false} disabled label="Locked (disabled)" />
+          <Checkbox checked={a} onCheckedChange={setA} label="Capture corpus pair" />
+          <Checkbox checked={b} onCheckedChange={setB} label="Pin to latest model" />
+          <Checkbox checked disabled label="Required (disabled)" />
+        </div>
+      );
+    }
+    return <Demo />;
+  },
+};

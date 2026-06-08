@@ -6,10 +6,13 @@
   --pl-color-brand-indigo-bright: #818cf8;
   --pl-color-bg: #0a0a0c;
   --pl-color-bg-raised: #131316;
+  --pl-color-bg-subtle: #1c1c22;
+  --pl-color-bg-hover: #19191d;
   --pl-color-fg: #ededed;
   --pl-color-fg-muted: #a1a1aa;
   --pl-color-border: rgba(255, 255, 255, 0.08);
   --pl-color-border-strong: rgba(255, 255, 255, 0.18);
+  --pl-color-overlay: rgba(0, 0, 0, 0.6);
   --pl-color-status-success: oklch(0.72 0.13 145);
   --pl-color-status-warning: oklch(0.78 0.12 75);
   --pl-color-status-error: oklch(0.64 0.16 25);
@@ -17,6 +20,7 @@
   --pl-gradient-brand: linear-gradient(135deg, #9b87f2 0%, #818cf8 50%, #6366f1 100%);
   --pl-gradient-brand-light: linear-gradient(135deg, #7355e8 0%, #6366f1 50%, #4f46e5 100%);
   --pl-shadow-glow: 0 0 80px rgba(155, 135, 242, 0.08);
+  --pl-shadow-popover: 0 8px 28px rgba(0, 0, 0, 0.5);
   --pl-font-sans: "Geist", system-ui, -apple-system, sans-serif;
   --pl-font-mono: "Geist Mono", ui-monospace, "SF Mono", monospace;
   --pl-font-base-size: 14px;

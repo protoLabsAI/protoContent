@@ -1,0 +1,141 @@
+import type { Meta, StoryObj } from "@storybook/react";
+import { useState } from "react";
+import {
+  Button,
+  ConfirmDialog,
+  Dialog,
+  Drawer,
+  Field,
+  Tooltip,
+  ToastProvider,
+  useToast,
+} from "./index";
+
+const meta: Meta = { title: "Components/Overlays" };
+export default meta;
+type Story = StoryObj;
+
+export const Modal: Story = {
+  render: () => {
+    function Demo() {
+      const [open, setOpen] = useState(false);
+      return (
+        <>
+          <Button variant="primary" onClick={() => setOpen(true)}>
+            Open dialog
+          </Button>
+          <Dialog
+            open={open}
+            onClose={() => setOpen(false)}
+            title="Rename workflow"
+            footer={
+              <>
+                <Button onClick={() => setOpen(false)}>Cancel</Button>
+                <Button variant="primary" onClick={() => setOpen(false)}>
+                  Save
+                </Button>
+              </>
+            }
+          >
+            <Field label="Name" value="streaming-router" />
+            <p style={{ marginTop: 12 }}>Esc, the × button, or a backdrop click all close it. Focus is trapped inside.</p>
+          </Dialog>
+        </>
+      );
+    }
+    return <Demo />;
+  },
+};
+
+export const Confirm: Story = {
+  render: () => {
+    function Demo() {
+      const [open, setOpen] = useState(false);
+      const [deleted, setDeleted] = useState(false);
+      return (
+        <>
+          <Button onClick={() => setOpen(true)}>Delete agent…</Button>
+          {deleted && <span style={{ marginLeft: 12, fontFamily: "var(--pl-font-mono)", fontSize: 12 }}>deleted.</span>}
+          <ConfirmDialog
+            open={open}
+            title="Delete this agent?"
+            destructive
+            confirmLabel="Delete"
+            onConfirm={() => {
+              setDeleted(true);
+              setOpen(false);
+            }}
+            onClose={() => setOpen(false)}
+          >
+            This removes the agent and its run history. This cannot be undone.
+          </ConfirmDialog>
+        </>
+      );
+    }
+    return <Demo />;
+  },
+};
+
+export const SidePanel: Story = {
+  render: () => {
+    function Demo() {
+      const [side, setSide] = useState<"left" | "right" | null>(null);
+      return (
+        <div style={{ display: "flex", gap: 8 }}>
+          <Button onClick={() => setSide("left")}>Open left</Button>
+          <Button onClick={() => setSide("right")}>Open right</Button>
+          <Drawer open={side != null} side={side ?? "right"} title="Event detail" onClose={() => setSide(null)}>
+            <p>Slides in from the {side}. Same dismiss + focus-trap behavior as Dialog.</p>
+          </Drawer>
+        </div>
+      );
+    }
+    return <Demo />;
+  },
+};
+
+export const Toasts: Story = {
+  render: () => {
+    function Trigger() {
+      const toast = useToast();
+      return (
+        <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+          <Button onClick={() => toast({ message: "Saved." })}>neutral</Button>
+          <Button onClick={() => toast({ tone: "success", title: "deployed", message: "Image is live on the studio stack." })}>
+            success
+          </Button>
+          <Button onClick={() => toast({ tone: "warning", title: "heads up", message: "main is protected — open a PR." })}>
+            warning
+          </Button>
+          <Button onClick={() => toast({ tone: "error", title: "failed", message: "Build red on the sixth attempt.", duration: 8000 })}>
+            error
+          </Button>
+        </div>
+      );
+    }
+    return (
+      <ToastProvider>
+        <Trigger />
+      </ToastProvider>
+    );
+  },
+};
+
+export const Tooltips: Story = {
+  render: () => (
+    <div style={{ display: "flex", gap: 40, padding: 60, justifyContent: "center" }}>
+      <Tooltip label="on top">
+        <Button>top</Button>
+      </Tooltip>
+      <Tooltip label="on the bottom" side="bottom">
+        <Button>bottom</Button>
+      </Tooltip>
+      <Tooltip label="to the left" side="left">
+        <Button>left</Button>
+      </Tooltip>
+      <Tooltip label="to the right" side="right">
+        <Button>right</Button>
+      </Tooltip>
+    </div>
+  ),
+};
