@@ -280,6 +280,9 @@ export type AppShellProps = {
   onMobileSelect?: (id: string) => void;
   quickBarIds?: string[];
   mobileBreakpoint?: number;
+  /** Bottom 40px track — global utility actions / status / tickers. Presentation
+   *  only; the host fills it (compose a `UtilityBar`). Desktop only. */
+  utilityBar?: ReactNode;
   className?: string;
 };
 
@@ -308,6 +311,7 @@ export function AppShell({
   onMobileSelect,
   quickBarIds,
   mobileBreakpoint = 768,
+  utilityBar,
   className,
 }: AppShellProps) {
   const isMobile = useIsMobile(mobileBreakpoint);
@@ -445,35 +449,38 @@ export function AppShell({
   const ctxRight = onRailContextMenu ? (e: ReactMouseEvent, id: string) => onRailContextMenu("right", e, id) : undefined;
 
   const renderShell = (leftRail: ReactNode, rightRail: ReactNode) => (
-    <div className={cx("pl-appshell", className)}>
-      {leftRail}
-      <main className="pl-appshell__col pl-appshell__col--left">{leftContent}</main>
-      {showRight && (
-        <div
-          className="pl-appshell__handle"
-          role="separator"
-          aria-orientation="vertical"
-          aria-label="Resize right panel"
-          aria-valuenow={rightWidth}
-          aria-valuemin={minRightWidth}
-          aria-valuemax={maxRightWidth}
-          tabIndex={0}
-          onPointerDown={onPointerDown}
-          onPointerMove={onPointerMove}
-          onPointerUp={onPointerUp}
-          onKeyDown={onKeyDown}
-          onDoubleClick={() => onCollapse?.(true)}
-        />
-      )}
-      {showRight && (
-        <aside
-          className="pl-appshell__col pl-appshell__col--right"
-          style={{ flex: `0 0 ${rightWidth}px`, width: rightWidth }}
-        >
-          {rightContent}
-        </aside>
-      )}
-      {rightRail}
+    <div className={cx("pl-appshell-frame", className)}>
+      <div className="pl-appshell">
+        {leftRail}
+        <main className="pl-appshell__col pl-appshell__col--left">{leftContent}</main>
+        {showRight && (
+          <div
+            className="pl-appshell__handle"
+            role="separator"
+            aria-orientation="vertical"
+            aria-label="Resize right panel"
+            aria-valuenow={rightWidth}
+            aria-valuemin={minRightWidth}
+            aria-valuemax={maxRightWidth}
+            tabIndex={0}
+            onPointerDown={onPointerDown}
+            onPointerMove={onPointerMove}
+            onPointerUp={onPointerUp}
+            onKeyDown={onKeyDown}
+            onDoubleClick={() => onCollapse?.(true)}
+          />
+        )}
+        {showRight && (
+          <aside
+            className="pl-appshell__col pl-appshell__col--right"
+            style={{ flex: `0 0 ${rightWidth}px`, width: rightWidth }}
+          >
+            {rightContent}
+          </aside>
+        )}
+        {rightRail}
+      </div>
+      {utilityBar != null && <div className="pl-appshell__utility">{utilityBar}</div>}
     </div>
   );
 
@@ -509,5 +516,26 @@ export function AppShell({
         ) : null}
       </DragOverlay>
     </DndContext>
+  );
+}
+
+/** Bottom utility-bar chrome — start cluster · spacer · end cluster. Compose
+ *  shipped primitives (StatusDot, Badge, Spinner, Menu) inside; pass to
+ *  AppShell's `utilityBar` slot. Presentation only. */
+export function UtilityBar({
+  start,
+  end,
+  className,
+}: {
+  start?: ReactNode;
+  end?: ReactNode;
+  className?: string;
+}) {
+  return (
+    <div className={cx("pl-utilitybar", className)}>
+      <div className="pl-utilitybar__cluster">{start}</div>
+      <div className="pl-utilitybar__spacer" />
+      <div className="pl-utilitybar__cluster">{end}</div>
+    </div>
   );
 }

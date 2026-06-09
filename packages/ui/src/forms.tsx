@@ -48,27 +48,26 @@ export function Select({ className, children, ...rest }: SelectHTMLAttributes<HT
   );
 }
 
-/** Toggle switch. Controlled via `checked` / `onCheckedChange`. */
+/** Toggle switch. Controlled via `checked` / `onCheckedChange`. Spreads the
+ *  rest of the input attributes (id, name, aria-*, data-*) onto the inner input —
+ *  so an external `<label htmlFor>` can associate. */
 export function Switch({
   checked,
   onCheckedChange,
-  disabled,
   label,
   className,
-}: {
-  checked?: boolean;
+  ...rest
+}: Omit<InputHTMLAttributes<HTMLInputElement>, "onChange" | "type"> & {
   onCheckedChange?: (checked: boolean) => void;
-  disabled?: boolean;
   label?: ReactNode;
-  className?: string;
 }) {
   return (
-    <label className={cx("pl-switch", disabled && "pl-switch--disabled", className)}>
+    <label className={cx("pl-switch", rest.disabled && "pl-switch--disabled", className)}>
       <input
         type="checkbox"
+        {...rest}
         className="pl-switch__input"
         checked={checked}
-        disabled={disabled}
         onChange={(e) => onCheckedChange?.(e.target.checked)}
       />
       <span className="pl-switch__track" aria-hidden>
@@ -79,27 +78,26 @@ export function Switch({
   );
 }
 
-/** Checkbox. Controlled via `checked` / `onCheckedChange`. */
+/** Checkbox. Controlled via `checked` / `onCheckedChange`. Spreads the rest of
+ *  the input attributes (id, name, aria-*, data-*) onto the inner input, so an
+ *  external `<label htmlFor>` can associate. */
 export function Checkbox({
   checked,
   onCheckedChange,
-  disabled,
   label,
   className,
-}: {
-  checked?: boolean;
+  ...rest
+}: Omit<InputHTMLAttributes<HTMLInputElement>, "onChange" | "type"> & {
   onCheckedChange?: (checked: boolean) => void;
-  disabled?: boolean;
   label?: ReactNode;
-  className?: string;
 }) {
   return (
-    <label className={cx("pl-checkbox", disabled && "pl-checkbox--disabled", className)}>
+    <label className={cx("pl-checkbox", rest.disabled && "pl-checkbox--disabled", className)}>
       <input
         type="checkbox"
+        {...rest}
         className="pl-checkbox__input"
         checked={checked}
-        disabled={disabled}
         onChange={(e) => onCheckedChange?.(e.target.checked)}
       />
       <span className="pl-checkbox__box" aria-hidden />
