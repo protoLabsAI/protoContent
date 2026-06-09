@@ -293,3 +293,18 @@
   top: 50%;
   transform: translateY(-50%);
 }
+
+/* ── Popover (Radix-backed) ──────────────────────────────────────────────────── */
+.pl-popover {
+  min-width: 200px;
+  max-width: 320px;
+  padding: var(--pl-space-3);
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--pl-color-fg);
+  background: var(--pl-color-bg-raised);
+  border: var(--pl-border-width) solid var(--pl-color-border-strong);
+  border-radius: var(--pl-radius);
+  box-shadow: var(--pl-shadow-popover);
+  z-index: 1200;
+}
