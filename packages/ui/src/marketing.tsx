@@ -93,3 +93,70 @@ export function PostItem({ meta, title, excerpt, href }: PostItemProps) {
 export function Prose({ className, ...rest }: HTMLAttributes<HTMLDivElement>) {
   return <div className={cx("pl-prose", className)} {...rest} />;
 }
+
+// ── Changelog (release timeline) — the standard marketing changelog layout ────
+
+/** Changelog timeline — newest first. Wrap ChangelogEntry children. */
+export function Changelog({ className, ...rest }: HTMLAttributes<HTMLOListElement>) {
+  return <ol className={cx("pl-changelog", className)} {...rest} />;
+}
+
+/** One release on the timeline. `latest` accents the dot + version pill. Put
+ *  ChangelogChange children inside. */
+export function ChangelogEntry({
+  version,
+  date,
+  latest,
+  href,
+  children,
+}: {
+  version: ReactNode;
+  date?: ReactNode;
+  latest?: boolean;
+  /** Links the version pill (e.g. to the GitHub release / download). */
+  href?: string;
+  children: ReactNode;
+}) {
+  return (
+    <li className={cx("pl-changelog__entry", latest && "pl-changelog__entry--latest")}>
+      <span className="pl-changelog__dot" aria-hidden />
+      <div className="pl-changelog__body">
+        <div className="pl-changelog__meta">
+          {href ? (
+            <a className="pl-changelog__version" href={href}>
+              {version}
+            </a>
+          ) : (
+            <span className="pl-changelog__version">{version}</span>
+          )}
+          {date != null && <span className="pl-changelog__date">{date}</span>}
+          {latest && <span className="pl-changelog__latest">latest</span>}
+        </div>
+        <div className="pl-changelog__changes">{children}</div>
+      </div>
+    </li>
+  );
+}
+
+/** A single change line. Flat (em-dash) for user-facing notes, or pass a `tag`
+ *  (added / changed / fixed / removed) for a technical changelog. */
+export function ChangelogChange({
+  tag,
+  children,
+}: {
+  tag?: "added" | "changed" | "fixed" | "removed";
+  children: ReactNode;
+}) {
+  return (
+    <div className="pl-changelog__change">
+      {tag ? (
+        <span className={cx("pl-changelog__tag", `pl-changelog__tag--${tag}`)}>{tag}</span>
+      ) : (
+        <span className="pl-changelog__bullet" aria-hidden>
+          —
+        </span>
+      )}
+      <span>{children}</span>
+    </div>
+  );
+}
