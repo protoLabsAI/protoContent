@@ -15,9 +15,25 @@ export type TabItem = {
 
 /** A horizontal tab strip with optional icon/badge slots + disabled/locked
  *  support (gated workflows). */
-export function Tabs({ items, active, onSelect }: { items: TabItem[]; active: string; onSelect: (id: string) => void }) {
-  return (
-    <div className="pl-tabs" role="tablist">
+export function Tabs({
+  items,
+  active,
+  onSelect,
+  responsive = false,
+  ariaLabel,
+}: {
+  items: TabItem[];
+  active: string;
+  onSelect: (id: string) => void;
+  /** Collapse the strip to a `<select>` dropdown when the Tabs' *container* is narrow
+   *  (a CSS container query — responds to its own width, not the viewport, so it works
+   *  inside a narrow panel/split). Opt-in; non-responsive output is unchanged. */
+  responsive?: boolean;
+  /** Accessible name for the tablist + the collapsed select. */
+  ariaLabel?: string;
+}) {
+  const strip = (
+    <div className="pl-tabs" role="tablist" aria-label={ariaLabel}>
       {items.map((t) => (
         <button
           key={t.id}
@@ -42,6 +58,24 @@ export function Tabs({ items, active, onSelect }: { items: TabItem[]; active: st
           ) : null}
         </button>
       ))}
+    </div>
+  );
+  if (!responsive) return strip;
+  return (
+    <div className="pl-tabs-wrap pl-tabs-wrap--responsive">
+      {strip}
+      <select
+        className="pl-tabs__select"
+        value={active}
+        aria-label={ariaLabel ?? "Select tab"}
+        onChange={(e) => onSelect(e.target.value)}
+      >
+        {items.map((t) => (
+          <option key={t.id} value={t.id} disabled={t.disabled || t.locked}>
+            {typeof t.label === "string" ? t.label : t.id}
+          </option>
+        ))}
+      </select>
     </div>
   );
 }
