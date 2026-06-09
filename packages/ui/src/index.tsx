@@ -32,11 +32,26 @@ import "./styles.css";
 const cx = (...parts: Array<string | false | undefined>) => parts.filter(Boolean).join(" ");
 
 export type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
-  /** "primary" reads as a stronger border, not a fill (brand restraint). */
-  variant?: "default" | "primary";
+  /** "primary"/"danger" read as a stronger border, not a fill (brand restraint);
+   *  "ghost" is transparent until hover. */
+  variant?: "default" | "primary" | "ghost" | "danger";
+  size?: "sm" | "md";
+  /** Icon-only: square, centered glyph. Pass `aria-label` for a11y. */
+  icon?: boolean;
 };
-export function Button({ variant = "default", className, ...rest }: ButtonProps) {
-  return <button className={cx("pl-btn", variant === "primary" && "pl-btn--primary", className)} {...rest} />;
+export function Button({ variant = "default", size = "md", icon, className, ...rest }: ButtonProps) {
+  return (
+    <button
+      className={cx(
+        "pl-btn",
+        variant !== "default" && `pl-btn--${variant}`,
+        size === "sm" && "pl-btn--sm",
+        icon && "pl-btn--icon",
+        className,
+      )}
+      {...rest}
+    />
+  );
 }
 
 export type Status = "neutral" | "success" | "warning" | "error" | "info";
@@ -515,11 +530,7 @@ export function ConfirmDialog({
       footer={
         <>
           <Button onClick={onClose}>{cancelLabel}</Button>
-          <Button
-            variant="primary"
-            className={cx(destructive && "pl-btn--danger")}
-            onClick={() => onConfirm?.()}
-          >
+          <Button variant={destructive ? "danger" : "primary"} onClick={() => onConfirm?.()}>
             {confirmLabel}
           </Button>
         </>
@@ -745,9 +756,16 @@ export function Spinner({ size = 16, className }: { size?: number; className?: s
   );
 }
 
-/** Scroll container with brand-styled thin scrollbars. */
-export function ScrollArea({ className, ...rest }: HTMLAttributes<HTMLDivElement>) {
-  return <div className={cx("pl-scroll", className)} {...rest} />;
+/** Scroll container with brand-styled thin scrollbars. Carries `min-height:0`
+ *  (so it scrolls inside flex/grid parents) + overscroll containment. Pass
+ *  `ariaLabel` to make it a keyboard-focusable, labelled scroll region. */
+export function ScrollArea({
+  ariaLabel,
+  className,
+  ...rest
+}: HTMLAttributes<HTMLDivElement> & { ariaLabel?: string }) {
+  const a11y = ariaLabel != null ? { role: "region", "aria-label": ariaLabel, tabIndex: 0 } : {};
+  return <div className={cx("pl-scroll", className)} {...a11y} {...rest} />;
 }
 
 // ── Form controls (compose with Field, or use standalone) ────────────────────
@@ -963,4 +981,44 @@ export function MenuSub({
       </RDropdown.Portal>
     </RDropdown.Sub>
   );
+}
+
+// ── Skeleton (loading placeholder) ───────────────────────────────────────────
+
+/** Shimmering content-shaped loading placeholder. `lines>1` stacks text bars
+ *  (last one short). Token-driven; static fill under reduced-motion. */
+export function Skeleton({
+  width,
+  height = 14,
+  lines,
+  className,
+  style,
+  ...rest
+}: HTMLAttributes<HTMLDivElement> & {
+  width?: number | string;
+  height?: number | string;
+  /** Stack N text-line bars instead of a single bar. */
+  lines?: number;
+}) {
+  if (lines != null && lines > 1) {
+    return (
+      <div className={cx("pl-skel-lines", className)} style={style} {...rest}>
+        {Array.from({ length: lines }, (_, i) => (
+          <div
+            key={i}
+            className="pl-skel"
+            style={{ height, width: i === lines - 1 ? "65%" : (width ?? "100%") }}
+          />
+        ))}
+      </div>
+    );
+  }
+  return (
+    <div className={cx("pl-skel", className)} style={{ width: width ?? "100%", height, ...style }} {...rest} />
+  );
+}
+
+/** Optional wrapper to group related skeletons (shared layout gap). */
+export function SkeletonGroup({ className, ...rest }: HTMLAttributes<HTMLDivElement>) {
+  return <div className={cx("pl-skel-group", className)} {...rest} />;
 }
