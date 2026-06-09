@@ -116,7 +116,8 @@
   border: none;
   border-radius: calc(var(--pl-radius) - 1px);
 }
-.pl-theme-row__swatch--static {
+.pl-theme-row__swatch--none {
+  border-color: transparent;
   cursor: default;
 }
 .pl-theme-row__label {
