@@ -285,3 +285,10 @@
   color: var(--pl-color-fg);
   background: var(--pl-color-bg-hover);
 }
+
+/* ── Logo ────────────────────────────────────────────────────────────────────── */
+.pl-logo {
+  display: block;
+  flex-shrink: 0;
+  object-fit: contain;
+}

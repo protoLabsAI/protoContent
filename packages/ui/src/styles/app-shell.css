@@ -274,3 +274,59 @@
   box-shadow: var(--pl-shadow-popover);
   cursor: grabbing;
 }
+
+/* ── Header (top bar) ─────────────────────────────────────────────────────────── */
+.pl-appshell__header {
+  flex: 0 0 48px;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  border-bottom: var(--pl-border-width) solid var(--pl-color-border);
+  background: var(--pl-color-bg-raised);
+}
+.pl-header {
+  display: flex;
+  align-items: center;
+  gap: var(--pl-space-3);
+  width: 100%;
+  height: 100%;
+  padding: 0 var(--pl-space-3);
+}
+.pl-header__brand {
+  display: flex;
+  align-items: center;
+  gap: var(--pl-space-2);
+  min-width: 0;
+}
+.pl-header__lockup {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+  line-height: 1.15;
+}
+.pl-header__name {
+  overflow: hidden;
+  font-size: 13px;
+  font-weight: var(--pl-font-weight-medium);
+  color: var(--pl-color-fg);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pl-header__org {
+  font-family: var(--pl-font-mono);
+  font-size: 10px;
+  color: var(--pl-color-fg-muted);
+}
+.pl-header__spacer {
+  flex: 1;
+}
+.pl-header__status {
+  display: flex;
+  align-items: center;
+}
+.pl-header__actions {
+  display: flex;
+  align-items: center;
+  gap: var(--pl-space-2);
+}
