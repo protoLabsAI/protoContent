@@ -1,8 +1,9 @@
 import type { Meta, StoryObj } from "@storybook/react";
 import { useState } from "react";
-import { Button } from "./primitives";
+import { Badge, Button } from "./primitives";
 import { PanelHeader } from "./navigation";
-import { AppShell, MobileNav, SurfaceRail } from "./app-shell";
+import { StatusDot } from "./data";
+import { AppShell, MobileNav, SurfaceRail, UtilityBar } from "./app-shell";
 import type { MobileItem, RailItem } from "./app-shell";
 
 const meta: Meta = { title: "Components/AppShell" };
@@ -82,6 +83,19 @@ export const Full: Story = {
                 />
                 {surfaceBody(activeRight)}
               </>
+            }
+            utilityBar={
+              <UtilityBar
+                start={<StatusDot status="success" pulse label="connected · 3 agents" />}
+                end={
+                  <>
+                    <Button size="sm" variant="ghost">
+                      Docs
+                    </Button>
+                    <Badge status="info">v0.11.0</Badge>
+                  </>
+                }
+              />
             }
             mobileItems={mobile}
             mobileActiveId={activeLeft}
