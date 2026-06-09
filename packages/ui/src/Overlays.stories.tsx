@@ -2,11 +2,40 @@ import type { Meta, StoryObj } from "@storybook/react";
 import { useState } from "react";
 import { Button } from "./primitives";
 import { Field } from "./forms";
-import { ConfirmDialog, Dialog, Drawer, Tooltip, ToastProvider, useToast } from "./overlays";
+import { ConfirmDialog, Dialog, Drawer, Popover, PopoverClose, Tooltip, ToastProvider, useToast } from "./overlays";
 
 const meta: Meta = { title: "Components/Overlays" };
 export default meta;
 type Story = StoryObj;
+
+export const PopoverStory: Story = {
+  name: "Popover",
+  render: () => (
+    <div style={{ display: "flex", gap: 40, padding: 40, justifyContent: "center" }}>
+      <Popover trigger={<Button>Filter ▾</Button>}>
+        <div style={{ display: "grid", gap: 10 }}>
+          <Field label="Search" value="" placeholder="agent name…" />
+          <div style={{ display: "flex", justifyContent: "flex-end", gap: 8 }}>
+            <PopoverClose>
+              <Button size="sm" variant="ghost">
+                Cancel
+              </Button>
+            </PopoverClose>
+            <PopoverClose>
+              <Button size="sm" variant="primary">
+                Apply
+              </Button>
+            </PopoverClose>
+          </div>
+        </div>
+      </Popover>
+      <Popover side="right" align="start" trigger={<Button variant="ghost">Details →</Button>}>
+        Anchored floating content — collision-aware, dismiss on outside-click or Esc. The generic
+        primitive under filters, pickers, and comboboxes.
+      </Popover>
+    </div>
+  ),
+};
 
 export const Modal: Story = {
   render: () => {
