@@ -88,3 +88,69 @@ export function TextLink({
     />
   );
 }
+
+/** Identity avatar — an image, or initials derived from `name`. */
+export function Avatar({
+  src,
+  alt,
+  name,
+  size = 28,
+  className,
+}: {
+  src?: string;
+  alt?: string;
+  name?: string;
+  size?: number;
+  className?: string;
+}) {
+  const initials = name
+    ? name
+        .trim()
+        .split(/\s+/)
+        .slice(0, 2)
+        .map((w) => w[0])
+        .join("")
+        .toUpperCase()
+    : "";
+  return (
+    <span
+      className={cx("pl-avatar", className)}
+      style={{ width: size, height: size, fontSize: Math.round(size * 0.38) }}
+      role="img"
+      aria-label={alt ?? name}
+    >
+      {src ? (
+        <img className="pl-avatar__img" src={src} alt={alt ?? name ?? ""} />
+      ) : (
+        <span aria-hidden>{initials || "?"}</span>
+      )}
+    </span>
+  );
+}
+
+/** Overlapping avatar stack — wrap Avatar children. */
+export function AvatarGroup({ className, ...rest }: HTMLAttributes<HTMLDivElement>) {
+  return <div className={cx("pl-avatar-group", className)} {...rest} />;
+}
+
+/** Interactive token / chip. Pass `onRemove` for a removable chip. */
+export function Tag({
+  children,
+  onRemove,
+  className,
+}: {
+  children: ReactNode;
+  onRemove?: () => void;
+  className?: string;
+}) {
+  return (
+    <span className={cx("pl-tag", className)}>
+      <span className="pl-tag__label">{children}</span>
+      {onRemove && (
+        <button type="button" className="pl-tag__remove" aria-label="Remove" onClick={onRemove}>
+          ×
+        </button>
+      )}
+    </span>
+  );
+}

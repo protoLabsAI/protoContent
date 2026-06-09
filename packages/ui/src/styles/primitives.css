@@ -217,3 +217,71 @@
   width: 16px;
   height: 16px;
 }
+
+/* ── Avatar ──────────────────────────────────────────────────────────────────── */
+.pl-avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  overflow: hidden;
+  border-radius: 50%;
+  background: var(--pl-color-bg-subtle);
+  border: var(--pl-border-width) solid var(--pl-color-border);
+  color: var(--pl-color-fg-muted);
+  font-family: var(--pl-font-mono);
+  font-weight: var(--pl-font-weight-medium);
+  line-height: 1;
+  user-select: none;
+}
+.pl-avatar__img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.pl-avatar-group {
+  display: inline-flex;
+  align-items: center;
+}
+.pl-avatar-group > .pl-avatar {
+  margin-left: -8px;
+  box-shadow: 0 0 0 2px var(--pl-color-bg);
+}
+.pl-avatar-group > .pl-avatar:first-child {
+  margin-left: 0;
+}
+
+/* ── Tag / Chip ──────────────────────────────────────────────────────────────── */
+.pl-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 20px;
+  padding: 0 6px;
+  font-family: var(--pl-font-mono);
+  font-size: 11px;
+  color: var(--pl-color-fg);
+  background: var(--pl-color-bg-subtle);
+  border: var(--pl-border-width) solid var(--pl-color-border);
+  border-radius: var(--pl-radius);
+}
+.pl-tag__remove {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 14px;
+  height: 14px;
+  margin-right: -2px;
+  padding: 0;
+  font-size: 13px;
+  line-height: 1;
+  color: var(--pl-color-fg-muted);
+  background: none;
+  border: none;
+  border-radius: 50%;
+  cursor: pointer;
+}
+.pl-tag__remove:hover {
+  color: var(--pl-color-fg);
+  background: var(--pl-color-bg-hover);
+}
