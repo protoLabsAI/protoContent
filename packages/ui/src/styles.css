@@ -472,6 +472,9 @@ a.pl-row:hover {
   border-bottom: var(--pl-border-width) solid var(--pl-color-border);
 }
 .pl-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   background: none;
   border: none;
   border-bottom: 2px solid transparent;
@@ -481,6 +484,32 @@ a.pl-row:hover {
   padding: 8px 14px;
   cursor: pointer;
   border-radius: var(--pl-radius) var(--pl-radius) 0 0;
+}
+.pl-tab__icon {
+  display: inline-flex;
+  align-items: center;
+}
+.pl-tab__icon svg {
+  width: 15px;
+  height: 15px;
+}
+.pl-tab__badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 5px;
+  font-family: var(--pl-font-mono);
+  font-size: 10px;
+  line-height: 1;
+  color: var(--pl-color-fg-muted);
+  background: var(--pl-color-bg-subtle);
+  border: var(--pl-border-width) solid var(--pl-color-border);
+  border-radius: 999px;
+}
+.pl-tab--active .pl-tab__badge {
+  color: var(--pl-color-fg);
 }
 .pl-tab:hover:not(:disabled) {
   color: var(--pl-color-fg);
@@ -577,6 +606,43 @@ a.pl-row:hover {
 .pl-field__input:focus {
   outline: none;
   border-color: var(--pl-color-fg);
+}
+
+/* ── PanelHeader (console panel header) ──────────────────────────────────────── */
+.pl-panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--pl-space-3);
+  padding: var(--pl-space-3) var(--pl-space-4);
+  border-bottom: var(--pl-border-width) solid var(--pl-color-border);
+}
+.pl-panel-header__kicker {
+  font-family: var(--pl-font-mono);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--pl-color-fg-muted);
+  margin-bottom: 2px;
+}
+.pl-panel-header__title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: var(--pl-font-weight-medium);
+  line-height: 1.2;
+  color: var(--pl-color-fg);
+}
+.pl-panel-header__actions {
+  display: flex;
+  align-items: center;
+  gap: var(--pl-space-2);
+  flex-shrink: 0;
+}
+.pl-panel-header--compact {
+  padding: var(--pl-space-2) var(--pl-space-3);
+}
+.pl-panel-header--compact .pl-panel-header__title {
+  font-size: 13px;
 }
 
 /* ── Overlay scrim (Dialog + Drawer) ─────────────────────────────────────────── */
@@ -1095,6 +1161,82 @@ a.pl-row:hover {
 .pl-checkbox__label {
   font-size: 13px;
   color: var(--pl-color-fg);
+}
+
+/* ── Menu / DropdownMenu (Radix-backed) ──────────────────────────────────────── */
+.pl-menu__anchor {
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+.pl-menu {
+  min-width: 180px;
+  padding: 4px;
+  background: var(--pl-color-bg-raised);
+  border: var(--pl-border-width) solid var(--pl-color-border-strong);
+  border-radius: var(--pl-radius);
+  box-shadow: var(--pl-shadow-popover);
+  z-index: 1200;
+}
+.pl-menu__item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  font-size: 13px;
+  color: var(--pl-color-fg);
+  border-radius: calc(var(--pl-radius) - 1px);
+  cursor: pointer;
+  outline: none;
+  user-select: none;
+}
+/* Radix sets data-highlighted on the keyboard/pointer-focused item. */
+.pl-menu__item[data-highlighted] {
+  background: var(--pl-color-bg-hover);
+}
+.pl-menu__item[data-disabled] {
+  color: var(--pl-color-fg-muted);
+  opacity: 0.5;
+  pointer-events: none;
+}
+.pl-menu__item--destructive {
+  color: var(--pl-color-status-error);
+}
+.pl-menu__item--destructive[data-highlighted] {
+  background: color-mix(in oklch, var(--pl-color-status-error) 16%, transparent);
+}
+.pl-menu__icon {
+  display: inline-flex;
+  align-items: center;
+  color: var(--pl-color-fg-muted);
+}
+.pl-menu__icon svg {
+  width: 15px;
+  height: 15px;
+}
+.pl-menu__item--destructive .pl-menu__icon {
+  color: var(--pl-color-status-error);
+}
+.pl-menu__label {
+  flex: 1;
+}
+.pl-menu__subarrow {
+  color: var(--pl-color-fg-muted);
+  font-size: 14px;
+  line-height: 1;
+}
+.pl-menu__sep {
+  height: 1px;
+  margin: 4px 0;
+  background: var(--pl-color-border);
+}
+.pl-menu__group-label {
+  padding: 4px 8px;
+  font-family: var(--pl-font-mono);
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--pl-color-fg-muted);
 }
 
 /* Respect reduced-motion for every animation this package introduces. */
