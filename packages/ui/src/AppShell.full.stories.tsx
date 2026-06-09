@@ -1,10 +1,14 @@
 import type { Meta, StoryObj } from "@storybook/react";
 import { useState } from "react";
-import { Badge, Button } from "./primitives";
+import { Badge, Button, Logo } from "./primitives";
 import { PanelHeader } from "./navigation";
 import { StatusDot } from "./data";
-import { AppShell, MobileNav, SurfaceRail, UtilityBar } from "./app-shell";
+import { AppShell, Header, MobileNav, SurfaceRail, UtilityBar } from "./app-shell";
 import type { MobileItem, RailItem } from "./app-shell";
+
+const LOGO =
+  "data:image/svg+xml," +
+  encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><rect width="24" height="24" rx="6" fill="#9b87f2"/></svg>');
 
 const meta: Meta = { title: "Components/AppShell" };
 export default meta;
@@ -83,6 +87,19 @@ export const Full: Story = {
                 />
                 {surfaceBody(activeRight)}
               </>
+            }
+            header={
+              <Header
+                logo={<Logo src={LOGO} alt="" />}
+                name="protoAgent"
+                org="protoLabs.studio"
+                status={<StatusDot status="success" pulse />}
+                actions={
+                  <Button size="sm" variant="ghost">
+                    Settings
+                  </Button>
+                }
+              />
             }
             utilityBar={
               <UtilityBar

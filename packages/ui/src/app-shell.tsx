@@ -280,6 +280,9 @@ export type AppShellProps = {
   onMobileSelect?: (id: string) => void;
   quickBarIds?: string[];
   mobileBreakpoint?: number;
+  /** Top 48px bar — brand lockup + status/actions. Presentation only; the host
+   *  fills it (compose a `Header`). Renders on both desktop and mobile. */
+  header?: ReactNode;
   /** Bottom 40px track — global utility actions / status / tickers. Presentation
    *  only; the host fills it (compose a `UtilityBar`). Desktop only. */
   utilityBar?: ReactNode;
@@ -311,6 +314,7 @@ export function AppShell({
   onMobileSelect,
   quickBarIds,
   mobileBreakpoint = 768,
+  header,
   utilityBar,
   className,
 }: AppShellProps) {
@@ -433,6 +437,7 @@ export function AppShell({
   if (isMobile && mobileItems && onMobileSelect && quickBarIds) {
     return (
       <div className={cx("pl-appshell", "pl-appshell--mobile", className)}>
+        {header != null && <div className="pl-appshell__header">{header}</div>}
         <div className="pl-appshell__mobile-stage">{leftContent}</div>
         <MobileNav
           items={mobileItems}
@@ -450,6 +455,7 @@ export function AppShell({
 
   const renderShell = (leftRail: ReactNode, rightRail: ReactNode) => (
     <div className={cx("pl-appshell-frame", className)}>
+      {header != null && <div className="pl-appshell__header">{header}</div>}
       <div className="pl-appshell">
         {leftRail}
         <main className="pl-appshell__col pl-appshell__col--left">{leftContent}</main>
@@ -536,6 +542,44 @@ export function UtilityBar({
       <div className="pl-utilitybar__cluster">{start}</div>
       <div className="pl-utilitybar__spacer" />
       <div className="pl-utilitybar__cluster">{end}</div>
+    </div>
+  );
+}
+
+/** White-label top-bar chrome (48px header row) — brand lockup (logo · name ·
+ *  org) on the left, status + actions on the right. Pass to AppShell's `header`
+ *  slot. `dragRegion` marks it as the desktop window drag region (Tauri). */
+export function Header({
+  logo,
+  name,
+  org,
+  status,
+  actions,
+  dragRegion,
+  className,
+}: {
+  logo?: ReactNode;
+  name?: ReactNode;
+  org?: ReactNode;
+  status?: ReactNode;
+  actions?: ReactNode;
+  dragRegion?: boolean;
+  className?: string;
+}) {
+  return (
+    <div className={cx("pl-header", className)} {...(dragRegion ? { "data-tauri-drag-region": "" } : {})}>
+      <div className="pl-header__brand">
+        {logo}
+        {(name != null || org != null) && (
+          <div className="pl-header__lockup">
+            {name != null && <span className="pl-header__name">{name}</span>}
+            {org != null && <span className="pl-header__org">{org}</span>}
+          </div>
+        )}
+      </div>
+      <div className="pl-header__spacer" />
+      {status != null && <div className="pl-header__status">{status}</div>}
+      {actions != null && <div className="pl-header__actions">{actions}</div>}
     </div>
   );
 }
