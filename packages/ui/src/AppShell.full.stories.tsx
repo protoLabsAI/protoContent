@@ -1,0 +1,128 @@
+import type { Meta, StoryObj } from "@storybook/react";
+import { useState } from "react";
+import { AppShell, Button, MobileNav, PanelHeader, SurfaceRail } from "./index";
+import type { MobileItem, RailItem } from "./index";
+
+const meta: Meta = { title: "Components/AppShell" };
+export default meta;
+type Story = StoryObj;
+
+const G = () => (
+  <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5">
+    <rect x="2.5" y="2.5" width="11" height="11" rx="2" />
+  </svg>
+);
+
+const LEFT: RailItem[] = [
+  { id: "chat", label: "Chat", icon: <G />, dot: true },
+  { id: "activity", label: "Activity", icon: <G />, badge: 12 },
+  { id: "flows", label: "Flows", icon: <G /> },
+  { id: "knowledge", label: "Know", icon: <G /> },
+];
+const RIGHT: RailItem[] = [
+  { id: "inbox", label: "Inbox", icon: <G />, badge: 3 },
+  { id: "telemetry", label: "Stats", icon: <G /> },
+];
+
+const surfaceBody = (label: string) => (
+  <div style={{ flex: 1, padding: 16, color: "var(--pl-color-fg-muted)", fontSize: 13, fontFamily: "var(--pl-font-mono)" }}>
+    {label} surface content…
+  </div>
+);
+
+export const Full: Story = {
+  render: () => {
+    function Demo() {
+      const [activeLeft, setActiveLeft] = useState("chat");
+      const [activeRight, setActiveRight] = useState("inbox");
+      const [rightWidth, setRightWidth] = useState(360);
+      const [collapsed, setCollapsed] = useState(false);
+      const mobile: MobileItem[] = [...LEFT, ...RIGHT].map((i) => ({ id: i.id, label: i.label, icon: i.icon }));
+      return (
+        <div style={{ height: 480, border: "1px solid var(--pl-color-border)", borderRadius: 4, overflow: "hidden" }}>
+          <AppShell
+            leftItems={LEFT}
+            rightItems={RIGHT}
+            activeLeft={activeLeft}
+            activeRight={activeRight}
+            onSelect={(side, id) => {
+              if (side === "left") setActiveLeft(id);
+              else {
+                setActiveRight(id);
+                setCollapsed(false);
+              }
+            }}
+            rightWidth={rightWidth}
+            onRightWidthChange={setRightWidth}
+            rightCollapsed={collapsed}
+            onCollapse={setCollapsed}
+            leftContent={
+              <>
+                <PanelHeader title={activeLeft} actions={<Button size="sm">Action</Button>} />
+                {surfaceBody(activeLeft)}
+              </>
+            }
+            rightContent={
+              <>
+                <PanelHeader
+                  compact
+                  title={activeRight}
+                  actions={
+                    <Button size="sm" variant="ghost" onClick={() => setCollapsed(true)}>
+                      Collapse
+                    </Button>
+                  }
+                />
+                {surfaceBody(activeRight)}
+              </>
+            }
+            mobileItems={mobile}
+            mobileActiveId={activeLeft}
+            onMobileSelect={setActiveLeft}
+            quickBarIds={["chat", "activity", "flows", "inbox", "telemetry"]}
+          />
+        </div>
+      );
+    }
+    return <Demo />;
+  },
+};
+
+export const Rail: Story = {
+  render: () => {
+    function Demo() {
+      const [active, setActive] = useState("activity");
+      return (
+        <div style={{ height: 320, width: 64, border: "1px solid var(--pl-color-border)", borderRadius: 4 }}>
+          <SurfaceRail
+            side="left"
+            ariaLabel="Surfaces"
+            items={LEFT}
+            activeId={active}
+            onSelect={setActive}
+            onContextMenu={(e) => e.preventDefault()}
+          />
+        </div>
+      );
+    }
+    return <Demo />;
+  },
+};
+
+export const Mobile: Story = {
+  render: () => {
+    function Demo() {
+      const [active, setActive] = useState("chat");
+      const mobile: MobileItem[] = [...LEFT, ...RIGHT].map((i) => ({ id: i.id, label: i.label, icon: i.icon }));
+      return (
+        <div style={{ width: 360, border: "1px solid var(--pl-color-border)", borderRadius: 4 }}>
+          <div style={{ height: 220, padding: 16, color: "var(--pl-color-fg-muted)", fontFamily: "var(--pl-font-mono)", fontSize: 13 }}>
+            {active} surface — tap “More” for the full list
+          </div>
+          <MobileNav items={mobile} activeId={active} onSelect={setActive} quickBarIds={["chat", "activity", "flows", "inbox"]} />
+        </div>
+      );
+    }
+    return <Demo />;
+  },
+};
