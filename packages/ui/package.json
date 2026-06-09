@@ -21,6 +21,7 @@
     "./data": "./src/data.tsx",
     "./menu": "./src/menu.tsx",
     "./app-shell": "./src/app-shell.tsx",
+    "./theming": "./src/theming.tsx",
     "./styles.css": "./src/styles.css"
   },
   "files": [

@@ -1,0 +1,149 @@
+/* @protolabsai/ui — ThemePanel (live token editor). All --pl-* driven, so the
+   panel itself re-skins live as you edit. */
+
+.pl-theme-panel {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 440px;
+  color: var(--pl-color-fg);
+  font-size: 13px;
+  background: var(--pl-color-bg-raised);
+  border: var(--pl-border-width) solid var(--pl-color-border);
+  border-radius: var(--pl-radius);
+}
+.pl-theme-panel__bar {
+  display: flex;
+  align-items: center;
+  gap: var(--pl-space-3);
+  padding: var(--pl-space-3);
+  border-bottom: var(--pl-border-width) solid var(--pl-color-border);
+}
+.pl-theme-panel__title {
+  font-weight: var(--pl-font-weight-medium);
+}
+.pl-theme-panel__spacer {
+  flex: 1;
+}
+
+/* segmented light/dark control */
+.pl-segmented {
+  display: inline-flex;
+  padding: 2px;
+  background: var(--pl-color-bg-inset);
+  border: var(--pl-border-width) solid var(--pl-color-border);
+  border-radius: var(--pl-radius);
+}
+.pl-segmented__btn {
+  padding: 3px 12px;
+  font: inherit;
+  font-size: 12px;
+  text-transform: capitalize;
+  color: var(--pl-color-fg-muted);
+  background: none;
+  border: none;
+  border-radius: calc(var(--pl-radius) - 1px);
+  cursor: pointer;
+  transition:
+    background var(--pl-motion-fast) var(--pl-motion-ease),
+    color var(--pl-motion-fast) var(--pl-motion-ease);
+}
+.pl-segmented__btn--active {
+  color: var(--pl-color-fg);
+  background: var(--pl-color-bg-raised);
+}
+
+.pl-theme-panel__presets {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--pl-space-2);
+  padding: var(--pl-space-3);
+  border-bottom: var(--pl-border-width) solid var(--pl-color-border);
+}
+.pl-theme-panel__preset-select {
+  flex: 1 1 140px;
+}
+.pl-theme-panel__preset-name {
+  flex: 1 1 120px;
+}
+
+.pl-theme-panel__groups {
+  display: flex;
+  flex-direction: column;
+  gap: var(--pl-space-4);
+  max-height: 460px;
+  padding: var(--pl-space-3);
+  overflow-y: auto;
+}
+.pl-theme-group {
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+.pl-theme-group__legend {
+  padding: 0 0 var(--pl-space-2);
+  font-size: 10px;
+  font-weight: var(--pl-font-weight-medium);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--pl-color-fg-subtle);
+}
+.pl-theme-row {
+  display: flex;
+  align-items: center;
+  gap: var(--pl-space-2);
+  padding: 3px 0;
+}
+.pl-theme-row__swatch {
+  flex-shrink: 0;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  background: none;
+  border: var(--pl-border-width) solid var(--pl-color-border-strong);
+  border-radius: var(--pl-radius);
+  cursor: pointer;
+}
+.pl-theme-row__swatch::-webkit-color-swatch-wrapper {
+  padding: 0;
+}
+.pl-theme-row__swatch::-webkit-color-swatch {
+  border: none;
+  border-radius: calc(var(--pl-radius) - 1px);
+}
+.pl-theme-row__swatch::-moz-color-swatch {
+  border: none;
+  border-radius: calc(var(--pl-radius) - 1px);
+}
+.pl-theme-row__swatch--static {
+  cursor: default;
+}
+.pl-theme-row__label {
+  flex: 1;
+  overflow: hidden;
+  color: var(--pl-color-fg-muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pl-theme-row__value {
+  flex-shrink: 0;
+  width: 116px;
+  padding: 3px 6px;
+  font-family: var(--pl-font-mono);
+  font-size: 11px;
+  color: var(--pl-color-fg);
+  background: var(--pl-color-bg-inset);
+  border: var(--pl-border-width) solid var(--pl-color-border);
+  border-radius: var(--pl-radius);
+}
+.pl-theme-row__value:focus-visible {
+  outline: 2px solid var(--pl-color-focus);
+  outline-offset: -1px;
+}
+.pl-theme-row--changed .pl-theme-row__label {
+  color: var(--pl-color-fg);
+}
+.pl-theme-row--changed .pl-theme-row__value {
+  border-color: var(--pl-color-accent);
+}
