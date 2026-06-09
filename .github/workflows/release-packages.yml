@@ -73,6 +73,7 @@ jobs:
         run: pnpm --filter @protolabsai/design build
 
       - name: Create Version PR or publish
+        id: changesets
         uses: changesets/action@v1
         with:
           version: pnpm changeset version
@@ -82,3 +83,38 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           # No NPM_TOKEN — publish authenticates via OIDC (id-token: write above).
+
+      # When packages were actually published (not just a Version PR opened), post
+      # LLM release notes to Discord via release-tools — titled by the headline
+      # package (prefer @protolabsai/ui, then /design), diffing that package's
+      # previous tag → new tag (the commits that went into this release).
+      - name: Resolve headline release tag
+        id: notes
+        if: steps.changesets.outputs.published == 'true'
+        shell: bash
+        env:
+          PUBLISHED: ${{ steps.changesets.outputs.publishedPackages }}
+        run: |
+          NAME=$(echo "$PUBLISHED" | python3 -c "import sys,json; n=[p['name'] for p in json.load(sys.stdin)]; pref=[x for x in ('@protolabsai/ui','@protolabsai/design') if x in n]; print((pref or n)[0] if n else '')")
+          if [ -z "$NAME" ]; then
+            echo "No published packages resolved; skipping Discord notes."
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          VER=$(echo "$PUBLISHED" | NAME="$NAME" python3 -c "import sys,json,os; m={p['name']:p['version'] for p in json.load(sys.stdin)}; print(m[os.environ['NAME']])")
+          NEWTAG="${NAME}@${VER}"
+          PREVTAG=$(git tag --list "${NAME}@*" --sort=-v:refname | grep -v -F "$NEWTAG" | head -n 1 || true)
+          if [ -z "$PREVTAG" ]; then PREVTAG=$(git rev-list --max-parents=0 HEAD | tail -n 1); fi
+          echo "version=$NEWTAG" >> "$GITHUB_OUTPUT"
+          echo "previous=$PREVTAG" >> "$GITHUB_OUTPUT"
+          echo "Release notes for ${NEWTAG} (previous: ${PREVTAG})"
+
+      - name: Post release notes to Discord
+        if: steps.changesets.outputs.published == 'true' && steps.notes.outputs.skip != 'true'
+        uses: protoLabsAI/release-tools@v1
+        with:
+          version: ${{ steps.notes.outputs.version }}
+          previous-version: ${{ steps.notes.outputs.previous }}
+        env:
+          GATEWAY_API_KEY: ${{ secrets.GATEWAY_API_KEY }}
+          DISCORD_RELEASE_WEBHOOK: ${{ secrets.DISCORD_RELEASE_WEBHOOK }}
