@@ -1,5 +1,7 @@
 import Link from "next/link";
-import { Container, Eyebrow, Hero, HeroActions, Lead, Row, Section, SectionIntro } from "@protolabsai/ui";
+import { Eyebrow } from "@protolabsai/ui/primitives";
+import { Container, Row, Section } from "@protolabsai/ui/layout";
+import { Hero, HeroActions, Lead, SectionIntro } from "@protolabsai/ui/marketing";
 
 export const metadata = {
   title: "Work",

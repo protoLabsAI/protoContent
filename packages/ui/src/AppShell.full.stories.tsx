@@ -1,7 +1,9 @@
 import type { Meta, StoryObj } from "@storybook/react";
 import { useState } from "react";
-import { AppShell, Button, MobileNav, PanelHeader, SurfaceRail } from "./index";
-import type { MobileItem, RailItem } from "./index";
+import { Button } from "./primitives";
+import { PanelHeader } from "./navigation";
+import { AppShell, MobileNav, SurfaceRail } from "./app-shell";
+import type { MobileItem, RailItem } from "./app-shell";
 
 const meta: Meta = { title: "Components/AppShell" };
 export default meta;

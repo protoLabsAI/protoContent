@@ -1,0 +1,212 @@
+/* @protolabsai/ui — app-shell styles (over @protolabsai/design --pl-* tokens). */
+
+/* ── SurfaceRail (icon rail) ─────────────────────────────────────────────────── */
+.pl-rail {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 2px;
+  width: 64px;
+  flex-shrink: 0;
+  padding: 6px;
+  background: var(--pl-color-bg-raised);
+  border-right: var(--pl-border-width) solid var(--pl-color-border);
+}
+
+.pl-rail--right {
+  border-right: none;
+  border-left: var(--pl-border-width) solid var(--pl-color-border);
+}
+
+.pl-rail__btn {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 8px 2px;
+  background: none;
+  border: none;
+  border-radius: var(--pl-radius);
+  color: var(--pl-color-fg-muted);
+  cursor: pointer;
+  font: inherit;
+  transition:
+    background var(--pl-motion-fast) var(--pl-motion-ease),
+    color var(--pl-motion-fast) var(--pl-motion-ease);
+}
+
+.pl-rail__btn:hover {
+  background: var(--pl-color-bg-hover);
+  color: var(--pl-color-fg);
+}
+
+.pl-rail__btn--active {
+  background: var(--pl-color-bg-subtle);
+  color: var(--pl-color-fg);
+}
+
+.pl-rail__icon {
+  display: inline-flex;
+}
+
+.pl-rail__icon svg {
+  width: 18px;
+  height: 18px;
+}
+
+.pl-rail__label {
+  max-width: 100%;
+  overflow: hidden;
+  font-size: 9px;
+  line-height: 1.1;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pl-rail__badge {
+  position: absolute;
+  top: 4px;
+  right: 9px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 15px;
+  height: 15px;
+  padding: 0 4px;
+  font-family: var(--pl-font-mono);
+  font-size: 9px;
+  color: var(--pl-color-fg);
+  background: var(--pl-color-bg-subtle);
+  border: var(--pl-border-width) solid var(--pl-color-border-strong);
+  border-radius: 999px;
+}
+
+.pl-rail__dot {
+  position: absolute;
+  top: 6px;
+  right: 14px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--pl-color-status-info);
+  animation: pl-dot-pulse var(--pl-motion-status) var(--pl-motion-ease-in-out) infinite;
+}
+
+/* ── MobileNav (bottom bar + drawer list) ────────────────────────────────────── */
+.pl-mobilenav {
+  display: flex;
+  align-items: stretch;
+  background: var(--pl-color-bg-raised);
+  border-top: var(--pl-border-width) solid var(--pl-color-border);
+}
+
+.pl-mobilenav__tab {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 8px 2px;
+  background: none;
+  border: none;
+  color: var(--pl-color-fg-muted);
+  font: inherit;
+  font-size: 10px;
+  cursor: pointer;
+}
+
+.pl-mobilenav__tab--active {
+  color: var(--pl-color-fg);
+}
+
+.pl-mobilenav__icon {
+  display: inline-flex;
+}
+
+.pl-mobilenav__icon svg {
+  width: 18px;
+  height: 18px;
+}
+
+.pl-mobilenav__list {
+  display: grid;
+  gap: 2px;
+}
+
+.pl-mobilenav__list-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 10px 8px;
+  background: none;
+  border: none;
+  border-radius: var(--pl-radius);
+  color: var(--pl-color-fg);
+  font: inherit;
+  font-size: 14px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.pl-mobilenav__list-item:hover {
+  background: var(--pl-color-bg-hover);
+}
+
+.pl-mobilenav__list-item--active {
+  background: var(--pl-color-bg-subtle);
+}
+
+/* ── AppShell (dual-rail + 3-column) ─────────────────────────────────────────── */
+.pl-appshell {
+  display: flex;
+  align-items: stretch;
+  height: 100%;
+  min-height: 0;
+  background: var(--pl-color-bg);
+  color: var(--pl-color-fg);
+}
+
+.pl-appshell__col {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.pl-appshell__col--left {
+  flex: 1 1 auto;
+}
+
+.pl-appshell__col--right {
+  flex: 0 0 auto;
+  border-left: var(--pl-border-width) solid var(--pl-color-border);
+}
+
+.pl-appshell__handle {
+  flex: 0 0 auto;
+  width: 5px;
+  cursor: col-resize;
+  background: transparent;
+  touch-action: none;
+  transition: background var(--pl-motion-fast) var(--pl-motion-ease);
+}
+
+.pl-appshell__handle:hover,
+.pl-appshell__handle:focus-visible {
+  background: var(--pl-color-border-strong);
+  outline: none;
+}
+
+.pl-appshell--mobile {
+  flex-direction: column;
+}
+
+.pl-appshell__mobile-stage {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+}

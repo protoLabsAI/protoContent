@@ -1,0 +1,219 @@
+/* @protolabsai/ui — primitives styles (over @protolabsai/design --pl-* tokens). */
+
+.pl-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.5rem 0.9rem;
+  font-family: var(--pl-font-sans);
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--pl-color-fg);
+  background: transparent;
+  border: var(--pl-border-width) solid var(--pl-color-border-strong);
+  border-radius: var(--pl-radius);
+  cursor: pointer;
+  text-decoration: none;
+  transition:
+    border-color var(--pl-motion-fast) var(--pl-motion-ease),
+    color var(--pl-motion-fast) var(--pl-motion-ease),
+    background var(--pl-motion-fast) var(--pl-motion-ease);
+}
+
+.pl-btn:hover {
+  border-color: var(--pl-color-fg);
+}
+
+/* Primary ships as a stronger border, not a lavender fill — brand restraint. */
+.pl-btn--primary {
+  border-color: var(--pl-color-fg);
+}
+
+.pl-btn--primary:hover {
+  background: var(--pl-color-fg);
+  color: var(--pl-color-bg);
+}
+
+.pl-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.pl-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.15rem 0.5rem;
+  font-family: var(--pl-font-mono);
+  font-size: 11px;
+  line-height: 1.4;
+  text-transform: lowercase;
+  letter-spacing: 0.02em;
+  color: var(--pl-color-fg-muted);
+  background: var(--pl-color-bg-raised);
+  border: var(--pl-border-width) solid var(--pl-color-border);
+  border-radius: var(--pl-radius);
+}
+
+.pl-badge--success {
+  color: var(--pl-color-status-success);
+  border-color: color-mix(in oklch, var(--pl-color-status-success) 35%, transparent);
+}
+
+.pl-badge--warning {
+  color: var(--pl-color-status-warning);
+  border-color: color-mix(in oklch, var(--pl-color-status-warning) 35%, transparent);
+}
+
+.pl-badge--error {
+  color: var(--pl-color-status-error);
+  border-color: color-mix(in oklch, var(--pl-color-status-error) 35%, transparent);
+}
+
+.pl-badge--info {
+  color: var(--pl-color-status-info);
+  border-color: color-mix(in oklch, var(--pl-color-status-info) 35%, transparent);
+}
+
+.pl-card {
+  background: var(--pl-color-bg-raised);
+  border: var(--pl-border-width) solid var(--pl-color-border);
+  border-radius: var(--pl-radius);
+  padding: var(--pl-space-4);
+}
+
+.pl-eyebrow {
+  font-family: var(--pl-font-mono);
+  font-size: 11px;
+  font-weight: var(--pl-font-weight-medium);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--pl-color-fg-muted);
+}
+
+/* ── empty state ── */
+.pl-empty {
+  color: var(--pl-color-fg-muted);
+  font-family: var(--pl-font-mono);
+  font-size: 13px;
+  padding: 1rem 0;
+}
+
+/* ── divider ── */
+.pl-divider {
+  border: 0;
+  border-top: var(--pl-border-width) solid var(--pl-color-border);
+  margin: 2rem 0;
+}
+
+/* ── callout (note block) ── */
+.pl-callout {
+  background: var(--pl-color-bg-raised);
+  border: var(--pl-border-width) solid var(--pl-color-border);
+  border-left-width: 2px;
+  border-radius: var(--pl-radius);
+  padding: 0.85rem 1rem;
+}
+
+.pl-callout__title {
+  font-family: var(--pl-font-mono);
+  font-size: 12px;
+  text-transform: lowercase;
+  letter-spacing: 0.02em;
+  color: var(--pl-color-fg);
+  margin-bottom: 0.35rem;
+}
+
+.pl-callout__body {
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--pl-color-fg-muted);
+}
+
+.pl-callout--success {
+  border-left-color: var(--pl-color-status-success);
+}
+
+.pl-callout--warning {
+  border-left-color: var(--pl-color-status-warning);
+}
+
+.pl-callout--error {
+  border-left-color: var(--pl-color-status-error);
+}
+
+.pl-callout--info {
+  border-left-color: var(--pl-color-status-info);
+}
+
+/* ── kbd / inline token ── */
+.pl-kbd {
+  font-family: var(--pl-font-mono);
+  font-size: 0.82em;
+  padding: 0.1rem 0.4rem;
+  color: var(--pl-color-fg);
+  background: var(--pl-color-bg-raised);
+  border: var(--pl-border-width) solid var(--pl-color-border);
+  border-bottom-width: 2px;
+  border-radius: var(--pl-radius);
+}
+
+/* ── standalone link ── */
+.pl-link {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: var(--pl-color-border-strong);
+  transition:
+    text-decoration-color var(--pl-motion-fast) var(--pl-motion-ease),
+    color var(--pl-motion-fast) var(--pl-motion-ease);
+}
+
+.pl-link:hover {
+  text-decoration-color: var(--pl-color-fg);
+}
+
+/* Destructive confirm — error-toned border, fills error on hover. */
+.pl-btn--danger {
+  border-color: color-mix(in oklch, var(--pl-color-status-error) 60%, transparent);
+  color: var(--pl-color-status-error);
+}
+
+.pl-btn--danger:hover {
+  background: var(--pl-color-status-error);
+  border-color: var(--pl-color-status-error);
+  color: var(--pl-color-bg);
+}
+
+/* Ghost — transparent until hover, for toolbars / inline actions. */
+.pl-btn--ghost {
+  border-color: transparent;
+}
+
+.pl-btn--ghost:hover {
+  border-color: var(--pl-color-border-strong);
+  background: var(--pl-color-bg-hover);
+}
+
+.pl-btn--sm {
+  padding: 0.3rem 0.6rem;
+  font-size: 12px;
+}
+
+/* Icon-only — square, centered glyph. */
+.pl-btn--icon {
+  padding: 0;
+  width: 30px;
+  height: 30px;
+  justify-content: center;
+}
+
+.pl-btn--icon.pl-btn--sm {
+  width: 26px;
+  height: 26px;
+}
+
+.pl-btn--icon svg {
+  width: 16px;
+  height: 16px;
+}

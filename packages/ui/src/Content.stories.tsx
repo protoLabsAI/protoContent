@@ -1,7 +1,9 @@
 import type { Meta, StoryObj } from "@storybook/react";
-import { Button, Container, Eyebrow, GradientText, Hero, HeroActions, Heading, Lead, Section, SectionIntro } from "./index";
+import { Button, Eyebrow } from "./primitives";
+import { Container, Section } from "./layout";
+import { GradientText, Hero, HeroActions, Heading, Lead, SectionIntro } from "./marketing";
 
-const meta: Meta = { title: "Components/Content" };
+const meta: Meta = { title: "Components/Marketing/Content" };
 export default meta;
 type Story = StoryObj;
 

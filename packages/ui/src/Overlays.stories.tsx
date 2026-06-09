@@ -1,15 +1,8 @@
 import type { Meta, StoryObj } from "@storybook/react";
 import { useState } from "react";
-import {
-  Button,
-  ConfirmDialog,
-  Dialog,
-  Drawer,
-  Field,
-  Tooltip,
-  ToastProvider,
-  useToast,
-} from "./index";
+import { Button } from "./primitives";
+import { Field } from "./forms";
+import { ConfirmDialog, Dialog, Drawer, Tooltip, ToastProvider, useToast } from "./overlays";
 
 const meta: Meta = { title: "Components/Overlays" };
 export default meta;

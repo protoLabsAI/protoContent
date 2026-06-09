@@ -1,4 +1,4 @@
-import { Badge, Button } from "@protolabsai/ui";
+import { Badge, Button } from "@protolabsai/ui/primitives";
 import { useState } from "react";
 
 import type { Idea } from "../lib";

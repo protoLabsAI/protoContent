@@ -1,7 +1,8 @@
 import type { Meta, StoryObj } from "@storybook/react";
-import { Check, Checks, Deliverable, Deliverables, Heading, Section, Step, Steps } from "./index";
+import { Section } from "./layout";
+import { Check, Checks, Deliverable, Deliverables, Heading, Step, Steps } from "./marketing";
 
-const meta: Meta = { title: "Components/Process" };
+const meta: Meta = { title: "Components/Marketing/Process" };
 export default meta;
 type Story = StoryObj;
 
