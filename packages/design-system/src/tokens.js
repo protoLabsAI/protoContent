@@ -120,12 +120,14 @@ export const light = {
     accentHover: "#4f46e5",
     accentFg: "#4f46e5",
     focus: "#6366f1",
-    // Status — darkened for AA on a light ground (warning shifts toward amber).
+    // Status — used as accents (dots, borders, badge tints), so they read as
+    // their hue rather than chase body-text AA. Lifted a couple steps from the
+    // over-dark first pass; warning is a true yellow, not amber/brown.
     status: {
-      success: "oklch(0.54 0.13 150)",
-      warning: "oklch(0.56 0.11 70)",
-      error: "oklch(0.55 0.19 25)",
-      info: "oklch(0.52 0.16 255)",
+      success: "oklch(0.62 0.15 150)",
+      warning: "oklch(0.74 0.16 92)",
+      error: "oklch(0.58 0.20 25)",
+      info: "oklch(0.58 0.17 255)",
     },
   },
   gradient: { brand: tokens.gradient.brandLight },
