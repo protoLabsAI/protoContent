@@ -25,6 +25,7 @@ const RIGHT: RailItem[] = [
   { id: "inbox", label: "Inbox", icon: <G />, badge: 3 },
   { id: "telemetry", label: "Stats", icon: <G /> },
 ];
+const BY_ID = new Map([...LEFT, ...RIGHT].map((i) => [i.id, i] as const));
 
 const surfaceBody = (label: string) => (
   <div style={{ flex: 1, padding: 16, color: "var(--pl-color-fg-muted)", fontSize: 13, fontFamily: "var(--pl-font-mono)" }}>
@@ -35,16 +36,20 @@ const surfaceBody = (label: string) => (
 export const Full: Story = {
   render: () => {
     function Demo() {
+      const [order, setOrder] = useState({ left: LEFT.map((i) => i.id), right: RIGHT.map((i) => i.id) });
       const [activeLeft, setActiveLeft] = useState("chat");
       const [activeRight, setActiveRight] = useState("inbox");
       const [rightWidth, setRightWidth] = useState(360);
       const [collapsed, setCollapsed] = useState(false);
+      const leftItems = order.left.map((id) => BY_ID.get(id)!);
+      const rightItems = order.right.map((id) => BY_ID.get(id)!);
       const mobile: MobileItem[] = [...LEFT, ...RIGHT].map((i) => ({ id: i.id, label: i.label, icon: i.icon }));
       return (
         <div style={{ height: 480, border: "1px solid var(--pl-color-border)", borderRadius: 4, overflow: "hidden" }}>
           <AppShell
-            leftItems={LEFT}
-            rightItems={RIGHT}
+            leftItems={leftItems}
+            rightItems={rightItems}
+            onRailReorder={setOrder}
             activeLeft={activeLeft}
             activeRight={activeRight}
             onSelect={(side, id) => {
