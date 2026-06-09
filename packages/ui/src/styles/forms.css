@@ -191,3 +191,64 @@
   font-size: 13px;
   color: var(--pl-color-fg);
 }
+
+/* ── Radio ───────────────────────────────────────────────────────────────────── */
+.pl-radiogroup {
+  display: grid;
+  gap: var(--pl-space-2);
+}
+.pl-radio {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  cursor: pointer;
+}
+.pl-radio--disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.pl-radio__input {
+  position: absolute;
+  width: 0;
+  height: 0;
+  opacity: 0;
+}
+.pl-radio__control {
+  position: relative;
+  display: inline-block;
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+  background: var(--pl-color-bg-raised);
+  border: var(--pl-border-width) solid var(--pl-color-border-strong);
+  border-radius: 50%;
+  transition:
+    background var(--pl-motion-fast) var(--pl-motion-ease),
+    border-color var(--pl-motion-fast) var(--pl-motion-ease);
+}
+.pl-radio__control::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 6px;
+  height: 6px;
+  margin: auto;
+  background: var(--pl-color-fg);
+  border-radius: 50%;
+  transform: scale(0);
+  transition: transform var(--pl-motion-fast) var(--pl-motion-ease);
+}
+.pl-radio__input:checked + .pl-radio__control {
+  border-color: var(--pl-color-fg);
+}
+.pl-radio__input:checked + .pl-radio__control::after {
+  transform: scale(1);
+}
+.pl-radio__input:focus-visible + .pl-radio__control {
+  outline: 2px solid var(--pl-color-border-strong);
+  outline-offset: 2px;
+}
+.pl-radio__label {
+  font-size: 13px;
+  color: var(--pl-color-fg);
+}
