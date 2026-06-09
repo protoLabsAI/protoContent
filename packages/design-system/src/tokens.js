@@ -10,7 +10,7 @@
  *
  * THEMING / WHITE-LABEL
  * --------------------
- * `tokens` holds the DEFAULT (protoLabs dark) theme. `light` holds the light-mode
+ * `tokens` holds the DEFAULT (protoLabs.studio dark) theme. `light` holds the light-mode
  * COLOR overrides (same keys). The build emits:
  *   :root { ...dark... }                          — default
  *   @media (prefers-color-scheme: light){:root}   — OS preference drives light

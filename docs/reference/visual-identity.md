@@ -149,7 +149,7 @@ The brand palette carries a light / base / deep step per anchor — `--pl-color-
 
 **White-label.** Our values are the default; a consumer re-skins by overriding the `--pl-color-*` tokens (especially `--pl-color-accent`, `--pl-color-bg`, `--pl-color-fg`) under their own scope. The brand stays at the forefront because the defaults are ours and overriding is opt-in.
 
-**Semantic tokens** components key off (never literal colors, so a swap restyles everything for free): surfaces `--pl-color-bg` / `-raised` / `-subtle` / `-hover` / `-inset` / `--pl-color-overlay`; text `--pl-color-fg` / `-muted` / `-subtle` / `-on-accent`; lines `--pl-color-border` / `-strong`; interactive `--pl-color-accent` / `-hover` / `-fg` / `--pl-color-focus`; status `--pl-color-status-{success,warning,error,info}`. The **brand marks** (`--pl-color-brand-lavender` etc.) are theme-invariant.
+**Semantic tokens that components key off** (never literal colors, so a swap restyles everything for free): surfaces `--pl-color-bg` / `-raised` / `-subtle` / `-hover` / `-inset` / `--pl-color-overlay`; text `--pl-color-fg` / `-muted` / `-subtle` / `-on-accent`; lines `--pl-color-border` / `-strong`; interactive `--pl-color-accent` / `-hover` / `-fg` / `--pl-color-focus`; status `--pl-color-status-{success,warning,error,info}`. The **brand marks** (`--pl-color-brand-lavender` etc.) are theme-invariant.
 
 ## What we don't do
 

@@ -7,7 +7,7 @@
  * from the same object.
  *
  * Theme emission:
- *   :root                                  — default (protoLabs dark)
+ *   :root                                  — default (protoLabs.studio dark)
  *   @media (prefers-color-scheme: light)   — OS preference drives light (apps)
  *   :root[data-theme="light"|"dark"]       — explicit force (beats the media query;
  *                                            marketing pins dark via [data-theme="dark"])
@@ -42,6 +42,10 @@ const toVars = (obj, indent = "  ") =>
 // for the same keys (so the explicit [data-theme="dark"] force can win).
 const flat = flatten(tokens, "--pl", {});
 const lightFlat = flatten(light, "--pl", {});
+// Every light override must correspond to a real default token, else the
+// forced-dark block below would emit `undefined`. Fail loudly instead.
+const orphans = Object.keys(lightFlat).filter((k) => !(k in flat));
+if (orphans.length) throw new Error(`light overrides reference unknown tokens: ${orphans.join(", ")}`);
 const darkVariant = Object.fromEntries(Object.keys(lightFlat).map((k) => [k, flat[k]]));
 
 const css = `/* GENERATED from src/tokens.js by scripts/build.mjs — do not edit by hand. */
