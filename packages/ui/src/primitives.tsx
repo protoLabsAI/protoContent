@@ -154,3 +154,19 @@ export function Tag({
     </span>
   );
 }
+
+/** Brand mark — a token-sized, contained `<img>` (square by default). The
+ *  white-label logo primitive (vs Avatar, which is a person/initials affordance). */
+export function Logo({
+  src,
+  alt = "",
+  size = 22,
+  className,
+}: {
+  src: string;
+  alt?: string;
+  size?: number;
+  className?: string;
+}) {
+  return <img className={cx("pl-logo", className)} src={src} alt={alt} width={size} height={size} />;
+}
