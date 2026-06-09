@@ -124,3 +124,121 @@ export function Skeleton({
 export function SkeletonGroup({ className, ...rest }: HTMLAttributes<HTMLDivElement>) {
   return <div className={cx("pl-skel-group", className)} {...rest} />;
 }
+
+/** Determinate or indeterminate progress bar. `status` tints the fill; pass
+ *  `label` / `showValue` for a caption row. */
+export function Progress({
+  value = 0,
+  max = 100,
+  status = "neutral",
+  label,
+  showValue,
+  indeterminate,
+  className,
+}: {
+  value?: number;
+  max?: number;
+  status?: Status;
+  label?: ReactNode;
+  showValue?: boolean;
+  indeterminate?: boolean;
+  className?: string;
+}) {
+  const pct = Math.max(0, Math.min(100, (value / max) * 100));
+  return (
+    <div className={cx("pl-progress", className)}>
+      {(label != null || showValue) && (
+        <div className="pl-progress__caption">
+          {label != null && <span>{label}</span>}
+          {showValue && !indeterminate && <span className="pl-progress__value">{Math.round(pct)}%</span>}
+        </div>
+      )}
+      <div
+        className="pl-progress__track"
+        role="progressbar"
+        aria-valuemin={0}
+        aria-valuemax={max}
+        aria-valuenow={indeterminate ? undefined : value}
+      >
+        <div
+          className={cx(
+            "pl-progress__fill",
+            status !== "neutral" && `pl-progress__fill--${status}`,
+            indeterminate && "pl-progress__fill--indeterminate",
+          )}
+          style={indeterminate ? undefined : { width: `${pct}%` }}
+        />
+      </div>
+    </div>
+  );
+}
+
+function alertIcon(status: Status) {
+  switch (status) {
+    case "success":
+      return <path d="M3.5 8.5l2.8 2.8L12.5 5" />;
+    case "warning":
+      return (
+        <>
+          <path d="M8 2.5l5.8 10.5H2.2z" />
+          <path d="M8 6.5v3.2M8 11.6h.01" />
+        </>
+      );
+    case "error":
+      return (
+        <>
+          <circle cx="8" cy="8" r="6.2" />
+          <path d="M5.6 5.6l4.8 4.8M10.4 5.6l-4.8 4.8" />
+        </>
+      );
+    default:
+      return (
+        <>
+          <circle cx="8" cy="8" r="6.2" />
+          <path d="M8 7.4v3.4M8 5.2h.01" />
+        </>
+      );
+  }
+}
+
+/** Inline status banner — icon + title/body, optional `action` + dismiss. A
+ *  prominent, persistent counterpart to the transient Toast (and to the prose
+ *  Callout). `status` tints the whole surface. */
+export function Alert({
+  status = "info",
+  title,
+  children,
+  action,
+  onDismiss,
+  className,
+}: {
+  status?: Status;
+  title?: ReactNode;
+  children?: ReactNode;
+  action?: ReactNode;
+  onDismiss?: () => void;
+  className?: string;
+}) {
+  return (
+    <div
+      className={cx("pl-alert", `pl-alert--${status}`, className)}
+      role={status === "error" || status === "warning" ? "alert" : "status"}
+    >
+      <svg className="pl-alert__icon" viewBox="0 0 16 16" aria-hidden fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round">
+        {alertIcon(status)}
+      </svg>
+      <div className="pl-alert__body">
+        {title != null && <div className="pl-alert__title">{title}</div>}
+        {children != null && <div className="pl-alert__text">{children}</div>}
+      </div>
+      {action != null && <div className="pl-alert__action">{action}</div>}
+      {onDismiss && (
+        <button type="button" className="pl-alert__dismiss" aria-label="Dismiss" onClick={onDismiss}>
+          <svg viewBox="0 0 16 16" aria-hidden fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">
+            <path d="M4 4l8 8M12 4l-8 8" />
+          </svg>
+        </button>
+      )}
+    </div>
+  );
+}

@@ -183,3 +183,142 @@
     background-image: none;
   }
 }
+
+/* ── Progress ─────────────────────────────────────────────────────────────────── */
+.pl-progress {
+  display: grid;
+  gap: var(--pl-space-2);
+  width: 100%;
+}
+.pl-progress__caption {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--pl-space-2);
+  font-size: 12px;
+  color: var(--pl-color-fg-muted);
+}
+.pl-progress__value {
+  font-family: var(--pl-font-mono);
+  color: var(--pl-color-fg);
+}
+.pl-progress__track {
+  position: relative;
+  height: 6px;
+  overflow: hidden;
+  background: var(--pl-color-bg-inset);
+  border-radius: 999px;
+}
+.pl-progress__fill {
+  height: 100%;
+  background: var(--pl-color-accent);
+  border-radius: inherit;
+  transition: width var(--pl-motion-base) var(--pl-motion-ease);
+}
+.pl-progress__fill--success {
+  background: var(--pl-color-status-success);
+}
+.pl-progress__fill--warning {
+  background: var(--pl-color-status-warning);
+}
+.pl-progress__fill--error {
+  background: var(--pl-color-status-error);
+}
+.pl-progress__fill--info {
+  background: var(--pl-color-status-info);
+}
+.pl-progress__fill--indeterminate {
+  width: 40%;
+  animation: pl-progress-slide 1.1s var(--pl-motion-ease-in-out) infinite;
+}
+@keyframes pl-progress-slide {
+  0% {
+    transform: translateX(-120%);
+  }
+  100% {
+    transform: translateX(320%);
+  }
+}
+
+/* ── Alert (inline status banner) ─────────────────────────────────────────────── */
+.pl-alert {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--pl-space-3);
+  padding: var(--pl-space-3);
+  background: var(--pl-color-bg-raised);
+  border: var(--pl-border-width) solid var(--pl-color-border);
+  border-left-width: 3px;
+  border-radius: var(--pl-radius);
+  color: var(--pl-color-fg);
+}
+.pl-alert__icon {
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+  margin-top: 1px;
+}
+.pl-alert__body {
+  flex: 1;
+  min-width: 0;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.pl-alert__title {
+  font-weight: var(--pl-font-weight-medium);
+}
+.pl-alert__text {
+  color: var(--pl-color-fg-muted);
+}
+.pl-alert__title + .pl-alert__text {
+  margin-top: 2px;
+}
+.pl-alert__action {
+  flex-shrink: 0;
+}
+.pl-alert__dismiss {
+  flex-shrink: 0;
+  display: inline-flex;
+  padding: 2px;
+  margin: -2px -2px 0 0;
+  background: none;
+  border: none;
+  border-radius: var(--pl-radius);
+  color: var(--pl-color-fg-subtle);
+  cursor: pointer;
+  transition: color var(--pl-motion-fast) var(--pl-motion-ease);
+}
+.pl-alert__dismiss:hover {
+  color: var(--pl-color-fg);
+}
+.pl-alert__dismiss svg {
+  width: 14px;
+  height: 14px;
+}
+.pl-alert--success {
+  border-left-color: var(--pl-color-status-success);
+}
+.pl-alert--success .pl-alert__icon {
+  color: var(--pl-color-status-success);
+}
+.pl-alert--warning {
+  border-left-color: var(--pl-color-status-warning);
+}
+.pl-alert--warning .pl-alert__icon {
+  color: var(--pl-color-status-warning);
+}
+.pl-alert--error {
+  border-left-color: var(--pl-color-status-error);
+}
+.pl-alert--error .pl-alert__icon {
+  color: var(--pl-color-status-error);
+}
+.pl-alert--info {
+  border-left-color: var(--pl-color-status-info);
+}
+.pl-alert--info .pl-alert__icon {
+  color: var(--pl-color-status-info);
+}
+.pl-alert--neutral .pl-alert__icon {
+  color: var(--pl-color-fg-muted);
+}

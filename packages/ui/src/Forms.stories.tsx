@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react";
 import { useState } from "react";
-import { Checkbox, Field, Input, Select, Switch, Textarea } from "./forms";
+import { Checkbox, Field, Input, Radio, RadioGroup, Select, Switch, Textarea } from "./forms";
 
 const meta: Meta = { title: "Components/Forms" };
 export default meta;
@@ -53,6 +53,23 @@ export const Toggles: Story = {
           <Checkbox checked={b} onCheckedChange={setB} label="Pin to latest model" />
           <Checkbox checked disabled label="Required (disabled)" />
         </div>
+      );
+    }
+    return <Demo />;
+  },
+};
+
+export const Radios: Story = {
+  render: () => {
+    function Demo() {
+      const [transport, setTransport] = useState("a2a");
+      return (
+        <RadioGroup value={transport} onValueChange={setTransport} name="transport">
+          <Radio value="in-process" label="In-process" />
+          <Radio value="a2a" label="Remote A2A" />
+          <Radio value="fn" label="Function handler" />
+          <Radio value="managed" label="Managed (disabled)" disabled />
+        </RadioGroup>
       );
     }
     return <Demo />;
