@@ -210,3 +210,31 @@
   min-height: 0;
   overflow: auto;
 }
+
+/* ── Rail drag-and-drop (dnd-kit) ─────────────────────────────────────────────── */
+.pl-rail--sortable .pl-rail__btn {
+  cursor: grab;
+  touch-action: none;
+}
+.pl-rail--sortable .pl-rail__btn:active {
+  cursor: grabbing;
+}
+.pl-rail__btn--dragging {
+  opacity: 0.4;
+}
+/* The floating drag preview — same shape as a rail button, keeps icon + badge/dot. */
+.pl-rail__btn--overlay {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  width: 56px;
+  padding: 8px 2px;
+  color: var(--pl-color-fg);
+  background: var(--pl-color-bg-raised);
+  border: var(--pl-border-width) solid var(--pl-color-border-strong);
+  border-radius: var(--pl-radius);
+  box-shadow: var(--pl-shadow-popover);
+  cursor: grabbing;
+}
