@@ -1,5 +1,6 @@
 import type { ReactNode, RefObject } from "react";
 import { createContext, useCallback, useContext, useEffect, useId, useRef, useState } from "react";
+import * as RPopover from "@radix-ui/react-popover";
 import { cx } from "./internal";
 import type { Status } from "./internal";
 import { Button } from "./primitives";
@@ -296,4 +297,48 @@ export function Tooltip({
       </span>
     </span>
   );
+}
+
+/** Anchored floating content (Radix-backed) — the generic primitive under
+ *  filters, pickers, comboboxes, etc. Collision-aware positioning + dismissal
+ *  handled by Radix. Controlled or uncontrolled via `open` / `onOpenChange`. */
+export function Popover({
+  trigger,
+  children,
+  open,
+  onOpenChange,
+  side = "bottom",
+  align = "center",
+  className,
+}: {
+  /** The element that opens the popover (rendered as the anchor). */
+  trigger: ReactNode;
+  children: ReactNode;
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
+  side?: "top" | "right" | "bottom" | "left";
+  align?: "start" | "center" | "end";
+  className?: string;
+}) {
+  return (
+    <RPopover.Root open={open} onOpenChange={onOpenChange}>
+      <RPopover.Trigger asChild>{trigger}</RPopover.Trigger>
+      <RPopover.Portal>
+        <RPopover.Content
+          className={cx("pl-popover", className)}
+          side={side}
+          align={align}
+          sideOffset={6}
+          collisionPadding={8}
+        >
+          {children}
+        </RPopover.Content>
+      </RPopover.Portal>
+    </RPopover.Root>
+  );
+}
+
+/** Dismiss the enclosing Popover — wrap a Button/element (e.g. a "Done" action). */
+export function PopoverClose({ children }: { children: ReactNode }) {
+  return <RPopover.Close asChild>{children}</RPopover.Close>;
 }
