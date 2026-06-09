@@ -5,10 +5,12 @@ export default meta;
 type Story = StoryObj;
 
 const COLORS: Array<[string, string]> = [
-  ["Brand lavender", "--pl-color-brand-lavender"],
   ["Lavender light", "--pl-color-brand-lavender-light"],
-  ["Indigo", "--pl-color-brand-indigo"],
+  ["Brand lavender", "--pl-color-brand-lavender"],
+  ["Lavender deep", "--pl-color-brand-lavender-deep"],
   ["Indigo bright", "--pl-color-brand-indigo-bright"],
+  ["Indigo", "--pl-color-brand-indigo"],
+  ["Indigo deep", "--pl-color-brand-indigo-deep"],
   ["Accent", "--pl-color-accent"],
   ["Accent hover", "--pl-color-accent-hover"],
   ["Accent fg", "--pl-color-accent-fg"],

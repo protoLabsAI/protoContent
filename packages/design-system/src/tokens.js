@@ -24,10 +24,14 @@ export const tokens = {
   color: {
     // ── Brand marks (theme-invariant — the literal brand colors) ──
     brand: {
-      lavender: "#9b87f2", // the brand accent
-      lavenderLight: "#b8a6f5", // hover, link-lift
-      indigo: "#6366f1", // gradient end, secondary accent
+      // Lavender leads on dark; indigo leads on light. Each anchor has a
+      // light / base / deep step (the deep steps clear AA on white).
+      lavender: "#9b87f2", // base — brand accent + dark-mode interactive
+      lavenderLight: "#b8a6f5", // hover / link-lift on dark
+      lavenderDeep: "#5b3fc9", // deep step — light grounds / white-label
+      indigo: "#6366f1", // secondary anchor + light-mode interactive accent
       indigoBright: "#818cf8", // gradient midpoint
+      indigoDeep: "#4f46e5", // deep step — light-mode links / gradient end
     },
     // ── Surfaces ──
     bg: "#0a0a0c", // default ground
@@ -98,27 +102,30 @@ export const tokens = {
  */
 export const light = {
   color: {
-    bg: "#f7f7f8",
-    bgRaised: "#ffffff",
-    bgSubtle: "#eeeef1",
-    bgHover: "#e7e7ec",
-    bgInset: "#f0f0f3",
-    overlay: "rgba(0, 0, 0, 0.35)",
-    fg: "#18181b",
-    fgMuted: "#52525b",
-    fgSubtle: "#8e8e98",
-    fgOnAccent: "#ffffff",
+    // Cool-neutral surfaces (matching the cool-purple brand), cards the lightest.
+    bg: "#f6f7f9", // cool off-white ground
+    bgRaised: "#ffffff", // cards / panels — the lightest surface (elevation flips)
+    bgSubtle: "#eceef2", // table stripes, list hover targets
+    bgHover: "#e4e7ec", // interactive hover wash
+    bgInset: "#eef0f4", // sunken — code wells, deep inputs
+    overlay: "rgba(20, 20, 30, 0.35)", // slightly cool scrim
+    fg: "#18181b", // primary
+    fgMuted: "#52525b", // secondary / labels
+    fgSubtle: "#8a8a94", // tertiary / placeholder
+    fgOnAccent: "#ffffff", // text on the indigo accent fill
     border: "rgba(0, 0, 0, 0.10)",
     borderStrong: "rgba(0, 0, 0, 0.20)",
-    accent: "#6d28d9",
-    accentHover: "#5b21b6",
-    accentFg: "#6d28d9",
-    focus: "#7c5cf0",
+    // Indigo leads light: base indigo for fills, indigo-deep for links/accent text (AA).
+    accent: "#6366f1",
+    accentHover: "#4f46e5",
+    accentFg: "#4f46e5",
+    focus: "#6366f1",
+    // Status — darkened for AA on a light ground (warning shifts toward amber).
     status: {
-      success: "oklch(0.55 0.14 145)",
-      warning: "oklch(0.62 0.13 75)",
+      success: "oklch(0.54 0.13 150)",
+      warning: "oklch(0.56 0.11 70)",
       error: "oklch(0.55 0.19 25)",
-      info: "oklch(0.55 0.17 255)",
+      info: "oklch(0.52 0.16 255)",
     },
   },
   gradient: { brand: tokens.gradient.brandLight },
