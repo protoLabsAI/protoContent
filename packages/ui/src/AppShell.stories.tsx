@@ -1,8 +1,9 @@
 import type { Meta, StoryObj } from "@storybook/react";
 import { useState } from "react";
-import { Badge, Button, PanelHeader, Tabs } from "./index";
+import { Badge, Button } from "./primitives";
+import { PanelHeader, Tabs } from "./navigation";
 
-const meta: Meta = { title: "Components/AppShell" };
+const meta: Meta = { title: "Components/Navigation" };
 export default meta;
 type Story = StoryObj;
 

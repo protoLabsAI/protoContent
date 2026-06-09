@@ -1,8 +1,8 @@
 import type { Meta, StoryObj } from "@storybook/react";
-import { Button } from "./index";
+import { Button } from "./primitives";
 
 const meta: Meta<typeof Button> = {
-  title: "Components/Button",
+  title: "Components/Primitives/Button",
   component: Button,
   args: { children: "Breakdowns" },
   argTypes: { variant: { control: "inline-radio", options: ["default", "primary", "ghost", "danger"] } },

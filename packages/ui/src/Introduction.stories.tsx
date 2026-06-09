@@ -1,17 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react";
-import {
-  Callout,
-  Container,
-  Divider,
-  Eyebrow,
-  GradientText,
-  Heading,
-  Hero,
-  Lead,
-  Row,
-  Section,
-  SectionIntro,
-} from "./index";
+import { Callout, Divider, Eyebrow } from "./primitives";
+import { Container, Row, Section } from "./layout";
+import { GradientText, Heading, Hero, Lead, SectionIntro } from "./marketing";
 
 const meta: Meta = {
   title: "Introduction",

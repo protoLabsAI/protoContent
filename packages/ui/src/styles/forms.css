@@ -1,0 +1,193 @@
+/* @protolabsai/ui — forms styles (over @protolabsai/design --pl-* tokens). */
+
+/* ── Field ─────────────────────────────────────────────────────────────────── */
+.pl-field {
+  display: block;
+}
+
+.pl-field__label {
+  display: block;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--pl-color-fg-muted);
+  margin-bottom: 6px;
+}
+
+.pl-field__input {
+  width: 100%;
+  background: var(--pl-color-bg-raised);
+  border: var(--pl-border-width) solid var(--pl-color-border);
+  color: var(--pl-color-fg);
+  border-radius: var(--pl-radius);
+  padding: 9px 11px;
+  font: inherit;
+  font-family: var(--pl-font-sans);
+  resize: vertical;
+}
+
+.pl-field__input:focus {
+  outline: none;
+  border-color: var(--pl-color-fg);
+}
+
+/* ── Form controls ───────────────────────────────────────────────────────────── */
+.pl-input {
+  width: 100%;
+  background: var(--pl-color-bg-raised);
+  border: var(--pl-border-width) solid var(--pl-color-border);
+  color: var(--pl-color-fg);
+  border-radius: var(--pl-radius);
+  padding: 9px 11px;
+  font: inherit;
+  font-family: var(--pl-font-sans);
+  font-size: 13px;
+}
+
+.pl-input::placeholder {
+  color: var(--pl-color-fg-muted);
+}
+
+.pl-input:focus {
+  outline: none;
+  border-color: var(--pl-color-border-strong);
+}
+
+.pl-input:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.pl-textarea {
+  resize: vertical;
+  min-height: 72px;
+  line-height: 1.5;
+}
+
+.pl-select {
+  cursor: pointer;
+}
+
+/* Switch */
+.pl-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  cursor: pointer;
+}
+
+.pl-switch--disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.pl-switch__input {
+  position: absolute;
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.pl-switch__track {
+  position: relative;
+  display: inline-block;
+  width: 32px;
+  height: 18px;
+  background: var(--pl-color-bg-subtle);
+  border: var(--pl-border-width) solid var(--pl-color-border-strong);
+  border-radius: 999px;
+  transition: background var(--pl-motion-fast) var(--pl-motion-ease);
+}
+
+.pl-switch__thumb {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 12px;
+  height: 12px;
+  background: var(--pl-color-fg-muted);
+  border-radius: 50%;
+  transition:
+    transform var(--pl-motion-fast) var(--pl-motion-ease),
+    background var(--pl-motion-fast) var(--pl-motion-ease);
+}
+
+.pl-switch__input:checked + .pl-switch__track {
+  background: var(--pl-color-fg);
+  border-color: var(--pl-color-fg);
+}
+
+.pl-switch__input:checked + .pl-switch__track .pl-switch__thumb {
+  transform: translateX(14px);
+  background: var(--pl-color-bg);
+}
+
+.pl-switch__input:focus-visible + .pl-switch__track {
+  outline: 2px solid var(--pl-color-border-strong);
+  outline-offset: 2px;
+}
+
+.pl-switch__label {
+  font-size: 13px;
+  color: var(--pl-color-fg);
+}
+
+/* Checkbox */
+.pl-checkbox {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  cursor: pointer;
+}
+
+.pl-checkbox--disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.pl-checkbox__input {
+  position: absolute;
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.pl-checkbox__box {
+  position: relative;
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  background: var(--pl-color-bg-raised);
+  border: var(--pl-border-width) solid var(--pl-color-border-strong);
+  border-radius: var(--pl-radius);
+  transition:
+    background var(--pl-motion-fast) var(--pl-motion-ease),
+    border-color var(--pl-motion-fast) var(--pl-motion-ease);
+}
+
+.pl-checkbox__input:checked + .pl-checkbox__box {
+  background: var(--pl-color-fg);
+  border-color: var(--pl-color-fg);
+}
+
+.pl-checkbox__input:checked + .pl-checkbox__box::after {
+  content: "";
+  position: absolute;
+  left: 5px;
+  top: 2px;
+  width: 4px;
+  height: 8px;
+  border: solid var(--pl-color-bg);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+
+.pl-checkbox__input:focus-visible + .pl-checkbox__box {
+  outline: 2px solid var(--pl-color-border-strong);
+  outline-offset: 2px;
+}
+
+.pl-checkbox__label {
+  font-size: 13px;
+  color: var(--pl-color-fg);
+}

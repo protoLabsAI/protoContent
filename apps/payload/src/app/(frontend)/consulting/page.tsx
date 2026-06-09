@@ -1,22 +1,7 @@
 import Link from "next/link";
-import {
-  Check,
-  Checks,
-  Container,
-  Deliverable,
-  Deliverables,
-  Eyebrow,
-  Heading,
-  Hero,
-  HeroActions,
-  Lead,
-  Section,
-  SectionIntro,
-  Stat,
-  Stats,
-  Step,
-  Steps,
-} from "@protolabsai/ui";
+import { Eyebrow } from "@protolabsai/ui/primitives";
+import { Container, Section, Stat, Stats } from "@protolabsai/ui/layout";
+import { Check, Checks, Deliverable, Deliverables, Heading, Hero, HeroActions, Lead, SectionIntro, Step, Steps } from "@protolabsai/ui/marketing";
 
 export const metadata = {
   title: "Consulting",
