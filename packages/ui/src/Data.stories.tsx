@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react";
 import { useState } from "react";
-import { Badge } from "./primitives";
-import { ScrollArea, Spinner, StatusDot, TBody, THead, Table, Td, Th, Tr } from "./data";
+import { Badge, Button } from "./primitives";
+import { Alert, Progress, ScrollArea, Spinner, StatusDot, TBody, THead, Table, Td, Th, Tr } from "./data";
 
 const meta: Meta = { title: "Components/Data" };
 export default meta;
@@ -82,4 +82,48 @@ export const Scroll: Story = {
       </div>
     </ScrollArea>
   ),
+};
+
+export const Progresses: Story = {
+  render: () => (
+    <div style={{ display: "grid", gap: 20, maxWidth: 360 }}>
+      <Progress value={72} label="Indexing corpus" showValue />
+      <Progress value={45} status="success" label="Upload" showValue />
+      <Progress value={88} status="warning" label="Rate-limit budget" showValue />
+      <Progress value={20} status="error" label="Failed shards" showValue />
+      <Progress indeterminate label="Connecting…" />
+    </div>
+  ),
+};
+
+export const Alerts: Story = {
+  render: () => {
+    function Demo() {
+      const [open, setOpen] = useState(true);
+      return (
+        <div style={{ display: "grid", gap: 12, maxWidth: 520 }}>
+          <Alert status="info" title="Heads up">main is protected — every change lands via PR, admins included.</Alert>
+          <Alert status="success" title="Published">@protolabsai/ui@0.13.0 is live on npm.</Alert>
+          <Alert status="warning" title="Rate limit near">88% of the hourly budget consumed.</Alert>
+          <Alert
+            status="error"
+            title="Build failed"
+            action={
+              <Button size="sm" variant="ghost">
+                Retry
+              </Button>
+            }
+          >
+            The deps stage copied the wrong node_modules.
+          </Alert>
+          {open && (
+            <Alert status="neutral" title="Dismissible" onDismiss={() => setOpen(false)}>
+              Tap the × to dismiss this one.
+            </Alert>
+          )}
+        </div>
+      );
+    }
+    return <Demo />;
+  },
 };

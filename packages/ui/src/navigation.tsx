@@ -1,4 +1,5 @@
 import type { ButtonHTMLAttributes, HTMLAttributes, ReactNode } from "react";
+import { useId, useState } from "react";
 import { cx } from "./internal";
 
 export type TabItem = {
@@ -89,6 +90,63 @@ export function PanelHeader({
         <h2 className="pl-panel-header__title">{title}</h2>
       </div>
       {actions != null && <div className="pl-panel-header__actions">{actions}</div>}
+    </div>
+  );
+}
+
+/** Vertical disclosure stack. Wrap AccordionItem children. */
+export function Accordion({ className, ...rest }: HTMLAttributes<HTMLDivElement>) {
+  return <div className={cx("pl-accordion", className)} {...rest} />;
+}
+
+/** One collapsible section. Uncontrolled via `defaultOpen`, or controlled via
+ *  `open` + `onOpenChange`. */
+export function AccordionItem({
+  title,
+  children,
+  defaultOpen = false,
+  open: openProp,
+  onOpenChange,
+  disabled,
+  className,
+}: {
+  title: ReactNode;
+  children: ReactNode;
+  defaultOpen?: boolean;
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
+  disabled?: boolean;
+  className?: string;
+}) {
+  const [openState, setOpenState] = useState(defaultOpen);
+  const open = openProp ?? openState;
+  const id = useId();
+  const toggle = () => {
+    if (disabled) return;
+    onOpenChange?.(!open);
+    if (openProp === undefined) setOpenState(!open);
+  };
+  return (
+    <div className={cx("pl-accordion__item", open && "pl-accordion__item--open", className)}>
+      <button
+        type="button"
+        id={`${id}-trigger`}
+        className="pl-accordion__trigger"
+        aria-expanded={open}
+        aria-controls={`${id}-panel`}
+        disabled={disabled}
+        onClick={toggle}
+      >
+        <span className="pl-accordion__title">{title}</span>
+        <svg className="pl-accordion__chevron" viewBox="0 0 16 16" aria-hidden fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M6 4l4 4-4 4" />
+        </svg>
+      </button>
+      {open && (
+        <div id={`${id}-panel`} className="pl-accordion__panel" role="region" aria-labelledby={`${id}-trigger`}>
+          {children}
+        </div>
+      )}
     </div>
   );
 }
