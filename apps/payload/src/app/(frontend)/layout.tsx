@@ -42,8 +42,8 @@ export const metadata = {
 };
 
 export default function FrontendLayout({ children }: { children: React.ReactNode }) {
+  // Marketing is dark-locked: data-theme="dark" pins it so it ignores the visitor's OS light preference.
   return (
-    {/* Marketing is dark-locked: pin the theme so it ignores the visitor's OS light preference. */}
     <html lang="en" className="dark" data-theme="dark">
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
