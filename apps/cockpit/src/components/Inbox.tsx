@@ -7,7 +7,7 @@
  * ideas become workspaces — the drawer no longer lists every idea.
  */
 
-import { Badge, Button, Empty, type Status } from "@protolabsai/ui";
+import { Badge, Button, Empty, type Status } from "@protolabsai/ui/primitives";
 import { useEffect } from "react";
 
 import type { Idea } from "../lib";

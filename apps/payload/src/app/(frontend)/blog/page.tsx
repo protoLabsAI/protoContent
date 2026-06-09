@@ -1,6 +1,8 @@
 import { getPayload } from "payload";
 import config from "@payload-config";
-import { Container, Empty, Eyebrow, PostItem, PostList, Section, SectionIntro } from "@protolabsai/ui";
+import { Empty, Eyebrow } from "@protolabsai/ui/primitives";
+import { Container, Section } from "@protolabsai/ui/layout";
+import { PostItem, PostList, SectionIntro } from "@protolabsai/ui/marketing";
 
 export const metadata = {
   title: "Blog",

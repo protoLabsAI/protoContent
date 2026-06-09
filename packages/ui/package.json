@@ -12,7 +12,15 @@
     "*.css"
   ],
   "exports": {
-    ".": "./src/index.tsx",
+    "./primitives": "./src/primitives.tsx",
+    "./layout": "./src/layout.tsx",
+    "./marketing": "./src/marketing.tsx",
+    "./navigation": "./src/navigation.tsx",
+    "./forms": "./src/forms.tsx",
+    "./overlays": "./src/overlays.tsx",
+    "./data": "./src/data.tsx",
+    "./menu": "./src/menu.tsx",
+    "./app-shell": "./src/app-shell.tsx",
     "./styles.css": "./src/styles.css"
   },
   "files": [

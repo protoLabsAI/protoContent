@@ -1,8 +1,8 @@
 import type { Meta, StoryObj } from "@storybook/react";
-import { Badge, type Status } from "./index";
+import { Badge, type Status } from "./primitives";
 
 const meta: Meta<typeof Badge> = {
-  title: "Components/Badge",
+  title: "Components/Primitives/Badge",
   component: Badge,
   args: { children: "released" },
   argTypes: { status: { control: "inline-radio", options: ["neutral", "success", "warning", "error", "info"] } },

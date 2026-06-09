@@ -1,7 +1,8 @@
 import type { Meta, StoryObj } from "@storybook/react";
-import { Card, Eyebrow, Stat } from "./index";
+import { Card, Eyebrow } from "./primitives";
+import { Stat } from "./layout";
 
-const meta: Meta = { title: "Components/Surface" };
+const meta: Meta = { title: "Components/Primitives/Surface" };
 export default meta;
 type Story = StoryObj;
 

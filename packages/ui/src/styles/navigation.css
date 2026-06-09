@@ -1,0 +1,173 @@
+/* @protolabsai/ui — navigation styles (over @protolabsai/design --pl-* tokens). */
+
+/* ── Tabs ──────────────────────────────────────────────────────────────────── */
+.pl-tabs {
+  display: flex;
+  gap: 2px;
+  border-bottom: var(--pl-border-width) solid var(--pl-color-border);
+}
+
+.pl-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: none;
+  border: none;
+  border-bottom: 2px solid transparent;
+  color: var(--pl-color-fg-muted);
+  font: inherit;
+  font-family: var(--pl-font-sans);
+  padding: 8px 14px;
+  cursor: pointer;
+  border-radius: var(--pl-radius) var(--pl-radius) 0 0;
+}
+
+.pl-tab__icon {
+  display: inline-flex;
+  align-items: center;
+}
+
+.pl-tab__icon svg {
+  width: 15px;
+  height: 15px;
+}
+
+.pl-tab__badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 5px;
+  font-family: var(--pl-font-mono);
+  font-size: 10px;
+  line-height: 1;
+  color: var(--pl-color-fg-muted);
+  background: var(--pl-color-bg-subtle);
+  border: var(--pl-border-width) solid var(--pl-color-border);
+  border-radius: 999px;
+}
+
+.pl-tab--active .pl-tab__badge {
+  color: var(--pl-color-fg);
+}
+
+.pl-tab:hover:not(:disabled) {
+  color: var(--pl-color-fg);
+}
+
+.pl-tab--active {
+  color: var(--pl-color-fg);
+  border-bottom-color: var(--pl-color-fg);
+}
+
+.pl-tab:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.pl-tab__lock {
+  margin-left: 5px;
+  opacity: 0.6;
+}
+
+/* ── Board (kanban) ────────────────────────────────────────────────────────── */
+.pl-board {
+  display: flex;
+  gap: 12px;
+  overflow-x: auto;
+  align-items: flex-start;
+}
+
+.pl-board-col {
+  flex: 1 0 200px;
+  min-width: 200px;
+  background: var(--pl-color-bg-raised);
+  border: var(--pl-border-width) solid var(--pl-color-border);
+  border-radius: var(--pl-radius);
+  display: flex;
+  flex-direction: column;
+}
+
+.pl-board-col__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 12px;
+  font-size: 12px;
+  font-weight: 600;
+  border-bottom: var(--pl-border-width) solid var(--pl-color-border);
+}
+
+.pl-board-col__count {
+  color: var(--pl-color-fg-muted);
+  font-family: var(--pl-font-mono);
+}
+
+.pl-board-col__body {
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 40px;
+}
+
+.pl-board-card {
+  text-align: left;
+  background: var(--pl-color-bg);
+  border: var(--pl-border-width) solid var(--pl-color-border);
+  border-radius: var(--pl-radius);
+  color: var(--pl-color-fg);
+  padding: 10px 12px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font: inherit;
+}
+
+.pl-board-card:hover {
+  border-color: var(--pl-color-fg);
+}
+
+/* ── PanelHeader (console panel header) ──────────────────────────────────────── */
+.pl-panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--pl-space-3);
+  padding: var(--pl-space-3) var(--pl-space-4);
+  border-bottom: var(--pl-border-width) solid var(--pl-color-border);
+}
+
+.pl-panel-header__kicker {
+  font-family: var(--pl-font-mono);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--pl-color-fg-muted);
+  margin-bottom: 2px;
+}
+
+.pl-panel-header__title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: var(--pl-font-weight-medium);
+  line-height: 1.2;
+  color: var(--pl-color-fg);
+}
+
+.pl-panel-header__actions {
+  display: flex;
+  align-items: center;
+  gap: var(--pl-space-2);
+  flex-shrink: 0;
+}
+
+.pl-panel-header--compact {
+  padding: var(--pl-space-2) var(--pl-space-3);
+}
+
+.pl-panel-header--compact .pl-panel-header__title {
+  font-size: 13px;
+}

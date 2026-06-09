@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react";
-import { Callout, Divider, Kbd, TextLink } from "./index";
+import { Callout, Divider, Kbd, TextLink } from "./primitives";
 
-const meta: Meta = { title: "Components/Primitives" };
+const meta: Meta = { title: "Components/Primitives/Atoms" };
 export default meta;
 type Story = StoryObj;
 

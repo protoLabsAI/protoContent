@@ -1,0 +1,185 @@
+/* @protolabsai/ui — data styles (over @protolabsai/design --pl-* tokens). */
+
+/* ── Table (dense data) ──────────────────────────────────────────────────────── */
+.pl-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.pl-table th {
+  text-align: left;
+  font-family: var(--pl-font-mono);
+  font-size: 11px;
+  font-weight: var(--pl-font-weight-medium);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--pl-color-fg-muted);
+  padding: var(--pl-space-2) var(--pl-space-3);
+  border-bottom: var(--pl-border-width) solid var(--pl-color-border);
+}
+
+.pl-table td {
+  padding: var(--pl-space-2) var(--pl-space-3);
+  color: var(--pl-color-fg);
+  border-bottom: var(--pl-border-width) solid var(--pl-color-border);
+}
+
+.pl-table tbody tr.pl-tr--interactive {
+  cursor: pointer;
+  transition: background var(--pl-motion-fast) var(--pl-motion-ease);
+}
+
+.pl-table tbody tr.pl-tr--interactive:hover {
+  background: var(--pl-color-bg-hover);
+}
+
+.pl-table tbody tr.pl-tr--selected {
+  background: var(--pl-color-bg-subtle);
+}
+
+/* ── Status dot ──────────────────────────────────────────────────────────────── */
+.pl-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--pl-color-fg-muted);
+}
+
+.pl-dot--success {
+  background: var(--pl-color-status-success);
+}
+
+.pl-dot--warning {
+  background: var(--pl-color-status-warning);
+}
+
+.pl-dot--error {
+  background: var(--pl-color-status-error);
+}
+
+.pl-dot--info {
+  background: var(--pl-color-status-info);
+}
+
+.pl-dot--pulse {
+  animation: pl-dot-pulse var(--pl-motion-status) var(--pl-motion-ease-in-out) infinite;
+}
+
+@keyframes pl-dot-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+
+.pl-dot-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.pl-dot-row__label {
+  font-size: 12px;
+  color: var(--pl-color-fg-muted);
+}
+
+/* ── Spinner ─────────────────────────────────────────────────────────────────── */
+.pl-spinner {
+  display: inline-block;
+  border: 2px solid var(--pl-color-border-strong);
+  border-top-color: var(--pl-color-fg);
+  border-radius: 50%;
+  animation: pl-spin var(--pl-motion-loading) var(--pl-motion-linear) infinite;
+}
+
+@keyframes pl-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ── ScrollArea (thin brand scrollbars) ──────────────────────────────────────── */
+.pl-scroll {
+  overflow: auto;
+  /* min-height:0 lets the region actually scroll inside a flex/grid parent
+     (the classic min-size trap) instead of overflowing it. */
+  min-height: 0;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+  scrollbar-width: thin;
+  scrollbar-color: var(--pl-color-border-strong) transparent;
+}
+
+.pl-scroll:focus-visible {
+  outline: 1px solid var(--pl-color-fg);
+  outline-offset: -2px;
+}
+
+.pl-scroll::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+.pl-scroll::-webkit-scrollbar-thumb {
+  background: var(--pl-color-border-strong);
+  border-radius: var(--pl-radius);
+}
+
+.pl-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* ── Skeleton (loading placeholder) ──────────────────────────────────────────── */
+.pl-skel {
+  display: block;
+  border-radius: var(--pl-radius);
+  background-color: var(--pl-color-bg-subtle);
+  background-image: linear-gradient(
+    90deg,
+    var(--pl-color-bg-subtle) 25%,
+    var(--pl-color-bg-hover) 50%,
+    var(--pl-color-bg-subtle) 75%
+  );
+  background-size: 200% 100%;
+  animation: pl-skel-shimmer 1.4s var(--pl-motion-ease-in-out) infinite;
+}
+
+@keyframes pl-skel-shimmer {
+  from {
+    background-position: 200% 0;
+  }
+  to {
+    background-position: -200% 0;
+  }
+}
+
+.pl-skel-lines {
+  display: grid;
+  gap: 8px;
+}
+
+.pl-skel-group {
+  display: grid;
+  gap: var(--pl-space-3);
+}
+
+/* Respect reduced-motion for every animation this package introduces. */
+@media (prefers-reduced-motion: reduce) {
+  .pl-drawer,
+  .pl-toast,
+  .pl-dot--pulse,
+  .pl-rail__dot,
+  .pl-spinner {
+    animation: none;
+  }
+  /* Skeletons go static (solid fill, no shimmer). */
+  .pl-skel {
+    animation: none;
+    background-image: none;
+  }
+}

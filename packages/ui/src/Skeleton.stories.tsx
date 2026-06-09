@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react";
-import { Skeleton, SkeletonGroup } from "./index";
+import { Skeleton, SkeletonGroup } from "./data";
 
-const meta: Meta = { title: "Components/Skeleton" };
+const meta: Meta = { title: "Components/Data/Skeleton" };
 export default meta;
 type Story = StoryObj;
 

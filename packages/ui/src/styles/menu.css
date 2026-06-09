@@ -1,0 +1,90 @@
+/* @protolabsai/ui — menu styles (over @protolabsai/design --pl-* tokens). */
+
+/* ── Menu / DropdownMenu (Radix-backed) ──────────────────────────────────────── */
+.pl-menu__anchor {
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+.pl-menu {
+  min-width: 180px;
+  padding: 4px;
+  background: var(--pl-color-bg-raised);
+  border: var(--pl-border-width) solid var(--pl-color-border-strong);
+  border-radius: var(--pl-radius);
+  box-shadow: var(--pl-shadow-popover);
+  z-index: 1200;
+}
+
+.pl-menu__item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  font-size: 13px;
+  color: var(--pl-color-fg);
+  border-radius: calc(var(--pl-radius) - 1px);
+  cursor: pointer;
+  outline: none;
+  user-select: none;
+}
+
+/* Radix sets data-highlighted on the keyboard/pointer-focused item. */
+.pl-menu__item[data-highlighted] {
+  background: var(--pl-color-bg-hover);
+}
+
+.pl-menu__item[data-disabled] {
+  color: var(--pl-color-fg-muted);
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+.pl-menu__item--destructive {
+  color: var(--pl-color-status-error);
+}
+
+.pl-menu__item--destructive[data-highlighted] {
+  background: color-mix(in oklch, var(--pl-color-status-error) 16%, transparent);
+}
+
+.pl-menu__icon {
+  display: inline-flex;
+  align-items: center;
+  color: var(--pl-color-fg-muted);
+}
+
+.pl-menu__icon svg {
+  width: 15px;
+  height: 15px;
+}
+
+.pl-menu__item--destructive .pl-menu__icon {
+  color: var(--pl-color-status-error);
+}
+
+.pl-menu__label {
+  flex: 1;
+}
+
+.pl-menu__subarrow {
+  color: var(--pl-color-fg-muted);
+  font-size: 14px;
+  line-height: 1;
+}
+
+.pl-menu__sep {
+  height: 1px;
+  margin: 4px 0;
+  background: var(--pl-color-border);
+}
+
+.pl-menu__group-label {
+  padding: 4px 8px;
+  font-family: var(--pl-font-mono);
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--pl-color-fg-muted);
+}

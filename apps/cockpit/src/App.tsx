@@ -1,4 +1,4 @@
-import { Button } from "@protolabsai/ui";
+import { Button } from "@protolabsai/ui/primitives";
 import { useEffect, useState } from "react";
 
 import { Dashboard } from "./components/Dashboard";
