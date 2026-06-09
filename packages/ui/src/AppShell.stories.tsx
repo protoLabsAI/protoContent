@@ -60,3 +60,31 @@ export const TabsWithSlots: Story = {
     return <Demo />;
   },
 };
+
+export const TabsResponsive: Story = {
+  name: "Tabs (responsive → dropdown)",
+  render: () => {
+    function Demo() {
+      const [active, setActive] = useState("activity");
+      const items = [
+        { id: "overview", label: "Overview", icon: <Glyph /> },
+        { id: "activity", label: "Activity", icon: <Glyph />, badge: 12 },
+        { id: "knowledge", label: "Knowledge", icon: <Glyph /> },
+        { id: "settings", label: "Settings", icon: <Glyph /> },
+      ];
+      // A container query responds to the Tabs' own width — resize these boxes (not
+      // the window) to see the wide one stay a strip and the narrow one collapse.
+      return (
+        <div style={{ display: "grid", gap: 24 }}>
+          <div style={{ width: 520, border: "1px solid var(--pl-color-border)", borderRadius: 4, padding: 8 }}>
+            <Tabs responsive ariaLabel="Section" items={items} active={active} onSelect={setActive} />
+          </div>
+          <div style={{ width: 260, border: "1px solid var(--pl-color-border)", borderRadius: 4, padding: 8 }}>
+            <Tabs responsive ariaLabel="Section" items={items} active={active} onSelect={setActive} />
+          </div>
+        </div>
+      );
+    }
+    return <Demo />;
+  },
+};

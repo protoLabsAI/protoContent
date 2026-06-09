@@ -71,6 +71,32 @@
   opacity: 0.6;
 }
 
+/* Responsive Tabs (opt-in via `responsive`): below ~30rem of CONTAINER width the
+   strip collapses to a <select>. A container query responds to the Tabs' own
+   container — not the viewport — so it collapses inside a narrow panel/split too. */
+.pl-tabs-wrap--responsive {
+  container-type: inline-size;
+  width: 100%;
+}
+.pl-tabs__select {
+  display: none;
+  width: 100%;
+  padding: 6px 10px;
+  font: inherit;
+  color: var(--pl-color-fg);
+  background: var(--pl-color-bg-inset);
+  border: var(--pl-border-width) solid var(--pl-color-border);
+  border-radius: var(--pl-radius);
+}
+@container (max-width: 30rem) {
+  .pl-tabs-wrap--responsive > .pl-tabs {
+    display: none;
+  }
+  .pl-tabs-wrap--responsive > .pl-tabs__select {
+    display: block;
+  }
+}
+
 /* ── Board (kanban) ────────────────────────────────────────────────────────── */
 .pl-board {
   display: flex;
