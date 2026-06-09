@@ -139,6 +139,16 @@ Text hierarchy (dark mode):
 
 **No bounce, no spring, no overshoot.** Professional tools don't bounce. `prefers-reduced-motion: reduce` disables non-essential animation.
 
+## Theming & white-label
+
+The token **values** are the swap point — every surface is a `--pl-color-*` custom property, so a theme is just a different set of values. (Added 2026-06-09.)
+
+**Light mode (apps).** Light values ship in `@protolabsai/design`; the visitor's **OS preference drives it** (`@media (prefers-color-scheme: light)`), so apps inherit it automatically. **Marketing stays dark** — it pins `data-theme="dark"` on `<html>`, which beats the media query on specificity. Any app can force a mode the same way (`data-theme="light" | "dark"`). It's a real light theme, not an invert: cards become the *lightest* surface (raised > ground flips), the accent darkens to `#6d28d9` for AA contrast on white, and status hues drop in lightness.
+
+**White-label.** Our values are the default; a consumer re-skins by overriding the `--pl-color-*` tokens (especially `--pl-color-accent`, `--pl-color-bg`, `--pl-color-fg`) under their own scope. The brand stays at the forefront because the defaults are ours and overriding is opt-in.
+
+**Semantic tokens** components key off (never literal colors, so a swap restyles everything for free): surfaces `--pl-color-bg` / `-raised` / `-subtle` / `-hover` / `-inset` / `--pl-color-overlay`; text `--pl-color-fg` / `-muted` / `-subtle` / `-on-accent`; lines `--pl-color-border` / `-strong`; interactive `--pl-color-accent` / `-hover` / `-fg` / `--pl-color-focus`; status `--pl-color-status-{success,warning,error,info}`. The **brand marks** (`--pl-color-brand-lavender` etc.) are theme-invariant.
+
 ## What we don't do
 
 - No gradients on UI chrome — gradients live on hero text and brand moments only.
