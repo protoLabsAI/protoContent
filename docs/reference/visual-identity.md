@@ -139,6 +139,18 @@ Text hierarchy (dark mode):
 
 **No bounce, no spring, no overshoot.** Professional tools don't bounce. `prefers-reduced-motion: reduce` disables non-essential animation.
 
+## Theming & white-label
+
+The token **values** are the swap point — every surface is a `--pl-color-*` custom property, so a theme is just a different set of values. (Added 2026-06-09.)
+
+**Light mode (apps).** Light values ship in `@protolabsai/design`; the visitor's **OS preference drives it** (`@media (prefers-color-scheme: light)`), so apps inherit it automatically. **Marketing stays dark** — it pins `data-theme="dark"` on `<html>`, which beats the media query on specificity. Any app can force a mode the same way (`data-theme="light" | "dark"`). It's a designed light theme, not an invert: **lavender leads on dark, indigo leads on light** — the interactive accent becomes indigo `#6366f1` (fills) / indigo-deep `#4f46e5` (links, accent text) on light, because lavender fails AA on white; cards become the *lightest* surface (raised > ground flips); surfaces are cool-neutral to match the cool-purple brand; status hues drop in lightness.
+
+The brand palette carries a light / base / deep step per anchor — `--pl-color-brand-{lavender,indigo}-{light,,deep}` — and the deep steps (`#5b3fc9`, `#4f46e5`) clear AA on white.
+
+**White-label.** Our values are the default; a consumer re-skins by overriding the `--pl-color-*` tokens (especially `--pl-color-accent`, `--pl-color-bg`, `--pl-color-fg`) under their own scope. The brand stays at the forefront because the defaults are ours and overriding is opt-in.
+
+**Semantic tokens that components key off** (never literal colors, so a swap restyles everything for free): surfaces `--pl-color-bg` / `-raised` / `-subtle` / `-hover` / `-inset` / `--pl-color-overlay`; text `--pl-color-fg` / `-muted` / `-subtle` / `-on-accent`; lines `--pl-color-border` / `-strong`; interactive `--pl-color-accent` / `-hover` / `-fg` / `--pl-color-focus`; status `--pl-color-status-{success,warning,error,info}`. The **brand marks** (`--pl-color-brand-lavender` etc.) are theme-invariant.
+
 ## What we don't do
 
 - No gradients on UI chrome — gradients live on hero text and brand moments only.
