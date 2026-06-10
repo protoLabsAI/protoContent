@@ -1,4 +1,4 @@
-import type { HTMLAttributes, ReactNode } from "react";
+import type { CSSProperties, HTMLAttributes, ReactNode } from "react";
 import { cx } from "./internal";
 
 export function Stat({ value, label }: { value: ReactNode; label: ReactNode }) {
@@ -21,6 +21,45 @@ export function Section({ className, ...rest }: HTMLAttributes<HTMLElement>) {
 /** Stats grid — wrap Stat children. Two columns, four at ≥640px. */
 export function Stats({ className, ...rest }: HTMLAttributes<HTMLDivElement>) {
   return <div className={cx("pl-stats", className)} {...rest} />;
+}
+
+type GridCols = number | { base?: number; sm?: number; md?: number; lg?: number; xl?: number };
+
+/** Responsive card grid — the generic `repeat(auto-fill, minmax())` every surface
+ *  was re-rolling. Pass `min` (auto-fill floor — packs in as many columns as fit)
+ *  OR `cols` (a fixed count, or a per-breakpoint map). `gap` is on the token scale. */
+export function Grid({
+  min,
+  cols,
+  gap = "md",
+  className,
+  style,
+  ...rest
+}: HTMLAttributes<HTMLDivElement> & {
+  /** Auto-fill column floor, e.g. "14rem". Columns wrap to fit the container. */
+  min?: string;
+  /** Fixed column count, or per-breakpoint `{ base, sm, md, lg, xl }`. Ignored if `min` is set. */
+  cols?: GridCols;
+  gap?: "sm" | "md" | "lg";
+}) {
+  const vars: Record<string, string> = {};
+  if (min) {
+    vars["--pl-grid-min"] = min;
+  } else if (cols != null) {
+    const c = typeof cols === "number" ? { base: cols } : cols;
+    if (c.base != null) vars["--pl-grid-cols"] = String(c.base);
+    if (c.sm != null) vars["--pl-grid-cols-sm"] = String(c.sm);
+    if (c.md != null) vars["--pl-grid-cols-md"] = String(c.md);
+    if (c.lg != null) vars["--pl-grid-cols-lg"] = String(c.lg);
+    if (c.xl != null) vars["--pl-grid-cols-xl"] = String(c.xl);
+  }
+  return (
+    <div
+      className={cx("pl-grid", min ? "pl-grid--auto" : "pl-grid--cols", `pl-grid--gap-${gap}`, className)}
+      style={{ ...vars, ...style } as CSSProperties}
+      {...rest}
+    />
+  );
 }
 
 export type RowProps = {
