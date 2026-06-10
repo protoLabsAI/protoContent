@@ -252,3 +252,30 @@
   font-size: 13px;
   color: var(--pl-color-fg);
 }
+
+/* ── EditableText (inline rename) ── */
+/* Both states are font:inherit so the label↔input flip is seamless in any context. */
+.pl-editable {
+  cursor: text;
+  border-radius: calc(var(--pl-radius) - 2px);
+}
+.pl-editable:hover {
+  background: var(--pl-color-bg-hover);
+}
+.pl-editable:focus-visible {
+  outline: 2px solid var(--pl-color-accent);
+  outline-offset: 2px;
+}
+.pl-editable__input {
+  min-width: 60px;
+  padding: 1px 4px;
+  font: inherit;
+  color: var(--pl-color-fg);
+  background: var(--pl-color-bg-inset);
+  border: var(--pl-border-width) solid var(--pl-color-accent);
+  border-radius: calc(var(--pl-radius) - 2px);
+  outline: none;
+}
+.pl-editable__input--invalid {
+  border-color: var(--pl-color-status-error);
+}
