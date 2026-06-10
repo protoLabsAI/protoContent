@@ -80,6 +80,125 @@ export function Tabs({
   );
 }
 
+export type TabBarItem = {
+  id: string;
+  label: string;
+  icon?: ReactNode;
+  badge?: ReactNode;
+};
+
+/** Browser-style session tabs: closable, inline-renamable, with an add-new "+".
+ *  Every interaction callback is optional — absence hides its affordance, so with
+ *  just `items`/`activeId`/`onSelect` it degrades to a plain tab strip. Pass
+ *  `onClose` for per-tab ✕, `onRename` to enable double-click-to-edit, `onAdd` for
+ *  the trailing "+". */
+export function TabBar({
+  items,
+  activeId,
+  onSelect,
+  onClose,
+  onRename,
+  onAdd,
+  addLabel = "New tab",
+  ariaLabel,
+}: {
+  items: TabBarItem[];
+  activeId: string;
+  onSelect: (id: string) => void;
+  onClose?: (id: string) => void;
+  onRename?: (id: string, label: string) => void;
+  onAdd?: () => void;
+  addLabel?: string;
+  ariaLabel?: string;
+}) {
+  const [editing, setEditing] = useState<string | null>(null);
+  const [draft, setDraft] = useState("");
+  const startEdit = (t: TabBarItem) => {
+    if (!onRename) return;
+    setEditing(t.id);
+    setDraft(t.label);
+  };
+  const commit = () => {
+    if (editing != null && onRename) {
+      const v = draft.trim();
+      if (v) onRename(editing, v);
+    }
+    setEditing(null);
+  };
+  return (
+    <div className="pl-tabbar" role="tablist" aria-label={ariaLabel}>
+      {items.map((t) => (
+        <div
+          key={t.id}
+          role="tab"
+          tabIndex={0}
+          aria-selected={t.id === activeId}
+          className={cx("pl-tabbar__tab", t.id === activeId && "pl-tabbar__tab--active")}
+          onClick={() => editing !== t.id && onSelect(t.id)}
+          onDoubleClick={() => startEdit(t)}
+          onKeyDown={(e) => {
+            if (editing === t.id) return;
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              onSelect(t.id);
+            }
+          }}
+        >
+          {t.icon != null && (
+            <span className="pl-tabbar__icon" aria-hidden>
+              {t.icon}
+            </span>
+          )}
+          {editing === t.id ? (
+            <input
+              className="pl-tabbar__edit"
+              autoFocus
+              value={draft}
+              aria-label="Rename tab"
+              onChange={(e) => setDraft(e.target.value)}
+              onClick={(e) => e.stopPropagation()}
+              onBlur={commit}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") {
+                  e.preventDefault();
+                  commit();
+                } else if (e.key === "Escape") {
+                  setEditing(null);
+                }
+              }}
+            />
+          ) : (
+            <span className="pl-tabbar__label">{t.label}</span>
+          )}
+          {t.badge != null && <span className="pl-tabbar__badge">{t.badge}</span>}
+          {onClose && editing !== t.id && (
+            <button
+              type="button"
+              className="pl-tabbar__close"
+              aria-label={`Close ${t.label}`}
+              onClick={(e) => {
+                e.stopPropagation();
+                onClose(t.id);
+              }}
+            >
+              <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round">
+                <path d="M6 6l12 12M18 6L6 18" />
+              </svg>
+            </button>
+          )}
+        </div>
+      ))}
+      {onAdd && (
+        <button type="button" className="pl-tabbar__add" aria-label={addLabel} title={addLabel} onClick={onAdd}>
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
+            <path d="M12 5v14M5 12h14" />
+          </svg>
+        </button>
+      )}
+    </div>
+  );
+}
+
 /** A horizontal kanban board. Wrap BoardColumn children. */
 export function Board({ className, ...rest }: HTMLAttributes<HTMLDivElement>) {
   return <div className={cx("pl-board", className)} {...rest} />;

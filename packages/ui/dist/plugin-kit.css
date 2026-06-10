@@ -336,6 +336,42 @@ a:hover {
   padding: 1rem 0;
 }
 
+/* Slotted form (icon/title/description/action) — centered scaffold. */
+.pl-empty--slotted {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--pl-space-2);
+  padding: var(--pl-space-6) var(--pl-space-4);
+  text-align: center;
+}
+.pl-empty__icon {
+  display: inline-flex;
+  margin-bottom: var(--pl-space-1);
+  color: var(--pl-color-fg-subtle);
+}
+.pl-empty__icon svg {
+  width: 28px;
+  height: 28px;
+}
+.pl-empty__title {
+  font-family: var(--pl-font-sans);
+  font-size: 14px;
+  font-weight: var(--pl-font-weight-medium);
+  color: var(--pl-color-fg);
+}
+.pl-empty__desc {
+  max-width: 44ch;
+  font-family: var(--pl-font-sans);
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--pl-color-fg-muted);
+}
+.pl-empty__action {
+  margin-top: var(--pl-space-2);
+}
+
 /* ── divider ── */
 .pl-divider {
   border: 0;
@@ -569,6 +605,49 @@ a:hover {
 @media (min-width: 640px) {
   .pl-stats {
     grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+/* ── Grid (responsive card grid) ── */
+.pl-grid {
+  display: grid;
+}
+.pl-grid--gap-sm {
+  gap: var(--pl-space-2);
+}
+.pl-grid--gap-md {
+  gap: var(--pl-space-4);
+}
+.pl-grid--gap-lg {
+  gap: var(--pl-space-6);
+}
+/* auto-fill: as many columns of >= --pl-grid-min as fit */
+.pl-grid--auto {
+  grid-template-columns: repeat(auto-fill, minmax(var(--pl-grid-min, 14rem), 1fr));
+}
+/* fixed/responsive column count — each breakpoint falls back to the nearest
+   smaller value that was set, so `cols={{ base:1, md:2, xl:3 }}` cascades cleanly */
+.pl-grid--cols {
+  grid-template-columns: repeat(var(--pl-grid-cols, 1), minmax(0, 1fr));
+}
+@media (min-width: 640px) {
+  .pl-grid--cols {
+    grid-template-columns: repeat(var(--pl-grid-cols-sm, var(--pl-grid-cols, 1)), minmax(0, 1fr));
+  }
+}
+@media (min-width: 768px) {
+  .pl-grid--cols {
+    grid-template-columns: repeat(var(--pl-grid-cols-md, var(--pl-grid-cols-sm, var(--pl-grid-cols, 1))), minmax(0, 1fr));
+  }
+}
+@media (min-width: 1024px) {
+  .pl-grid--cols {
+    grid-template-columns: repeat(var(--pl-grid-cols-lg, var(--pl-grid-cols-md, var(--pl-grid-cols-sm, var(--pl-grid-cols, 1)))), minmax(0, 1fr));
+  }
+}
+@media (min-width: 1280px) {
+  .pl-grid--cols {
+    grid-template-columns: repeat(var(--pl-grid-cols-xl, var(--pl-grid-cols-lg, var(--pl-grid-cols-md, var(--pl-grid-cols-sm, var(--pl-grid-cols, 1))))), minmax(0, 1fr));
   }
 }
 
@@ -1280,6 +1359,137 @@ a.pl-changelog__version:hover {
   font-size: 14px;
   line-height: 1.55;
   color: var(--pl-color-fg-muted);
+}
+
+/* ── TabBar (browser-style session tabs) ────────────────────────────────────── */
+/* On a narrow window session tabs scroll horizontally (browser/VS Code behaviour) —
+   they do NOT collapse to a <select> like Tabs, because a select can't host the
+   per-tab close / inline rename / add-new affordances that are the point of TabBar. */
+.pl-tabbar {
+  display: flex;
+  align-items: stretch;
+  gap: 2px;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  border-bottom: var(--pl-border-width) solid var(--pl-color-border);
+}
+.pl-tabbar__tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  flex: 0 1 auto;
+  min-width: 92px;
+  max-width: 220px;
+  padding: 7px 10px 7px 12px;
+  background: none;
+  border: none;
+  border-bottom: 2px solid transparent;
+  color: var(--pl-color-fg-muted);
+  font-family: var(--pl-font-sans);
+  font-size: 13px;
+  cursor: pointer;
+  border-radius: var(--pl-radius) var(--pl-radius) 0 0;
+  transition:
+    background var(--pl-motion-fast) var(--pl-motion-ease),
+    color var(--pl-motion-fast) var(--pl-motion-ease);
+}
+.pl-tabbar__tab:hover {
+  background: var(--pl-color-bg-hover);
+  color: var(--pl-color-fg);
+}
+.pl-tabbar__tab:focus-visible {
+  outline: 2px solid var(--pl-color-accent);
+  outline-offset: -2px;
+}
+.pl-tabbar__tab--active {
+  color: var(--pl-color-fg);
+  background: var(--pl-color-bg-subtle);
+  border-bottom-color: var(--pl-color-accent);
+}
+.pl-tabbar__icon {
+  display: inline-flex;
+  align-items: center;
+}
+.pl-tabbar__icon svg {
+  width: 15px;
+  height: 15px;
+}
+.pl-tabbar__label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pl-tabbar__edit {
+  min-width: 60px;
+  max-width: 140px;
+  padding: 1px 4px;
+  font: inherit;
+  font-size: 13px;
+  color: var(--pl-color-fg);
+  background: var(--pl-color-bg-inset);
+  border: var(--pl-border-width) solid var(--pl-color-accent);
+  border-radius: calc(var(--pl-radius) - 2px);
+  outline: none;
+}
+.pl-tabbar__badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 5px;
+  font-family: var(--pl-font-mono);
+  font-size: 10px;
+  line-height: 1;
+  color: var(--pl-color-fg-muted);
+  background: var(--pl-color-bg-subtle);
+  border: var(--pl-border-width) solid var(--pl-color-border);
+  border-radius: 999px;
+}
+.pl-tabbar__close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  margin-right: -3px;
+  padding: 0;
+  color: var(--pl-color-fg-subtle);
+  background: none;
+  border: none;
+  border-radius: var(--pl-radius);
+  cursor: pointer;
+  opacity: 0.7;
+  transition:
+    background var(--pl-motion-fast) var(--pl-motion-ease),
+    color var(--pl-motion-fast) var(--pl-motion-ease),
+    opacity var(--pl-motion-fast) var(--pl-motion-ease);
+}
+.pl-tabbar__close:hover {
+  color: var(--pl-color-fg);
+  background: var(--pl-color-bg-hover);
+  opacity: 1;
+}
+.pl-tabbar__add {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  flex-shrink: 0;
+  margin-left: 2px;
+  color: var(--pl-color-fg-muted);
+  background: none;
+  border: none;
+  cursor: pointer;
+  border-radius: var(--pl-radius);
+  transition:
+    background var(--pl-motion-fast) var(--pl-motion-ease),
+    color var(--pl-motion-fast) var(--pl-motion-ease);
+}
+.pl-tabbar__add:hover {
+  color: var(--pl-color-fg);
+  background: var(--pl-color-bg-hover);
 }
 
 /* ── ui component: forms.css ───────────────────────────────────────────────── */
