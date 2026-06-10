@@ -1,5 +1,15 @@
 # @protolabsai/ui
 
+## 0.19.0
+
+### Minor Changes
+
+- 41baad4: Add the **plugin-view kit** — a no-build DS bundle for protoAgent plugin iframe pages (ADR 0026 console views). New exports: `@protolabsai/ui/plugin-kit.css` (a flattened single stylesheet: the `--pl-*` token defaults + base + every `.pl-*` component, no `@import`) and `@protolabsai/ui/plugin-kit.js` (the correct handshake — applies the console's full `--pl-*` theme bundle to `:root` and captures the bearer token). Replaces the broken bg/accent-only stub that plugins had copy-pasted. Generated via `scripts/build-plugin-kit.mjs`; how-to at `docs/how-to/build-a-plugin-view.md`.
+
+### Patch Changes
+
+- a9c064f: ThemePanel: fill the container instead of self-constraining. Dropped the panel's `max-width: 440px` and the groups' fixed `max-height: 460px` — the root now fills its container (`height: 100%`) and the token list flexes to take the remaining space and scrolls within it. The host sizes the panel now (wrap it in a sized box to constrain), matching the rest of the DS where components fill and the host bounds.
+
 ## 0.18.0
 
 ### Minor Changes
