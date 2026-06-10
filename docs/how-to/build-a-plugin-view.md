@@ -5,11 +5,22 @@ plugin serves (e.g. from FastAPI), rendered as an **iframe** in the console. Thi
 recipe makes that page inherit the operator's live theme and use the official
 design-system components — instead of hand-rolling chrome and hardcoding colors.
 
-> **Why this exists.** Early plugins copied a broken handshake stub that mapped only
-> `bg`/`accent` onto private vars and dropped every other token, then reinvented
-> buttons/badges/stats/tables in bespoke CSS with the brand purple baked in as a
-> literal. Result: pages that ignore the console theme and drift off-brand. The kit
-> below is the canonical replacement. See the audit in protoContent issue #176.
+> **Why this exists.** Early plugins copied a handshake stub that mapped only
+> `bg`/`accent` onto private vars (and `accent` isn't even a key the console sends),
+> then reinvented buttons/badges/stats/tables in bespoke CSS with the brand purple
+> baked in as a literal. Result: pages that barely track the console theme and drift
+> off-brand. The kit below is the canonical replacement. See the audit in protoContent
+> issue #176.
+>
+> **The contract (source of truth — don't guess):** protoAgent
+> [`docs/guides/plugin-views.md`](https://github.com/protoLabsAI/protoAgent/blob/main/docs/guides/plugin-views.md),
+> [ADR 0026](https://github.com/protoLabsAI/protoAgent/blob/main/docs/adr/0026-plugin-contributed-console-surfaces.md)
+> (surfaces) + ADR 0038 (theming bridge) + ADR 0045 (chat slot), and the copy-me
+> reference `examples/plugins/chat_example`. The console sends a **curated** theme —
+> `{ bg, bgPanel, fg, fgMuted, brand, border }` (read from its own vars), **not** the
+> full `--pl-*` set — via `protoagent:init` on load and `protoagent:theme` on a live
+> theme switch. The kit bridges those six keys onto the `--pl-*` tokens the components
+> read, so you don't have to.
 
 ## The two pieces
 
@@ -18,7 +29,7 @@ The design system ships a no-build bundle from `@protolabsai/ui`:
 | Piece | What it is |
 |---|---|
 | `@protolabsai/ui/plugin-kit.css` | One flattened stylesheet: the `--pl-*` token defaults + every `.pl-*` component class. No `@import`, no deps. |
-| `@protolabsai/ui/plugin-kit.js` | The ADR 0026 handshake: applies the console's **full** `--pl-*` theme bundle to `:root` and captures the bearer token. |
+| `@protolabsai/ui/plugin-kit.js` | The console handshake: **bridges the console's curated `{ bg, bgPanel, fg, fgMuted, brand, border }` onto the `--pl-*` tokens the components read** (on `protoagent:init` and live `protoagent:theme`), and captures the bearer token. |
 
 ## 1. Link the CSS
 
@@ -53,22 +64,32 @@ loading the module — it is the **entire** correct handshake:
 
 ```html
 <script>
+  // Bridge the console's curated theme keys onto the --pl-* tokens the kit's CSS reads.
+  const MAP = {
+    bg: ["--pl-color-bg"], bgPanel: ["--pl-color-bg-raised", "--pl-color-bg-subtle"],
+    fg: ["--pl-color-fg"], fgMuted: ["--pl-color-fg-muted"],
+    brand: ["--pl-color-accent"], border: ["--pl-color-border"],
+  };
   let TOKEN = null;
+  function applyTheme(theme) {
+    const root = document.documentElement;
+    for (const [k, v] of Object.entries(theme || {}))
+      (MAP[k] || (k.startsWith("--pl-") ? [k] : [])).forEach((t) => v && root.style.setProperty(t, v));
+  }
   addEventListener("message", (e) => {
     const d = e.data || {};
-    if (d.type !== "protoagent:init") return;
-    if (d.token) TOKEN = d.token;
-    const root = document.documentElement;
-    for (const [k, v] of Object.entries(d.theme || {}))
-      if (k.startsWith("--pl-")) root.style.setProperty(k, v); // apply the WHOLE bundle
+    if (d.type === "protoagent:init") { if (d.token) TOKEN = d.token; applyTheme(d.theme); }
+    else if (d.type === "protoagent:theme") applyTheme(d.theme); // live re-theme
   });
-  try { parent.postMessage({ type: "protoagent:ready" }, "*"); } catch (_) {}
 </script>
 ```
 
-The load-bearing line is `if (k.startsWith("--pl-")) root.style.setProperty(k, v)` —
-apply **every** `--pl-*` token, not just `bg`/`accent`. That single change is what
-makes the console theme actually reach your page.
+The load-bearing part is the `MAP` bridge: the console sends `{ bg, bgPanel, fg,
+fgMuted, brand, border }` (its own curated tokens), and you translate them onto the
+`--pl-*` variables the components read — **`brand → --pl-color-accent`** is what colors
+the buttons/links/focus rings on-brand. Handle `protoagent:theme` too, or your page
+won't follow a live theme switch. (The console posts `init` after load on its own —
+no `ready` ping needed.)
 
 ## 3. Use tokens + components, not literals
 
@@ -105,7 +126,7 @@ DS chrome and stay as they are. Theme the **frame** around them, not the content
 ## Checklist
 
 - [ ] `plugin-kit.css` linked (vendored or CDN)
-- [ ] handshake applies the **whole** `--pl-*` bundle to `:root` (kit or the snippet above)
+- [ ] handshake bridges the console's curated theme onto `--pl-*` (kit or the snippet above) **and** handles `protoagent:theme`
 - [ ] zero hardcoded colors; all `var(--pl-*)`
 - [ ] chrome uses `.pl-*` classes, not hand-rolled CSS
 - [ ] bearer token used for same-origin API calls (`apiFetch`)
