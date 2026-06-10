@@ -40,9 +40,37 @@ export function Eyebrow({ children }: { children: ReactNode }) {
   return <div className="pl-eyebrow">{children}</div>;
 }
 
-/** Mono empty-state line. */
-export function Empty({ className, ...rest }: HTMLAttributes<HTMLDivElement>) {
-  return <div className={cx("pl-empty", className)} {...rest} />;
+/** Empty state. Bare `<Empty>body</Empty>` still works; pass any of the slots
+ *  (icon / title / description / action) for the standard centered scaffold so
+ *  surfaces stop re-composing it around the wrapper. */
+export function Empty({
+  icon,
+  title,
+  description,
+  action,
+  className,
+  children,
+  ...rest
+}: HTMLAttributes<HTMLDivElement> & {
+  icon?: ReactNode;
+  title?: ReactNode;
+  description?: ReactNode;
+  action?: ReactNode;
+}) {
+  const slotted = icon != null || title != null || description != null || action != null;
+  return (
+    <div className={cx("pl-empty", slotted && "pl-empty--slotted", className)} {...rest}>
+      {icon != null && (
+        <div className="pl-empty__icon" aria-hidden>
+          {icon}
+        </div>
+      )}
+      {title != null && <div className="pl-empty__title">{title}</div>}
+      {description != null && <div className="pl-empty__desc">{description}</div>}
+      {children}
+      {action != null && <div className="pl-empty__action">{action}</div>}
+    </div>
+  );
 }
 
 /** Hairline rule. */
