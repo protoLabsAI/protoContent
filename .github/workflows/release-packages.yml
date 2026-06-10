@@ -45,6 +45,13 @@ jobs:
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
+          # GH_PAT here too, not just on the changesets step below: the action
+          # PUSHES changeset-release/main over git using the credentials checkout
+          # persists. With the default GITHUB_TOKEN those pushes come from
+          # github-actions[bot] and — per Actions' anti-recursion rule — never
+          # trigger the required `check` on the Version PR, leaving it blocked
+          # until a manual close/reopen. PAT-authored pushes trigger CI normally.
+          token: ${{ secrets.GH_PAT || github.token }}
 
       - name: Set up pnpm
         uses: pnpm/action-setup@v4
@@ -82,11 +89,12 @@ jobs:
           title: "chore: release packages"
         env:
           # Use GH_PAT (the org PAT, contents:write + pull-requests:write) so the
-          # "Version Packages" PR is opened by a real identity — which lets it TRIGGER
-          # the required `check` workflow. PRs opened with the default GITHUB_TOKEN do
-          # NOT trigger other workflows, so the Version PR sits BLOCKED and needs a
-          # manual close/reopen every release. Falls back to GITHUB_TOKEN if GH_PAT is
-          # ever unscoped from this repo (still works, just restores the manual reopen).
+          # "Version Packages" PR is opened by a real identity. This covers the API
+          # half (PR create/update); the git-push half is covered by the same PAT on
+          # the Checkout step above — BOTH are needed, or the branch pushes come from
+          # github-actions[bot] and never trigger the required `check` (manual
+          # close/reopen every release). Falls back to GITHUB_TOKEN if GH_PAT is
+          # ever unscoped from this repo (still works, just restores the reopen).
           # See this workflow's header for the full changesets flow.
           GITHUB_TOKEN: ${{ secrets.GH_PAT || secrets.GITHUB_TOKEN }}
           # No NPM_TOKEN — publish authenticates via OIDC (id-token: write above).
