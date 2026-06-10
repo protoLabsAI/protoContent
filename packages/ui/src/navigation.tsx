@@ -101,6 +101,7 @@ export function TabBar({
   onRename,
   onAdd,
   addLabel = "New tab",
+  responsive = false,
   ariaLabel,
 }: {
   items: TabBarItem[];
@@ -110,11 +111,23 @@ export function TabBar({
   onRename?: (id: string, label: string) => void;
   onAdd?: () => void;
   addLabel?: string;
+  /** Collapse the strip to a `<select>` (+ the add "+") when the TabBar's *container*
+   *  is narrow (a CSS container query — its own width, not the viewport, so it works
+   *  in a narrow panel/split). Close/rename degrade away while collapsed; switching
+   *  and adding survive. Opt-in; non-responsive output is unchanged. */
+  responsive?: boolean;
   ariaLabel?: string;
 }) {
   // Which tab is mid-rename; the inline editor itself is the shared EditableText.
   const [editingId, setEditingId] = useState<string | null>(null);
-  return (
+  const addButton = onAdd && (
+    <button type="button" className="pl-iconbtn pl-tabbar__add" aria-label={addLabel} title={addLabel} onClick={onAdd}>
+      <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
+        <path d="M12 5v14M5 12h14" />
+      </svg>
+    </button>
+  );
+  const strip = (
     <div className="pl-tabbar" role="tablist" aria-label={ariaLabel}>
       {items.map((t) => (
         <div
@@ -169,13 +182,29 @@ export function TabBar({
           )}
         </div>
       ))}
-      {onAdd && (
-        <button type="button" className="pl-iconbtn pl-tabbar__add" aria-label={addLabel} title={addLabel} onClick={onAdd}>
-          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
-            <path d="M12 5v14M5 12h14" />
-          </svg>
-        </button>
-      )}
+      {addButton}
+    </div>
+  );
+  if (!responsive) return strip;
+  return (
+    <div className="pl-tabbar-wrap pl-tabbar-wrap--responsive">
+      {strip}
+      <div className="pl-tabbar__collapsed">
+        <select
+          className="pl-tabbar__select"
+          value={activeId}
+          aria-label={ariaLabel ?? "Select tab"}
+          onChange={(e) => onSelect(e.target.value)}
+        >
+          {items.map((t) => (
+            <option key={t.id} value={t.id}>
+              {t.label}
+              {typeof t.badge === "string" || typeof t.badge === "number" ? ` (${t.badge})` : ""}
+            </option>
+          ))}
+        </select>
+        {addButton}
+      </div>
     </div>
   );
 }
