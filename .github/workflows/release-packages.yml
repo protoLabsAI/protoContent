@@ -81,7 +81,14 @@ jobs:
           commit: "chore: release packages"
           title: "chore: release packages"
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # Use GH_PAT (the org PAT, contents:write + pull-requests:write) so the
+          # "Version Packages" PR is opened by a real identity — which lets it TRIGGER
+          # the required `check` workflow. PRs opened with the default GITHUB_TOKEN do
+          # NOT trigger other workflows, so the Version PR sits BLOCKED and needs a
+          # manual close/reopen every release. Falls back to GITHUB_TOKEN if GH_PAT is
+          # ever unscoped from this repo (still works, just restores the manual reopen).
+          # See this workflow's header for the full changesets flow.
+          GITHUB_TOKEN: ${{ secrets.GH_PAT || secrets.GITHUB_TOKEN }}
           # No NPM_TOKEN — publish authenticates via OIDC (id-token: write above).
 
       # When packages were actually published (not just a Version PR opened), post
