@@ -48,28 +48,14 @@
   color: var(--pl-color-fg);
 }
 
+/* extends the shared .pl-iconbtn (primitives.css) — delta only */
 .pl-dialog__close {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
   width: 24px;
   height: 24px;
   font-size: 18px;
   line-height: 1;
-  color: var(--pl-color-fg-muted);
-  background: transparent;
-  border: none;
-  border-radius: var(--pl-radius);
-  cursor: pointer;
-  transition:
-    color var(--pl-motion-fast) var(--pl-motion-ease),
-    background var(--pl-motion-fast) var(--pl-motion-ease);
 }
 
-.pl-dialog__close:hover {
-  color: var(--pl-color-fg);
-  background: var(--pl-color-bg-hover);
-}
 
 .pl-dialog__body {
   padding: var(--pl-space-4);
@@ -228,19 +214,13 @@
   color: var(--pl-color-fg-muted);
 }
 
+/* extends the shared .pl-iconbtn (primitives.css) — delta only */
 .pl-toast__close {
   flex-shrink: 0;
   font-size: 16px;
   line-height: 1;
-  color: var(--pl-color-fg-muted);
-  background: transparent;
-  border: none;
-  cursor: pointer;
 }
 
-.pl-toast__close:hover {
-  color: var(--pl-color-fg);
-}
 
 /* ── Tooltip (CSS-only) ──────────────────────────────────────────────────────── */
 .pl-tip-wrap {

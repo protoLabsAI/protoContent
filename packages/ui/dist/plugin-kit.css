@@ -372,6 +372,45 @@ a:hover {
   margin-top: var(--pl-space-2);
 }
 
+/* ── count badge (round numeric pill) — shared by Tabs / TabBar / SurfaceRail.
+   Distinct from .pl-badge (a lowercase text/label pill). ── */
+.pl-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 5px;
+  font-family: var(--pl-font-mono);
+  font-size: 10px;
+  line-height: 1;
+  color: var(--pl-color-fg-muted);
+  background: var(--pl-color-bg-subtle);
+  border: var(--pl-border-width) solid var(--pl-color-border);
+  border-radius: 999px;
+}
+
+/* ── icon button (bare clickable glyph) — shared base for close / add / copy /
+   dialog + toast dismiss. Each use adds its own size/margin delta. ── */
+.pl-iconbtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  color: var(--pl-color-fg-muted);
+  background: none;
+  border: none;
+  border-radius: var(--pl-radius);
+  cursor: pointer;
+  transition:
+    background var(--pl-motion-fast) var(--pl-motion-ease),
+    color var(--pl-motion-fast) var(--pl-motion-ease);
+}
+.pl-iconbtn:hover {
+  color: var(--pl-color-fg);
+  background: var(--pl-color-bg-hover);
+}
+
 /* ── divider ── */
 .pl-divider {
   border: 0;
@@ -1137,23 +1176,8 @@ a.pl-changelog__version:hover {
   height: 15px;
 }
 
-.pl-tab__badge {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 16px;
-  height: 16px;
-  padding: 0 5px;
-  font-family: var(--pl-font-mono);
-  font-size: 10px;
-  line-height: 1;
-  color: var(--pl-color-fg-muted);
-  background: var(--pl-color-bg-subtle);
-  border: var(--pl-border-width) solid var(--pl-color-border);
-  border-radius: 999px;
-}
-
-.pl-tab--active .pl-tab__badge {
+/* count badge is the shared .pl-count (primitives.css) */
+.pl-tab--active .pl-count {
   color: var(--pl-color-fg);
 }
 
@@ -1421,64 +1445,23 @@ a.pl-changelog__version:hover {
   white-space: nowrap;
 }
 /* inline rename uses the shared EditableText control (.pl-editable__input) */
-.pl-tabbar__badge {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 16px;
-  height: 16px;
-  padding: 0 5px;
-  font-family: var(--pl-font-mono);
-  font-size: 10px;
-  line-height: 1;
-  color: var(--pl-color-fg-muted);
-  background: var(--pl-color-bg-subtle);
-  border: var(--pl-border-width) solid var(--pl-color-border);
-  border-radius: 999px;
-}
+/* count badge is the shared .pl-count (primitives.css) */
+/* close / add extend the shared .pl-iconbtn (primitives.css) — deltas only */
 .pl-tabbar__close {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
   width: 18px;
   height: 18px;
   margin-right: -3px;
-  padding: 0;
   color: var(--pl-color-fg-subtle);
-  background: none;
-  border: none;
-  border-radius: var(--pl-radius);
-  cursor: pointer;
   opacity: 0.7;
-  transition:
-    background var(--pl-motion-fast) var(--pl-motion-ease),
-    color var(--pl-motion-fast) var(--pl-motion-ease),
-    opacity var(--pl-motion-fast) var(--pl-motion-ease);
+  transition: opacity var(--pl-motion-fast) var(--pl-motion-ease);
 }
 .pl-tabbar__close:hover {
-  color: var(--pl-color-fg);
-  background: var(--pl-color-bg-hover);
   opacity: 1;
 }
 .pl-tabbar__add {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
   width: 28px;
   flex-shrink: 0;
   margin-left: 2px;
-  color: var(--pl-color-fg-muted);
-  background: none;
-  border: none;
-  cursor: pointer;
-  border-radius: var(--pl-radius);
-  transition:
-    background var(--pl-motion-fast) var(--pl-motion-ease),
-    color var(--pl-motion-fast) var(--pl-motion-ease);
-}
-.pl-tabbar__add:hover {
-  color: var(--pl-color-fg);
-  background: var(--pl-color-bg-hover);
 }
 
 /* ── ui component: forms.css ───────────────────────────────────────────────── */
@@ -1815,28 +1798,14 @@ a.pl-changelog__version:hover {
   color: var(--pl-color-fg);
 }
 
+/* extends the shared .pl-iconbtn (primitives.css) — delta only */
 .pl-dialog__close {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
   width: 24px;
   height: 24px;
   font-size: 18px;
   line-height: 1;
-  color: var(--pl-color-fg-muted);
-  background: transparent;
-  border: none;
-  border-radius: var(--pl-radius);
-  cursor: pointer;
-  transition:
-    color var(--pl-motion-fast) var(--pl-motion-ease),
-    background var(--pl-motion-fast) var(--pl-motion-ease);
 }
 
-.pl-dialog__close:hover {
-  color: var(--pl-color-fg);
-  background: var(--pl-color-bg-hover);
-}
 
 .pl-dialog__body {
   padding: var(--pl-space-4);
@@ -1995,19 +1964,13 @@ a.pl-changelog__version:hover {
   color: var(--pl-color-fg-muted);
 }
 
+/* extends the shared .pl-iconbtn (primitives.css) — delta only */
 .pl-toast__close {
   flex-shrink: 0;
   font-size: 16px;
   line-height: 1;
-  color: var(--pl-color-fg-muted);
-  background: transparent;
-  border: none;
-  cursor: pointer;
 }
 
-.pl-toast__close:hover {
-  color: var(--pl-color-fg);
-}
 
 /* ── Tooltip (CSS-only) ──────────────────────────────────────────────────────── */
 .pl-tip-wrap {
@@ -2562,22 +2525,17 @@ a.pl-changelog__version:hover {
   white-space: nowrap;
 }
 
-.pl-rail__badge {
+/* rail count badge = shared .pl-count (primitives.css) + absolute positioning */
+.pl-count--rail {
   position: absolute;
   top: 4px;
   right: 9px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
   min-width: 15px;
   height: 15px;
   padding: 0 4px;
-  font-family: var(--pl-font-mono);
   font-size: 9px;
   color: var(--pl-color-fg);
-  background: var(--pl-color-bg-subtle);
-  border: var(--pl-border-width) solid var(--pl-color-border-strong);
-  border-radius: 999px;
+  border-color: var(--pl-color-border-strong);
 }
 
 .pl-rail__dot {
@@ -3000,13 +2958,9 @@ a.pl-changelog__version:hover {
 .pl-toolcard__status--running {
   color: var(--pl-color-status-warning);
 }
+/* reuses the shared `pl-spin` keyframe (data.css) */
 .pl-toolcard__spin {
-  animation: pl-toolcard-spin 0.8s linear infinite;
-}
-@keyframes pl-toolcard-spin {
-  to {
-    transform: rotate(360deg);
-  }
+  animation: pl-spin 0.8s linear infinite;
 }
 
 .pl-toolcard__body {
@@ -3048,23 +3002,9 @@ a.pl-changelog__version:hover {
   letter-spacing: 0.04em;
   color: var(--pl-color-fg-subtle);
 }
+/* extends the shared .pl-iconbtn (primitives.css) — delta only */
 .pl-toolcard__copy {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
   padding: 2px;
-  background: none;
-  border: none;
-  border-radius: var(--pl-radius);
-  color: var(--pl-color-fg-muted);
-  cursor: pointer;
-  transition:
-    background var(--pl-motion-fast) var(--pl-motion-ease),
-    color var(--pl-motion-fast) var(--pl-motion-ease);
-}
-.pl-toolcard__copy:hover {
-  color: var(--pl-color-fg);
-  background: var(--pl-color-bg-hover);
 }
 
 /* ── ui component: theming.css ─────────────────────────────────────────────── */

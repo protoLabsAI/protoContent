@@ -100,7 +100,7 @@ export function Dialog({
               {title}
             </div>
             {onClose && (
-              <button type="button" className="pl-dialog__close" aria-label="Close" onClick={onClose}>
+              <button type="button" className="pl-iconbtn pl-dialog__close" aria-label="Close" onClick={onClose}>
                 ×
               </button>
             )}
@@ -200,7 +200,7 @@ export function Drawer({
               {title}
             </div>
             {onClose && (
-              <button type="button" className="pl-dialog__close" aria-label="Close" onClick={onClose}>
+              <button type="button" className="pl-iconbtn pl-dialog__close" aria-label="Close" onClick={onClose}>
                 ×
               </button>
             )}
@@ -265,7 +265,7 @@ function ToastView({ toast, onDismiss }: { toast: ToastItem; onDismiss: (id: str
         {toast.title != null && <div className="pl-toast__title">{toast.title}</div>}
         <div className="pl-toast__msg">{toast.message}</div>
       </div>
-      <button type="button" className="pl-toast__close" aria-label="Dismiss" onClick={() => onDismiss(toast.id)}>
+      <button type="button" className="pl-iconbtn pl-toast__close" aria-label="Dismiss" onClick={() => onDismiss(toast.id)}>
         ×
       </button>
     </div>
