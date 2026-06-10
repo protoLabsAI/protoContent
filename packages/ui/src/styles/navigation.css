@@ -315,18 +315,7 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.pl-tabbar__edit {
-  min-width: 60px;
-  max-width: 140px;
-  padding: 1px 4px;
-  font: inherit;
-  font-size: 13px;
-  color: var(--pl-color-fg);
-  background: var(--pl-color-bg-inset);
-  border: var(--pl-border-width) solid var(--pl-color-accent);
-  border-radius: calc(var(--pl-radius) - 2px);
-  outline: none;
-}
+/* inline rename uses the shared EditableText control (.pl-editable__input) */
 .pl-tabbar__badge {
   display: inline-flex;
   align-items: center;

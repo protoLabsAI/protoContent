@@ -1,5 +1,5 @@
 import type { InputHTMLAttributes, ReactNode, SelectHTMLAttributes, TextareaHTMLAttributes } from "react";
-import { createContext, useContext } from "react";
+import { createContext, useContext, useEffect, useState } from "react";
 import { cx } from "./internal";
 
 /** A labeled input/textarea bound to a string value (form fields, editors). */
@@ -169,5 +169,107 @@ export function Radio({
       <span className="pl-radio__control" aria-hidden />
       {label != null && <span className="pl-radio__label">{label}</span>}
     </label>
+  );
+}
+
+/** Inline rename: a text label that flips to an input in place — Enter commits,
+ *  Esc cancels, blur commits (or cancels via `commitOnBlur={false}`). Uncontrolled
+ *  by default (double-click / Enter to edit); pass `editing` + `onEditingChange` to
+ *  drive it from a host (e.g. a paired trigger). The input is `font: inherit`, so the
+ *  flip is visually seamless. The canonical inline-edit control — TabBar renders this. */
+export function EditableText({
+  value,
+  onCommit,
+  onCancel,
+  validate,
+  commitOnBlur = true,
+  editing: editingProp,
+  onEditingChange,
+  placeholder,
+  className,
+  inputClassName,
+  "aria-label": ariaLabel,
+}: {
+  value: string;
+  onCommit: (next: string) => void;
+  onCancel?: () => void;
+  /** Optional inline validity — a falsy result blocks commit (stays in edit). */
+  validate?: (v: string) => boolean;
+  /** Blur commits (default) or cancels. */
+  commitOnBlur?: boolean;
+  /** Controlled edit state. Omit for uncontrolled (double-click to edit). */
+  editing?: boolean;
+  onEditingChange?: (editing: boolean) => void;
+  placeholder?: string;
+  className?: string;
+  inputClassName?: string;
+  "aria-label"?: string;
+}) {
+  const [uncontrolled, setUncontrolled] = useState(false);
+  const editing = editingProp ?? uncontrolled;
+  const setEditing = (v: boolean) => {
+    if (editingProp === undefined) setUncontrolled(v);
+    onEditingChange?.(v);
+  };
+  const [draft, setDraft] = useState(value);
+  // Reset the draft to the live value each time editing (re)starts.
+  useEffect(() => {
+    if (editing) setDraft(value);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [editing]);
+
+  const invalid = validate ? !validate(draft.trim()) : false;
+  const commit = () => {
+    const next = draft.trim();
+    if (validate && !validate(next)) return; // stay in edit while invalid
+    if (next && next !== value) onCommit(next);
+    setEditing(false);
+  };
+  const cancel = () => {
+    setDraft(value);
+    onCancel?.();
+    setEditing(false);
+  };
+
+  if (!editing) {
+    return (
+      <span
+        className={cx("pl-editable", className)}
+        tabIndex={0}
+        role="button"
+        aria-label={ariaLabel}
+        onDoubleClick={() => setEditing(true)}
+        onKeyDown={(e) => {
+          if (e.key === "Enter" || e.key === "F2") {
+            e.preventDefault();
+            setEditing(true);
+          }
+        }}
+      >
+        {value || placeholder}
+      </span>
+    );
+  }
+  return (
+    <input
+      className={cx("pl-editable__input", invalid && "pl-editable__input--invalid", inputClassName)}
+      autoFocus
+      value={draft}
+      placeholder={placeholder}
+      aria-label={ariaLabel}
+      aria-invalid={invalid || undefined}
+      onChange={(e) => setDraft(e.target.value)}
+      onClick={(e) => e.stopPropagation()}
+      onBlur={() => (commitOnBlur ? commit() : cancel())}
+      onKeyDown={(e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          commit();
+        } else if (e.key === "Escape") {
+          e.preventDefault();
+          cancel();
+        }
+      }}
+    />
   );
 }

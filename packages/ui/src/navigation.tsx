@@ -1,6 +1,7 @@
 import type { ButtonHTMLAttributes, HTMLAttributes, ReactNode } from "react";
 import { useId, useState } from "react";
 import { cx } from "./internal";
+import { EditableText } from "./forms";
 
 export type TabItem = {
   id: string;
@@ -111,20 +112,8 @@ export function TabBar({
   addLabel?: string;
   ariaLabel?: string;
 }) {
-  const [editing, setEditing] = useState<string | null>(null);
-  const [draft, setDraft] = useState("");
-  const startEdit = (t: TabBarItem) => {
-    if (!onRename) return;
-    setEditing(t.id);
-    setDraft(t.label);
-  };
-  const commit = () => {
-    if (editing != null && onRename) {
-      const v = draft.trim();
-      if (v) onRename(editing, v);
-    }
-    setEditing(null);
-  };
+  // Which tab is mid-rename; the inline editor itself is the shared EditableText.
+  const [editingId, setEditingId] = useState<string | null>(null);
   return (
     <div className="pl-tabbar" role="tablist" aria-label={ariaLabel}>
       {items.map((t) => (
@@ -134,10 +123,10 @@ export function TabBar({
           tabIndex={0}
           aria-selected={t.id === activeId}
           className={cx("pl-tabbar__tab", t.id === activeId && "pl-tabbar__tab--active")}
-          onClick={() => editing !== t.id && onSelect(t.id)}
-          onDoubleClick={() => startEdit(t)}
+          onClick={() => editingId !== t.id && onSelect(t.id)}
+          onDoubleClick={() => onRename && setEditingId(t.id)}
           onKeyDown={(e) => {
-            if (editing === t.id) return;
+            if (editingId === t.id) return;
             if (e.key === "Enter" || e.key === " ") {
               e.preventDefault();
               onSelect(t.id);
@@ -149,29 +138,21 @@ export function TabBar({
               {t.icon}
             </span>
           )}
-          {editing === t.id ? (
-            <input
-              className="pl-tabbar__edit"
-              autoFocus
-              value={draft}
+          {editingId === t.id ? (
+            <EditableText
+              editing
+              value={t.label}
               aria-label="Rename tab"
-              onChange={(e) => setDraft(e.target.value)}
-              onClick={(e) => e.stopPropagation()}
-              onBlur={commit}
-              onKeyDown={(e) => {
-                if (e.key === "Enter") {
-                  e.preventDefault();
-                  commit();
-                } else if (e.key === "Escape") {
-                  setEditing(null);
-                }
+              onCommit={(v) => onRename?.(t.id, v)}
+              onEditingChange={(e) => {
+                if (!e) setEditingId(null);
               }}
             />
           ) : (
             <span className="pl-tabbar__label">{t.label}</span>
           )}
           {t.badge != null && <span className="pl-tabbar__badge">{t.badge}</span>}
-          {onClose && editing !== t.id && (
+          {onClose && editingId !== t.id && (
             <button
               type="button"
               className="pl-tabbar__close"
