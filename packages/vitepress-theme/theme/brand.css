@@ -69,3 +69,18 @@ body,
 .vp-doc :is(p, li, td, blockquote) {
   font-weight: var(--pl-font-weight-body);
 }
+
+/* VitePress hard-codes `text-decoration: underline` on doc links with no
+ * variable to override. Brand wants the line on hover only — so keep the
+ * underline box (no layout shift) but paint it transparent at rest. */
+.vp-doc a {
+  text-decoration-color: transparent;
+  transition:
+    color 0.25s,
+    opacity 0.25s,
+    text-decoration-color 0.25s;
+}
+
+.vp-doc a:hover {
+  text-decoration-color: currentColor;
+}
