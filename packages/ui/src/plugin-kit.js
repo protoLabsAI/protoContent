@@ -80,15 +80,39 @@ export function getToken() {
   return token;
 }
 
-/** Same-origin fetch with the bearer token attached when present. */
+// A plugin view is served at `/plugins/<id>/...` in the host window, but at
+// `/agents/<slug>/plugins/<id>/...` when reached through the protoAgent fleet proxy
+// (ADR 0042). The prefix before "/plugins/" is therefore the slug-aware base every
+// same-origin request must keep, or a root-absolute `/api/...` silently escapes the
+// proxy and hits the HOST agent instead of the proxied member.
+function pluginBase() {
+  if (typeof location === "undefined") return "";
+  const path = location.pathname;
+  const i = path.indexOf("/plugins/");
+  return i > 0 ? path.slice(0, i) : "";
+}
+
+/** Resolve a root-absolute path (`/api/...`, an asset URL, …) against the slug-aware
+ *  base, so the same view works in the host window and under the fleet proxy. Full
+ *  URLs, relative paths, and already-prefixed paths pass through untouched. */
+export function apiUrl(path) {
+  if (typeof path !== "string" || path[0] !== "/" || path.startsWith("//")) return path;
+  const base = pluginBase();
+  if (!base || path === base || path.startsWith(base + "/")) return path;
+  return base + path;
+}
+
+/** Same-origin fetch with the bearer token attached when present. String paths are
+ *  resolved through `apiUrl`, so `apiFetch("/api/plugins/<id>/x")` reaches the right
+ *  agent in the host window AND under the fleet proxy — no manual base derivation. */
 export function apiFetch(input, init) {
   const opts = init || {};
   const headers = new Headers(opts.headers || {});
   if (token) headers.set("Authorization", "Bearer " + token);
-  return fetch(input, { ...opts, headers });
+  return fetch(typeof input === "string" ? apiUrl(input) : input, { ...opts, headers });
 }
 
 // Expose a global for classic <script src> (no-build) pages that can't use imports.
 if (typeof window !== "undefined") {
-  window.protoPluginView = { initPluginView, getToken, apiFetch };
+  window.protoPluginView = { initPluginView, getToken, apiFetch, apiUrl };
 }
