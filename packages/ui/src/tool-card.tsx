@@ -61,6 +61,7 @@ export function ToolCard({
   duration,
   defaultOpen = false,
   nested,
+  actions,
   children,
   className,
 }: {
@@ -73,6 +74,9 @@ export function ToolCard({
   defaultOpen?: boolean;
   /** Indented child tool cards for a subagent `task`. */
   nested?: ReactNode;
+  /** Trailing header slot — hang a re-run / per-tool affordance here. Sits outside
+   *  the disclosure toggle (so it can hold its own buttons). */
+  actions?: ReactNode;
   /** Expanded body — the rendered input/result (compose `ToolSection`s). */
   children?: ReactNode;
   className?: string;
@@ -81,34 +85,37 @@ export function ToolCard({
   const hasBody = children != null;
   const card = (
     <div className={cx("pl-toolcard", `pl-toolcard--${status}`, className)}>
-      <button
-        type="button"
-        className="pl-toolcard__head"
-        aria-expanded={hasBody ? open : undefined}
-        disabled={!hasBody}
-        onClick={() => setOpen((v) => !v)}
-      >
-        <span
-          className={cx(
-            "pl-toolcard__caret",
-            !hasBody && "pl-toolcard__caret--hidden",
-            open && "pl-toolcard__caret--open",
-          )}
-          aria-hidden
+      <div className="pl-toolcard__head-row">
+        <button
+          type="button"
+          className="pl-toolcard__head"
+          aria-expanded={hasBody ? open : undefined}
+          disabled={!hasBody}
+          onClick={() => setOpen((v) => !v)}
         >
-          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M9 6l6 6-6 6" />
-          </svg>
-        </span>
-        {icon != null && (
-          <span className="pl-toolcard__icon" aria-hidden>
-            {icon}
+          <span
+            className={cx(
+              "pl-toolcard__caret",
+              !hasBody && "pl-toolcard__caret--hidden",
+              open && "pl-toolcard__caret--open",
+            )}
+            aria-hidden
+          >
+            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M9 6l6 6-6 6" />
+            </svg>
           </span>
-        )}
-        <span className="pl-toolcard__name">{name}</span>
-        {duration != null && <span className="pl-toolcard__dur">{formatDuration(duration)}</span>}
-        <StatusGlyph status={status} />
-      </button>
+          {icon != null && (
+            <span className="pl-toolcard__icon" aria-hidden>
+              {icon}
+            </span>
+          )}
+          <span className="pl-toolcard__name">{name}</span>
+          {duration != null && <span className="pl-toolcard__dur">{formatDuration(duration)}</span>}
+          <StatusGlyph status={status} />
+        </button>
+        {actions != null && <div className="pl-toolcard__actions">{actions}</div>}
+      </div>
       {hasBody && open && <div className="pl-toolcard__body">{children}</div>}
     </div>
   );

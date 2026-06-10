@@ -21,7 +21,26 @@ export const States: Story = {
   render: () => (
     <div style={{ maxWidth: 460 }}>
       <ToolCardList>
-        <ToolCard name="web_fetch" status="done" icon={<Globe />} duration={1240} defaultOpen>
+        <ToolCard
+          name="web_fetch"
+          status="done"
+          icon={<Globe />}
+          duration={1240}
+          defaultOpen
+          actions={
+            <button
+              type="button"
+              className="pl-btn pl-btn--ghost pl-btn--icon pl-btn--sm"
+              title="Re-run"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M23 4v6h-6M1 20v-6h6" />
+                <path d="M3.5 9a9 9 0 0 1 14.9-3.4L23 10M1 14l4.6 4.4A9 9 0 0 0 20.5 15" />
+              </svg>
+            </button>
+          }
+        >
           <ToolSection label="input" copyText='{"url":"https://protolabs.studio"}'>
             <Mono>{`{ "url": "https://protolabs.studio" }`}</Mono>
           </ToolSection>
