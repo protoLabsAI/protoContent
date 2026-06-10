@@ -9,6 +9,10 @@ build/
 # package README's contract: consumers + the Docker build read them directly).
 !packages/design-system/dist/
 !packages/design-system/dist/**
+# @protolabsai/ui ships the generated plugin-kit.css the same way — no-build plugin
+# pages fetch it straight from the published package / CDN.
+!packages/ui/dist/
+!packages/ui/dist/**
 
 # Brand marks synced from @protolabsai/design/assets by `protolabs-sync-assets`
 # (config: brand-assets.config.json). Generated at build time — the design package
