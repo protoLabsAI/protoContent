@@ -222,6 +222,13 @@
   border-left: var(--pl-border-width) solid var(--pl-color-border);
 }
 
+/* When the left column is collapsed, the surviving column fills the stage
+   (no fixed width, no divider) instead of sitting at its controlled width. */
+.pl-appshell__col--fill {
+  flex: 1 1 auto;
+  border-left: none;
+}
+
 .pl-appshell__handle {
   flex: 0 0 auto;
   width: 5px;

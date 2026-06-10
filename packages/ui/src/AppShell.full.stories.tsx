@@ -46,6 +46,7 @@ export const Full: Story = {
       const [activeRight, setActiveRight] = useState("inbox");
       const [rightWidth, setRightWidth] = useState(360);
       const [collapsed, setCollapsed] = useState(false);
+      const [leftCollapsed, setLeftCollapsed] = useState(false);
       const leftItems = order.left.map((id) => BY_ID.get(id)!);
       const rightItems = order.right.map((id) => BY_ID.get(id)!);
       const mobile: MobileItem[] = [...LEFT, ...RIGHT].map((i) => ({ id: i.id, label: i.label, icon: i.icon }));
@@ -58,8 +59,10 @@ export const Full: Story = {
             activeLeft={activeLeft}
             activeRight={activeRight}
             onSelect={(side, id) => {
-              if (side === "left") setActiveLeft(id);
-              else {
+              if (side === "left") {
+                setActiveLeft(id);
+                setLeftCollapsed(false);
+              } else {
                 setActiveRight(id);
                 setCollapsed(false);
               }
@@ -68,9 +71,21 @@ export const Full: Story = {
             onRightWidthChange={setRightWidth}
             rightCollapsed={collapsed}
             onCollapse={setCollapsed}
+            leftCollapsed={leftCollapsed}
+            onLeftCollapse={setLeftCollapsed}
             leftContent={
               <>
-                <PanelHeader title={activeLeft} actions={<Button size="sm">Action</Button>} />
+                <PanelHeader
+                  title={activeLeft}
+                  actions={
+                    <>
+                      <Button size="sm">Action</Button>
+                      <Button size="sm" variant="ghost" onClick={() => setLeftCollapsed(true)}>
+                        Close
+                      </Button>
+                    </>
+                  }
+                />
                 {surfaceBody(activeLeft)}
               </>
             }
