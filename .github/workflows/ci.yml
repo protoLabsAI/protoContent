@@ -57,3 +57,50 @@ jobs:
 
       - name: Test
         run: pnpm -r --if-present test
+
+  changeset-check:
+    # Block a PR that changes a publishable package without a changeset, so a release
+    # can never silently no-op (the #173 miss: a packages/ui change merged with no
+    # changeset → nothing published). Safe to mark required: it ALWAYS reports a status
+    # (the guard step self-skips the bot's Version PR internally rather than via a
+    # job-level `if:`, so the release PR isn't blocked waiting on a skipped check).
+    if: github.event_name == 'pull_request'
+    runs-on: namespace-profile-protolabs-linux
+    steps:
+      - name: Guard — the release PR carries no changeset
+        id: guard
+        run: |
+          if [ "${{ github.head_ref }}" = "changeset-release/main" ]; then
+            echo "Version Packages PR — no changeset expected; passing."
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Checkout
+        if: steps.guard.outputs.skip != 'true'
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # need history for `changeset status --since`
+
+      - name: Set up pnpm
+        if: steps.guard.outputs.skip != 'true'
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10.12.1
+
+      - name: Set up Node
+        if: steps.guard.outputs.skip != 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install
+        if: steps.guard.outputs.skip != 'true'
+        run: pnpm install --frozen-lockfile
+
+      - name: Require a changeset for publishable changes
+        if: steps.guard.outputs.skip != 'true'
+        # Exits non-zero when a non-ignored package changed since the base with no
+        # changeset. Docs-only / workflow-only / ignored-app (payload, mcp-server) PRs
+        # have no changed publishable package and pass.
+        run: pnpm changeset status --since=origin/${{ github.base_ref }}
