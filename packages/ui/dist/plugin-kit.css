@@ -1386,9 +1386,10 @@ a.pl-changelog__version:hover {
 }
 
 /* ── TabBar (browser-style session tabs) ────────────────────────────────────── */
-/* On a narrow window session tabs scroll horizontally (browser/VS Code behaviour) —
-   they do NOT collapse to a <select> like Tabs, because a select can't host the
-   per-tab close / inline rename / add-new affordances that are the point of TabBar. */
+/* On a narrow window session tabs scroll horizontally (browser/VS Code behaviour).
+   With `responsive` the strip instead collapses to a <select> + the add "+" below
+   ~26rem of CONTAINER width (the protoAgent chat-panel breakpoint) — switching and
+   adding survive the collapse; per-tab close / inline rename degrade away. */
 .pl-tabbar {
   display: flex;
   align-items: stretch;
@@ -1462,6 +1463,35 @@ a.pl-changelog__version:hover {
   width: 28px;
   flex-shrink: 0;
   margin-left: 2px;
+}
+
+/* Responsive TabBar (opt-in via `responsive`) — mirrors .pl-tabs-wrap--responsive. */
+.pl-tabbar-wrap--responsive {
+  container-type: inline-size;
+  width: 100%;
+}
+.pl-tabbar__collapsed {
+  display: none;
+  align-items: center;
+  gap: 6px;
+}
+.pl-tabbar__select {
+  flex: 1;
+  min-width: 0;
+  padding: 6px 10px;
+  font: inherit;
+  color: var(--pl-color-fg);
+  background: var(--pl-color-bg-inset);
+  border: var(--pl-border-width) solid var(--pl-color-border);
+  border-radius: var(--pl-radius);
+}
+@container (max-width: 26rem) {
+  .pl-tabbar-wrap--responsive > .pl-tabbar {
+    display: none;
+  }
+  .pl-tabbar-wrap--responsive > .pl-tabbar__collapsed {
+    display: flex;
+  }
 }
 
 /* ── ui component: forms.css ───────────────────────────────────────────────── */
