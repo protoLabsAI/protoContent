@@ -63,18 +63,40 @@ export const SelfDismiss: Story = {
   },
 };
 
-/** Cold-start gate — mark + spinner + title + detail + an escape action. */
+/** Cold-start gate — mark + spinner + title + detail + an escape action. Toggle to
+ *  the failed state: the spinner drops and the copy flips to error + Retry (announced
+ *  via the gate's own `role="status"` live-region). */
 export const Boot: Story = {
-  render: () => (
-    <div style={{ position: "relative", height: 360, border: "1px solid var(--pl-color-border)", borderRadius: 8, overflow: "hidden" }}>
-      <BootGate
-        logo={<Mark gradient />}
-        title="Starting ORBIS…"
-        detail="Warming up models — first launch can take a minute."
-        action={<Button variant="ghost" size="sm">View logs</Button>}
-        className="pl-bootgate--demo"
-      />
-      <style>{`.pl-bootgate--demo{position:absolute}`}</style>
-    </div>
-  ),
+  render: () => {
+    function Demo() {
+      const [failed, setFailed] = useState(false);
+      return (
+        <div style={{ position: "relative", height: 360, border: "1px solid var(--pl-color-border)", borderRadius: 8, overflow: "hidden" }}>
+          <div style={{ padding: 16, position: "relative", zIndex: 1 }}>
+            <Button onClick={() => setFailed((v) => !v)}>state: {failed ? "failed" : "loading"}</Button>
+          </div>
+          <BootGate
+            state={failed ? "failed" : "loading"}
+            logo={<Mark gradient />}
+            title={failed ? "ORBIS isn't responding" : "Starting ORBIS…"}
+            detail={
+              failed
+                ? "The engine didn't come up. Check the logs, then retry."
+                : "Warming up models — first launch can take a minute."
+            }
+            action={
+              failed ? (
+                <Button size="sm" onClick={() => setFailed(false)}>Retry</Button>
+              ) : (
+                <Button variant="ghost" size="sm">View logs</Button>
+              )
+            }
+            className="pl-bootgate--demo"
+          />
+          <style>{`.pl-bootgate--demo{position:absolute}`}</style>
+        </div>
+      );
+    }
+    return <Demo />;
+  },
 };
