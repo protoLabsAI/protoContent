@@ -244,6 +244,56 @@
   outline: none;
 }
 
+/* Reopen handle — the grab strip a collapsed side leaves at its edge. Drag it in to
+   size the panel open (VS Code style), or tap/Enter to pop it to its min width. */
+.pl-appshell__reopen {
+  position: relative;
+  flex: 0 0 6px;
+  align-self: stretch;
+  padding: 0;
+  background: transparent;
+  border: none;
+  cursor: col-resize;
+  touch-action: none;
+  transition: background var(--pl-motion-fast) var(--pl-motion-ease);
+}
+.pl-appshell__reopen--right {
+  border-left: var(--pl-border-width) solid var(--pl-color-border);
+}
+.pl-appshell__reopen--left {
+  border-right: var(--pl-border-width) solid var(--pl-color-border);
+}
+.pl-appshell__reopen:hover,
+.pl-appshell__reopen:focus-visible {
+  background: var(--pl-color-bg-hover);
+  outline: none;
+}
+/* a centered grip that surfaces on hover/focus so the affordance is discoverable */
+.pl-appshell__reopen::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 2px;
+  height: 24px;
+  transform: translate(-50%, -50%);
+  border-radius: 2px;
+  background: var(--pl-color-border-strong);
+  opacity: 0;
+  transition: opacity var(--pl-motion-fast) var(--pl-motion-ease);
+}
+.pl-appshell__reopen:hover::after,
+.pl-appshell__reopen:focus-visible::after {
+  opacity: 1;
+}
+
+/* While a divider/reopen gesture is live, kill text selection + force the resize
+   cursor everywhere (the pointer roams the whole window during the drag). */
+.pl-appshell-frame--dragging {
+  cursor: col-resize;
+  user-select: none;
+}
+
 .pl-appshell--mobile {
   flex-direction: column;
 }
