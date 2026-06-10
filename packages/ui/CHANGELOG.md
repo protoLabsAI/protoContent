@@ -1,5 +1,18 @@
 # @protolabsai/ui
 
+## 0.23.0
+
+### Minor Changes
+
+- 6e6232d: Add **EditableText** — the canonical inline-rename control (label flips to an input in place; Enter commits, Esc cancels, blur commits or cancels by prop; optional `validate`; uncontrolled double-click or controlled via `editing`/`onEditingChange`). Extracted from TabBar's private rename rather than added alongside it: **TabBar now renders `EditableText`** and its bespoke `.pl-tabbar__edit` is deleted — one inline-editor in the DS instead of two. The fleet/session rename surfaces (protoContent #195) can drop their bespoke copies onto this.
+
+### Patch Changes
+
+- aac902d: DS consolidation — collapse duplicated CSS onto shared bases (no API/visual change):
+  - **`.pl-count`** (round numeric pill) replaces the three byte-similar copies `.pl-tab__badge` / `.pl-tabbar__badge` / `.pl-rail__badge` (rail keeps a `.pl-count--rail` position delta). Distinct from `.pl-badge` (a text/label pill).
+  - **`.pl-iconbtn`** (bare clickable glyph) is the shared base for the close / add / copy / dialog-dismiss / toast-dismiss buttons, each now a size/margin delta instead of a full re-declaration.
+  - ToolCard's running spinner reuses the shared `pl-spin` keyframe (dropped its duplicate `pl-toolcard-spin`).
+
 ## 0.22.1
 
 ### Patch Changes
