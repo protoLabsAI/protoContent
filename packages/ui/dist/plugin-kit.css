@@ -2896,11 +2896,16 @@ a.pl-changelog__version:hover {
   overflow: hidden;
 }
 
+.pl-toolcard__head-row {
+  display: flex;
+  align-items: center;
+}
 .pl-toolcard__head {
+  flex: 1 1 auto;
+  min-width: 0;
   display: flex;
   align-items: center;
   gap: 7px;
-  width: 100%;
   padding: 6px 9px;
   background: none;
   border: none;
@@ -2909,6 +2914,14 @@ a.pl-changelog__version:hover {
   font-size: 12px;
   text-align: left;
   cursor: pointer;
+}
+.pl-toolcard__actions {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding-right: 6px;
+  color: var(--pl-color-fg-muted);
 }
 .pl-toolcard__head:disabled {
   cursor: default;
