@@ -32,23 +32,8 @@
   height: 15px;
 }
 
-.pl-tab__badge {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 16px;
-  height: 16px;
-  padding: 0 5px;
-  font-family: var(--pl-font-mono);
-  font-size: 10px;
-  line-height: 1;
-  color: var(--pl-color-fg-muted);
-  background: var(--pl-color-bg-subtle);
-  border: var(--pl-border-width) solid var(--pl-color-border);
-  border-radius: 999px;
-}
-
-.pl-tab--active .pl-tab__badge {
+/* count badge is the shared .pl-count (primitives.css) */
+.pl-tab--active .pl-count {
   color: var(--pl-color-fg);
 }
 
@@ -316,62 +301,21 @@
   white-space: nowrap;
 }
 /* inline rename uses the shared EditableText control (.pl-editable__input) */
-.pl-tabbar__badge {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 16px;
-  height: 16px;
-  padding: 0 5px;
-  font-family: var(--pl-font-mono);
-  font-size: 10px;
-  line-height: 1;
-  color: var(--pl-color-fg-muted);
-  background: var(--pl-color-bg-subtle);
-  border: var(--pl-border-width) solid var(--pl-color-border);
-  border-radius: 999px;
-}
+/* count badge is the shared .pl-count (primitives.css) */
+/* close / add extend the shared .pl-iconbtn (primitives.css) — deltas only */
 .pl-tabbar__close {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
   width: 18px;
   height: 18px;
   margin-right: -3px;
-  padding: 0;
   color: var(--pl-color-fg-subtle);
-  background: none;
-  border: none;
-  border-radius: var(--pl-radius);
-  cursor: pointer;
   opacity: 0.7;
-  transition:
-    background var(--pl-motion-fast) var(--pl-motion-ease),
-    color var(--pl-motion-fast) var(--pl-motion-ease),
-    opacity var(--pl-motion-fast) var(--pl-motion-ease);
+  transition: opacity var(--pl-motion-fast) var(--pl-motion-ease);
 }
 .pl-tabbar__close:hover {
-  color: var(--pl-color-fg);
-  background: var(--pl-color-bg-hover);
   opacity: 1;
 }
 .pl-tabbar__add {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
   width: 28px;
   flex-shrink: 0;
   margin-left: 2px;
-  color: var(--pl-color-fg-muted);
-  background: none;
-  border: none;
-  cursor: pointer;
-  border-radius: var(--pl-radius);
-  transition:
-    background var(--pl-motion-fast) var(--pl-motion-ease),
-    color var(--pl-motion-fast) var(--pl-motion-ease);
-}
-.pl-tabbar__add:hover {
-  color: var(--pl-color-fg);
-  background: var(--pl-color-bg-hover);
 }

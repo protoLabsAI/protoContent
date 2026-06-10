@@ -50,7 +50,7 @@ function RailItemInner({ item }: { item: RailItem }) {
       </span>
       <span className="pl-rail__label">{item.label}</span>
       {item.badge ? (
-        <span className="pl-rail__badge">{item.badge > 9 ? "9+" : item.badge}</span>
+        <span className="pl-count pl-count--rail">{item.badge > 9 ? "9+" : item.badge}</span>
       ) : item.dot ? (
         <span className="pl-rail__dot" aria-label="active" />
       ) : null}

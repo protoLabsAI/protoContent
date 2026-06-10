@@ -65,22 +65,17 @@
   white-space: nowrap;
 }
 
-.pl-rail__badge {
+/* rail count badge = shared .pl-count (primitives.css) + absolute positioning */
+.pl-count--rail {
   position: absolute;
   top: 4px;
   right: 9px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
   min-width: 15px;
   height: 15px;
   padding: 0 4px;
-  font-family: var(--pl-font-mono);
   font-size: 9px;
   color: var(--pl-color-fg);
-  background: var(--pl-color-bg-subtle);
-  border: var(--pl-border-width) solid var(--pl-color-border-strong);
-  border-radius: 999px;
+  border-color: var(--pl-color-border-strong);
 }
 
 .pl-rail__dot {
