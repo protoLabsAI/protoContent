@@ -1,6 +1,6 @@
 {
   "name": "@protolabsai/cockpit",
-  "version": "0.0.19",
+  "version": "0.0.20",
   "private": true,
   "type": "module",
   "description": "Content Cockpit — operator PWA that drives the agent-native content pipeline.",
