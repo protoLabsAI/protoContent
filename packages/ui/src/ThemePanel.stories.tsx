@@ -47,7 +47,10 @@ function Sample() {
 export const LiveEditor: Story = {
   render: () => (
     <div style={{ display: "flex", gap: 24, alignItems: "flex-start", padding: 24, flexWrap: "wrap" }}>
-      <ThemePanel />
+      {/* The panel fills its container — the host sizes it (here a 400×560 box). */}
+      <div style={{ width: 400, height: 560 }}>
+        <ThemePanel />
+      </div>
       <div style={{ flex: "1 1 360px" }}>
         <Sample />
       </div>
