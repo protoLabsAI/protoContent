@@ -54,7 +54,10 @@ The console `postMessage`s `{ type: "protoagent:init", token, theme }` to your i
   initPluginView(() => {
     // optional: re-run anything that should react to a live theme switch
   });
-  // authenticated, same-origin calls get the bearer token automatically:
+  // authenticated, same-origin calls get the bearer token automatically — and the
+  // slug-aware base: under the fleet proxy (/agents/<slug>/plugins/<id>/...) the
+  // path is prefixed so it reaches the proxied agent, not the host. Never derive
+  // the base by hand; `apiUrl(path)` exposes the same resolution for asset URLs.
   // const res = await apiFetch("/api/whatever");
 </script>
 ```
@@ -129,4 +132,4 @@ DS chrome and stay as they are. Theme the **frame** around them, not the content
 - [ ] handshake bridges the console's curated theme onto `--pl-*` (kit or the snippet above) **and** handles `protoagent:theme`
 - [ ] zero hardcoded colors; all `var(--pl-*)`
 - [ ] chrome uses `.pl-*` classes, not hand-rolled CSS
-- [ ] bearer token used for same-origin API calls (`apiFetch`)
+- [ ] bearer token used for same-origin API calls (`apiFetch` — also keeps requests fleet-proxy-safe; root-absolute paths by hand are how you silently hit the wrong agent)
