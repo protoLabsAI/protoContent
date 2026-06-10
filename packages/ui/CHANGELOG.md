@@ -1,5 +1,11 @@
 # @protolabsai/ui
 
+## 0.22.1
+
+### Patch Changes
+
+- a7cfc77: ToolCard: add an optional `actions` header slot — a trailing region (outside the disclosure toggle, so it can hold its own buttons) for a re-run or per-tool affordance. Confirmed nice-to-have from the #187 consumer review; keeps the frame future-proof without a later DS change.
+
 ## 0.22.0
 
 ### Minor Changes
