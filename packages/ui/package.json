@@ -22,12 +22,17 @@
     "./menu": "./src/menu.tsx",
     "./app-shell": "./src/app-shell.tsx",
     "./theming": "./src/theming.tsx",
-    "./styles.css": "./src/styles.css"
+    "./styles.css": "./src/styles.css",
+    "./plugin-kit.css": "./dist/plugin-kit.css",
+    "./plugin-kit.js": "./src/plugin-kit.js"
   },
   "files": [
-    "src"
+    "src",
+    "dist"
   ],
   "scripts": {
+    "build": "node scripts/build-plugin-kit.mjs",
+    "build:plugin-kit": "node scripts/build-plugin-kit.mjs",
     "storybook": "storybook dev -p 6006 --no-open",
     "build-storybook": "storybook build -o storybook-static",
     "typecheck": "tsc --noEmit"
