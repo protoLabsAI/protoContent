@@ -133,7 +133,7 @@ function CopyButton({ text }: { text: string }) {
   return (
     <button
       type="button"
-      className="pl-toolcard__copy"
+      className="pl-iconbtn pl-toolcard__copy"
       title="Copy to clipboard"
       aria-label={copied ? "Copied" : "Copy"}
       onClick={async () => {

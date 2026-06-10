@@ -112,13 +112,9 @@
 .pl-toolcard__status--running {
   color: var(--pl-color-status-warning);
 }
+/* reuses the shared `pl-spin` keyframe (data.css) */
 .pl-toolcard__spin {
-  animation: pl-toolcard-spin 0.8s linear infinite;
-}
-@keyframes pl-toolcard-spin {
-  to {
-    transform: rotate(360deg);
-  }
+  animation: pl-spin 0.8s linear infinite;
 }
 
 .pl-toolcard__body {
@@ -160,21 +156,7 @@
   letter-spacing: 0.04em;
   color: var(--pl-color-fg-subtle);
 }
+/* extends the shared .pl-iconbtn (primitives.css) — delta only */
 .pl-toolcard__copy {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
   padding: 2px;
-  background: none;
-  border: none;
-  border-radius: var(--pl-radius);
-  color: var(--pl-color-fg-muted);
-  cursor: pointer;
-  transition:
-    background var(--pl-motion-fast) var(--pl-motion-ease),
-    color var(--pl-motion-fast) var(--pl-motion-ease);
-}
-.pl-toolcard__copy:hover {
-  color: var(--pl-color-fg);
-  background: var(--pl-color-bg-hover);
 }
