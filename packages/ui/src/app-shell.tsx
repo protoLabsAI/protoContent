@@ -253,6 +253,11 @@ function useIsMobile(breakpoint: number) {
 
 type RailOrder = { left: string[]; right: string[] };
 
+// An active divider/reopen gesture. `move`/`up` are the window listeners for this
+// gesture (stored so they can be detached) — see the drag block in AppShell.
+type DragKind = "divider" | "reopen-right" | "reopen-left";
+type DragSession = { kind: DragKind; move: (e: PointerEvent) => void; up: (e: PointerEvent) => void };
+
 export type AppShellProps = {
   leftItems: RailItem[];
   rightItems: RailItem[];
@@ -331,70 +336,107 @@ export function AppShell({
 }: AppShellProps) {
   const isMobile = useIsMobile(mobileBreakpoint);
 
-  // ── resize handle ──
-  // One divider, zero-sum: the right column is width-controlled and the left
-  // flexes to fill, so dragging grows one column as it shrinks the other. Each
-  // side is held at its min on the way in; OVERDRAG px past that min snaps that
-  // side closed (collapse is controlled — the host restores it).
-  const OVERDRAG = 64;
+  // ── divider + collapse/reopen drag ──
+  // One divider, zero-sum: the right column is width-controlled and the left flexes,
+  // so dragging grows one column as it shrinks the other. The gesture runs on WINDOW
+  // listeners so it survives the layout change when a side closes — collapse is only
+  // COMMITTED on pointer-up (drag back out before releasing to recover an accidental
+  // close), the panel can shrink past its min toward the edge, and a collapsed side
+  // exposes a reopen handle you can drag (or tap) back open. Collapse fires once the
+  // side is dragged below half its min — you have to bring it well in, not just nudge.
+  const COLLAPSE_RIGHT = Math.round(minRightWidth * 0.5);
+  const COLLAPSE_LEFT = Math.round(minLeftWidth * 0.5);
+  const REOPEN_TAP = 6; // movement under this on a reopen handle counts as a tap (open at min)
   const leftColRef = useRef<HTMLElement | null>(null);
-  const drag = useRef<{ startX: number; startW: number; startLeftW: number } | null>(null);
-  /** Resize `rightWidth` to `raw` px, holding both columns at their minimums. */
-  const commit = useCallback(
-    (raw: number, startLeftW: number, startW: number) => {
-      const upper = Math.max(minRightWidth, Math.min(maxRightWidth, startLeftW + startW - minLeftWidth));
-      onRightWidthChange(Math.min(upper, Math.max(minRightWidth, raw)));
+  const drag = useRef<DragSession | null>(null);
+  const [dragging, setDragging] = useState(false);
+
+  /** rightWidth snapped back into the valid open range (left keeps its min). */
+  const clampOpen = useCallback(
+    (w: number, spanW: number) => {
+      const upper = Math.max(minRightWidth, Math.min(maxRightWidth, spanW - minLeftWidth));
+      return Math.min(upper, Math.max(minRightWidth, w));
     },
-    [minRightWidth, maxRightWidth, minLeftWidth, onRightWidthChange],
+    [minRightWidth, maxRightWidth, minLeftWidth],
   );
-  const onPointerDown = useCallback(
-    (e: ReactPointerEvent<HTMLDivElement>) => {
-      e.preventDefault();
-      drag.current = { startX: e.clientX, startW: rightWidth, startLeftW: leftColRef.current?.clientWidth ?? 0 };
-      e.currentTarget.setPointerCapture(e.pointerId);
-    },
-    [rightWidth],
-  );
-  const onPointerMove = useCallback(
-    (e: ReactPointerEvent<HTMLDivElement>) => {
-      const d = drag.current;
-      if (!d) return;
-      const raw = d.startW + (d.startX - e.clientX);
-      const predictedLeft = d.startLeftW - (raw - d.startW);
-      const endDrag = () => {
-        drag.current = null;
-        e.currentTarget.releasePointerCapture?.(e.pointerId);
-      };
-      // Overdrag toward the right rail → snap the right column closed.
-      if (onCollapse && raw < minRightWidth - OVERDRAG) {
-        endDrag();
-        onCollapse(true);
-        return;
-      }
-      // Overdrag toward the left rail → snap the left column closed.
-      if (onLeftCollapse && predictedLeft < minLeftWidth - OVERDRAG) {
-        endDrag();
-        onLeftCollapse(true);
-        return;
-      }
-      commit(raw, d.startLeftW, d.startW);
-    },
-    [minRightWidth, minLeftWidth, onCollapse, onLeftCollapse, commit],
-  );
-  const onPointerUp = useCallback((e: ReactPointerEvent<HTMLDivElement>) => {
+
+  const endGesture = useCallback(() => {
+    const d = drag.current;
+    if (d) {
+      window.removeEventListener("pointermove", d.move);
+      window.removeEventListener("pointerup", d.up);
+      window.removeEventListener("pointercancel", d.up);
+    }
     drag.current = null;
-    e.currentTarget.releasePointerCapture?.(e.pointerId);
+    setDragging(false);
   }, []);
+
+  const beginDrag = useCallback(
+    (kind: DragKind, e: ReactPointerEvent<HTMLElement>) => {
+      e.preventDefault();
+      const leftW = leftColRef.current?.clientWidth ?? 0;
+      // Reopen reveals the side first so it can grow from the edge under the pointer.
+      const startW = kind === "reopen-right" ? 0 : rightWidth;
+      if (kind === "reopen-right") {
+        onCollapse?.(false);
+        onRightWidthChange(0);
+      } else if (kind === "reopen-left") {
+        onLeftCollapse?.(false);
+      }
+      const startX = e.clientX;
+      // The two columns share a fixed span during the gesture (zero-sum divider).
+      const spanW = startW + leftW;
+      const rightFromPointer = (clientX: number) =>
+        Math.max(0, Math.min(spanW || maxRightWidth, startW + (startX - clientX)));
+
+      const move = (ev: PointerEvent) => {
+        if (kind === "reopen-left") return; // left is the flex column — reopening is binary
+        onRightWidthChange(rightFromPointer(ev.clientX));
+      };
+      const up = (ev: PointerEvent) => {
+        if (kind === "reopen-left") {
+          endGesture();
+          return;
+        }
+        const moved = Math.abs(ev.clientX - startX);
+        const raw = rightFromPointer(ev.clientX);
+        const span = spanW || raw + minLeftWidth;
+        const leftAtRaw = span - raw;
+        if (kind === "reopen-right" && moved < REOPEN_TAP) {
+          onCollapse?.(false); // a tap on the reopen handle → just open at min
+          onRightWidthChange(clampOpen(minRightWidth, span));
+        } else if (onCollapse && raw < COLLAPSE_RIGHT) {
+          onCollapse(true);
+          onRightWidthChange(clampOpen(startW || minRightWidth, span)); // sane width for next open
+        } else if (onLeftCollapse && spanW > 0 && leftAtRaw < COLLAPSE_LEFT) {
+          onLeftCollapse(true);
+          onRightWidthChange(clampOpen(startW || minRightWidth, span)); // restore right for when left reopens
+        } else {
+          onCollapse?.(false);
+          onRightWidthChange(clampOpen(raw, span));
+        }
+        endGesture();
+      };
+
+      drag.current = { kind, move, up };
+      window.addEventListener("pointermove", move);
+      window.addEventListener("pointerup", up);
+      window.addEventListener("pointercancel", up);
+      setDragging(true);
+    },
+    [rightWidth, minRightWidth, minLeftWidth, maxRightWidth, onRightWidthChange, onCollapse, onLeftCollapse, clampOpen, endGesture, COLLAPSE_RIGHT, COLLAPSE_LEFT],
+  );
+
   const onKeyDown = useCallback(
     (e: ReactKeyboardEvent<HTMLDivElement>) => {
       if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
       e.preventDefault();
       const step = e.shiftKey ? 48 : 16;
-      const startLeftW = leftColRef.current?.clientWidth ?? 0;
+      const spanW = rightWidth + (leftColRef.current?.clientWidth ?? minLeftWidth);
       // ArrowLeft grows the right column (shrinks the left); ArrowRight reverses.
-      commit(rightWidth + (e.key === "ArrowLeft" ? step : -step), startLeftW, rightWidth);
+      onRightWidthChange(clampOpen(rightWidth + (e.key === "ArrowLeft" ? step : -step), spanW));
     },
-    [rightWidth, commit],
+    [rightWidth, onRightWidthChange, clampOpen],
   );
 
   // ── rail drag-and-drop (only when onRailReorder is provided) ──
@@ -493,11 +535,30 @@ export function AppShell({
   const ctxLeft = onRailContextMenu ? (e: ReactMouseEvent, id: string) => onRailContextMenu("left", e, id) : undefined;
   const ctxRight = onRailContextMenu ? (e: ReactMouseEvent, id: string) => onRailContextMenu("right", e, id) : undefined;
 
+  // Collapsed-but-present sides expose a reopen handle (drag in to size it open, or
+  // tap to pop it to min) — VS Code style.
+  const canReopenRight = !showRight && rightItems.length > 0 && showLeft;
+  const canReopenLeft = leftCollapsed && showRight;
+
   const renderShell = (leftRail: ReactNode, rightRail: ReactNode) => (
-    <div className={cx("pl-appshell-frame", className)}>
+    <div className={cx("pl-appshell-frame", dragging && "pl-appshell-frame--dragging", className)}>
       {header != null && <div className="pl-appshell__header">{header}</div>}
       <div className="pl-appshell">
         {leftRail}
+        {canReopenLeft && (
+          <button
+            type="button"
+            className="pl-appshell__reopen pl-appshell__reopen--left"
+            aria-label="Open left panel"
+            onPointerDown={(e) => beginDrag("reopen-left", e)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                onLeftCollapse?.(false);
+              }
+            }}
+          />
+        )}
         {showLeft && (
           <main ref={leftColRef} className="pl-appshell__col pl-appshell__col--left">
             {leftContent}
@@ -514,9 +575,7 @@ export function AppShell({
             aria-valuemax={maxRightWidth}
             aria-valuetext={`Right panel ${rightWidth}px`}
             tabIndex={0}
-            onPointerDown={onPointerDown}
-            onPointerMove={onPointerMove}
-            onPointerUp={onPointerUp}
+            onPointerDown={(e) => beginDrag("divider", e)}
             onKeyDown={onKeyDown}
             onDoubleClick={() => onCollapse?.(true)}
           />
@@ -528,6 +587,20 @@ export function AppShell({
           >
             {rightContent}
           </aside>
+        )}
+        {canReopenRight && (
+          <button
+            type="button"
+            className="pl-appshell__reopen pl-appshell__reopen--right"
+            aria-label="Open right panel"
+            onPointerDown={(e) => beginDrag("reopen-right", e)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                onCollapse?.(false);
+              }
+            }}
+          />
         )}
         {rightRail}
       </div>
