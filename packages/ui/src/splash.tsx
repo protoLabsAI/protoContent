@@ -137,29 +137,41 @@ export function BrandGradientDef() {
 /** Cold-start / loading gate — a centered mark + spinner + title + detail, with an
  *  optional `action` (e.g. a retry/escape `Button`). Shown while a slow backend warms
  *  up so the app holds instead of flashing a failure. The shell only — the host owns
- *  the stage/progress logic. All slots optional. */
+ *  the stage/progress logic. All slots optional.
+ *
+ *  The root carries `role="status" aria-live="polite"`, so swapping `title`/`detail`
+ *  (e.g. "Starting…" → "isn't responding") is announced without a host wrapper.
+ *  `state="failed"` drops the spinner (a spinner beside an error + Retry reads as
+ *  still-trying) and adds `.pl-bootgate--failed` as a styling hook. */
 export function BootGate({
   logo,
   title,
   detail,
   action,
+  state = "loading",
   className,
 }: {
   logo?: ReactNode;
   title?: ReactNode;
   detail?: ReactNode;
   action?: ReactNode;
+  /** `failed` hides the spinner for terminal-error copy. Default `"loading"`. */
+  state?: "loading" | "failed";
   className?: string;
 }) {
   return (
-    <div className={cx("pl-bootgate", className)}>
+    <div
+      className={cx("pl-bootgate", state === "failed" && "pl-bootgate--failed", className)}
+      role="status"
+      aria-live="polite"
+    >
       <div className="pl-bootgate__inner">
         {logo != null && (
           <div className="pl-bootgate__mark" aria-hidden>
             {logo}
           </div>
         )}
-        <div className="pl-bootgate__spinner" aria-hidden />
+        {state === "loading" && <div className="pl-bootgate__spinner" aria-hidden />}
         {title != null && <div className="pl-bootgate__title">{title}</div>}
         {detail != null && <p className="pl-bootgate__detail">{detail}</p>}
         {action}
