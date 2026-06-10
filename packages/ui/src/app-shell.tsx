@@ -512,6 +512,7 @@ export function AppShell({
             aria-valuenow={rightWidth}
             aria-valuemin={minRightWidth}
             aria-valuemax={maxRightWidth}
+            aria-valuetext={`Right panel ${rightWidth}px`}
             tabIndex={0}
             onPointerDown={onPointerDown}
             onPointerMove={onPointerMove}
