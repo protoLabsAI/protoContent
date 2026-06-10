@@ -274,6 +274,14 @@ export type AppShellProps = {
   onCollapse?: (collapsed: boolean) => void;
   minRightWidth?: number;
   maxRightWidth?: number;
+  /** Controlled left-column collapse — drives the left close button and the
+   *  overdrag-left snap. Mirrors `rightCollapsed`/`onCollapse`. */
+  leftCollapsed?: boolean;
+  onLeftCollapse?: (collapsed: boolean) => void;
+  /** Min left-column width (px). The single divider holds the left column here
+   *  on the way in; dragging `OVERDRAG` px further snaps the left column closed
+   *  (it stays `leftCollapsed` until the host restores it). */
+  minLeftWidth?: number;
   /** Mobile (<breakpoint) config. Omit to disable the mobile shell. */
   mobileItems?: MobileItem[];
   mobileActiveId?: string;
@@ -309,6 +317,9 @@ export function AppShell({
   onCollapse,
   minRightWidth = 280,
   maxRightWidth = 720,
+  leftCollapsed = false,
+  onLeftCollapse,
+  minLeftWidth = 280,
   mobileItems,
   mobileActiveId,
   onMobileSelect,
@@ -321,25 +332,54 @@ export function AppShell({
   const isMobile = useIsMobile(mobileBreakpoint);
 
   // ── resize handle ──
-  const drag = useRef<{ startX: number; startW: number } | null>(null);
-  const clamp = useCallback(
-    (w: number) => Math.min(maxRightWidth, Math.max(minRightWidth, w)),
-    [minRightWidth, maxRightWidth],
+  // One divider, zero-sum: the right column is width-controlled and the left
+  // flexes to fill, so dragging grows one column as it shrinks the other. Each
+  // side is held at its min on the way in; OVERDRAG px past that min snaps that
+  // side closed (collapse is controlled — the host restores it).
+  const OVERDRAG = 64;
+  const leftColRef = useRef<HTMLElement | null>(null);
+  const drag = useRef<{ startX: number; startW: number; startLeftW: number } | null>(null);
+  /** Resize `rightWidth` to `raw` px, holding both columns at their minimums. */
+  const commit = useCallback(
+    (raw: number, startLeftW: number, startW: number) => {
+      const upper = Math.max(minRightWidth, Math.min(maxRightWidth, startLeftW + startW - minLeftWidth));
+      onRightWidthChange(Math.min(upper, Math.max(minRightWidth, raw)));
+    },
+    [minRightWidth, maxRightWidth, minLeftWidth, onRightWidthChange],
   );
   const onPointerDown = useCallback(
     (e: ReactPointerEvent<HTMLDivElement>) => {
       e.preventDefault();
-      drag.current = { startX: e.clientX, startW: rightWidth };
+      drag.current = { startX: e.clientX, startW: rightWidth, startLeftW: leftColRef.current?.clientWidth ?? 0 };
       e.currentTarget.setPointerCapture(e.pointerId);
     },
     [rightWidth],
   );
   const onPointerMove = useCallback(
     (e: ReactPointerEvent<HTMLDivElement>) => {
-      if (!drag.current) return;
-      onRightWidthChange(clamp(drag.current.startW + (drag.current.startX - e.clientX)));
+      const d = drag.current;
+      if (!d) return;
+      const raw = d.startW + (d.startX - e.clientX);
+      const predictedLeft = d.startLeftW - (raw - d.startW);
+      const endDrag = () => {
+        drag.current = null;
+        e.currentTarget.releasePointerCapture?.(e.pointerId);
+      };
+      // Overdrag toward the right rail → snap the right column closed.
+      if (onCollapse && raw < minRightWidth - OVERDRAG) {
+        endDrag();
+        onCollapse(true);
+        return;
+      }
+      // Overdrag toward the left rail → snap the left column closed.
+      if (onLeftCollapse && predictedLeft < minLeftWidth - OVERDRAG) {
+        endDrag();
+        onLeftCollapse(true);
+        return;
+      }
+      commit(raw, d.startLeftW, d.startW);
     },
-    [clamp, onRightWidthChange],
+    [minRightWidth, minLeftWidth, onCollapse, onLeftCollapse, commit],
   );
   const onPointerUp = useCallback((e: ReactPointerEvent<HTMLDivElement>) => {
     drag.current = null;
@@ -347,16 +387,14 @@ export function AppShell({
   }, []);
   const onKeyDown = useCallback(
     (e: ReactKeyboardEvent<HTMLDivElement>) => {
+      if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+      e.preventDefault();
       const step = e.shiftKey ? 48 : 16;
-      if (e.key === "ArrowLeft") {
-        e.preventDefault();
-        onRightWidthChange(clamp(rightWidth + step));
-      } else if (e.key === "ArrowRight") {
-        e.preventDefault();
-        onRightWidthChange(clamp(rightWidth - step));
-      }
+      const startLeftW = leftColRef.current?.clientWidth ?? 0;
+      // ArrowLeft grows the right column (shrinks the left); ArrowRight reverses.
+      commit(rightWidth + (e.key === "ArrowLeft" ? step : -step), startLeftW, rightWidth);
     },
-    [rightWidth, clamp, onRightWidthChange],
+    [rightWidth, commit],
   );
 
   // ── rail drag-and-drop (only when onRailReorder is provided) ──
@@ -450,6 +488,8 @@ export function AppShell({
   }
 
   const showRight = !rightCollapsed && rightItems.length > 0;
+  const showLeft = !leftCollapsed;
+  const showHandle = showLeft && showRight;
   const ctxLeft = onRailContextMenu ? (e: ReactMouseEvent, id: string) => onRailContextMenu("left", e, id) : undefined;
   const ctxRight = onRailContextMenu ? (e: ReactMouseEvent, id: string) => onRailContextMenu("right", e, id) : undefined;
 
@@ -458,13 +498,17 @@ export function AppShell({
       {header != null && <div className="pl-appshell__header">{header}</div>}
       <div className="pl-appshell">
         {leftRail}
-        <main className="pl-appshell__col pl-appshell__col--left">{leftContent}</main>
-        {showRight && (
+        {showLeft && (
+          <main ref={leftColRef} className="pl-appshell__col pl-appshell__col--left">
+            {leftContent}
+          </main>
+        )}
+        {showHandle && (
           <div
             className="pl-appshell__handle"
             role="separator"
             aria-orientation="vertical"
-            aria-label="Resize right panel"
+            aria-label="Resize panels"
             aria-valuenow={rightWidth}
             aria-valuemin={minRightWidth}
             aria-valuemax={maxRightWidth}
@@ -478,8 +522,8 @@ export function AppShell({
         )}
         {showRight && (
           <aside
-            className="pl-appshell__col pl-appshell__col--right"
-            style={{ flex: `0 0 ${rightWidth}px`, width: rightWidth }}
+            className={cx("pl-appshell__col pl-appshell__col--right", !showLeft && "pl-appshell__col--fill")}
+            style={showLeft ? { flex: `0 0 ${rightWidth}px`, width: rightWidth } : undefined}
           >
             {rightContent}
           </aside>
