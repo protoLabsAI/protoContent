@@ -289,6 +289,23 @@
   user-select: none;
 }
 
+/* The gesture runs on window pointer listeners, but an iframe in a panel (a plugin
+   view, an embedded doc) captures pointer events the instant the pointer crosses it —
+   so the drag stutters and the pointer-up that commits a collapse never arrives. While
+   dragging we cover everything with a transparent fixed overlay: it keeps the pointer
+   on the window and carries the resize cursor over iframes (which `cursor` on the frame
+   can't reach). Belt-and-suspenders: also make iframes pointer-transparent in case a
+   plugin stacks its own content above the overlay. */
+.pl-appshell__drag-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  cursor: col-resize;
+}
+.pl-appshell-frame--dragging iframe {
+  pointer-events: none;
+}
+
 .pl-appshell--mobile {
   flex-direction: column;
 }

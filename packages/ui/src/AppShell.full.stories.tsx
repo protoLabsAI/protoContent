@@ -141,6 +141,87 @@ export const Full: Story = {
   },
 };
 
+// Regression repro: real panels host IFRAMES (plugin views), not plain divs — the
+// reason the older stories felt smooth but the app felt sloppy. The divider gesture
+// runs on window pointer listeners, so without the drag overlay an iframe captures the
+// pointer mid-drag: the column stops tracking and the pointer-up that commits a collapse
+// is lost. Drag the divider back and forth ACROSS the iframes — it must track smoothly
+// and collapse on release.
+const iframeDoc = (label: string) =>
+  "data:text/html," +
+  encodeURIComponent(
+    `<body style="margin:0;height:100vh;display:grid;place-items:center;` +
+      `font-family:system-ui;background:#141417;color:#a3a3ad;text-align:center">` +
+      `<div>${label} — an iframe panel.<br/>Drag the divider across me.</div></body>`,
+  );
+
+const iframePanel = (label: string) => (
+  <iframe title={`${label} view`} src={iframeDoc(label)} style={{ flex: 1, width: "100%", border: "none" }} />
+);
+
+export const WithIframePanels: Story = {
+  render: () => {
+    function Demo() {
+      const [rightWidth, setRightWidth] = useState(360);
+      const [collapsed, setCollapsed] = useState(false);
+      const [leftCollapsed, setLeftCollapsed] = useState(false);
+      return (
+        <div style={{ height: 480, border: "1px solid var(--pl-color-border)", borderRadius: 4, overflow: "hidden" }}>
+          <AppShell
+            leftItems={LEFT}
+            rightItems={RIGHT}
+            activeLeft="chat"
+            activeRight="inbox"
+            onSelect={() => {}}
+            rightWidth={rightWidth}
+            onRightWidthChange={setRightWidth}
+            rightCollapsed={collapsed}
+            onCollapse={setCollapsed}
+            leftCollapsed={leftCollapsed}
+            onLeftCollapse={setLeftCollapsed}
+            leftContent={
+              <>
+                <PanelHeader
+                  title="Chat"
+                  actions={
+                    <Button size="sm" variant="ghost" onClick={() => setLeftCollapsed(true)}>
+                      Close
+                    </Button>
+                  }
+                />
+                {iframePanel("Left")}
+              </>
+            }
+            rightContent={
+              <>
+                <PanelHeader
+                  compact
+                  title="Inbox"
+                  actions={
+                    <Button size="sm" variant="ghost" onClick={() => setCollapsed(true)}>
+                      Collapse
+                    </Button>
+                  }
+                />
+                {iframePanel("Right")}
+              </>
+            }
+            header={
+              <Header
+                logo={<Logo src={LOGO} alt="" />}
+                name="protoAgent"
+                org="protoLabs.studio"
+                status={<StatusDot status="success" pulse />}
+              />
+            }
+          />
+        </div>
+      );
+    }
+    return <Demo />;
+  },
+};
+
 export const Rail: Story = {
   render: () => {
     function Demo() {
