@@ -1,5 +1,13 @@
 # @protolabsai/ui
 
+## 0.29.0
+
+### Minor Changes
+
+- f5d7a2a: Add `@protolabsai/ui/ai` — first-pass AI/chat component module.
+
+  `Conversation`, `Message`, `StreamingCursor`, `Reasoning`, `CodeBlock`, `ToolCall`, `PromptInput`, `Suggestion`. All `--pl-*` token-driven, no new dependencies.
+
 ## 0.28.0
 
 ### Minor Changes
