@@ -1,0 +1,222 @@
+import type { Meta, StoryObj } from "@storybook/react";
+import { useState } from "react";
+import {
+  Conversation,
+  Message,
+  PromptInput,
+  Reasoning,
+  CodeBlock,
+  ToolCall,
+  Suggestion,
+  StreamingCursor,
+} from "./ai";
+
+const meta: Meta = { title: "Components/AI" };
+export default meta;
+type Story = StoryObj;
+
+// ── Shared avatar helpers ────────────────────────────────────────────────────
+const BotAvatar = () => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" width="18" height="18">
+    <rect x="4" y="8" width="16" height="12" rx="2" />
+    <path d="M12 8V4H8M2 14h2M20 14h2M9 13v2M15 13v2" />
+  </svg>
+);
+const UserAvatar = () => (
+  <span style={{ fontWeight: 600, fontSize: "0.7rem", color: "var(--pl-color-fg-muted)" }}>JM</span>
+);
+
+// ── Full conversation demo ────────────────────────────────────────────────────
+/** A realistic conversation thread: user message, assistant with reasoning +
+ *  tool call + code block, then a streaming reply in progress. */
+export const FullConversation: Story = {
+  parameters: { layout: "fullscreen" },
+  render: () => {
+    function Demo() {
+      const [input, setInput] = useState("");
+      const [loading, setLoading] = useState(false);
+      const submit = () => {
+        if (!input.trim()) return;
+        setLoading(true);
+        setInput("");
+        setTimeout(() => setLoading(false), 3000);
+      };
+      return (
+        <div style={{ display: "flex", flexDirection: "column", height: "100vh", maxWidth: 740, margin: "0 auto" }}>
+          <div style={{ flex: 1, overflowY: "auto" }}>
+            <Conversation>
+              <Message role="user" avatar={<UserAvatar />}>
+                How does the ORBIS voice agent route tool calls at runtime?
+              </Message>
+
+              <Message role="assistant" avatar={<BotAvatar />}>
+                <Reasoning defaultOpen>
+                  {`The user is asking about runtime tool call routing in ORBIS. I need to explain the streaming pipeline and how the router decides which tool to invoke based on the active session context and the incoming audio transcription.`}
+                </Reasoning>
+                <p style={{ margin: "8px 0" }}>
+                  ORBIS routes tool calls in two phases: first the <strong>intent classifier</strong> maps the transcribed utterance to a tool signature, then the <strong>streaming executor</strong> fans out the call while continuing to generate the spoken response.
+                </p>
+                <ToolCall name="read_file" status="done" params={{ path: "apps/orbis/src/router.ts" }}>
+                  <span style={{ color: "var(--pl-color-fg-muted)", fontSize: "0.8rem" }}>1 file read · 312 lines</span>
+                </ToolCall>
+                <CodeBlock
+                  language="typescript"
+                  code={`// router.ts — simplified
+async function route(utterance: string, ctx: SessionCtx) {
+  const intent = await classifier.infer(utterance, ctx.tools);
+  if (!intent) return stream.passthrough(utterance);
+
+  // Fan out: begin response stream + tool call concurrently
+  return Promise.all([
+    stream.speak(intent.preamble, ctx),
+    executor.call(intent.tool, intent.args, ctx),
+  ]);
+}`}
+                />
+              </Message>
+
+              <Message role="user" avatar={<UserAvatar />}>
+                What happens if the tool call errors mid-stream?
+              </Message>
+
+              {loading ? (
+                <Message role="assistant" avatar={<BotAvatar />} streaming>
+                  <Reasoning streaming title="Thinking…">
+                    {`Considering error recovery paths in the streaming executor...`}
+                  </Reasoning>
+                  <span>The executor handles mid-stream errors by </span><StreamingCursor />
+                </Message>
+              ) : (
+                <Message role="assistant" avatar={<BotAvatar />}>
+                  The executor catches the error and injects a fallback spoken segment — "I ran into a problem with that" — then signals the session to retry or escalate based on the error class.
+                </Message>
+              )}
+            </Conversation>
+          </div>
+
+          <div style={{ padding: "12px 16px", borderTop: "1px solid var(--pl-color-border)" }}>
+            <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 10 }}>
+              <Suggestion onClick={() => setInput("Show me the retry logic")}>Show retry logic</Suggestion>
+              <Suggestion onClick={() => setInput("How does the fallback escalate?")}>Escalation path</Suggestion>
+              <Suggestion onClick={() => setInput("What tool classes exist?")}>Tool classes</Suggestion>
+            </div>
+            <PromptInput
+              value={input}
+              onChange={setInput}
+              onSubmit={submit}
+              loading={loading}
+              placeholder="Ask about ORBIS…"
+            />
+          </div>
+        </div>
+      );
+    }
+    return <Demo />;
+  },
+};
+
+// ── Individual components ────────────────────────────────────────────────────
+export const Messages: Story = {
+  render: () => (
+    <div style={{ maxWidth: 560, padding: 16 }}>
+      <Conversation>
+        <Message role="system">Session started · model: claude-sonnet-4-6</Message>
+        <Message role="user" avatar={<UserAvatar />}>What's the token budget for this context?</Message>
+        <Message role="assistant" avatar={<BotAvatar />}>
+          The context window is 200k tokens. You've used roughly 4,200 so far.
+        </Message>
+        <Message role="assistant" avatar={<BotAvatar />} streaming>
+          Still thinking about the follow-up<StreamingCursor />
+        </Message>
+      </Conversation>
+    </div>
+  ),
+};
+
+export const ReasoningBlock: Story = {
+  render: () => (
+    <div style={{ maxWidth: 560, padding: 16, display: "flex", flexDirection: "column", gap: 12 }}>
+      <Reasoning defaultOpen>
+        {`The user wants to understand the routing logic. Let me think through the key components:
+1. Intent classifier — maps utterance → tool signature
+2. Streaming executor — runs tool + continues spoken response in parallel
+3. Error recovery — fallback spoken segment + retry/escalate signal`}
+      </Reasoning>
+      <Reasoning streaming title="Thinking…">
+        {`Analyzing the error recovery paths...`}
+      </Reasoning>
+    </div>
+  ),
+};
+
+export const CodeBlocks: Story = {
+  render: () => (
+    <div style={{ maxWidth: 600, padding: 16, display: "flex", flexDirection: "column", gap: 12 }}>
+      <CodeBlock language="typescript" code={`const result = await executor.call(tool, args, ctx);`} />
+      <CodeBlock
+        language="bash"
+        code={`pnpm --filter @protolabsai/ui storybook`}
+      />
+      <CodeBlock
+        language="json"
+        code={`{\n  "tool": "voice_context",\n  "surface": "discord-announcement"\n}`}
+      />
+    </div>
+  ),
+};
+
+export const ToolCalls: Story = {
+  render: () => (
+    <div style={{ maxWidth: 560, padding: 16, display: "flex", flexDirection: "column", gap: 8 }}>
+      <ToolCall name="mcp__studio_brand__voice_context" status="pending" />
+      <ToolCall name="read_file" status="running" params={{ path: "apps/orbis/src/router.ts" }} />
+      <ToolCall
+        name="write_file"
+        status="done"
+        params={{ path: "src/component.tsx", content: "..." }}
+      >
+        File written · 48 lines
+      </ToolCall>
+      <ToolCall
+        name="bash"
+        status="error"
+        params={{ command: "pnpm typecheck" }}
+      >
+        <span style={{ color: "var(--pl-color-status-error)", fontSize: "0.82rem" }}>
+          TSError: Type 'string' is not assignable to type 'number'.
+        </span>
+      </ToolCall>
+    </div>
+  ),
+};
+
+export const PromptInputVariants: Story = {
+  render: () => {
+    function Demo() {
+      const [v, setV] = useState("");
+      const [loading, setLoading] = useState(false);
+      return (
+        <div style={{ maxWidth: 560, padding: 24, display: "flex", flexDirection: "column", gap: 16 }}>
+          <PromptInput value={v} onChange={setV} onSubmit={() => { setLoading(true); setTimeout(() => setLoading(false), 2000); }} loading={loading} placeholder="Ask anything…" />
+          <PromptInput value="" onChange={() => {}} onSubmit={() => {}} disabled placeholder="Disabled state" />
+        </div>
+      );
+    }
+    return <Demo />;
+  },
+};
+
+export const Suggestions: Story = {
+  render: () => (
+    <div style={{ padding: 24, display: "flex", gap: 8, flexWrap: "wrap" }}>
+      <Suggestion
+        icon={<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"><circle cx="8" cy="8" r="6"/><path d="M8 5v3l2 2"/></svg>}
+      >
+        Explain this
+      </Suggestion>
+      <Suggestion>Summarize the diff</Suggestion>
+      <Suggestion>Write a test</Suggestion>
+      <Suggestion disabled>Restricted action</Suggestion>
+    </div>
+  ),
+};
