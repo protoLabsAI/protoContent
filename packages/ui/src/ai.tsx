@@ -2,6 +2,11 @@ import type { HTMLAttributes, ReactNode } from "react";
 import { useEffect, useRef, useState } from "react";
 import { cx } from "./internal";
 
+// ToolCard lives in tool-card.tsx — re-exported here so the ai module is the
+// single import surface for chat/AI UIs.
+export { ToolCard, ToolCardList, ToolSection } from "./tool-card";
+export type { ToolCardStatus } from "./tool-card";
+
 // ── Conversation ─────────────────────────────────────────────────────────────
 
 /** Scrollable message thread. Wraps a list of `<Message>` elements. */
@@ -189,79 +194,6 @@ export function CodeBlock({
         </div>
       )}
       <pre className="pl-code-block__pre"><code className="pl-code-block__code">{code}</code></pre>
-    </div>
-  );
-}
-
-// ── ToolCall ──────────────────────────────────────────────────────────────────
-
-export type ToolCallStatus = "pending" | "running" | "done" | "error";
-
-/** Collapsible tool invocation — shows name + status chip, optionally expands
- *  to reveal the params JSON and result. Auto-expands when status is `error`. */
-export function ToolCall({
-  name,
-  status = "pending",
-  params,
-  children,
-  className,
-}: {
-  /** Function / tool name (e.g. `"read_file"`, `"mcp__studio_brand__voice_context"`). */
-  name: string;
-  status?: ToolCallStatus;
-  /** Input parameters — rendered as formatted JSON. */
-  params?: Record<string, unknown>;
-  /** Result content — any element or text. */
-  children?: ReactNode;
-  className?: string;
-}) {
-  const [open, setOpen] = useState(status === "error");
-
-  // Auto-expand on error; auto-close if going back to running
-  useEffect(() => {
-    if (status === "error") setOpen(true);
-  }, [status]);
-
-  const statusLabel: Record<ToolCallStatus, string> = {
-    pending: "pending",
-    running: "running…",
-    done: "done",
-    error: "error",
-  };
-
-  return (
-    <div className={cx("pl-tool-call", `pl-tool-call--${status}`, className)}>
-      <button
-        className="pl-tool-call__header"
-        type="button"
-        onClick={() => setOpen((v) => !v)}
-        aria-expanded={open}
-      >
-        {/* Tool icon */}
-        <svg className="pl-tool-call__icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-          <path d="M13 2l-1.5 1.5-1-1L12 1a3 3 0 01.5 5.5L8 11H5v-3l4.5-4.5A3 3 0 0113 2z" />
-          <path d="M3 13l2-2" />
-        </svg>
-        <code className="pl-tool-call__name">{name}</code>
-        <span className={cx("pl-tool-call__status", `pl-tool-call__status--${status}`)}>
-          {status === "running" && <span className="pl-tool-call__spinner" aria-hidden />}
-          {statusLabel[status]}
-        </span>
-        {/* Expand chevron */}
-        <svg className={cx("pl-tool-call__chevron", open && "pl-tool-call__chevron--open")} viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-          <path d="M6 4l4 4-4 4" />
-        </svg>
-      </button>
-      {open && (
-        <div className="pl-tool-call__body">
-          {params != null && (
-            <pre className="pl-tool-call__params"><code>{JSON.stringify(params, null, 2)}</code></pre>
-          )}
-          {children != null && (
-            <div className="pl-tool-call__result">{children}</div>
-          )}
-        </div>
-      )}
     </div>
   );
 }

@@ -6,7 +6,8 @@ import {
   PromptInput,
   Reasoning,
   CodeBlock,
-  ToolCall,
+  ToolCard,
+  ToolSection,
   Suggestion,
   StreamingCursor,
 } from "./ai";
@@ -56,9 +57,11 @@ export const FullConversation: Story = {
                 <p style={{ margin: "8px 0" }}>
                   ORBIS routes tool calls in two phases: first the <strong>intent classifier</strong> maps the transcribed utterance to a tool signature, then the <strong>streaming executor</strong> fans out the call while continuing to generate the spoken response.
                 </p>
-                <ToolCall name="read_file" status="done" params={{ path: "apps/orbis/src/router.ts" }}>
-                  <span style={{ color: "var(--pl-color-fg-muted)", fontSize: "0.8rem" }}>1 file read · 312 lines</span>
-                </ToolCall>
+                <ToolCard name="read_file" status="done" duration={340} defaultOpen>
+                  <ToolSection label="result">
+                    <span style={{ color: "var(--pl-color-fg-muted)", fontSize: "0.8rem" }}>1 file read · 312 lines</span>
+                  </ToolSection>
+                </ToolCard>
                 <CodeBlock
                   language="typescript"
                   code={`// router.ts — simplified
@@ -167,25 +170,26 @@ export const CodeBlocks: Story = {
 
 export const ToolCalls: Story = {
   render: () => (
-    <div style={{ maxWidth: 560, padding: 16, display: "flex", flexDirection: "column", gap: 8 }}>
-      <ToolCall name="mcp__studio_brand__voice_context" status="pending" />
-      <ToolCall name="read_file" status="running" params={{ path: "apps/orbis/src/router.ts" }} />
-      <ToolCall
-        name="write_file"
-        status="done"
-        params={{ path: "src/component.tsx", content: "..." }}
-      >
-        File written · 48 lines
-      </ToolCall>
-      <ToolCall
-        name="bash"
-        status="error"
-        params={{ command: "pnpm typecheck" }}
-      >
-        <span style={{ color: "var(--pl-color-status-error)", fontSize: "0.82rem" }}>
-          TSError: Type 'string' is not assignable to type 'number'.
-        </span>
-      </ToolCall>
+    <div style={{ maxWidth: 560, padding: 16 }}>
+      <ToolCard name="mcp__studio_brand__voice_context" status="running" />
+      <ToolCard name="read_file" status="done" duration={340} defaultOpen>
+        <ToolSection label="input" copyText="apps/orbis/src/router.ts">
+          <code style={{ fontSize: "0.78rem", color: "var(--pl-color-fg-muted)" }}>apps/orbis/src/router.ts</code>
+        </ToolSection>
+        <ToolSection label="result">
+          <span style={{ fontSize: "0.82rem", color: "var(--pl-color-fg-muted)" }}>312 lines</span>
+        </ToolSection>
+      </ToolCard>
+      <ToolCard name="bash" status="error" duration={1820} defaultOpen>
+        <ToolSection label="command" copyText="pnpm typecheck">
+          <code style={{ fontSize: "0.78rem", color: "var(--pl-color-fg-muted)" }}>pnpm typecheck</code>
+        </ToolSection>
+        <ToolSection label="stderr">
+          <span style={{ fontSize: "0.82rem", color: "var(--pl-color-status-error)" }}>
+            TSError: Type 'string' is not assignable to type 'number'.
+          </span>
+        </ToolSection>
+      </ToolCard>
     </div>
   ),
 };
