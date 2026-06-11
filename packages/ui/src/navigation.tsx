@@ -15,17 +15,22 @@ export type TabItem = {
 };
 
 /** A horizontal tab strip with optional icon/badge slots + disabled/locked
- *  support (gated workflows). */
+ *  support (gated workflows). Pass `variant="segmented"` for a pill-style
+ *  mode toggle (binary/few-way scope switcher, not a section nav). */
 export function Tabs({
   items,
   active,
   onSelect,
+  variant = "default",
   responsive = false,
   ariaLabel,
 }: {
   items: TabItem[];
   active: string;
   onSelect: (id: string) => void;
+  /** `"default"` — underline tab strip (section nav).
+   *  `"segmented"` — pill toggle (mode/scope switcher, e.g. Host | Workspace). */
+  variant?: "default" | "segmented";
   /** Collapse the strip to a `<select>` dropdown when the Tabs' *container* is narrow
    *  (a CSS container query — responds to its own width, not the viewport, so it works
    *  inside a narrow panel/split). Opt-in; non-responsive output is unchanged. */
@@ -33,26 +38,35 @@ export function Tabs({
   /** Accessible name for the tablist + the collapsed select. */
   ariaLabel?: string;
 }) {
+  const isSegmented = variant === "segmented";
   const strip = (
-    <div className="pl-tabs" role="tablist" aria-label={ariaLabel}>
+    <div
+      className={cx("pl-tabs", isSegmented && "pl-tabs--segmented")}
+      role={isSegmented ? "group" : "tablist"}
+      aria-label={ariaLabel}
+    >
       {items.map((t) => (
         <button
           key={t.id}
-          role="tab"
+          role={isSegmented ? undefined : "tab"}
           type="button"
-          aria-selected={t.id === active}
-          className={cx("pl-tab", t.id === active && "pl-tab--active")}
+          aria-selected={isSegmented ? undefined : t.id === active}
+          aria-pressed={isSegmented ? t.id === active : undefined}
+          className={cx(
+            isSegmented ? "pl-seg" : "pl-tab",
+            t.id === active && (isSegmented ? "pl-seg--active" : "pl-tab--active"),
+          )}
           disabled={t.disabled}
           onClick={() => onSelect(t.id)}
         >
           {t.icon != null && (
-            <span className="pl-tab__icon" aria-hidden>
+            <span className={isSegmented ? "pl-seg__icon" : "pl-tab__icon"} aria-hidden>
               {t.icon}
             </span>
           )}
-          <span className="pl-tab__label">{t.label}</span>
-          {t.badge != null && <span className="pl-count">{t.badge}</span>}
-          {t.locked ? (
+          <span className={isSegmented ? "pl-seg__label" : "pl-tab__label"}>{t.label}</span>
+          {!isSegmented && t.badge != null && <span className="pl-count">{t.badge}</span>}
+          {!isSegmented && t.locked ? (
             <span className="pl-tab__lock" aria-hidden>
               🔒
             </span>
