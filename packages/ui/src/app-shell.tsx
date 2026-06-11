@@ -346,7 +346,6 @@ export function AppShell({
   // side is dragged below half its min — you have to bring it well in, not just nudge.
   const COLLAPSE_RIGHT = Math.round(minRightWidth * 0.5);
   const COLLAPSE_LEFT = Math.round(minLeftWidth * 0.5);
-  const REOPEN_TAP = 6; // movement under this on a reopen handle counts as a tap (open at min)
   const leftColRef = useRef<HTMLElement | null>(null);
   const drag = useRef<DragSession | null>(null);
   const [dragging, setDragging] = useState(false);
@@ -398,14 +397,14 @@ export function AppShell({
           endGesture();
           return;
         }
-        const moved = Math.abs(ev.clientX - startX);
         const raw = rightFromPointer(ev.clientX);
         const span = spanW || raw + minLeftWidth;
         const leftAtRaw = span - raw;
-        if (kind === "reopen-right" && moved < REOPEN_TAP) {
-          onCollapse?.(false); // a tap on the reopen handle → just open at min
-          onRightWidthChange(clampOpen(minRightWidth, span));
-        } else if (onCollapse && raw < COLLAPSE_RIGHT) {
+        // Handles are grab-and-drag only — open/close toggling lives on the rail icons,
+        // so there's no click/tap-to-open shortcut here. A reopen handle reveals its
+        // side on pointer-down and sizes it under the drag; a release that didn't pull
+        // the side past its collapse threshold simply re-collapses it (no accidental pop).
+        if (onCollapse && raw < COLLAPSE_RIGHT) {
           onCollapse(true);
           onRightWidthChange(clampOpen(startW || minRightWidth, span)); // sane width for next open
         } else if (onLeftCollapse && spanW > 0 && leftAtRaw < COLLAPSE_LEFT) {
@@ -577,7 +576,6 @@ export function AppShell({
             tabIndex={0}
             onPointerDown={(e) => beginDrag("divider", e)}
             onKeyDown={onKeyDown}
-            onDoubleClick={() => onCollapse?.(true)}
           />
         )}
         {showRight && (
