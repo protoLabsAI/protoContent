@@ -2,28 +2,77 @@
  *
  * Maps VitePress's --vp-* variables to the @protolabsai/design tokens (--pl-*),
  * so every studio docs site is styled from ONE source. Change a token, every
- * site restyles — no per-repo hardcoded colors (which is how homelab-iac drifted
- * to cyan). Dark-first to match the brand; pair with appearance:"force-dark".
+ * site restyles — no per-repo hardcoded colors.
+ *
+ * LIGHT MODE: set `appearance: "auto"` in .vitepress/config (not "force-dark").
+ * The theme now follows the visitor's OS preference and the VitePress toggle.
  */
 @import "@protolabsai/design/css";
 @import url("https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500&display=swap");
 
-/* Pin the dark ground regardless of OS — docs are dark-first like the marketing
- * site. Comes after the token import, so it overrides the design system's
- * prefers-color-scheme:light flip. The brand accent still flows from the tokens
- * (mapped below); only the ground is pinned. */
-:root {
+/* ── VitePress ↔ design-system bridge ─────────────────────────────────────────
+ * VitePress toggles a `.dark` class on <html>; @protolabsai/design responds to
+ * [data-theme] attrs and @media prefers-color-scheme. These blocks sync the
+ * --pl-* tokens to whichever mode VitePress has chosen, even when the user's
+ * VitePress choice differs from their OS preference.
+ *
+ * Values mirror @protolabsai/design/src/tokens.js — update here when tokens
+ * change (both blocks are intentionally kept in sync with that source file). */
+
+:root.dark {
+  color-scheme: dark;
   --pl-color-bg: #0a0a0c;
   --pl-color-bg-raised: #131316;
+  --pl-color-bg-subtle: #1c1c22;
+  --pl-color-bg-hover: #19191d;
+  --pl-color-bg-inset: #060608;
+  --pl-color-overlay: rgba(0, 0, 0, 0.6);
   --pl-color-fg: #ededed;
-  --pl-color-fg-muted: #8b8b94;
+  --pl-color-fg-muted: #a1a1aa;
+  --pl-color-fg-subtle: #71717a;
+  --pl-color-fg-on-accent: #0a0a0c;
   --pl-color-border: rgba(255, 255, 255, 0.08);
   --pl-color-border-strong: rgba(255, 255, 255, 0.18);
+  --pl-color-accent: #9b87f2;
+  --pl-color-accent-hover: #b8a6f5;
+  --pl-color-accent-fg: #b8a6f5;
+  --pl-color-focus: #9b87f2;
+  --pl-color-status-success: oklch(0.72 0.13 145);
+  --pl-color-status-warning: oklch(0.78 0.12 75);
+  --pl-color-status-error: oklch(0.64 0.16 25);
+  --pl-color-status-info: oklch(0.68 0.12 230);
   --pl-gradient-brand: linear-gradient(135deg, #9b87f2 0%, #818cf8 50%, #6366f1 100%);
+  --pl-shadow-popover: 0 8px 28px rgba(0, 0, 0, 0.5);
 }
 
-:root,
-.dark {
+:root:not(.dark) {
+  color-scheme: light;
+  --pl-color-bg: #f6f7f9;
+  --pl-color-bg-raised: #ffffff;
+  --pl-color-bg-subtle: #eceef2;
+  --pl-color-bg-hover: #e4e7ec;
+  --pl-color-bg-inset: #eef0f4;
+  --pl-color-overlay: rgba(20, 20, 30, 0.35);
+  --pl-color-fg: #18181b;
+  --pl-color-fg-muted: #52525b;
+  --pl-color-fg-subtle: #8a8a94;
+  --pl-color-fg-on-accent: #ffffff;
+  --pl-color-border: rgba(0, 0, 0, 0.10);
+  --pl-color-border-strong: rgba(0, 0, 0, 0.20);
+  --pl-color-accent: #6366f1;
+  --pl-color-accent-hover: #4f46e5;
+  --pl-color-accent-fg: #4f46e5;
+  --pl-color-focus: #6366f1;
+  --pl-color-status-success: oklch(0.62 0.15 150);
+  --pl-color-status-warning: oklch(0.74 0.16 92);
+  --pl-color-status-error: oklch(0.58 0.20 25);
+  --pl-color-status-info: oklch(0.58 0.17 255);
+  --pl-gradient-brand: linear-gradient(135deg, #7355e8 0%, #6366f1 50%, #4f46e5 100%);
+  --pl-shadow-popover: 0 8px 24px rgba(0, 0, 0, 0.12);
+}
+
+/* ── VitePress variable mapping (shared; references --pl-* so mode-adaptive) ── */
+:root {
   --vp-font-family-base: var(--pl-font-sans);
   --vp-font-family-mono: var(--pl-font-mono);
 
@@ -32,14 +81,6 @@
   --vp-c-bg-soft: var(--pl-color-bg-raised);
   --vp-c-bg-elv: var(--pl-color-bg-raised);
   --vp-c-bg-mute: var(--pl-color-bg-raised);
-
-  /* brand-1 carries link/active text on the near-black ground. The raw
-   * lavender-light reads too dark there, so lift it toward white for legible
-   * links; the lavender accent stays the button fill. */
-  --vp-c-brand-1: color-mix(in srgb, var(--pl-color-brand-lavender-light) 82%, #ffffff);
-  --vp-c-brand-2: var(--pl-color-brand-lavender-light);
-  --vp-c-brand-3: var(--pl-color-brand-indigo);
-  --vp-c-brand-soft: color-mix(in srgb, var(--pl-color-brand-lavender) 16%, transparent);
 
   --vp-c-text-1: var(--pl-color-fg);
   --vp-c-text-2: var(--pl-color-fg-muted);
@@ -50,16 +91,38 @@
   --vp-c-gutter: var(--pl-color-bg-raised);
   --vp-c-default-soft: var(--pl-color-bg-raised);
 
-  --vp-button-brand-bg: var(--pl-color-brand-lavender);
-  --vp-button-brand-hover-bg: var(--pl-color-brand-lavender-light);
-  --vp-button-brand-active-bg: var(--pl-color-brand-indigo);
-  --vp-button-brand-text: #ffffff;
+  --vp-button-brand-text: var(--pl-color-fg-on-accent);
   --vp-button-brand-border: transparent;
+  --vp-button-brand-active-bg: var(--pl-color-brand-indigo-deep);
 
   --vp-code-block-bg: var(--pl-color-bg-raised);
 
+  /* hero gradient text */
   --vp-home-hero-name-color: transparent;
   --vp-home-hero-name-background: var(--pl-gradient-brand);
+}
+
+/* Dark: lavender leads — brand accent on the near-black ground */
+.dark {
+  /* brand-1 carries link/active text. Lift lavender-light toward white for
+   * legible links on the dark ground (raw lavender-light reads too dark there). */
+  --vp-c-brand-1: color-mix(in srgb, var(--pl-color-brand-lavender-light) 82%, #ffffff);
+  --vp-c-brand-2: var(--pl-color-brand-lavender-light);
+  --vp-c-brand-3: var(--pl-color-brand-indigo);
+  --vp-c-brand-soft: color-mix(in srgb, var(--pl-color-brand-lavender) 16%, transparent);
+  --vp-button-brand-bg: var(--pl-color-brand-lavender);
+  --vp-button-brand-hover-bg: var(--pl-color-brand-lavender-light);
+}
+
+/* Light: indigo leads — brand accent on the off-white ground */
+:root:not(.dark) {
+  /* indigo-deep clears AA on white; use it for links and active labels. */
+  --vp-c-brand-1: var(--pl-color-brand-indigo-deep);
+  --vp-c-brand-2: var(--pl-color-brand-indigo);
+  --vp-c-brand-3: var(--pl-color-brand-lavender);
+  --vp-c-brand-soft: color-mix(in srgb, var(--pl-color-brand-indigo) 12%, transparent);
+  --vp-button-brand-bg: var(--pl-color-brand-indigo);
+  --vp-button-brand-hover-bg: var(--pl-color-brand-indigo-deep);
 }
 
 /* Geist at 400 reads thin on the dark ground. Use the brand's body weight token
