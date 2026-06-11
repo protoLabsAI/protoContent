@@ -24,6 +24,7 @@
     "./tool-card": "./src/tool-card.tsx",
     "./splash": "./src/splash.tsx",
     "./theming": "./src/theming.tsx",
+    "./ai": "./src/ai.tsx",
     "./styles.css": "./src/styles.css",
     "./plugin-kit.css": "./dist/plugin-kit.css",
     "./plugin-kit.js": "./src/plugin-kit.js"
