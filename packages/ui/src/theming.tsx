@@ -118,29 +118,167 @@ export type ThemePreset = {
   overrides: Record<string, string>;
 };
 
-const BUILTIN_PRESETS: ThemePreset[] = [
-  { id: "pl-dark", name: "protoLabs Dark", mode: "dark", overrides: {} },
+// Surface and accent overrides — exported so callers (e.g. protoAgent) can read
+// and apply presets programmatically, not only through the ThemePanel UI.
+export const BUILTIN_PRESETS: ThemePreset[] = [
+  // ── Brand ──────────────────────────────────────────────────────────────────
+  { id: "pl-dark",  name: "protoLabs Dark",  mode: "dark",  overrides: {} },
   { id: "pl-light", name: "protoLabs Light", mode: "light", overrides: {} },
+
+  // ── Dark surface variants ──────────────────────────────────────────────────
+  // Surfaces derived from shadcn v4 neutral palette oklch values; brand accent kept.
   {
-    id: "ex-amber",
-    name: "Amber (example)",
+    id: "steel",
+    name: "Steel",
     mode: "dark",
+    // Zinc: cool blue-gray ground (h≈286). Feels industrial and precise.
     overrides: {
-      "--pl-color-accent": "#f59e0b",
-      "--pl-color-accent-hover": "#d97706",
-      "--pl-color-accent-fg": "#fbbf24",
-      "--pl-color-focus": "#f59e0b",
+      "--pl-color-bg":            "oklch(0.141 0.005 285.823)",
+      "--pl-color-bg-raised":     "oklch(0.21 0.006 285.885)",
+      "--pl-color-bg-subtle":     "oklch(0.274 0.006 286.033)",
+      "--pl-color-bg-hover":      "oklch(0.175 0.005 285.850)",
+      "--pl-color-bg-inset":      "oklch(0.105 0.004 285.800)",
+      "--pl-color-fg":            "oklch(0.985 0 0)",
+      "--pl-color-fg-muted":      "oklch(0.705 0.015 286.067)",
+      "--pl-color-fg-subtle":     "oklch(0.552 0.016 285.938)",
+      "--pl-color-border":        "oklch(1 0 0 / 10%)",
+      "--pl-color-border-strong": "oklch(1 0 0 / 20%)",
     },
   },
   {
-    id: "ex-teal",
-    name: "Teal (example)",
+    id: "walnut",
+    name: "Walnut",
+    mode: "dark",
+    // Stone: warm brown-gray ground (h≈49–56). Grounded, organic.
+    overrides: {
+      "--pl-color-bg":            "oklch(0.147 0.004 49.25)",
+      "--pl-color-bg-raised":     "oklch(0.216 0.006 56.043)",
+      "--pl-color-bg-subtle":     "oklch(0.268 0.007 34.298)",
+      "--pl-color-bg-hover":      "oklch(0.180 0.005 50.000)",
+      "--pl-color-bg-inset":      "oklch(0.108 0.003 49.000)",
+      "--pl-color-fg":            "oklch(0.985 0.001 106.423)",
+      "--pl-color-fg-muted":      "oklch(0.709 0.010 56.259)",
+      "--pl-color-fg-subtle":     "oklch(0.553 0.013 58.071)",
+      "--pl-color-border":        "oklch(1 0 0 / 10%)",
+      "--pl-color-border-strong": "oklch(1 0 0 / 20%)",
+    },
+  },
+  {
+    id: "midnight",
+    name: "Midnight",
+    mode: "dark",
+    // Deep slate-blue ground (h≈264). More dramatic; harmonizes with brand lavender.
+    overrides: {
+      "--pl-color-bg":            "oklch(0.118 0.016 264)",
+      "--pl-color-bg-raised":     "oklch(0.165 0.014 264)",
+      "--pl-color-bg-subtle":     "oklch(0.215 0.012 264)",
+      "--pl-color-bg-hover":      "oklch(0.145 0.015 264)",
+      "--pl-color-bg-inset":      "oklch(0.088 0.013 264)",
+      "--pl-color-fg":            "oklch(0.940 0.006 260)",
+      "--pl-color-fg-muted":      "oklch(0.720 0.010 264)",
+      "--pl-color-fg-subtle":     "oklch(0.550 0.009 264)",
+      "--pl-color-border":        "oklch(1 0 0 / 9%)",
+      "--pl-color-border-strong": "oklch(1 0 0 / 18%)",
+    },
+  },
+
+  // ── Dark accent swaps (default surfaces, brand marks replaced) ─────────────
+  {
+    id: "amber",
+    name: "Amber",
     mode: "dark",
     overrides: {
-      "--pl-color-accent": "#14b8a6",
+      "--pl-color-accent":       "#f59e0b",
+      "--pl-color-accent-hover": "#d97706",
+      "--pl-color-accent-fg":    "#fbbf24",
+      "--pl-color-focus":        "#f59e0b",
+      "--pl-color-fg-on-accent": "oklch(0.145 0 0)",
+    },
+  },
+  {
+    id: "teal",
+    name: "Teal",
+    mode: "dark",
+    overrides: {
+      "--pl-color-accent":       "#14b8a6",
       "--pl-color-accent-hover": "#0d9488",
-      "--pl-color-accent-fg": "#2dd4bf",
-      "--pl-color-focus": "#14b8a6",
+      "--pl-color-accent-fg":    "#2dd4bf",
+      "--pl-color-focus":        "#14b8a6",
+      "--pl-color-fg-on-accent": "oklch(0.985 0 0)",
+    },
+  },
+  {
+    id: "rose",
+    name: "Rose",
+    mode: "dark",
+    // Shadcn rose palette oklch values, mapped to pl accent tokens.
+    overrides: {
+      "--pl-color-accent":       "oklch(0.586 0.253 17.585)",
+      "--pl-color-accent-hover": "oklch(0.645 0.246 16.439)",
+      "--pl-color-accent-fg":    "oklch(0.810 0.117 11.638)",
+      "--pl-color-focus":        "oklch(0.586 0.253 17.585)",
+      "--pl-color-fg-on-accent": "oklch(0.985 0 0)",
+    },
+  },
+  {
+    id: "ocean",
+    name: "Ocean",
+    mode: "dark",
+    // Sky-blue accent (h≈232). Cool contrast to the brand lavender.
+    overrides: {
+      "--pl-color-accent":       "oklch(0.62 0.18 232)",
+      "--pl-color-accent-hover": "oklch(0.68 0.16 232)",
+      "--pl-color-accent-fg":    "oklch(0.81 0.12 228)",
+      "--pl-color-focus":        "oklch(0.62 0.18 232)",
+      "--pl-color-fg-on-accent": "oklch(0.985 0 0)",
+    },
+  },
+
+  // ── Special ────────────────────────────────────────────────────────────────
+  {
+    id: "claudia",
+    name: "Claudia",
+    mode: "dark",
+    // A tribute to Claude Code desktop: warm charcoal ground, coral accent,
+    // slightly warm near-white text. Ground hue ≈ h52 (warm gray-brown).
+    // Coral ≈ oklch(0.65 0.14 40) — Claude's signature orange.
+    overrides: {
+      "--pl-color-bg":            "oklch(0.148 0.008 52)",
+      "--pl-color-bg-raised":     "oklch(0.196 0.008 52)",
+      "--pl-color-bg-subtle":     "oklch(0.252 0.007 50)",
+      "--pl-color-bg-hover":      "oklch(0.175 0.008 52)",
+      "--pl-color-bg-inset":      "oklch(0.110 0.006 50)",
+      "--pl-color-fg":            "oklch(0.965 0.006 80)",
+      "--pl-color-fg-muted":      "oklch(0.720 0.010 65)",
+      "--pl-color-fg-subtle":     "oklch(0.548 0.008 62)",
+      "--pl-color-border":        "oklch(1 0 0 / 10%)",
+      "--pl-color-border-strong": "oklch(1 0 0 / 20%)",
+      "--pl-color-accent":        "oklch(0.65 0.14 40)",
+      "--pl-color-accent-hover":  "oklch(0.70 0.13 42)",
+      "--pl-color-accent-fg":     "oklch(0.80 0.11 43)",
+      "--pl-color-focus":         "oklch(0.65 0.14 40)",
+      "--pl-color-fg-on-accent":  "oklch(0.145 0 0)",
+      "--pl-gradient-brand":      "linear-gradient(135deg, oklch(0.72 0.13 44) 0%, oklch(0.63 0.15 39) 50%, oklch(0.54 0.16 35) 100%)",
+    },
+  },
+
+  // ── Light surface variants ─────────────────────────────────────────────────
+  {
+    id: "stone-light",
+    name: "Stone Light",
+    mode: "light",
+    // Warm cream ground (h≈70–75) from shadcn stone light. Brand indigo accent pops.
+    overrides: {
+      "--pl-color-bg":            "oklch(0.985 0.003 75)",
+      "--pl-color-bg-raised":     "oklch(1 0 0)",
+      "--pl-color-bg-subtle":     "oklch(0.965 0.003 70)",
+      "--pl-color-bg-hover":      "oklch(0.948 0.004 72)",
+      "--pl-color-bg-inset":      "oklch(0.975 0.003 76)",
+      "--pl-color-fg":            "oklch(0.147 0.004 49.25)",
+      "--pl-color-fg-muted":      "oklch(0.553 0.013 58.071)",
+      "--pl-color-fg-subtle":     "oklch(0.680 0.011 58)",
+      "--pl-color-border":        "oklch(0.923 0.003 48.717)",
+      "--pl-color-border-strong": "oklch(0.850 0.005 49)",
     },
   },
 ];

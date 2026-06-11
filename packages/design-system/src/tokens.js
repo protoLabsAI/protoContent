@@ -77,10 +77,10 @@ export const tokens = {
     baseSize: "14px", // tools-grade density
     lineHeightBody: "1.6",
     lineHeightHeading: "1.2",
-    weight: { body: "440", medium: "500" }, // Geist 400 reads thin on dark — a subtle lift, not bold
+    weight: { body: "440", medium: "500", semibold: "600" }, // Geist 400 reads thin on dark — a subtle lift, not bold
   },
   radius: "4px", // reads engineered; never 0, never bubbly
-  space: { 1: "4px", 2: "8px", 3: "12px", 4: "16px", 6: "24px", 8: "32px", 12: "48px" },
+  space: { 1: "4px", 2: "8px", 3: "12px", 4: "16px", 5: "20px", 6: "24px", 8: "32px", 12: "48px" },
   borderWidth: "1px",
   motion: {
     fast: "120ms", // hover (shipped)
