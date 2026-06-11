@@ -5,8 +5,9 @@
 //   import theme from "@protolabsai/vitepress-theme";
 //   export default theme;
 //
-// And force the dark, brand-first ground in .vitepress/config:
-//   appearance: "force-dark"
+// And enable OS-adaptive theming in .vitepress/config:
+//   appearance: "auto"    ← follows OS + VitePress toggle (recommended)
+//   appearance: "force-dark"  ← legacy: locks to dark, disables light mode
 import DefaultTheme from "vitepress/theme";
 import "./brand.css";
 

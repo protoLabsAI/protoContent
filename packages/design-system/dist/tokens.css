@@ -38,11 +38,13 @@
   --pl-font-line-height-heading: 1.2;
   --pl-font-weight-body: 440;
   --pl-font-weight-medium: 500;
+  --pl-font-weight-semibold: 600;
   --pl-radius: 4px;
   --pl-space-1: 4px;
   --pl-space-2: 8px;
   --pl-space-3: 12px;
   --pl-space-4: 16px;
+  --pl-space-5: 20px;
   --pl-space-6: 24px;
   --pl-space-8: 32px;
   --pl-space-12: 48px;
