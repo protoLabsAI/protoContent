@@ -2781,17 +2781,12 @@ a.pl-changelog__version:hover {
 
 /* The gesture runs on window pointer listeners, but an iframe in a panel (a plugin
    view, an embedded doc) captures pointer events the instant the pointer crosses it —
-   so the drag stutters and the pointer-up that commits a collapse never arrives. While
-   dragging we cover everything with a transparent fixed overlay: it keeps the pointer
-   on the window and carries the resize cursor over iframes (which `cursor` on the frame
-   can't reach). Belt-and-suspenders: also make iframes pointer-transparent in case a
-   plugin stacks its own content above the overlay. */
-.pl-appshell__drag-overlay {
-  position: fixed;
-  inset: 0;
-  z-index: 9999;
-  cursor: col-resize;
-}
+   so the drag stutters and the pointer-up that commits a collapse never arrives. Make
+   iframes pointer-transparent while dragging so the window keeps receiving the gesture;
+   the resize cursor still shows over the iframe area (inherited by the column behind it,
+   which carries the frame's `col-resize`). NB: an earlier version laid a full-window
+   fixed overlay here instead — it covered the divider handle and ate the second click of
+   a double-click (double-click-to-collapse), so this scopes the guard to iframes only. */
 .pl-appshell-frame--dragging iframe {
   pointer-events: none;
 }
