@@ -1,5 +1,20 @@
 # @protolabsai/ui
 
+## 0.27.0
+
+### Minor Changes
+
+- 29ba44a: Add OS-adaptive light theme and 7 new theme presets.
+
+  **@protolabsai/design**: fix two missing tokens — `--pl-space-5` (20px) and `--pl-font-weight-semibold` (600), both were referenced in `splash.css` with no definition.
+
+  **@protolabsai/ui**: export `BUILTIN_PRESETS` and expand from 4 to 10 starter themes — Steel, Walnut, Midnight, Rose, Ocean, Stone Light, and Claudia (warm charcoal + coral accent, a tribute to Claude Code desktop). Marketing site and VitePress docs theme now follow OS `prefers-color-scheme` instead of being locked to dark.
+
+### Patch Changes
+
+- Updated dependencies [29ba44a]
+  - @protolabsai/design@0.5.1
+
 ## 0.26.2
 
 ### Patch Changes
