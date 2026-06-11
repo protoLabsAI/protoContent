@@ -605,6 +605,13 @@ export function AppShell({
         {rightRail}
       </div>
       {utilityBar != null && <div className="pl-appshell__utility">{utilityBar}</div>}
+      {/* The divider/reopen gesture tracks the pointer on WINDOW listeners. An iframe
+          in a panel (a plugin view, an embedded doc) would capture pointermove/up the
+          moment the pointer crossed it — stalling the drag and swallowing the pointer-up
+          that commits a collapse. While dragging, lay a transparent fixed overlay over
+          everything so the window keeps receiving the gesture AND the resize cursor shows
+          over iframes too (what the frame's `cursor` alone can't reach). */}
+      {dragging && <div className="pl-appshell__drag-overlay" aria-hidden="true" />}
     </div>
   );
 
