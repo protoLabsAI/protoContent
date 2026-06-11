@@ -82,6 +82,69 @@
   }
 }
 
+/* ── Segmented control (Tabs variant="segmented") ─────────────────────────── */
+/* A pill-style mode/scope toggle — semantically a toolbar of toggle buttons,
+   visually a single pill with a sliding active indicator. */
+.pl-tabs--segmented {
+  display: inline-flex;
+  gap: 2px;
+  padding: 3px;
+  background: var(--pl-color-bg-inset);
+  border: var(--pl-border-width) solid var(--pl-color-border);
+  border-bottom: var(--pl-border-width) solid var(--pl-color-border); /* override strip's border-bottom */
+  border-radius: calc(var(--pl-radius) + 3px); /* outer rounds a bit more than the pills */
+}
+
+.pl-seg {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: none;
+  border: none;
+  color: var(--pl-color-fg-muted);
+  font: inherit;
+  font-family: var(--pl-font-sans);
+  font-size: 0.8125rem;
+  font-weight: var(--pl-font-weight-medium);
+  padding: 4px 10px;
+  cursor: pointer;
+  border-radius: var(--pl-radius);
+  transition: color var(--pl-motion-fast) var(--pl-motion-ease),
+              background var(--pl-motion-fast) var(--pl-motion-ease);
+  white-space: nowrap;
+  user-select: none;
+}
+
+.pl-seg__icon {
+  display: inline-flex;
+  align-items: center;
+}
+
+.pl-seg__icon svg {
+  width: 13px;
+  height: 13px;
+}
+
+.pl-seg:hover:not(:disabled) {
+  color: var(--pl-color-fg);
+}
+
+.pl-seg--active {
+  background: var(--pl-color-bg-raised);
+  color: var(--pl-color-fg);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.18), 0 0 0 var(--pl-border-width) var(--pl-color-border);
+}
+
+.pl-seg:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.pl-seg:focus-visible {
+  outline: 2px solid var(--pl-color-focus);
+  outline-offset: 1px;
+}
+
 /* ── Board (kanban) ────────────────────────────────────────────────────────── */
 .pl-board {
   display: flex;
