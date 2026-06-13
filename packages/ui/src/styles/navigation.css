@@ -145,6 +145,124 @@
   outline-offset: 1px;
 }
 
+/* ── SideNav (vertical section navigation) ──────────────────────────────────── */
+/* The settings-IA rail — icon+label rows stacked vertically, the controlled-Tabs
+   API turned on its side. Active row reads with an inset accent bar (VS Code /
+   Linear). With `responsive` the rail collapses to a <select> below ~15rem of
+   CONTAINER width (its own column, not the viewport) — the same idiom as
+   .pl-tabs-wrap--responsive. */
+.pl-sidenav {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.pl-sidenav__group {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+.pl-sidenav__group + .pl-sidenav__group {
+  margin-top: var(--pl-space-3);
+}
+.pl-sidenav__group-label {
+  padding: var(--pl-space-1) var(--pl-space-2);
+  font-family: var(--pl-font-mono);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--pl-color-fg-subtle);
+}
+
+.pl-sidenav__item {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  padding: 7px 10px;
+  background: none;
+  border: none;
+  border-radius: var(--pl-radius);
+  color: var(--pl-color-fg-muted);
+  font: inherit;
+  font-family: var(--pl-font-sans);
+  font-size: 14px;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background var(--pl-motion-fast) var(--pl-motion-ease),
+    color var(--pl-motion-fast) var(--pl-motion-ease);
+}
+.pl-sidenav__item:hover:not(:disabled) {
+  background: var(--pl-color-bg-hover);
+  color: var(--pl-color-fg);
+}
+.pl-sidenav__item:focus-visible {
+  outline: 2px solid var(--pl-color-focus);
+  outline-offset: -2px;
+}
+.pl-sidenav__item--active {
+  background: var(--pl-color-bg-subtle);
+  color: var(--pl-color-fg);
+  font-weight: var(--pl-font-weight-medium);
+  box-shadow: inset 2px 0 0 var(--pl-color-accent);
+}
+/* count badge is the shared .pl-count (primitives.css) */
+.pl-sidenav__item--active .pl-count {
+  color: var(--pl-color-fg);
+}
+.pl-sidenav__item:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+.pl-sidenav__icon {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+.pl-sidenav__icon svg {
+  width: 16px;
+  height: 16px;
+}
+.pl-sidenav__label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pl-sidenav__lock {
+  margin-left: 4px;
+  opacity: 0.6;
+}
+.pl-sidenav__header {
+  margin-bottom: var(--pl-space-3);
+}
+
+/* Responsive SideNav (opt-in via `responsive`) — mirrors .pl-tabs-wrap--responsive. */
+.pl-sidenav-wrap--responsive {
+  container-type: inline-size;
+  width: 100%;
+}
+.pl-sidenav__select {
+  display: none;
+  width: 100%;
+  padding: 6px 10px;
+  font: inherit;
+  color: var(--pl-color-fg);
+  background: var(--pl-color-bg-inset);
+  border: var(--pl-border-width) solid var(--pl-color-border);
+  border-radius: var(--pl-radius);
+}
+@container (max-width: 15rem) {
+  .pl-sidenav-wrap--responsive > .pl-sidenav {
+    display: none;
+  }
+  .pl-sidenav-wrap--responsive > .pl-sidenav__select {
+    display: block;
+  }
+}
+
 /* ── Board (kanban) ────────────────────────────────────────────────────────── */
 .pl-board {
   display: flex;

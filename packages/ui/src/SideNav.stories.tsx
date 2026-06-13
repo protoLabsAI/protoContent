@@ -1,0 +1,171 @@
+import type { Meta, StoryObj } from "@storybook/react";
+import { useState } from "react";
+import { SideNav, Tabs } from "./navigation";
+
+const meta: Meta = { title: "Components/Navigation/SideNav" };
+export default meta;
+type Story = StoryObj;
+
+// A couple of inline glyphs so the icon slot is exercised (consumers pass Lucide).
+const Dot = () => (
+  <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5">
+    <circle cx="8" cy="8" r="5" />
+  </svg>
+);
+const Square = () => (
+  <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round">
+    <rect x="3" y="3" width="10" height="10" rx="2" />
+  </svg>
+);
+
+// The protoAgent Workspace home (issue #225): 11 sections that overflow a
+// horizontal strip and read as "intense" — the case SideNav exists for.
+const WORKSPACE = [
+  { id: "identity", label: "Identity", icon: <Dot /> },
+  { id: "settings", label: "Settings", icon: <Square /> },
+  { id: "tools", label: "Tools", icon: <Dot />, badge: 8 },
+  { id: "mcp", label: "MCP", icon: <Square /> },
+  { id: "subagents", label: "Subagents", icon: <Dot /> },
+  { id: "skills", label: "Skills", icon: <Square /> },
+  { id: "middleware", label: "Middleware", icon: <Dot /> },
+  { id: "memory", label: "Memory", icon: <Square /> },
+  { id: "system", label: "System", icon: <Dot /> },
+  { id: "theme", label: "Theme", icon: <Square /> },
+  { id: "plugins", label: "Plugins", icon: <Dot />, badge: 3 },
+];
+
+/** A demo panel beside the rail — the app owns this; SideNav is controlled. */
+function Panel({ active }: { active: string }) {
+  return (
+    <div style={{ flex: 1, padding: "8px 16px", color: "var(--pl-color-fg-muted)", fontSize: "0.85rem" }}>
+      <strong style={{ color: "var(--pl-color-fg)" }}>{active}</strong> panel
+    </div>
+  );
+}
+
+/** Default — the 11-section Workspace rail, controlled like Tabs. */
+export const Default: Story = {
+  render: () => {
+    function Demo() {
+      const [active, setActive] = useState("identity");
+      return (
+        <div style={{ display: "flex", gap: 16, width: 520, minHeight: 320 }}>
+          <div style={{ width: 200, flexShrink: 0 }}>
+            <SideNav ariaLabel="Workspace sections" items={WORKSPACE} active={active} onSelect={setActive} />
+          </div>
+          <Panel active={active} />
+        </div>
+      );
+    }
+    return <Demo />;
+  },
+};
+
+/** Grouped — labeled clusters for a longer IA (uppercase eyebrows), plus a
+ *  `disabled` row and a `locked` (gated) section. */
+export const Grouped: Story = {
+  render: () => {
+    function Demo() {
+      const [active, setActive] = useState("profile");
+      return (
+        <div style={{ display: "flex", gap: 16, width: 520, minHeight: 360 }}>
+          <div style={{ width: 200, flexShrink: 0 }}>
+            <SideNav
+              ariaLabel="Settings sections"
+              active={active}
+              onSelect={setActive}
+              groups={[
+                {
+                  label: "Account",
+                  items: [
+                    { id: "profile", label: "Profile", icon: <Dot /> },
+                    { id: "billing", label: "Billing", icon: <Square />, badge: "PWYW" },
+                    { id: "security", label: "Security", icon: <Dot /> },
+                  ],
+                },
+                {
+                  label: "Workspace",
+                  items: [
+                    { id: "members", label: "Members", icon: <Square />, badge: 12 },
+                    { id: "integrations", label: "Integrations", icon: <Dot /> },
+                    { id: "audit", label: "Audit log", icon: <Square />, locked: true },
+                    { id: "danger", label: "Danger zone", icon: <Dot />, disabled: true },
+                  ],
+                },
+              ]}
+            />
+          </div>
+          <Panel active={active} />
+        </div>
+      );
+    }
+    return <Demo />;
+  },
+};
+
+/** With header — a segmented scope toggle pinned above the rail (the
+ *  Host / App | Workspace pattern from protoAgent settings, #218 + #225). The
+ *  toggle swaps which section set the rail shows. */
+export const WithHeader: Story = {
+  render: () => {
+    function Demo() {
+      const [scope, setScope] = useState("workspace");
+      const [active, setActive] = useState("identity");
+      const host = [
+        { id: "general", label: "General", icon: <Dot /> },
+        { id: "appearance", label: "Appearance", icon: <Square /> },
+        { id: "updates", label: "Updates", icon: <Dot /> },
+      ];
+      const sections = scope === "host" ? host : WORKSPACE;
+      return (
+        <div style={{ display: "flex", gap: 16, width: 520, minHeight: 360 }}>
+          <div style={{ width: 210, flexShrink: 0 }}>
+            <SideNav
+              ariaLabel="Settings sections"
+              active={active}
+              onSelect={setActive}
+              items={sections}
+              header={
+                <Tabs
+                  variant="segmented"
+                  ariaLabel="Settings scope"
+                  active={scope}
+                  onSelect={(s) => {
+                    setScope(s);
+                    setActive((s === "host" ? host : WORKSPACE)[0].id);
+                  }}
+                  items={[
+                    { id: "host", label: "Host / App" },
+                    { id: "workspace", label: "Workspace" },
+                  ]}
+                />
+              }
+            />
+          </div>
+          <Panel active={active} />
+        </div>
+      );
+    }
+    return <Demo />;
+  },
+};
+
+/** Responsive — drag the container narrower than ~15rem and the rail collapses to
+ *  a `<select>` (container query on its own width, so it works inside a narrow
+ *  column, not just at mobile viewports). */
+export const Responsive: Story = {
+  render: () => {
+    function Demo() {
+      const [active, setActive] = useState("identity");
+      return (
+        <div style={{ width: 260, resize: "horizontal", overflow: "auto", padding: 8, border: "1px dashed var(--pl-color-border)", borderRadius: "var(--pl-radius)" }}>
+          <SideNav responsive ariaLabel="Workspace sections" items={WORKSPACE} active={active} onSelect={setActive} />
+          <div style={{ paddingTop: 12, color: "var(--pl-color-fg-muted)", fontSize: "0.8rem" }}>
+            ← drag the right edge narrower than ~240px
+          </div>
+        </div>
+      );
+    }
+    return <Demo />;
+  },
+};
