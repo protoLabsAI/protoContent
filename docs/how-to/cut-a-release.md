@@ -49,7 +49,7 @@ In the protoLabs Discord:
 1. Create a channel — convention is `#releases-protoContent` (mirrors the channel names other repos use: `#releases-protomaker`, `#releases-protoledger`, etc.). Put it under the **Releases** category, or wherever release channels live.
 2. **Edit channel** → **Integrations** → **Webhooks** → **New Webhook**.
 3. Name: `protoContent releases`.
-4. Avatar: paste `docs/assets/brand/protolabs-icon-256.png` if you want the studio mark.
+4. Avatar: paste `docs/assets/brand/protolabs-icon-neon.png` if you want the studio mark (the documented social/webhook-avatar treatment).
 5. Click **Copy Webhook URL**.
 6. Paste the URL into the [protoContent Infisical project](https://secrets.proto-labs.ai/organizations/<infisical-org-id>/projects/secret-management/<infisical-project-id>/overview) as `DISCORD_RELEASE_WEBHOOK`. Then mirror to GitHub Actions secrets per step 1a.
 
