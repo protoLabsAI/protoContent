@@ -9,11 +9,76 @@ export type { ToolCardStatus } from "./tool-card";
 
 // ── Conversation ─────────────────────────────────────────────────────────────
 
-/** Scrollable message thread. Wraps a list of `<Message>` elements. */
-export function Conversation({ className, children, ...rest }: HTMLAttributes<HTMLDivElement>) {
+/** Scrollable message thread — owns its own scroll. While `autoScroll` (default),
+ *  it stays pinned to the bottom as content streams in, and surfaces a "jump to
+ *  latest" button when the reader scrolls up (clearing it re-pins). Give it a
+ *  bounded height — e.g. a flex child with `style={{ flex: 1, minHeight: 0 }}` —
+ *  so the inner viewport can scroll. */
+export function Conversation({
+  children,
+  autoScroll = true,
+  className,
+  ...rest
+}: {
+  children: ReactNode;
+  /** Keep the view pinned to the newest content while it streams (default true). */
+  autoScroll?: boolean;
+} & Omit<HTMLAttributes<HTMLDivElement>, "children">) {
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const contentRef = useRef<HTMLDivElement>(null);
+  const [atBottom, setAtBottom] = useState(true);
+  // Mirror in a ref so the ResizeObserver reads the live value without re-subscribing.
+  const atBottomRef = useRef(true);
+  const setPinned = (v: boolean) => {
+    atBottomRef.current = v;
+    setAtBottom(v);
+  };
+
+  const onScroll = () => {
+    const el = scrollRef.current;
+    if (!el) return;
+    const dist = el.scrollHeight - el.scrollTop - el.clientHeight;
+    setPinned(dist < 32);
+  };
+
+  // Land at the bottom on mount and re-pin as streamed content grows the thread.
+  useEffect(() => {
+    if (!autoScroll) return;
+    const content = contentRef.current;
+    const el = scrollRef.current;
+    if (!content || !el) return;
+    el.scrollTop = el.scrollHeight;
+    const ro = new ResizeObserver(() => {
+      if (atBottomRef.current) el.scrollTop = el.scrollHeight;
+    });
+    ro.observe(content);
+    return () => ro.disconnect();
+  }, [autoScroll]);
+
   return (
-    <div className={cx("pl-convo", className)} {...rest}>
-      {children}
+    <div className={cx("pl-convo-wrap", className)} {...rest}>
+      <div className="pl-convo-scroll" ref={scrollRef} onScroll={onScroll}>
+        <div className="pl-convo" ref={contentRef}>
+          {children}
+        </div>
+      </div>
+      {autoScroll && !atBottom && (
+        <button
+          type="button"
+          className="pl-convo__jump"
+          aria-label="Jump to latest"
+          onClick={() => {
+            const el = scrollRef.current;
+            if (!el) return;
+            el.scrollTo({ top: el.scrollHeight, behavior: "smooth" });
+            setPinned(true);
+          }}
+        >
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+            <path d="M8 3v10M3.5 8.5L8 13l4.5-4.5" />
+          </svg>
+        </button>
+      )}
     </div>
   );
 }
@@ -64,11 +129,102 @@ export function Message({
   );
 }
 
+// ── MessageActions ─────────────────────────────────────────────────────────────
+
+/** A single message action — an icon button with an accessible label (also shown
+ *  as a tooltip). Omit `active` for a plain action (copy, regenerate); pass a
+ *  boolean `active` to make it a toggle (the chosen thumbs-up/down), which sets
+ *  `aria-pressed` and highlights when on. */
+export function MessageAction({
+  label,
+  icon,
+  onClick,
+  active,
+  disabled = false,
+  className,
+}: {
+  /** Accessible name + tooltip. */
+  label: string;
+  icon: ReactNode;
+  onClick?: () => void;
+  /** Toggle state — when defined the button becomes a toggle (`aria-pressed`). */
+  active?: boolean;
+  disabled?: boolean;
+  className?: string;
+}) {
+  return (
+    <button
+      type="button"
+      className={cx("pl-iconbtn", "pl-msg-action", active && "pl-msg-action--active", className)}
+      aria-label={label}
+      aria-pressed={active}
+      title={label}
+      disabled={disabled}
+      onClick={onClick}
+    >
+      {icon}
+    </button>
+  );
+}
+
+/** Hover toolbar of `MessageAction`s — copy, regenerate, feedback. Render as the
+ *  last child of a `<Message>`; it sits under the content and is hidden until the
+ *  message is hovered or focused (and always shown on touch). Pass `pinned` to keep
+ *  it visible — e.g. once the reader has picked a feedback rating. `align="end"`
+ *  right-aligns it under a user message. */
+export function MessageActions({
+  children,
+  pinned = false,
+  align = "start",
+  className,
+}: {
+  children: ReactNode;
+  /** Keep visible regardless of hover (touch, or after a feedback choice). */
+  pinned?: boolean;
+  align?: "start" | "end";
+  className?: string;
+}) {
+  return (
+    <div
+      className={cx(
+        "pl-msg-actions",
+        pinned && "pl-msg-actions--pinned",
+        align === "end" && "pl-msg-actions--end",
+        className,
+      )}
+    >
+      {children}
+    </div>
+  );
+}
+
 // ── StreamingCursor ───────────────────────────────────────────────────────────
 
 /** Blinking cursor appended to in-flight streamed text. */
 export function StreamingCursor({ className }: { className?: string }) {
   return <span className={cx("pl-streaming-cursor", className)} aria-hidden />;
+}
+
+// ── TypingIndicator ────────────────────────────────────────────────────────────
+
+/** Pre-token "assistant is typing" indicator — three pulsing dots. Show inside a
+ *  `<Message role="assistant">` after the request is sent but before the first
+ *  token lands (`StreamingCursor` is for mid-stream text once tokens arrive). */
+export function TypingIndicator({
+  label = "Assistant is typing",
+  className,
+}: {
+  /** Accessible status text (announced; not shown). */
+  label?: string;
+  className?: string;
+}) {
+  return (
+    <span className={cx("pl-typing", className)} role="status" aria-label={label}>
+      <span className="pl-typing__dot" />
+      <span className="pl-typing__dot" />
+      <span className="pl-typing__dot" />
+    </span>
+  );
 }
 
 // ── Reasoning ────────────────────────────────────────────────────────────────
@@ -200,8 +356,60 @@ export function CodeBlock({
 
 // ── PromptInput ───────────────────────────────────────────────────────────────
 
-/** Growing textarea chat input. Enter submits (Shift+Enter newline). `actions`
- *  renders left of the send button — use for model picker, attachment, etc. */
+/** A pending composer attachment. Presentation only — the host owns the file
+ *  object and upload; this just renders the chip. `thumbnail` (a data/object URL)
+ *  renders an image preview; otherwise a kind glyph shows. */
+export type PromptAttachment = {
+  id: string;
+  name: string;
+  /** `"image"` shows a thumbnail when `thumbnail` is set; `"file"` shows a doc glyph. */
+  kind?: "file" | "image";
+  /** Optional human-readable size, e.g. "12 KB". */
+  size?: ReactNode;
+  /** Object/data URL for an image preview (kind `"image"`). */
+  thumbnail?: string;
+};
+
+function AttachmentChip({ a, onRemove }: { a: PromptAttachment; onRemove?: (id: string) => void }) {
+  return (
+    <span className="pl-prompt__chip" title={a.name}>
+      {a.kind === "image" && a.thumbnail ? (
+        <img className="pl-prompt__chip-thumb" src={a.thumbnail} alt="" aria-hidden />
+      ) : (
+        <span className="pl-prompt__chip-icon" aria-hidden>
+          {a.kind === "image" ? (
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round">
+              <rect x="2" y="2.5" width="12" height="11" rx="1.5" /><circle cx="5.5" cy="6" r="1.2" /><path d="M3 11l3-3 3 3 2-2 2 2" />
+            </svg>
+          ) : (
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M9 2H4.5A1.5 1.5 0 003 3.5v9A1.5 1.5 0 004.5 14h7a1.5 1.5 0 001.5-1.5V6z" /><path d="M9 2v4h4" />
+            </svg>
+          )}
+        </span>
+      )}
+      <span className="pl-prompt__chip-name">{a.name}</span>
+      {a.size != null && <span className="pl-prompt__chip-size">{a.size}</span>}
+      {onRemove && (
+        <button
+          type="button"
+          className="pl-iconbtn pl-prompt__chip-remove"
+          aria-label={`Remove ${a.name}`}
+          onClick={() => onRemove(a.id)}
+        >
+          <svg viewBox="0 0 16 16" width="11" height="11" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+            <path d="M4 4l8 8M12 4l-8 8" />
+          </svg>
+        </button>
+      )}
+    </span>
+  );
+}
+
+/** Growing textarea chat input. Enter submits (Shift+Enter newline). Pending
+ *  `attachments` render as removable chips above the field; pass `onAttach` to get
+ *  a built-in attach button (the host opens its own picker). The `actions` slot
+ *  still renders left of send — use it for a model picker etc. */
 export function PromptInput({
   value,
   onChange,
@@ -209,6 +417,9 @@ export function PromptInput({
   placeholder = "Message…",
   loading = false,
   disabled = false,
+  attachments,
+  onRemoveAttachment,
+  onAttach,
   actions,
   className,
 }: {
@@ -219,7 +430,13 @@ export function PromptInput({
   /** True while a response is streaming — disables submit and shows a stop indicator. */
   loading?: boolean;
   disabled?: boolean;
-  /** Slot rendered left of the send button (model picker, attach, etc.). */
+  /** Pending attachments — rendered as chips above the field. */
+  attachments?: PromptAttachment[];
+  /** When set, each chip gets a remove ✕ (absence = read-only chips). */
+  onRemoveAttachment?: (id: string) => void;
+  /** When set, renders a built-in attach button in the bar (host owns the picker). */
+  onAttach?: () => void;
+  /** Slot rendered left of the send button (model picker, etc.). */
   actions?: ReactNode;
   className?: string;
 }) {
@@ -241,9 +458,17 @@ export function PromptInput({
   };
 
   const canSubmit = !disabled && !loading && value.trim().length > 0;
+  const hasAttachments = attachments != null && attachments.length > 0;
 
   return (
     <div className={cx("pl-prompt", disabled && "pl-prompt--disabled", className)}>
+      {hasAttachments && (
+        <div className="pl-prompt__attachments">
+          {attachments.map((a) => (
+            <AttachmentChip key={a.id} a={a} onRemove={onRemoveAttachment} />
+          ))}
+        </div>
+      )}
       <textarea
         ref={ref}
         className="pl-prompt__field"
@@ -256,6 +481,20 @@ export function PromptInput({
         aria-label={placeholder}
       />
       <div className="pl-prompt__bar">
+        {onAttach && (
+          <button
+            type="button"
+            className="pl-iconbtn pl-prompt__attach"
+            aria-label="Attach files"
+            title="Attach files"
+            disabled={disabled}
+            onClick={onAttach}
+          >
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+              <path d="M12.5 7.5l-4.6 4.6a2.5 2.5 0 01-3.5-3.5l5-5a1.7 1.7 0 012.4 2.4l-5 5a.9.9 0 01-1.3-1.3l4.6-4.6" />
+            </svg>
+          </button>
+        )}
         {actions != null && <div className="pl-prompt__actions">{actions}</div>}
         <button
           className={cx("pl-prompt__send", loading && "pl-prompt__send--loading")}

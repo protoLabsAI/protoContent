@@ -3,11 +3,57 @@
    All --pl-* driven; no hardcoded colors. */
 
 /* ── Conversation ──────────────────────────────────────────────────────────── */
+/* The wrap is the positioning context for the jump button; the scroll layer owns
+   overflow; .pl-convo is the padded, gapped message column. Bound the wrap's
+   height (flex child with min-height:0, or a fixed height) for scroll to engage. */
+.pl-convo-wrap {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.pl-convo-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
 .pl-convo {
   display: flex;
   flex-direction: column;
   gap: 4px;
   padding: 16px;
+}
+
+/* Jump-to-latest — floats over the bottom of the viewport when scrolled up. */
+.pl-convo__jump {
+  position: absolute;
+  bottom: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: var(--pl-border-width) solid var(--pl-color-border);
+  background: var(--pl-color-bg-raised);
+  color: var(--pl-color-fg-muted);
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.22);
+  transition: color var(--pl-motion-fast) var(--pl-motion-ease),
+              border-color var(--pl-motion-fast) var(--pl-motion-ease),
+              background var(--pl-motion-fast) var(--pl-motion-ease);
+}
+.pl-convo__jump:hover {
+  color: var(--pl-color-fg);
+  border-color: var(--pl-color-border-strong);
+  background: var(--pl-color-bg-hover);
+}
+.pl-convo__jump svg {
+  width: 16px;
+  height: 16px;
 }
 
 /* ── Message ───────────────────────────────────────────────────────────────── */
@@ -102,6 +148,44 @@
   50%       { border-color: color-mix(in srgb, var(--pl-color-accent) 35%, transparent); }
 }
 
+/* ── MessageActions (hover toolbar) ──────────────────────────────────────────── */
+/* Reveal on hover/focus of the parent message; always on for touch (no hover) or
+   when pinned. The row reserves its height so revealing it never reflows the thread. */
+.pl-msg-actions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  margin-top: 4px;
+  opacity: 0;
+  transition: opacity var(--pl-motion-fast) var(--pl-motion-ease);
+}
+.pl-message:hover .pl-msg-actions,
+.pl-message:focus-within .pl-msg-actions,
+.pl-msg-actions--pinned {
+  opacity: 1;
+}
+@media (hover: none) {
+  .pl-msg-actions { opacity: 1; }
+}
+.pl-msg-actions--end {
+  justify-content: flex-end;
+}
+.pl-msg-action {
+  width: 26px;
+  height: 26px;
+}
+.pl-msg-action svg {
+  width: 14px;
+  height: 14px;
+}
+.pl-msg-action--active {
+  color: var(--pl-color-accent);
+  background: color-mix(in srgb, var(--pl-color-accent) 14%, transparent);
+}
+.pl-msg-action--active:hover {
+  background: color-mix(in srgb, var(--pl-color-accent) 22%, transparent);
+}
+
 /* ── StreamingCursor ────────────────────────────────────────────────────────── */
 .pl-streaming-cursor {
   display: inline-block;
@@ -117,6 +201,29 @@
 @keyframes pl-cursor-blink {
   0%, 100% { opacity: 1; }
   50%       { opacity: 0; }
+}
+
+/* ── TypingIndicator ──────────────────────────────────────────────────────────── */
+/* Three dots reusing the @pl-dot-pulse keyframe (defined in Reasoning) with a
+   staggered delay for a left-to-right wave. */
+.pl-typing {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 2px;
+}
+.pl-typing__dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--pl-color-fg-subtle);
+  animation: pl-dot-pulse 1.2s ease-in-out infinite;
+}
+.pl-typing__dot:nth-child(2) { animation-delay: 0.18s; }
+.pl-typing__dot:nth-child(3) { animation-delay: 0.36s; }
+
+@media (prefers-reduced-motion: reduce) {
+  .pl-typing__dot { animation: none; opacity: 0.6; }
 }
 
 /* ── Reasoning ─────────────────────────────────────────────────────────────── */
@@ -280,6 +387,75 @@
 
 .pl-prompt--disabled {
   opacity: 0.55;
+}
+
+/* Attachment chips row (above the field) */
+.pl-prompt__attachments {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 10px 12px 2px;
+}
+.pl-prompt__chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 220px;
+  padding: 4px 6px 4px 8px;
+  background: var(--pl-color-bg-inset);
+  border: var(--pl-border-width) solid var(--pl-color-border);
+  border-radius: var(--pl-radius);
+  font-size: 0.78rem;
+  color: var(--pl-color-fg);
+}
+.pl-prompt__chip-icon {
+  display: inline-flex;
+  align-items: center;
+  color: var(--pl-color-fg-subtle);
+  flex-shrink: 0;
+}
+.pl-prompt__chip-icon svg {
+  width: 14px;
+  height: 14px;
+}
+.pl-prompt__chip-thumb {
+  width: 20px;
+  height: 20px;
+  border-radius: 3px;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+.pl-prompt__chip-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pl-prompt__chip-size {
+  color: var(--pl-color-fg-subtle);
+  font-family: var(--pl-font-mono);
+  font-size: 0.72rem;
+  flex-shrink: 0;
+}
+.pl-prompt__chip-remove {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  color: var(--pl-color-fg-subtle);
+}
+
+/* Attach button (shares .pl-iconbtn) */
+.pl-prompt__attach {
+  width: 30px;
+  height: 30px;
+  flex-shrink: 0;
+}
+.pl-prompt__attach svg {
+  width: 16px;
+  height: 16px;
+}
+.pl-prompt__attach:disabled {
+  opacity: 0.4;
+  cursor: default;
 }
 
 .pl-prompt__field {
