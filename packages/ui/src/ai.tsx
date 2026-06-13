@@ -133,7 +133,7 @@ export function Message({
 
 /** A single message action — an icon button with an accessible label (also shown
  *  as a tooltip). Omit `active` for a plain action (copy, regenerate); pass a
- *  boolean `active` to make it a toggle (the chosen 👍/👎), which sets
+ *  boolean `active` to make it a toggle (the chosen thumbs-up/down), which sets
  *  `aria-pressed` and highlights when on. */
 export function MessageAction({
   label,
@@ -434,7 +434,7 @@ export function PromptInput({
   attachments?: PromptAttachment[];
   /** When set, each chip gets a remove ✕ (absence = read-only chips). */
   onRemoveAttachment?: (id: string) => void;
-  /** When set, renders a built-in 📎 attach button in the bar (host owns the picker). */
+  /** When set, renders a built-in attach button in the bar (host owns the picker). */
   onAttach?: () => void;
   /** Slot rendered left of the send button (model picker, etc.). */
   actions?: ReactNode;

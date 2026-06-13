@@ -198,7 +198,7 @@ export const Messages: Story = {
   ),
 };
 
-/** Message hover toolbar — copy / regenerate / 👍 / 👎. Plain actions (copy,
+/** Message hover toolbar — copy / regenerate / thumbs up / down. Plain actions (copy,
  *  regenerate) vs toggles (the feedback pair sets `active` → `aria-pressed`); the
  *  row pins visible once a rating is chosen. Hover the assistant message to reveal. */
 export const MessageActionsRow: Story = {
