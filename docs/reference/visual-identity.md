@@ -20,11 +20,7 @@ Files in `docs/assets/brand/`:
 | [`protolabs-icon-neon.png`](../assets/brand/protolabs-icon-neon.png) | 945×945 | **Current icon — neon-violet treatment.** Robot mark with violet glow on dark. Use for app icons, social avatars, anywhere a single square mark is needed at substantial size. |
 | [`protolabs-icon-outline.svg`](../assets/brand/protolabs-icon-outline.svg) | 256×256 | **Face-only treatment.** Just the robot in violet strokes — no frame, no fill, transparent background. Sits as a figure on whatever ground the page provides. Use inline with text, on colored grounds, and anywhere a chip would feel heavy. |
 | [`protolabs-logo.svg`](../assets/brand/protolabs-logo.svg) | 400×80 | **Wordmark — legacy flat treatment.** Wordmark + icon at small horizontal sizes (nav, business-card, signature). Kept for the cases where the neon glow would be heavy. |
-| [`protolabs-icon.svg`](../assets/brand/protolabs-icon.svg) | 256×256 | Icon-only mark, flat-violet (no glow). Kept for small-size uses where the neon treatment loses detail. |
-| [`protolabs-icon-256.png`](../assets/brand/protolabs-icon-256.png) | 256×256 | Raster fallback of the flat icon (favicons, social cards). |
-| [`protolabs-icon-512.png`](../assets/brand/protolabs-icon-512.png) | 512×512 | Larger raster of the flat icon. |
 | [`readme-banner.svg`](../assets/brand/readme-banner.svg) | 1200×330 | **Legacy GitHub README banner** (flat treatment, no glow). Superseded by `readme-banner.png` above; kept for fallback. |
-| [`favicon.svg`](../assets/brand/favicon.svg) | 256×256 | Favicon (identical to `protolabs-icon.svg`). |
 
 ### Which mark goes where
 
@@ -46,7 +42,7 @@ Three weights, one mark:
 ### Usage rules
 
 - **Never deform the wordmark.** `protoLabs.studio` — lowercase `p`, capital `L`, the dot is part of the mark, not punctuation. Same rule for the SVG: do not stretch, rotate, or recolor.
-- **Recolor only the icon background**, and only when there's a compelling reason. The brand accent is lavender `#9b87f2`. *The SVG assets in `docs/assets/brand/` are recolored to lavender; the raster PNGs (`protolabs-icon-neon.png`, `readme-banner.png`, `protolabs-icon-256/512.png`) still bake the legacy violet `#7c3aed` and need regeneration from source — until then those raster marks lag the token.*
+- **Recolor only the icon background**, and only when there's a compelling reason. The brand accent is lavender `#9b87f2`. *The SVG assets in `docs/assets/brand/` are recolored to lavender; the raster PNGs (`protolabs-icon-neon.png`, `readme-banner.png`) still bake the legacy violet `#7c3aed` and need regeneration from source — until then those raster marks lag the token.*
 - **Padding.** Minimum clear space around the mark equals the width of the icon's rounded-square radius (14px in the 400×80 SVG, scale proportionally).
 - **Dark backgrounds preferred.** The mark was designed for `#09090b` (zinc-950) ground. On light backgrounds it still works but verify legibility.
 

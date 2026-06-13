@@ -3,13 +3,11 @@
   "surfaces": {
     "docs": {
       "docs/public": {
-        "favicon.svg": "favicon.svg",
         "protolabs-icon-outline.svg": "protolabs-icon-outline.svg"
       }
     },
     "payload": {
       "apps/payload/public": {
-        "favicon.svg": "favicon.svg",
         "protolabs-icon-outline.svg": "protolabs-icon-outline.svg"
       }
     },
