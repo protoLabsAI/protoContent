@@ -2,7 +2,7 @@
 "@protolabsai/ui": minor
 ---
 
-AppShell: the divider and reopen handles are now grab-and-drag only — open/close toggling lives solely on the rail icons (the host's `onSelect`).
+AppShell: the divider and reopen handles are now grab-and-drag only for pointer interactions — click/tap open/close toggling lives on the rail icons (the host's `onSelect`). Keyboard reopen (Enter/Space on a collapsed edge) is unchanged.
 
 - Removed the divider's double-click-to-collapse.
 - Removed the reopen handle's tap-to-open shortcut (a click that doesn't drag the side past its collapse threshold no longer pops the panel open).
