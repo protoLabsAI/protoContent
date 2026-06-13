@@ -3,6 +3,8 @@ import { useRef, useState } from "react";
 import {
   Conversation,
   Message,
+  MessageActions,
+  MessageAction,
   PromptInput,
   Reasoning,
   CodeBlock,
@@ -194,6 +196,58 @@ export const Messages: Story = {
       </Conversation>
     </div>
   ),
+};
+
+/** Message hover toolbar — copy / regenerate / 👍 / 👎. Plain actions (copy,
+ *  regenerate) vs toggles (the feedback pair sets `active` → `aria-pressed`); the
+ *  row pins visible once a rating is chosen. Hover the assistant message to reveal. */
+export const MessageActionsRow: Story = {
+  render: () => {
+    function Demo() {
+      const [vote, setVote] = useState<"up" | "down" | null>(null);
+      const [copied, setCopied] = useState(false);
+      const text = "The executor catches the error and injects a fallback spoken segment, then signals the session to retry or escalate based on the error class.";
+      return (
+        <div style={{ maxWidth: 560, padding: 24 }}>
+          <Conversation autoScroll={false}>
+            <Message role="assistant" avatar={<BotAvatar />}>
+              {text}
+              <MessageActions pinned={vote != null}>
+                <MessageAction
+                  label={copied ? "Copied" : "Copy"}
+                  onClick={() => { navigator.clipboard?.writeText(text); setCopied(true); setTimeout(() => setCopied(false), 1200); }}
+                  icon={copied ? (
+                    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M3 8l3.5 3.5L13 5" /></svg>
+                  ) : (
+                    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><rect x="5" y="5" width="8" height="9" rx="1.5" /><path d="M11 5V3.5A1.5 1.5 0 009.5 2h-6A1.5 1.5 0 002 3.5v7A1.5 1.5 0 003.5 12H5" /></svg>
+                  )}
+                />
+                <MessageAction
+                  label="Regenerate"
+                  onClick={() => {}}
+                  icon={<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M13 8a5 5 0 11-1.5-3.5M13 2v3h-3" /></svg>}
+                />
+                <MessageAction
+                  label="Good response"
+                  active={vote === "up"}
+                  onClick={() => setVote((v) => (v === "up" ? null : "up"))}
+                  icon={<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round"><path d="M6 7l2.5-4.5A1.5 1.5 0 0111 4v2h2.5a1.5 1.5 0 011.5 1.8l-1 4A1.5 1.5 0 0112.5 13H6zM6 7H3v6h3" /></svg>}
+                />
+                <MessageAction
+                  label="Bad response"
+                  active={vote === "down"}
+                  onClick={() => setVote((v) => (v === "down" ? null : "down"))}
+                  icon={<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round"><path d="M10 9L7.5 13.5A1.5 1.5 0 015 12v-2H2.5A1.5 1.5 0 011 8.2l1-4A1.5 1.5 0 013.5 3H10zM10 9h3V3h-3" /></svg>}
+                />
+              </MessageActions>
+            </Message>
+          </Conversation>
+          <p style={{ fontSize: "0.78rem", color: "var(--pl-color-fg-muted)" }}>vote: {vote ?? "—"}</p>
+        </div>
+      );
+    }
+    return <Demo />;
+  },
 };
 
 export const ReasoningBlock: Story = {

@@ -148,6 +148,44 @@
   50%       { border-color: color-mix(in srgb, var(--pl-color-accent) 35%, transparent); }
 }
 
+/* ── MessageActions (hover toolbar) ──────────────────────────────────────────── */
+/* Reveal on hover/focus of the parent message; always on for touch (no hover) or
+   when pinned. The row reserves its height so revealing it never reflows the thread. */
+.pl-msg-actions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  margin-top: 4px;
+  opacity: 0;
+  transition: opacity var(--pl-motion-fast) var(--pl-motion-ease);
+}
+.pl-message:hover .pl-msg-actions,
+.pl-message:focus-within .pl-msg-actions,
+.pl-msg-actions--pinned {
+  opacity: 1;
+}
+@media (hover: none) {
+  .pl-msg-actions { opacity: 1; }
+}
+.pl-msg-actions--end {
+  justify-content: flex-end;
+}
+.pl-msg-action {
+  width: 26px;
+  height: 26px;
+}
+.pl-msg-action svg {
+  width: 14px;
+  height: 14px;
+}
+.pl-msg-action--active {
+  color: var(--pl-color-accent);
+  background: color-mix(in srgb, var(--pl-color-accent) 14%, transparent);
+}
+.pl-msg-action--active:hover {
+  background: color-mix(in srgb, var(--pl-color-accent) 22%, transparent);
+}
+
 /* ── StreamingCursor ────────────────────────────────────────────────────────── */
 .pl-streaming-cursor {
   display: inline-block;

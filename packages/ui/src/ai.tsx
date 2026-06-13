@@ -129,6 +129,75 @@ export function Message({
   );
 }
 
+// ── MessageActions ─────────────────────────────────────────────────────────────
+
+/** A single message action — an icon button with an accessible label (also shown
+ *  as a tooltip). Omit `active` for a plain action (copy, regenerate); pass a
+ *  boolean `active` to make it a toggle (the chosen 👍/👎), which sets
+ *  `aria-pressed` and highlights when on. */
+export function MessageAction({
+  label,
+  icon,
+  onClick,
+  active,
+  disabled = false,
+  className,
+}: {
+  /** Accessible name + tooltip. */
+  label: string;
+  icon: ReactNode;
+  onClick?: () => void;
+  /** Toggle state — when defined the button becomes a toggle (`aria-pressed`). */
+  active?: boolean;
+  disabled?: boolean;
+  className?: string;
+}) {
+  return (
+    <button
+      type="button"
+      className={cx("pl-iconbtn", "pl-msg-action", active && "pl-msg-action--active", className)}
+      aria-label={label}
+      aria-pressed={active}
+      title={label}
+      disabled={disabled}
+      onClick={onClick}
+    >
+      {icon}
+    </button>
+  );
+}
+
+/** Hover toolbar of `MessageAction`s — copy, regenerate, feedback. Render as the
+ *  last child of a `<Message>`; it sits under the content and is hidden until the
+ *  message is hovered or focused (and always shown on touch). Pass `pinned` to keep
+ *  it visible — e.g. once the reader has picked a feedback rating. `align="end"`
+ *  right-aligns it under a user message. */
+export function MessageActions({
+  children,
+  pinned = false,
+  align = "start",
+  className,
+}: {
+  children: ReactNode;
+  /** Keep visible regardless of hover (touch, or after a feedback choice). */
+  pinned?: boolean;
+  align?: "start" | "end";
+  className?: string;
+}) {
+  return (
+    <div
+      className={cx(
+        "pl-msg-actions",
+        pinned && "pl-msg-actions--pinned",
+        align === "end" && "pl-msg-actions--end",
+        className,
+      )}
+    >
+      {children}
+    </div>
+  );
+}
+
 // ── StreamingCursor ───────────────────────────────────────────────────────────
 
 /** Blinking cursor appended to in-flight streamed text. */
