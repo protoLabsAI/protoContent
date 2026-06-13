@@ -138,8 +138,10 @@ export function SideNav({
   /** Collapse the rail to a `<select>` when its *container* is narrow (a CSS
    *  container query — responds to its own width, not the viewport). Opt-in. */
   responsive?: boolean;
-  /** Accessible name for the rail + the collapsed select. */
-  ariaLabel?: string;
+  /** Accessible name for the rail + the collapsed select. Required: SideNav is
+   *  primary section navigation, so the tablist must always be named (stricter
+   *  than `Tabs`' optional label, which often sits in an already-labeled panel). */
+  ariaLabel: string;
   className?: string;
 }) {
   const flat = groups ? groups.flatMap((g) => g.items) : (items ?? []);
@@ -184,7 +186,7 @@ export function SideNav({
         <select
           className="pl-sidenav__select"
           value={active}
-          aria-label={ariaLabel ?? "Select section"}
+          aria-label={ariaLabel}
           onChange={(e) => onSelect(e.target.value)}
         >
           {flat.map((item) => (
