@@ -9,11 +9,76 @@ export type { ToolCardStatus } from "./tool-card";
 
 // ── Conversation ─────────────────────────────────────────────────────────────
 
-/** Scrollable message thread. Wraps a list of `<Message>` elements. */
-export function Conversation({ className, children, ...rest }: HTMLAttributes<HTMLDivElement>) {
+/** Scrollable message thread — owns its own scroll. While `autoScroll` (default),
+ *  it stays pinned to the bottom as content streams in, and surfaces a "jump to
+ *  latest" button when the reader scrolls up (clearing it re-pins). Give it a
+ *  bounded height — e.g. a flex child with `style={{ flex: 1, minHeight: 0 }}` —
+ *  so the inner viewport can scroll. */
+export function Conversation({
+  children,
+  autoScroll = true,
+  className,
+  ...rest
+}: {
+  children: ReactNode;
+  /** Keep the view pinned to the newest content while it streams (default true). */
+  autoScroll?: boolean;
+} & Omit<HTMLAttributes<HTMLDivElement>, "children">) {
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const contentRef = useRef<HTMLDivElement>(null);
+  const [atBottom, setAtBottom] = useState(true);
+  // Mirror in a ref so the ResizeObserver reads the live value without re-subscribing.
+  const atBottomRef = useRef(true);
+  const setPinned = (v: boolean) => {
+    atBottomRef.current = v;
+    setAtBottom(v);
+  };
+
+  const onScroll = () => {
+    const el = scrollRef.current;
+    if (!el) return;
+    const dist = el.scrollHeight - el.scrollTop - el.clientHeight;
+    setPinned(dist < 32);
+  };
+
+  // Land at the bottom on mount and re-pin as streamed content grows the thread.
+  useEffect(() => {
+    if (!autoScroll) return;
+    const content = contentRef.current;
+    const el = scrollRef.current;
+    if (!content || !el) return;
+    el.scrollTop = el.scrollHeight;
+    const ro = new ResizeObserver(() => {
+      if (atBottomRef.current) el.scrollTop = el.scrollHeight;
+    });
+    ro.observe(content);
+    return () => ro.disconnect();
+  }, [autoScroll]);
+
   return (
-    <div className={cx("pl-convo", className)} {...rest}>
-      {children}
+    <div className={cx("pl-convo-wrap", className)} {...rest}>
+      <div className="pl-convo-scroll" ref={scrollRef} onScroll={onScroll}>
+        <div className="pl-convo" ref={contentRef}>
+          {children}
+        </div>
+      </div>
+      {autoScroll && !atBottom && (
+        <button
+          type="button"
+          className="pl-convo__jump"
+          aria-label="Jump to latest"
+          onClick={() => {
+            const el = scrollRef.current;
+            if (!el) return;
+            el.scrollTo({ top: el.scrollHeight, behavior: "smooth" });
+            setPinned(true);
+          }}
+        >
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+            <path d="M8 3v10M3.5 8.5L8 13l4.5-4.5" />
+          </svg>
+        </button>
+      )}
     </div>
   );
 }
@@ -69,6 +134,28 @@ export function Message({
 /** Blinking cursor appended to in-flight streamed text. */
 export function StreamingCursor({ className }: { className?: string }) {
   return <span className={cx("pl-streaming-cursor", className)} aria-hidden />;
+}
+
+// ── TypingIndicator ────────────────────────────────────────────────────────────
+
+/** Pre-token "assistant is typing" indicator — three pulsing dots. Show inside a
+ *  `<Message role="assistant">` after the request is sent but before the first
+ *  token lands (`StreamingCursor` is for mid-stream text once tokens arrive). */
+export function TypingIndicator({
+  label = "Assistant is typing",
+  className,
+}: {
+  /** Accessible status text (announced; not shown). */
+  label?: string;
+  className?: string;
+}) {
+  return (
+    <span className={cx("pl-typing", className)} role="status" aria-label={label}>
+      <span className="pl-typing__dot" />
+      <span className="pl-typing__dot" />
+      <span className="pl-typing__dot" />
+    </span>
+  );
 }
 
 // ── Reasoning ────────────────────────────────────────────────────────────────

@@ -3,11 +3,57 @@
    All --pl-* driven; no hardcoded colors. */
 
 /* ── Conversation ──────────────────────────────────────────────────────────── */
+/* The wrap is the positioning context for the jump button; the scroll layer owns
+   overflow; .pl-convo is the padded, gapped message column. Bound the wrap's
+   height (flex child with min-height:0, or a fixed height) for scroll to engage. */
+.pl-convo-wrap {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.pl-convo-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
 .pl-convo {
   display: flex;
   flex-direction: column;
   gap: 4px;
   padding: 16px;
+}
+
+/* Jump-to-latest — floats over the bottom of the viewport when scrolled up. */
+.pl-convo__jump {
+  position: absolute;
+  bottom: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: var(--pl-border-width) solid var(--pl-color-border);
+  background: var(--pl-color-bg-raised);
+  color: var(--pl-color-fg-muted);
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.22);
+  transition: color var(--pl-motion-fast) var(--pl-motion-ease),
+              border-color var(--pl-motion-fast) var(--pl-motion-ease),
+              background var(--pl-motion-fast) var(--pl-motion-ease);
+}
+.pl-convo__jump:hover {
+  color: var(--pl-color-fg);
+  border-color: var(--pl-color-border-strong);
+  background: var(--pl-color-bg-hover);
+}
+.pl-convo__jump svg {
+  width: 16px;
+  height: 16px;
 }
 
 /* ── Message ───────────────────────────────────────────────────────────────── */
@@ -117,6 +163,29 @@
 @keyframes pl-cursor-blink {
   0%, 100% { opacity: 1; }
   50%       { opacity: 0; }
+}
+
+/* ── TypingIndicator ──────────────────────────────────────────────────────────── */
+/* Three dots reusing the @pl-dot-pulse keyframe (defined in Reasoning) with a
+   staggered delay for a left-to-right wave. */
+.pl-typing {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 2px;
+}
+.pl-typing__dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--pl-color-fg-subtle);
+  animation: pl-dot-pulse 1.2s ease-in-out infinite;
+}
+.pl-typing__dot:nth-child(2) { animation-delay: 0.18s; }
+.pl-typing__dot:nth-child(3) { animation-delay: 0.36s; }
+
+@media (prefers-reduced-motion: reduce) {
+  .pl-typing__dot { animation: none; opacity: 0.6; }
 }
 
 /* ── Reasoning ─────────────────────────────────────────────────────────────── */

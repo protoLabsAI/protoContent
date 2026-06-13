@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import {
   Conversation,
   Message,
@@ -10,6 +10,7 @@ import {
   ToolSection,
   Suggestion,
   StreamingCursor,
+  TypingIndicator,
 } from "./ai";
 
 const meta: Meta = { title: "Components/AI" };
@@ -44,8 +45,7 @@ export const FullConversation: Story = {
       };
       return (
         <div style={{ display: "flex", flexDirection: "column", height: "100vh", maxWidth: 740, margin: "0 auto" }}>
-          <div style={{ flex: 1, overflowY: "auto" }}>
-            <Conversation>
+          <Conversation style={{ flex: 1, minHeight: 0 }}>
               <Message role="user" avatar={<UserAvatar />}>
                 How does the ORBIS voice agent route tool calls at runtime?
               </Message>
@@ -94,8 +94,7 @@ async function route(utterance: string, ctx: SessionCtx) {
                   The executor catches the error and injects a fallback spoken segment — "I ran into a problem with that" — then signals the session to retry or escalate based on the error class.
                 </Message>
               )}
-            </Conversation>
-          </div>
+          </Conversation>
 
           <div style={{ padding: "12px 16px", borderTop: "1px solid var(--pl-color-border)" }}>
             <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 10 }}>
@@ -110,6 +109,67 @@ async function route(utterance: string, ctx: SessionCtx) {
               loading={loading}
               placeholder="Ask about ORBIS…"
             />
+          </div>
+        </div>
+      );
+    }
+    return <Demo />;
+  },
+};
+
+/** Auto-scroll + typing indicator: Conversation owns its scroll and stays pinned
+ *  to the bottom as the reply streams (typing dots → token stream → done). Scroll
+ *  up mid-stream and the jump-to-latest button appears. */
+export const StreamingThread: Story = {
+  render: () => {
+    type Msg = { id: number; role: "user" | "assistant"; text: string; phase?: "typing" | "streaming" | "done" };
+    function Demo() {
+      const [msgs, setMsgs] = useState<Msg[]>([
+        { id: 0, role: "assistant", text: "Ask me about the ORBIS pipeline — I'll stream the answer.", phase: "done" },
+      ]);
+      const nextId = useRef(1);
+      const send = () => {
+        const uid = nextId.current++;
+        const aid = nextId.current++;
+        setMsgs((m) => [
+          ...m,
+          { id: uid, role: "user", text: "Walk me through the streaming executor, step by step." },
+          { id: aid, role: "assistant", text: "", phase: "typing" },
+        ]);
+        setTimeout(() => {
+          const words =
+            "The streaming executor fans out the tool call while the response keeps generating: it classifies intent, begins the spoken stream, calls the tool concurrently, then reconciles the result back into the stream — falling back gracefully if the tool errors mid-flight.".split(" ");
+          let i = 0;
+          setMsgs((m) => m.map((x) => (x.id === aid ? { ...x, phase: "streaming" } : x)));
+          const iv = setInterval(() => {
+            i++;
+            setMsgs((m) => m.map((x) => (x.id === aid ? { ...x, text: words.slice(0, i).join(" ") } : x)));
+            if (i >= words.length) {
+              clearInterval(iv);
+              setMsgs((m) => m.map((x) => (x.id === aid ? { ...x, phase: "done" } : x)));
+            }
+          }, 90);
+        }, 800);
+      };
+      return (
+        <div style={{ display: "flex", flexDirection: "column", height: 420, maxWidth: 640, margin: "24px auto", border: "1px solid var(--pl-color-border)", borderRadius: "calc(var(--pl-radius) * 2)" }}>
+          <Conversation style={{ flex: 1, minHeight: 0 }}>
+            {msgs.map((m) => (
+              <Message key={m.id} role={m.role} avatar={m.role === "assistant" ? <BotAvatar /> : <UserAvatar />} streaming={m.phase === "streaming"}>
+                {m.phase === "typing" ? (
+                  <TypingIndicator />
+                ) : (
+                  <span>
+                    {m.text}
+                    {m.phase === "streaming" && <StreamingCursor />}
+                  </span>
+                )}
+              </Message>
+            ))}
+          </Conversation>
+          <div style={{ display: "flex", alignItems: "center", gap: 12, padding: 12, borderTop: "1px solid var(--pl-color-border)" }}>
+            <button type="button" onClick={send} className="pl-suggestion">Stream a reply ↵</button>
+            <span style={{ fontSize: "0.78rem", color: "var(--pl-color-fg-muted)" }}>Scroll up mid-stream → jump-to-latest appears.</span>
           </div>
         </div>
       );
