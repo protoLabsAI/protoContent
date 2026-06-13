@@ -95,6 +95,111 @@ export function Tabs({
   );
 }
 
+/** A SideNav section reuses TabItem's slots verbatim — `icon`/`badge`/`disabled`/
+ *  `locked` behave the same, just stacked vertically. */
+export type SideNavItem = TabItem;
+
+/** A labeled cluster of SideNav sections (e.g. "Workspace" over its 11 rows). The
+ *  `label` is an optional uppercase eyebrow; omit it for an unlabeled cluster. */
+export type SideNavGroup = {
+  label?: ReactNode;
+  items: SideNavItem[];
+};
+
+/** Vertical section navigation — the settings-IA pattern (macOS System Settings,
+ *  VS Code, Linear): an icon+label rail down the side, one row per section, the
+ *  selected section rendered in the panel beside it. The vertical sibling of
+ *  `Tabs`: same controlled API (`active` + `onSelect`), same `TabItem` slots; the
+ *  app owns the panel and any persistence.
+ *
+ *  Pass flat `items`, or `groups` for labeled clusters (`groups` wins if both are
+ *  given). `header` pins content above the rail — e.g. a `Tabs variant="segmented"`
+ *  scope toggle. With `responsive` the rail collapses to a `<select>` when its
+ *  *container* is narrow (a CSS container query — its own width, not the viewport,
+ *  so it collapses inside a narrow column), the same idiom as responsive `Tabs`. */
+export function SideNav({
+  items,
+  groups,
+  active,
+  onSelect,
+  header,
+  responsive = false,
+  ariaLabel,
+  className,
+}: {
+  /** Flat section list. Use this *or* `groups` — `groups` takes precedence. */
+  items?: SideNavItem[];
+  /** Sections split into labeled clusters. Takes precedence over `items`. */
+  groups?: SideNavGroup[];
+  active: string;
+  onSelect: (id: string) => void;
+  /** Pinned above the rail — e.g. a segmented scope toggle (Host / App | Workspace). */
+  header?: ReactNode;
+  /** Collapse the rail to a `<select>` when its *container* is narrow (a CSS
+   *  container query — responds to its own width, not the viewport). Opt-in. */
+  responsive?: boolean;
+  /** Accessible name for the rail + the collapsed select. Required: SideNav is
+   *  primary section navigation, so the tablist must always be named (stricter
+   *  than `Tabs`' optional label, which often sits in an already-labeled panel). */
+  ariaLabel: string;
+  className?: string;
+}) {
+  const flat = groups ? groups.flatMap((g) => g.items) : (items ?? []);
+  const renderItem = (item: SideNavItem) => (
+    <button
+      key={item.id}
+      role="tab"
+      type="button"
+      aria-selected={item.id === active}
+      className={cx("pl-sidenav__item", item.id === active && "pl-sidenav__item--active")}
+      disabled={item.disabled}
+      onClick={() => onSelect(item.id)}
+    >
+      {item.icon != null && (
+        <span className="pl-sidenav__icon" aria-hidden>
+          {item.icon}
+        </span>
+      )}
+      <span className="pl-sidenav__label">{item.label}</span>
+      {item.badge != null && <span className="pl-count">{item.badge}</span>}
+      {item.locked ? (
+        <span className="pl-sidenav__lock" aria-hidden>
+          🔒
+        </span>
+      ) : null}
+    </button>
+  );
+  return (
+    <div className={cx("pl-sidenav-wrap", responsive && "pl-sidenav-wrap--responsive", className)}>
+      {header != null && <div className="pl-sidenav__header">{header}</div>}
+      <div className="pl-sidenav" role="tablist" aria-orientation="vertical" aria-label={ariaLabel}>
+        {groups
+          ? groups.map((g, i) => (
+              <div className="pl-sidenav__group" key={i}>
+                {g.label != null && <div className="pl-sidenav__group-label">{g.label}</div>}
+                {g.items.map(renderItem)}
+              </div>
+            ))
+          : flat.map(renderItem)}
+      </div>
+      {responsive && (
+        <select
+          className="pl-sidenav__select"
+          value={active}
+          aria-label={ariaLabel}
+          onChange={(e) => onSelect(e.target.value)}
+        >
+          {flat.map((item) => (
+            <option key={item.id} value={item.id} disabled={item.disabled || item.locked}>
+              {typeof item.label === "string" ? item.label : item.id}
+            </option>
+          ))}
+        </select>
+      )}
+    </div>
+  );
+}
+
 export type TabBarItem = {
   id: string;
   label: string;
