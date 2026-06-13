@@ -210,6 +210,44 @@ export const PromptInputVariants: Story = {
   },
 };
 
+/** Composer with attachment chips, a built-in attach button, and a model picker
+ *  in the `actions` slot. Chips get a remove ✕ because `onRemoveAttachment` is set. */
+export const ComposerWithAttachments: Story = {
+  render: () => {
+    function Demo() {
+      const [v, setV] = useState("Summarize these against the spec");
+      const [files, setFiles] = useState([
+        { id: "1", name: "design-spec.pdf", kind: "file" as const, size: "84 KB" },
+        { id: "2", name: "wireframe.png", kind: "image" as const, size: "1.2 MB" },
+      ]);
+      return (
+        <div style={{ maxWidth: 560, padding: 24 }}>
+          <PromptInput
+            value={v}
+            onChange={setV}
+            onSubmit={() => {}}
+            placeholder="Ask about the attached files…"
+            attachments={files}
+            onRemoveAttachment={(id) => setFiles((f) => f.filter((x) => x.id !== id))}
+            onAttach={() => setFiles((f) => [...f, { id: String(f.length + 1), name: `note-${f.length + 1}.txt`, kind: "file" as const, size: "2 KB" }])}
+            actions={
+              <select
+                aria-label="Model"
+                defaultValue="opus"
+                style={{ font: "inherit", fontSize: "0.8rem", color: "var(--pl-color-fg-muted)", background: "none", border: "none", cursor: "pointer" }}
+              >
+                <option value="opus">claude-opus-4-8</option>
+                <option value="sonnet">claude-sonnet-4-6</option>
+              </select>
+            }
+          />
+        </div>
+      );
+    }
+    return <Demo />;
+  },
+};
+
 export const Suggestions: Story = {
   render: () => (
     <div style={{ padding: 24, display: "flex", gap: 8, flexWrap: "wrap" }}>
