@@ -371,6 +371,8 @@
 
 /* ── PromptInput ────────────────────────────────────────────────────────────── */
 .pl-prompt {
+  /* Positioning context for the `overlay` slot (e.g. a slash-command popover). */
+  position: relative;
   display: flex;
   flex-direction: column;
   border: var(--pl-border-width) solid var(--pl-color-border);

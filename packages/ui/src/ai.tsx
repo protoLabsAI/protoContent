@@ -1,4 +1,10 @@
-import type { HTMLAttributes, ReactNode } from "react";
+import type {
+  ClipboardEvent as ReactClipboardEvent,
+  HTMLAttributes,
+  KeyboardEvent as ReactKeyboardEvent,
+  ReactNode,
+  Ref,
+} from "react";
 import { useEffect, useRef, useState } from "react";
 import { cx } from "./internal";
 
@@ -409,7 +415,12 @@ function AttachmentChip({ a, onRemove }: { a: PromptAttachment; onRemove?: (id: 
 /** Growing textarea chat input. Enter submits (Shift+Enter newline). Pending
  *  `attachments` render as removable chips above the field; pass `onAttach` to get
  *  a built-in attach button (the host opens its own picker). The `actions` slot
- *  still renders left of send — use it for a model picker etc. */
+ *  still renders left of send — use it for a model picker etc.
+ *
+ *  Host-extension seams for command palettes / paste-to-attach: `inputRef`
+ *  forwards the textarea; `onKeyDown` runs before Enter-to-submit (preventDefault
+ *  to take over the key); `onPaste` fires on the field; `overlay` renders inside
+ *  the positioned container for a popover (e.g. a slash-command dropdown). */
 export function PromptInput({
   value,
   onChange,
@@ -422,6 +433,10 @@ export function PromptInput({
   onAttach,
   actions,
   className,
+  inputRef,
+  onKeyDown,
+  onPaste,
+  overlay,
 }: {
   value: string;
   onChange: (value: string) => void;
@@ -439,6 +454,18 @@ export function PromptInput({
   /** Slot rendered left of the send button (model picker, etc.). */
   actions?: ReactNode;
   className?: string;
+  /** Forwarded ref to the underlying textarea — for the host to focus it or read
+   *  the caret (e.g. a command/@-mention palette). */
+  inputRef?: Ref<HTMLTextAreaElement>;
+  /** Key handler invoked BEFORE the built-in Enter-to-submit. Call
+   *  `e.preventDefault()` to suppress submit — lets a host drive a command-menu /
+   *  autocomplete from the field (↑/↓/Enter/Esc). */
+  onKeyDown?: (e: ReactKeyboardEvent<HTMLTextAreaElement>) => void;
+  /** Paste handler on the field — for paste-to-attach (host reads the clipboard). */
+  onPaste?: (e: ReactClipboardEvent<HTMLTextAreaElement>) => void;
+  /** Element rendered inside the (positioned) prompt container — anchor a popover
+   *  here, e.g. a slash-command / mention dropdown above the field. */
+  overlay?: ReactNode;
 }) {
   const ref = useRef<HTMLTextAreaElement>(null);
 
@@ -450,11 +477,21 @@ export function PromptInput({
     el.style.height = `${Math.min(el.scrollHeight, 160)}px`;
   }, [value]);
 
-  const handleKey = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
+  const handleKey = (e: ReactKeyboardEvent<HTMLTextAreaElement>) => {
+    // Host first — it may consume the key (command menu nav) via preventDefault.
+    onKeyDown?.(e);
+    if (e.defaultPrevented) return;
     if (e.key === "Enter" && !e.shiftKey) {
       e.preventDefault();
       if (!loading && !disabled && value.trim()) onSubmit();
     }
+  };
+
+  // Merge the internal auto-grow ref with the optional forwarded one.
+  const setRef = (el: HTMLTextAreaElement | null) => {
+    ref.current = el;
+    if (typeof inputRef === "function") inputRef(el);
+    else if (inputRef) (inputRef as { current: HTMLTextAreaElement | null }).current = el;
   };
 
   const canSubmit = !disabled && !loading && value.trim().length > 0;
@@ -470,11 +507,12 @@ export function PromptInput({
         </div>
       )}
       <textarea
-        ref={ref}
+        ref={setRef}
         className="pl-prompt__field"
         value={value}
         onChange={(e) => onChange(e.target.value)}
         onKeyDown={handleKey}
+        onPaste={onPaste}
         placeholder={placeholder}
         disabled={disabled || loading}
         rows={1}
@@ -516,6 +554,7 @@ export function PromptInput({
           )}
         </button>
       </div>
+      {overlay}
     </div>
   );
 }
