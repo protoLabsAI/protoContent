@@ -350,13 +350,29 @@ export function AppShell({
   const drag = useRef<DragSession | null>(null);
   const [dragging, setDragging] = useState(false);
 
-  /** rightWidth snapped back into the valid open range (left keeps its min). */
+  /** rightWidth snapped back into the valid open range (left keeps its min). Caps
+   *  at maxRightWidth — used for DEFAULT / reopen sizing so a panel doesn't come
+   *  back wider than its intended max. */
   const clampOpen = useCallback(
     (w: number, spanW: number) => {
       const upper = Math.max(minRightWidth, Math.min(maxRightWidth, spanW - minLeftWidth));
       return Math.min(upper, Math.max(minRightWidth, w));
     },
     [minRightWidth, maxRightWidth, minLeftWidth],
+  );
+
+  /** rightWidth bounded for a USER DRAG: respect both column mins but NOT
+   *  maxRightWidth. An explicit drag may grow the right past its default cap so
+   *  the LEFT can shrink all the way to minLeftWidth — otherwise maxRightWidth
+   *  double-duties as a floor on the left (on a wide span the left can't go below
+   *  spanW − maxRightWidth ≈ 50%). maxRightWidth still caps default/reopen widths
+   *  via clampOpen. */
+  const clampDrag = useCallback(
+    (w: number, spanW: number) => {
+      const upper = Math.max(minRightWidth, spanW - minLeftWidth);
+      return Math.min(upper, Math.max(minRightWidth, w));
+    },
+    [minRightWidth, minLeftWidth],
   );
 
   const endGesture = useCallback(() => {
@@ -412,7 +428,7 @@ export function AppShell({
           onRightWidthChange(clampOpen(startW || minRightWidth, span)); // restore right for when left reopens
         } else {
           onCollapse?.(false);
-          onRightWidthChange(clampOpen(raw, span));
+          onRightWidthChange(clampDrag(raw, span)); // user drag → respect mins, not maxRightWidth
         }
         endGesture();
       };
@@ -423,7 +439,7 @@ export function AppShell({
       window.addEventListener("pointercancel", up);
       setDragging(true);
     },
-    [rightWidth, minRightWidth, minLeftWidth, maxRightWidth, onRightWidthChange, onCollapse, onLeftCollapse, clampOpen, endGesture, COLLAPSE_RIGHT, COLLAPSE_LEFT],
+    [rightWidth, minRightWidth, minLeftWidth, maxRightWidth, onRightWidthChange, onCollapse, onLeftCollapse, clampOpen, clampDrag, endGesture, COLLAPSE_RIGHT, COLLAPSE_LEFT],
   );
 
   const onKeyDown = useCallback(
@@ -433,9 +449,10 @@ export function AppShell({
       const step = e.shiftKey ? 48 : 16;
       const spanW = rightWidth + (leftColRef.current?.clientWidth ?? minLeftWidth);
       // ArrowLeft grows the right column (shrinks the left); ArrowRight reverses.
-      onRightWidthChange(clampOpen(rightWidth + (e.key === "ArrowLeft" ? step : -step), spanW));
+      // Keyboard is a user drive → clampDrag (size to either min, not maxRightWidth).
+      onRightWidthChange(clampDrag(rightWidth + (e.key === "ArrowLeft" ? step : -step), spanW));
     },
-    [rightWidth, onRightWidthChange, clampOpen],
+    [rightWidth, onRightWidthChange, clampDrag, minLeftWidth],
   );
 
   // ── rail drag-and-drop (only when onRailReorder is provided) ──
