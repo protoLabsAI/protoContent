@@ -362,6 +362,51 @@ export const ComposerWithAttachments: Story = {
   },
 };
 
+export const ComposerWithCommandMenu: Story = {
+  render: () => {
+    function Demo() {
+      const [v, setV] = useState("");
+      const [sel, setSel] = useState(0);
+      const cmds = ["/clear", "/model", "/retry", "/help"];
+      const q = v.startsWith("/") ? v.slice(1).toLowerCase() : null;
+      const matches = q !== null ? cmds.filter((c) => c.slice(1).startsWith(q)) : [];
+      const open = matches.length > 0;
+      return (
+        <div style={{ maxWidth: 560, padding: 24 }}>
+          <PromptInput
+            value={v}
+            onChange={(nv) => { setV(nv); setSel(0); }}
+            onSubmit={() => setV("")}
+            placeholder="Type / for commands…"
+            // Host drives the menu off the field — preventDefault takes the key.
+            onKeyDown={(e) => {
+              if (!open) return;
+              if (e.key === "ArrowDown") { e.preventDefault(); setSel((s) => (s + 1) % matches.length); }
+              else if (e.key === "ArrowUp") { e.preventDefault(); setSel((s) => (s - 1 + matches.length) % matches.length); }
+              else if (e.key === "Enter" || e.key === "Tab") { e.preventDefault(); setV(matches[sel] + " "); }
+            }}
+            overlay={open ? (
+              <div style={{
+                position: "absolute", bottom: "calc(100% + 6px)", left: 0, right: 0,
+                background: "var(--pl-color-bg-raised)", border: "1px solid var(--pl-color-border)",
+                borderRadius: "var(--pl-radius)", padding: 4, boxShadow: "var(--pl-shadow-popover)",
+              }}>
+                {matches.map((c, i) => (
+                  <div key={c} style={{
+                    padding: "4px 8px", borderRadius: 4, fontSize: "0.85rem", cursor: "pointer",
+                    background: i === sel ? "var(--pl-color-bg-inset)" : "transparent",
+                  }}>{c}</div>
+                ))}
+              </div>
+            ) : null}
+          />
+        </div>
+      );
+    }
+    return <Demo />;
+  },
+};
+
 export const Suggestions: Story = {
   render: () => (
     <div style={{ padding: 24, display: "flex", gap: 8, flexWrap: "wrap" }}>
