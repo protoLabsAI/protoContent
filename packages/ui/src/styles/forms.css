@@ -69,9 +69,10 @@
 }
 
 /* Combobox — a datalist-backed text input (type any value or pick a suggestion).
-   Styled as a plain input; the browser supplies the native suggestion affordance. */
+   Inherits .pl-input (incl. width:100%); the browser supplies the native suggestion
+   affordance. Selector kept as a hook for future combobox-specific styling. */
 .pl-combobox {
-  width: 100%;
+  /* no combobox-specific rules yet */
 }
 
 /* Switch */

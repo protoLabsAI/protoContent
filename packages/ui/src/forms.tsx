@@ -77,7 +77,8 @@ export function Combobox({
         onChange={(e) => onValueChange?.(e.target.value)}
       />
       <datalist id={listId}>
-        {options.map((opt) => (
+        {/* de-dupe so duplicate suggestions don't trip React's key warning (or render twice) */}
+        {[...new Set(options)].map((opt) => (
           <option key={opt} value={opt} />
         ))}
       </datalist>
