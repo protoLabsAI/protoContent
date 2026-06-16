@@ -75,6 +75,7 @@ export function MenuItem({
   disabled,
   destructive,
   onSelect,
+  action,
   children,
 }: {
   icon?: ReactNode;
@@ -82,6 +83,13 @@ export function MenuItem({
   /** Error-toned (delete, remove, etc.). */
   destructive?: boolean;
   onSelect?: () => void;
+  /** Optional trailing secondary action — its own click target (with `aria-label`),
+   *  rendered after the label. Activating it runs `action.onClick` WITHOUT triggering
+   *  the row's `onSelect` (and without closing the menu). For rows that carry a primary
+   *  action (the row) plus a secondary one — e.g. navigate vs. "open in a new window".
+   *  a11y note: mouse + Enter/Space on the action work; it's Tab-reachable but, like any
+   *  nested control in a roving-focus menu, not part of the arrow-key item cycle. */
+  action?: { icon: ReactNode; label: string; onClick: () => void; disabled?: boolean };
   children: ReactNode;
 }) {
   return (
@@ -96,6 +104,34 @@ export function MenuItem({
         </span>
       )}
       <span className="pl-menu__label">{children}</span>
+      {action && (
+        <span
+          className="pl-menu__action"
+          role="button"
+          tabIndex={action.disabled ? -1 : 0}
+          aria-label={action.label}
+          aria-disabled={action.disabled || undefined}
+          title={action.label}
+          // This is a SECOND action on the same row — keep the row's onSelect (and the
+          // menu's close-on-select) from firing by stopping the event before it reaches
+          // the Radix Item; Enter/Space activate the action directly.
+          onPointerDown={(e) => e.stopPropagation()}
+          onClick={(e) => {
+            e.stopPropagation();
+            e.preventDefault();
+            if (!action.disabled) action.onClick();
+          }}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" || e.key === " ") {
+              e.stopPropagation();
+              e.preventDefault();
+              if (!action.disabled) action.onClick();
+            }
+          }}
+        >
+          {action.icon}
+        </span>
+      )}
     </RDropdown.Item>
   );
 }
