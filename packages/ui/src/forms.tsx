@@ -1,5 +1,5 @@
 import type { InputHTMLAttributes, ReactNode, SelectHTMLAttributes, TextareaHTMLAttributes } from "react";
-import { createContext, useContext, useEffect, useState } from "react";
+import { createContext, useContext, useEffect, useId, useState } from "react";
 import { cx } from "./internal";
 
 /** A labeled input/textarea bound to a string value (form fields, editors). */
@@ -46,6 +46,42 @@ export function Select({ className, children, ...rest }: SelectHTMLAttributes<HT
     <select className={cx("pl-input", "pl-select", className)} {...rest}>
       {children}
     </select>
+  );
+}
+
+/** Type-or-pick text input (datalist-backed). Unlike `Select`, free text is always
+ *  valid — `options` are suggestions, not a membership constraint. The native
+ *  `<datalist>` gives keyboard-accessible, zero-popover-state autocomplete; its id is
+ *  generated so callers don't manage it. Controlled via `value` / `onValueChange`;
+ *  the rest of the input attributes (id, name, placeholder, disabled, aria-*, data-*)
+ *  spread onto the input. (#240) */
+export function Combobox({
+  value,
+  options,
+  onValueChange,
+  className,
+  ...rest
+}: Omit<InputHTMLAttributes<HTMLInputElement>, "value" | "onChange" | "list"> & {
+  value?: string;
+  options: string[];
+  onValueChange?: (value: string) => void;
+}) {
+  const listId = useId();
+  return (
+    <>
+      <input
+        {...rest}
+        className={cx("pl-input", "pl-combobox", className)}
+        value={value ?? ""}
+        list={listId}
+        onChange={(e) => onValueChange?.(e.target.value)}
+      />
+      <datalist id={listId}>
+        {options.map((opt) => (
+          <option key={opt} value={opt} />
+        ))}
+      </datalist>
+    </>
   );
 }
 

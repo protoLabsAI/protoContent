@@ -68,6 +68,12 @@
   cursor: pointer;
 }
 
+/* Combobox — a datalist-backed text input (type any value or pick a suggestion).
+   Styled as a plain input; the browser supplies the native suggestion affordance. */
+.pl-combobox {
+  width: 100%;
+}
+
 /* Switch */
 .pl-switch {
   display: inline-flex;
