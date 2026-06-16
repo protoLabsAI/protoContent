@@ -25,6 +25,7 @@ import {
   sortableKeyboardCoordinates,
   useSortable,
   verticalListSortingStrategy,
+  horizontalListSortingStrategy,
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { cx } from "./internal";
@@ -76,7 +77,7 @@ export function SurfaceRail({
   onSelect,
   onContextMenu,
 }: {
-  side: "left" | "right";
+  side: "left" | "right" | "bottom";
   ariaLabel: string;
   items: RailItem[];
   activeId: string;
@@ -84,7 +85,7 @@ export function SurfaceRail({
   onContextMenu?: (e: ReactMouseEvent, id: string) => void;
 }) {
   return (
-    <aside className={cx("pl-rail", side === "right" && "pl-rail--right")} aria-label={ariaLabel}>
+    <aside className={cx("pl-rail", side === "right" && "pl-rail--right", side === "bottom" && "pl-rail--bottom")} aria-label={ariaLabel}>
       {items.map((it) => (
         <button
           key={it.id}
@@ -105,7 +106,7 @@ export function SurfaceRail({
 
 // ── Drag-and-drop rails (dnd-kit) — used by AppShell when onRailReorder is set ──
 
-const railDropId = (side: "left" | "right") => `__rail__:${side}`;
+const railDropId = (side: "left" | "right" | "bottom") => `__rail__:${side}`;
 
 function SortableRailButton({ item, active, onSelect, onContextMenu }: RailButtonProps) {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: item.id });
@@ -136,21 +137,26 @@ function SortableRail({
   onSelect,
   onContextMenu,
 }: {
-  side: "left" | "right";
+  side: "left" | "right" | "bottom";
   ariaLabel: string;
   items: RailItem[];
   activeId: string;
   onSelect: (id: string) => void;
   onContextMenu?: (e: ReactMouseEvent, id: string) => void;
 }) {
-  const { setNodeRef } = useDroppable({ id: railDropId(side) });
+  const { setNodeRef, isOver } = useDroppable({ id: railDropId(side) });
   return (
     <aside
       ref={setNodeRef}
-      className={cx("pl-rail", "pl-rail--sortable", side === "right" && "pl-rail--right")}
+      className={cx(
+        "pl-rail", "pl-rail--sortable",
+        side === "right" && "pl-rail--right",
+        side === "bottom" && "pl-rail--bottom",
+        isOver && "pl-rail--over",
+      )}
       aria-label={ariaLabel}
     >
-      <SortableContext items={items.map((i) => i.id)} strategy={verticalListSortingStrategy}>
+      <SortableContext items={items.map((i) => i.id)} strategy={side === "bottom" ? horizontalListSortingStrategy : verticalListSortingStrategy}>
         {items.map((it) => (
           <SortableRailButton
             key={it.id}
@@ -251,7 +257,10 @@ function useIsMobile(breakpoint: number) {
   return mobile;
 }
 
-type RailOrder = { left: string[]; right: string[] };
+// `bottom` is the optional third dock (a full-width panel above the pinned util bar).
+// Always populated in the callback (`[]` when no bottom dock) so consumers that don't
+// use it can ignore it. (#bottom-dock)
+type RailOrder = { left: string[]; right: string[]; bottom: string[] };
 
 // An active divider/reopen gesture. `move`/`up` are the window listeners for this
 // gesture (stored so they can be detached) — see the drag block in AppShell.
@@ -263,9 +272,9 @@ export type AppShellProps = {
   rightItems: RailItem[];
   activeLeft: string;
   activeRight: string;
-  onSelect: (side: "left" | "right", id: string) => void;
+  onSelect: (side: "left" | "right" | "bottom", id: string) => void;
   /** Right-click on a rail icon — wire to a DS `Menu` for move/reorder etc. */
-  onRailContextMenu?: (side: "left" | "right", e: ReactMouseEvent, id: string) => void;
+  onRailContextMenu?: (side: "left" | "right" | "bottom", e: ReactMouseEvent, id: string) => void;
   /** Provide to make the rails drag-to-reorder + cross-rail draggable (dnd-kit).
    *  Controlled: the host receives the new id order per side and persists it.
    *  A dragged item keeps its badge/dot in the drag overlay. */
@@ -299,6 +308,24 @@ export type AppShellProps = {
   /** Bottom 40px track — global utility actions / status / tickers. Presentation
    *  only; the host fills it (compose a `UtilityBar`). Desktop only. */
   utilityBar?: ReactNode;
+  // ── Bottom dock (third dock — a full-width panel ABOVE the pinned util bar) ──
+  /** Surfaces docked at the bottom (ids only used for DnD bookkeeping; the host
+   *  renders their tabs + body in `bottomContent`). Empty/omitted ⇒ no bottom dock,
+   *  but the centered util-bar drop zone still accepts the first drop. */
+  bottomItems?: RailItem[];
+  /** Active bottom-dock surface id (highlights its icon in the bottom rail; the host
+   *  renders that surface's body in `bottomContent`). */
+  activeBottom?: string;
+  /** The active bottom surface's body — ONE surface (like left/right content), not tabs. */
+  bottomContent?: ReactNode;
+  /** Controlled bottom-panel height (px) + collapse — mirrors `rightWidth`/`rightCollapsed`,
+   *  on the vertical axis. The handle on top of the panel drives both. */
+  bottomHeight?: number;
+  onBottomHeightChange?: (height: number) => void;
+  bottomCollapsed?: boolean;
+  onBottomCollapse?: (collapsed: boolean) => void;
+  minBottomHeight?: number;
+  maxBottomHeight?: number;
   className?: string;
 };
 
@@ -332,9 +359,99 @@ export function AppShell({
   mobileBreakpoint = 768,
   header,
   utilityBar,
+  bottomItems = [],
+  activeBottom = "",
+  bottomContent,
+  bottomHeight = 0,
+  onBottomHeightChange,
+  bottomCollapsed = false,
+  onBottomCollapse,
+  minBottomHeight = 120,
+  maxBottomHeight = 600,
   className,
 }: AppShellProps) {
   const isMobile = useIsMobile(mobileBreakpoint);
+
+  // ── bottom dock: present when it has surfaces OR is mid-resize; open = not collapsed
+  // and tall enough. The handle on top of the panel drives the vertical resize/collapse
+  // (mirrors the side divider, on the Y axis). The util bar stays pinned below it. ──
+  const hasBottom = bottomItems.length > 0;
+  const bottomOpen = hasBottom && !bottomCollapsed && bottomHeight > 8;
+  // Bottom dock maximized: dragged past the content-collapse point — the content row AND
+  // the util bar hide, and the panel fills to the bottom edge. Drag the handle down to exit.
+  const [bottomFull, setBottomFull] = useState(false);
+  // Maximized only matters while the dock is open.
+  const bfull = bottomFull && bottomOpen;
+  const COLLAPSE_BOTTOM = Math.round(minBottomHeight * 0.5);
+  // Measure the frame so the panel can grow to the real available space — not a fixed
+  // viewport fraction. `maxOpen`: tallest with the content row at 0 but the util bar still
+  // shown. `maxFull`: util bar also hidden (the panel's height when maximized).
+  const measureBottomBounds = useCallback(() => {
+    const frame = frameRef.current;
+    const frameH = frame?.clientHeight ?? (typeof window !== "undefined" ? window.innerHeight : 800);
+    const headerH = (frame?.querySelector(".pl-appshell__header") as HTMLElement | null)?.offsetHeight ?? 0;
+    // The util bar is `display:none` while maximized (offsetHeight 0) — fall back to its
+    // resting height so exiting full doesn't over-size the panel and overflow the frame.
+    const utilEl = frame?.querySelector(".pl-appshell__utility") as HTMLElement | null;
+    const utilH = utilEl ? utilEl.offsetHeight || 40 : 0;
+    const HANDLE = 8;
+    const maxOpen = Math.max(minBottomHeight, frameH - headerH - utilH - HANDLE);
+    return { maxOpen, maxFull: Math.max(maxOpen, frameH - headerH - HANDLE) };
+  }, [minBottomHeight]);
+  const beginBottomDrag = useCallback(
+    (e: ReactPointerEvent<HTMLElement>) => {
+      e.preventDefault();
+      const startY = e.clientY;
+      const { maxOpen, maxFull } = measureBottomBounds();
+      const frameTop = frameRef.current?.getBoundingClientRect().top ?? 0;
+      const FULL_GRAB = 24; // overshoot past content-collapse to maximize (hosts with header slack)
+      const MAXIMIZE_ZONE = 12; // ...or pull the handle to the top of the frame (header-less hosts)
+      const startH = bottomFull ? maxFull : bottomCollapsed ? 0 : bottomHeight;
+      onBottomCollapse?.(false);
+      const desired = (clientY: number) => startH + (startY - clientY);
+      // Maximize on EITHER signal so it works regardless of host chrome: an overshoot past
+      // maxOpen (only reachable when the shell renders a header — slack above the content
+      // row) OR the handle dragged to the frame's top edge (the only signal a header-less
+      // host like protoAgent can produce — its topbar lives outside the shell, so there is
+      // no slack and the overshoot alone can never fire).
+      const wantsFull = (clientY: number) => clientY <= frameTop + MAXIMIZE_ZONE || desired(clientY) >= maxOpen + FULL_GRAB;
+      const move = (ev: PointerEvent) => {
+        if (wantsFull(ev.clientY)) {
+          setBottomFull(true);
+        } else {
+          setBottomFull(false);
+          onBottomHeightChange?.(Math.max(0, Math.min(maxOpen, desired(ev.clientY))));
+        }
+      };
+      const up = (ev: PointerEvent) => {
+        const raw = desired(ev.clientY);
+        if (wantsFull(ev.clientY)) {
+          setBottomFull(true);
+        } else if (onBottomCollapse && raw < COLLAPSE_BOTTOM) {
+          setBottomFull(false);
+          onBottomCollapse(true);
+          onBottomHeightChange?.(Math.max(minBottomHeight, Math.min(maxOpen, startH || minBottomHeight))); // sane height for next open
+        } else {
+          setBottomFull(false);
+          onBottomHeightChange?.(Math.max(minBottomHeight, Math.min(maxOpen, raw)));
+        }
+        window.removeEventListener("pointermove", move);
+        window.removeEventListener("pointerup", up);
+        window.removeEventListener("pointercancel", up);
+        setDragging(false);
+      };
+      window.addEventListener("pointermove", move);
+      window.addEventListener("pointerup", up);
+      window.addEventListener("pointercancel", up);
+      setDragging("y");
+    },
+    [bottomHeight, bottomCollapsed, bottomFull, minBottomHeight, measureBottomBounds, onBottomHeightChange, onBottomCollapse, COLLAPSE_BOTTOM],
+  );
+
+  // Keep the maximized flag consistent: a collapsed or empty dock is never "full".
+  useEffect(() => {
+    if (bottomCollapsed || !hasBottom) setBottomFull(false);
+  }, [bottomCollapsed, hasBottom]);
 
   // ── divider + collapse/reopen drag ──
   // One divider, zero-sum: the right column is width-controlled and the left flexes,
@@ -347,16 +464,34 @@ export function AppShell({
   const COLLAPSE_RIGHT = Math.round(minRightWidth * 0.5);
   const COLLAPSE_LEFT = Math.round(minLeftWidth * 0.5);
   const leftColRef = useRef<HTMLElement | null>(null);
+  const frameRef = useRef<HTMLDivElement | null>(null);
   const drag = useRef<DragSession | null>(null);
-  const [dragging, setDragging] = useState(false);
+  // Drag axis: "x" = the side divider (col-resize), "y" = the bottom handle (row-resize).
+  const [dragging, setDragging] = useState<false | "x" | "y">(false);
 
-  /** rightWidth snapped back into the valid open range (left keeps its min). */
+  /** rightWidth snapped back into the valid open range (left keeps its min). Caps
+   *  at maxRightWidth — used for DEFAULT / reopen sizing so a panel doesn't come
+   *  back wider than its intended max. */
   const clampOpen = useCallback(
     (w: number, spanW: number) => {
       const upper = Math.max(minRightWidth, Math.min(maxRightWidth, spanW - minLeftWidth));
       return Math.min(upper, Math.max(minRightWidth, w));
     },
     [minRightWidth, maxRightWidth, minLeftWidth],
+  );
+
+  /** rightWidth bounded for a USER DRAG: respect both column mins but NOT
+   *  maxRightWidth. An explicit drag may grow the right past its default cap so
+   *  the LEFT can shrink all the way to minLeftWidth — otherwise maxRightWidth
+   *  double-duties as a floor on the left (on a wide span the left can't go below
+   *  spanW − maxRightWidth ≈ 50%). maxRightWidth still caps default/reopen widths
+   *  via clampOpen. */
+  const clampDrag = useCallback(
+    (w: number, spanW: number) => {
+      const upper = Math.max(minRightWidth, spanW - minLeftWidth);
+      return Math.min(upper, Math.max(minRightWidth, w));
+    },
+    [minRightWidth, minLeftWidth],
   );
 
   const endGesture = useCallback(() => {
@@ -412,7 +547,7 @@ export function AppShell({
           onRightWidthChange(clampOpen(startW || minRightWidth, span)); // restore right for when left reopens
         } else {
           onCollapse?.(false);
-          onRightWidthChange(clampOpen(raw, span));
+          onRightWidthChange(clampDrag(raw, span)); // user drag → respect mins, not maxRightWidth
         }
         endGesture();
       };
@@ -421,9 +556,9 @@ export function AppShell({
       window.addEventListener("pointermove", move);
       window.addEventListener("pointerup", up);
       window.addEventListener("pointercancel", up);
-      setDragging(true);
+      setDragging("x");
     },
-    [rightWidth, minRightWidth, minLeftWidth, maxRightWidth, onRightWidthChange, onCollapse, onLeftCollapse, clampOpen, endGesture, COLLAPSE_RIGHT, COLLAPSE_LEFT],
+    [rightWidth, minRightWidth, minLeftWidth, maxRightWidth, onRightWidthChange, onCollapse, onLeftCollapse, clampOpen, clampDrag, endGesture, COLLAPSE_RIGHT, COLLAPSE_LEFT],
   );
 
   const onKeyDown = useCallback(
@@ -433,22 +568,23 @@ export function AppShell({
       const step = e.shiftKey ? 48 : 16;
       const spanW = rightWidth + (leftColRef.current?.clientWidth ?? minLeftWidth);
       // ArrowLeft grows the right column (shrinks the left); ArrowRight reverses.
-      onRightWidthChange(clampOpen(rightWidth + (e.key === "ArrowLeft" ? step : -step), spanW));
+      // Keyboard is a user drive → clampDrag (size to either min, not maxRightWidth).
+      onRightWidthChange(clampDrag(rightWidth + (e.key === "ArrowLeft" ? step : -step), spanW));
     },
-    [rightWidth, onRightWidthChange, clampOpen],
+    [rightWidth, onRightWidthChange, clampDrag, minLeftWidth],
   );
 
   // ── rail drag-and-drop (only when onRailReorder is provided) ──
   const dndEnabled = !!onRailReorder;
   const propOrder = useMemo<RailOrder>(
-    () => ({ left: leftItems.map((i) => i.id), right: rightItems.map((i) => i.id) }),
-    [leftItems, rightItems],
+    () => ({ left: leftItems.map((i) => i.id), right: rightItems.map((i) => i.id), bottom: bottomItems.map((i) => i.id) }),
+    [leftItems, rightItems, bottomItems],
   );
   const byId = useMemo(() => {
     const m = new Map<string, RailItem>();
-    [...leftItems, ...rightItems].forEach((i) => m.set(i.id, i));
+    [...leftItems, ...rightItems, ...bottomItems].forEach((i) => m.set(i.id, i));
     return m;
-  }, [leftItems, rightItems]);
+  }, [leftItems, rightItems, bottomItems]);
   const [order, setOrder] = useState<RailOrder>(propOrder);
   const [activeId, setActiveId] = useState<string | null>(null);
   // Re-sync from props while not mid-drag (host is the source of truth at rest).
@@ -460,11 +596,13 @@ export function AppShell({
     useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
     useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
   );
-  const sideOf = (id: string, o: RailOrder): "left" | "right" | null => {
+  const sideOf = (id: string, o: RailOrder): "left" | "right" | "bottom" | null => {
     if (id === railDropId("left")) return "left";
     if (id === railDropId("right")) return "right";
+    if (id === railDropId("bottom")) return "bottom";
     if (o.left.includes(id)) return "left";
     if (o.right.includes(id)) return "right";
+    if (o.bottom.includes(id)) return "bottom";
     return null;
   };
   const handleDragStart = (e: DragStartEvent) => setActiveId(String(e.active.id));
@@ -504,7 +642,11 @@ export function AppShell({
         setOrder(next);
       }
     }
-    if (next.left.join() !== propOrder.left.join() || next.right.join() !== propOrder.right.join()) {
+    if (
+      next.left.join() !== propOrder.left.join() ||
+      next.right.join() !== propOrder.right.join() ||
+      next.bottom.join() !== propOrder.bottom.join()
+    ) {
       onRailReorder?.(next);
     }
   };
@@ -533,14 +675,59 @@ export function AppShell({
   const showHandle = showLeft && showRight;
   const ctxLeft = onRailContextMenu ? (e: ReactMouseEvent, id: string) => onRailContextMenu("left", e, id) : undefined;
   const ctxRight = onRailContextMenu ? (e: ReactMouseEvent, id: string) => onRailContextMenu("right", e, id) : undefined;
+  const ctxBottom = onRailContextMenu ? (e: ReactMouseEvent, id: string) => onRailContextMenu("bottom", e, id) : undefined;
 
   // Collapsed-but-present sides expose a reopen handle (drag in to size it open, or
   // tap to pop it to min) — VS Code style.
   const canReopenRight = !showRight && rightItems.length > 0 && showLeft;
   const canReopenLeft = leftCollapsed && showRight;
 
-  const renderShell = (leftRail: ReactNode, rightRail: ReactNode) => (
-    <div className={cx("pl-appshell-frame", dragging && "pl-appshell-frame--dragging", className)}>
+  // Bottom-dock handle (drag to resize/collapse) — shown open as the panel's top edge,
+  // or as a thin reopen strip when the dock has surfaces but is collapsed.
+  const bottomHandle = (reopen: boolean) => (
+    <div
+      className={cx("pl-appshell__bhandle", reopen && "pl-appshell__bhandle--reopen")}
+      role="separator"
+      aria-orientation="horizontal"
+      aria-label="Resize bottom dock"
+      aria-valuenow={bottomHeight}
+      aria-valuemin={minBottomHeight}
+      aria-valuemax={maxBottomHeight}
+      tabIndex={0}
+      onPointerDown={beginBottomDrag}
+      onKeyDown={(e) => {
+        if (e.key !== "ArrowUp" && e.key !== "ArrowDown") return;
+        e.preventDefault();
+        const step = e.shiftKey ? 48 : 16;
+        const up = e.key === "ArrowUp";
+        onBottomCollapse?.(false);
+        const { maxOpen } = measureBottomBounds();
+        const cur = bottomFull ? maxOpen : bottomCollapsed ? 0 : bottomHeight;
+        // ArrowUp at the ceiling maximizes; any ArrowDown (or ArrowUp below it) leaves full
+        // mode — keyboard parity with the drag gesture, and never stuck full (CR #248).
+        if (up && (bottomFull || cur >= maxOpen)) {
+          setBottomFull(true);
+          return;
+        }
+        if (bottomFull) setBottomFull(false);
+        onBottomHeightChange?.(Math.max(minBottomHeight, Math.min(maxOpen, cur + (up ? step : -step))));
+      }}
+    >
+      <span className="pl-appshell__bgrip" />
+    </div>
+  );
+
+  const renderShell = (leftRail: ReactNode, rightRail: ReactNode, bottomRail?: ReactNode) => (
+    <div
+      ref={frameRef}
+      className={cx(
+        "pl-appshell-frame",
+        dragging && "pl-appshell-frame--dragging",
+        dragging === "y" && "pl-appshell-frame--dragging-vertical",
+        bfull && "pl-appshell-frame--bfull",
+        className,
+      )}
+    >
       {header != null && <div className="pl-appshell__header">{header}</div>}
       <div className="pl-appshell">
         {leftRail}
@@ -602,7 +789,30 @@ export function AppShell({
         )}
         {rightRail}
       </div>
-      {utilityBar != null && <div className="pl-appshell__utility">{utilityBar}</div>}
+      {/* Bottom dock — a full-width panel between the content row and the pinned util
+          bar. The handle on top of it drives the vertical resize; opening it shrinks
+          the content row above (pushing the rails up) while the util bar stays put. */}
+      {bottomOpen ? (
+        <>
+          {bottomHandle(false)}
+          {/* Maximized: drop the inline height so the CSS `flex: 1` (frame--bfull) fills
+              the freed content-row + util-bar space. */}
+          <section className="pl-appshell__bottom" style={bfull ? undefined : { flex: `0 0 ${bottomHeight}px`, height: bottomHeight }}>
+            {bottomContent}
+          </section>
+        </>
+      ) : hasBottom ? (
+        bottomHandle(true)
+      ) : null}
+      {(utilityBar != null || bottomRail != null) && (
+        <div className="pl-appshell__utility">
+          {utilityBar}
+          {/* The bottom dock's rail — a centered row of surface icons in the util bar
+              (peer to the side rails, just horizontal). Click to open in the panel;
+              drop a side icon here to dock it. */}
+          {bottomRail != null && <div className="pl-appshell__brail">{bottomRail}</div>}
+        </div>
+      )}
     </div>
   );
 
@@ -610,11 +820,15 @@ export function AppShell({
     return renderShell(
       <SurfaceRail side="left" ariaLabel="Left surfaces" items={leftItems} activeId={activeLeft} onSelect={(id) => onSelect("left", id)} onContextMenu={ctxLeft} />,
       <SurfaceRail side="right" ariaLabel="Right surfaces" items={rightItems} activeId={activeRight} onSelect={(id) => onSelect("right", id)} onContextMenu={ctxRight} />,
+      hasBottom ? (
+        <SurfaceRail side="bottom" ariaLabel="Bottom surfaces" items={bottomItems} activeId={activeBottom} onSelect={(id) => onSelect("bottom", id)} onContextMenu={ctxBottom} />
+      ) : undefined,
     );
   }
 
   const leftRailItems = order.left.map((id) => byId.get(id)).filter((i): i is RailItem => Boolean(i));
   const rightRailItems = order.right.map((id) => byId.get(id)).filter((i): i is RailItem => Boolean(i));
+  const bottomRailItems = order.bottom.map((id) => byId.get(id)).filter((i): i is RailItem => Boolean(i));
   const activeItem = activeId ? byId.get(activeId) : null;
 
   return (
@@ -629,6 +843,7 @@ export function AppShell({
       {renderShell(
         <SortableRail side="left" ariaLabel="Left surfaces" items={leftRailItems} activeId={activeLeft} onSelect={(id) => onSelect("left", id)} onContextMenu={ctxLeft} />,
         <SortableRail side="right" ariaLabel="Right surfaces" items={rightRailItems} activeId={activeRight} onSelect={(id) => onSelect("right", id)} onContextMenu={ctxRight} />,
+        <SortableRail side="bottom" ariaLabel="Bottom surfaces" items={bottomRailItems} activeId={activeBottom} onSelect={(id) => onSelect("bottom", id)} onContextMenu={ctxBottom} />,
       )}
       <DragOverlay>
         {activeItem ? (

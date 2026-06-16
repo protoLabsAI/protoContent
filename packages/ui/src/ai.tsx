@@ -414,8 +414,10 @@ function AttachmentChip({ a, onRemove }: { a: PromptAttachment; onRemove?: (id: 
 
 /** Growing textarea chat input. Enter submits (Shift+Enter newline). Pending
  *  `attachments` render as removable chips above the field; pass `onAttach` to get
- *  a built-in attach button (the host opens its own picker). The `actions` slot
- *  still renders left of send — use it for a model picker etc.
+ *  a built-in attach button (the host opens its own picker). Submit is enabled when
+ *  there's text OR at least one attachment, so an attachment-only message (e.g.
+ *  "describe this image") can be sent. The `actions` slot still renders left of
+ *  send — use it for a model picker etc.
  *
  *  Host-extension seams for command palettes / paste-to-attach: `inputRef`
  *  forwards the textarea; `onKeyDown` runs before Enter-to-submit (preventDefault
@@ -477,13 +479,17 @@ export function PromptInput({
     el.style.height = `${Math.min(el.scrollHeight, 160)}px`;
   }, [value]);
 
+  // A message is sendable when there's text OR at least one attachment — an
+  // attachment-only send (e.g. "describe this image") is valid.
+  const hasAttachments = attachments != null && attachments.length > 0;
+
   const handleKey = (e: ReactKeyboardEvent<HTMLTextAreaElement>) => {
     // Host first — it may consume the key (command menu nav) via preventDefault.
     onKeyDown?.(e);
     if (e.defaultPrevented) return;
     if (e.key === "Enter" && !e.shiftKey) {
       e.preventDefault();
-      if (!loading && !disabled && value.trim()) onSubmit();
+      if (!loading && !disabled && (value.trim() || hasAttachments)) onSubmit();
     }
   };
 
@@ -494,8 +500,7 @@ export function PromptInput({
     else if (inputRef) (inputRef as { current: HTMLTextAreaElement | null }).current = el;
   };
 
-  const canSubmit = !disabled && !loading && value.trim().length > 0;
-  const hasAttachments = attachments != null && attachments.length > 0;
+  const canSubmit = !disabled && !loading && (value.trim().length > 0 || hasAttachments);
 
   return (
     <div className={cx("pl-prompt", disabled && "pl-prompt--disabled", className)}>

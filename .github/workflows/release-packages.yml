@@ -126,6 +126,10 @@ jobs:
 
       - name: Post release notes to Discord
         if: steps.changesets.outputs.published == 'true' && steps.notes.outputs.skip != 'true'
+        # The publish already succeeded by this point — a Discord/notes hiccup
+        # (e.g. a transient gateway outage) must NOT red the release run. release-
+        # tools also retries + falls back to raw notes, so this is belt-and-suspenders.
+        continue-on-error: true
         uses: protoLabsAI/release-tools@v1
         with:
           version: ${{ steps.notes.outputs.version }}

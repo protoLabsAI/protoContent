@@ -1,5 +1,61 @@
 # @protolabsai/cockpit
 
+## 0.0.42
+
+### Patch Changes
+
+- Updated dependencies [2431d68]
+  - @protolabsai/ui@0.39.1
+
+## 0.0.41
+
+### Patch Changes
+
+- Updated dependencies [a6f92ae]
+  - @protolabsai/ui@0.39.0
+
+## 0.0.40
+
+### Patch Changes
+
+- Updated dependencies [2e7a323]
+  - @protolabsai/ui@0.38.0
+
+## 0.0.39
+
+### Patch Changes
+
+- Updated dependencies [f15df68]
+  - @protolabsai/ui@0.37.0
+
+## 0.0.38
+
+### Patch Changes
+
+- Updated dependencies [daeaf56]
+  - @protolabsai/ui@0.36.0
+
+## 0.0.37
+
+### Patch Changes
+
+- Updated dependencies [915ab5e]
+  - @protolabsai/ui@0.35.0
+
+## 0.0.36
+
+### Patch Changes
+
+- Updated dependencies [4ee7c6a]
+  - @protolabsai/ui@0.34.0
+
+## 0.0.35
+
+### Patch Changes
+
+- Updated dependencies [2cc75cf]
+  - @protolabsai/ui@0.33.0
+
 ## 0.0.34
 
 ### Patch Changes

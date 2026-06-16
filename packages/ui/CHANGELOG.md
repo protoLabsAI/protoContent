@@ -1,5 +1,67 @@
 # @protolabsai/ui
 
+## 0.39.1
+
+### Patch Changes
+
+- 2431d68: AppShell bottom dock: fix maximize in hosts that render their header outside the shell. The maximize gesture only fired on an overshoot _past_ the content-collapse point, and that overshoot has room to happen only when the shell renders a `header` (slack above the content row). A host whose topbar lives outside the AppShell (no `header` prop) had no slack, so the panel capped at "content collapsed, util bar still showing" and never went full-screen. Maximize now triggers on **either** signal — the overshoot **or** the handle dragged to the top edge of the frame — so it works regardless of where the host puts its chrome. Adds a `WithBottomDockNoHeader` story reproducing the header-less layout.
+
+## 0.39.0
+
+### Minor Changes
+
+- a6f92ae: AppShell bottom dock: drag it full-screen. The bottom panel is no longer capped at a viewport fraction — it now resizes against the measured frame, so dragging the handle up first collapses the content row (pushing the side rails up as before), then, past that point, **maximizes**: the content row and the util bar both hide and the panel fills the frame. The handle stays pinned at the top — drag it back down to restore. Maximized state is internal to the AppShell; no new props.
+
+## 0.38.0
+
+### Minor Changes
+
+- 2e7a323: app-shell: `AppShell` gains a **bottom dock** — a third surface dock that's a true peer of the side rails, just horizontal. A centered icon rail in the util bar (`bottomItems` + `activeBottom`, click to open) drives a full-width panel above the pinned util bar (`bottomContent` — one active surface, not tabs). A handle on top of the panel resizes/collapses it on the vertical axis (`bottomHeight`/`onBottomHeightChange`, `bottomCollapsed`/`onBottomCollapse`), mirroring the side divider — opening it pushes the rails + content up while the util bar stays put. Fully drag-and-drop: `RailOrder` gains `bottom`, and the bottom rail is a dnd-kit sortable + droppable, so a rail icon drags in from a side and a bottom icon drags back out. `onSelect`/`onRailContextMenu` widen to include `"bottom"`. Additive — existing consumers are unaffected (the `bottom` array is simply empty).
+
+## 0.37.0
+
+### Minor Changes
+
+- f15df68: menu: `MenuItem` gains an optional `action` slot — a trailing secondary control (icon + `aria-label` + `onClick`) for rows that carry a primary action (the row's `onSelect`) plus a second one, e.g. "switch to agent" vs. "open in a new window". Activating the action does NOT trigger the row's `onSelect` or close the menu. Closes #241; unblocks adopting DS `Menu` in consumers that hand-rolled a row with a primary + secondary action (e.g. an agent switcher).
+
+## 0.36.0
+
+### Minor Changes
+
+- daeaf56: forms: add `Combobox` — a datalist-backed type-or-pick text input. Unlike `Select`, free text stays valid (the `options` are suggestions, not a membership constraint), so it replaces the raw `<input list> + <datalist>` pattern consumers hand-roll for model/alias pickers. Controlled via `value` / `onValueChange`; the datalist id is generated internally. Closes #240.
+
+## 0.35.0
+
+### Minor Changes
+
+- 915ab5e: AppShell: a divider drag can now shrink the LEFT column all the way to
+  `minLeftWidth`, regardless of `maxRightWidth`. The single zero-sum divider made
+  `maxRightWidth` double as a floor on the left (on a wide span the left couldn't
+  go below `spanW − maxRightWidth` ≈ 50%, springing back when dragged smaller). A
+  user drag (and keyboard resize) now respects only the two column mins via a new
+  `clampDrag`; `maxRightWidth` still caps default/reopen widths via `clampOpen`.
+
+## 0.34.0
+
+### Minor Changes
+
+- 4ee7c6a: PromptInput: allow submit with attachments but no text. The send button (and
+  Enter) now fire when there's typed text **or** at least one pending attachment,
+  so an attachment-only message — e.g. dropping an image and hitting send with an
+  empty field — is sendable. Previously submit was gated on non-empty text only.
+
+## 0.33.0
+
+### Minor Changes
+
+- 2cc75cf: **PromptInput** — host-extension seams for command palettes and paste-to-attach (all additive, opt-in):
+  - `inputRef` — forwarded ref to the underlying textarea (focus it, read the caret for an @-mention / slash menu); merged with the internal auto-grow ref.
+  - `onKeyDown` — runs **before** the built-in Enter-to-submit; call `e.preventDefault()` to take over the key, so a host can drive a command-menu / autocomplete from the field (↑/↓/Enter/Esc).
+  - `onPaste` — paste handler on the field, for paste-to-attach (the host reads the clipboard).
+  - `overlay` — element rendered inside the now-`position: relative` prompt container, to anchor a popover (e.g. a slash-command dropdown above the field).
+
+  No behavior change when the new props are omitted.
+
 ## 0.32.0
 
 ### Minor Changes
