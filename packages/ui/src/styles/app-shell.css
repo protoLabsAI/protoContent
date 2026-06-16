@@ -8,6 +8,12 @@
   gap: 2px;
   width: 64px;
   flex-shrink: 0;
+  /* Clip/scroll the icon column within the (possibly short) content row — otherwise,
+     when the bottom dock is tall, the column spills below the rail box and its
+     position:relative buttons paint over the bottom panel. */
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
   padding: 6px;
   background: var(--pl-color-bg-raised);
   border-right: var(--pl-border-width) solid var(--pl-color-border);
@@ -25,6 +31,8 @@
   width: auto;
   gap: 4px;
   padding: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
   background: none;
   border: none;
   border-radius: var(--pl-radius);
@@ -270,6 +278,8 @@
 
 /* ── Bottom dock (full-width panel above the pinned util bar) ── */
 .pl-appshell__bottom {
+  position: relative;
+  z-index: 1; /* sit above the content row's position:relative rail buttons */
   display: flex;
   flex-direction: column;
   min-height: 0;
@@ -280,6 +290,8 @@
 /* The drag handle that rides on top of the bottom panel — open (8px grab strip) or,
    when the dock is collapsed, a thin reopen strip just above the util bar. */
 .pl-appshell__bhandle {
+  position: relative;
+  z-index: 1; /* same layer as the bottom panel — above the content row's rail buttons */
   flex: 0 0 8px;
   display: grid;
   place-items: center;
