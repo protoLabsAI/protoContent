@@ -383,23 +383,26 @@ export function AppShell({
   // Maximized only matters while the dock is open.
   const bfull = bottomFull && bottomOpen;
   const COLLAPSE_BOTTOM = Math.round(minBottomHeight * 0.5);
+  // Measure the frame so the panel can grow to the real available space — not a fixed
+  // viewport fraction. `maxOpen`: tallest with the content row at 0 but the util bar still
+  // shown. `maxFull`: util bar also hidden (the panel's height when maximized).
+  const measureBottomBounds = useCallback(() => {
+    const frame = frameRef.current;
+    const frameH = frame?.clientHeight ?? (typeof window !== "undefined" ? window.innerHeight : 800);
+    const headerH = (frame?.querySelector(".pl-appshell__header") as HTMLElement | null)?.offsetHeight ?? 0;
+    // The util bar is `display:none` while maximized (offsetHeight 0) — fall back to its
+    // resting height so exiting full doesn't over-size the panel and overflow the frame.
+    const utilEl = frame?.querySelector(".pl-appshell__utility") as HTMLElement | null;
+    const utilH = utilEl ? utilEl.offsetHeight || 40 : 0;
+    const HANDLE = 8;
+    const maxOpen = Math.max(minBottomHeight, frameH - headerH - utilH - HANDLE);
+    return { maxOpen, maxFull: Math.max(maxOpen, frameH - headerH - HANDLE) };
+  }, [minBottomHeight]);
   const beginBottomDrag = useCallback(
     (e: ReactPointerEvent<HTMLElement>) => {
       e.preventDefault();
       const startY = e.clientY;
-      // Measure the frame so the panel can grow to the real available space — not a fixed
-      // viewport fraction. `maxOpen`: tallest with the content row at 0 but the util bar
-      // still shown. `maxFull`: util bar also hidden (the panel's height when maximized).
-      const frame = frameRef.current;
-      const frameH = frame?.clientHeight ?? (typeof window !== "undefined" ? window.innerHeight : 800);
-      const headerH = (frame?.querySelector(".pl-appshell__header") as HTMLElement | null)?.offsetHeight ?? 0;
-      // The util bar is `display:none` while maximized (offsetHeight 0) — fall back to its
-      // resting height so exiting full doesn't over-size the panel and overflow the frame.
-      const utilEl = frame?.querySelector(".pl-appshell__utility") as HTMLElement | null;
-      const utilH = utilEl ? utilEl.offsetHeight || 40 : 0;
-      const HANDLE = 8;
-      const maxOpen = Math.max(minBottomHeight, frameH - headerH - utilH - HANDLE);
-      const maxFull = Math.max(maxOpen, frameH - headerH - HANDLE);
+      const { maxOpen, maxFull } = measureBottomBounds();
       const FULL_GRAB = 24; // deliberate overshoot past content-collapse to maximize
       const startH = bottomFull ? maxFull : bottomCollapsed ? 0 : bottomHeight;
       onBottomCollapse?.(false);
@@ -435,7 +438,7 @@ export function AppShell({
       window.addEventListener("pointercancel", up);
       setDragging("y");
     },
-    [bottomHeight, bottomCollapsed, bottomFull, minBottomHeight, onBottomHeightChange, onBottomCollapse, COLLAPSE_BOTTOM],
+    [bottomHeight, bottomCollapsed, bottomFull, minBottomHeight, measureBottomBounds, onBottomHeightChange, onBottomCollapse, COLLAPSE_BOTTOM],
   );
 
   // Keep the maximized flag consistent: a collapsed or empty dock is never "full".
@@ -686,14 +689,21 @@ export function AppShell({
       tabIndex={0}
       onPointerDown={beginBottomDrag}
       onKeyDown={(e) => {
-        if (e.key === "ArrowUp" || e.key === "ArrowDown") {
-          e.preventDefault();
-          const step = e.shiftKey ? 48 : 16;
-          onBottomCollapse?.(false);
-          onBottomHeightChange?.(
-            Math.min(maxBottomHeight, Math.max(minBottomHeight, (bottomCollapsed ? 0 : bottomHeight) + (e.key === "ArrowUp" ? step : -step))),
-          );
+        if (e.key !== "ArrowUp" && e.key !== "ArrowDown") return;
+        e.preventDefault();
+        const step = e.shiftKey ? 48 : 16;
+        const up = e.key === "ArrowUp";
+        onBottomCollapse?.(false);
+        const { maxOpen } = measureBottomBounds();
+        const cur = bottomFull ? maxOpen : bottomCollapsed ? 0 : bottomHeight;
+        // ArrowUp at the ceiling maximizes; any ArrowDown (or ArrowUp below it) leaves full
+        // mode — keyboard parity with the drag gesture, and never stuck full (CR #248).
+        if (up && (bottomFull || cur >= maxOpen)) {
+          setBottomFull(true);
+          return;
         }
+        if (bottomFull) setBottomFull(false);
+        onBottomHeightChange?.(Math.max(minBottomHeight, Math.min(maxOpen, cur + (up ? step : -step))));
       }}
     >
       <span className="pl-appshell__bgrip" />
