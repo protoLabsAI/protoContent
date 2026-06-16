@@ -44,6 +44,16 @@
 .pl-rail--bottom .pl-rail__label {
   display: none;
 }
+/* Corner-anchor the badge/dot — the side-rail `right` offsets are tuned for the wide
+   button and land mid-left on the narrow icon-only bottom button. */
+.pl-rail--bottom .pl-count--rail {
+  top: 2px;
+  right: 2px;
+}
+.pl-rail--bottom .pl-rail__dot {
+  top: 3px;
+  right: 3px;
+}
 /* Drop highlight — a rail accepting a dragged surface (any side). */
 .pl-rail--over {
   outline: var(--pl-border-width) dashed var(--pl-color-fg);
