@@ -50,7 +50,7 @@ const ExternalLinkIcon = () => (
 
 // MenuItem with a trailing secondary action — the row's onSelect is the primary
 // action (switch agent); the trailing glyph is a second action (open in a new
-// window) that doesn't trigger onSelect or close the menu. (protoAgent FleetSwitcher.)
+// window) that doesn't trigger onSelect or close the menu. (The agent-switcher pattern.)
 export const TrailingAction: Story = {
   render: () => (
     <Menu trigger={<Button>Switch agent ▾</Button>}>

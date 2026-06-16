@@ -89,7 +89,9 @@
 }
 .pl-menu__action[aria-disabled="true"] {
   opacity: 0.4;
-  pointer-events: none;
+  cursor: default;
+  /* No pointer-events:none — the click must still be absorbed by this span (its
+     handler stops propagation + no-ops when disabled), NOT fall through to the row. */
 }
 .pl-menu__action svg {
   width: 14px;
