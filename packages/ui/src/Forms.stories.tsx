@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react";
 import { useState } from "react";
-import { Checkbox, Field, Input, Radio, RadioGroup, Select, Switch, Textarea } from "./forms";
+import { Checkbox, Combobox, Field, Input, Radio, RadioGroup, Select, Switch, Textarea } from "./forms";
 
 const meta: Meta = { title: "Components/Forms" };
 export default meta;
@@ -35,6 +35,33 @@ export const Inputs: Story = {
       <Input placeholder="disabled" disabled />
     </div>
   ),
+};
+
+export const Comboboxes: Story = {
+  render: () => {
+    function Demo() {
+      const models = ["protolabs/reasoning", "protolabs/fast", "claude-opus-4-8", "claude-sonnet-4-6"];
+      const [model, setModel] = useState("protolabs/reasoning");
+      const [custom, setCustom] = useState("");
+      return (
+        <div style={{ display: "grid", gap: 16, maxWidth: 360 }}>
+          <label style={{ display: "grid", gap: 6 }}>
+            <span style={{ fontSize: 11, textTransform: "uppercase", letterSpacing: "0.05em", color: "var(--pl-color-fg-muted)" }}>
+              Combobox — pick a model or type any alias
+            </span>
+            <Combobox value={model} options={models} onValueChange={setModel} placeholder="type or pick a model" />
+          </label>
+          <label style={{ display: "grid", gap: 6 }}>
+            <span style={{ fontSize: 11, textTransform: "uppercase", letterSpacing: "0.05em", color: "var(--pl-color-fg-muted)" }}>
+              Free text stays valid (unlike Select)
+            </span>
+            <Combobox value={custom} options={models} onValueChange={setCustom} placeholder="anything goes" />
+          </label>
+        </div>
+      );
+    }
+    return <Demo />;
+  },
 };
 
 export const Toggles: Story = {
