@@ -403,7 +403,7 @@ export function AppShell({
       window.addEventListener("pointermove", move);
       window.addEventListener("pointerup", up);
       window.addEventListener("pointercancel", up);
-      setDragging(true);
+      setDragging("y");
     },
     [bottomHeight, bottomCollapsed, minBottomHeight, maxBottomHeight, onBottomHeightChange, onBottomCollapse, COLLAPSE_BOTTOM],
   );
@@ -420,7 +420,8 @@ export function AppShell({
   const COLLAPSE_LEFT = Math.round(minLeftWidth * 0.5);
   const leftColRef = useRef<HTMLElement | null>(null);
   const drag = useRef<DragSession | null>(null);
-  const [dragging, setDragging] = useState(false);
+  // Drag axis: "x" = the side divider (col-resize), "y" = the bottom handle (row-resize).
+  const [dragging, setDragging] = useState<false | "x" | "y">(false);
 
   /** rightWidth snapped back into the valid open range (left keeps its min). Caps
    *  at maxRightWidth — used for DEFAULT / reopen sizing so a panel doesn't come
@@ -509,7 +510,7 @@ export function AppShell({
       window.addEventListener("pointermove", move);
       window.addEventListener("pointerup", up);
       window.addEventListener("pointercancel", up);
-      setDragging(true);
+      setDragging("x");
     },
     [rightWidth, minRightWidth, minLeftWidth, maxRightWidth, onRightWidthChange, onCollapse, onLeftCollapse, clampOpen, clampDrag, endGesture, COLLAPSE_RIGHT, COLLAPSE_LEFT],
   );
@@ -653,7 +654,9 @@ export function AppShell({
           e.preventDefault();
           const step = e.shiftKey ? 48 : 16;
           onBottomCollapse?.(false);
-          onBottomHeightChange?.(Math.max(minBottomHeight, (bottomCollapsed ? 0 : bottomHeight) + (e.key === "ArrowUp" ? step : -step)));
+          onBottomHeightChange?.(
+            Math.min(maxBottomHeight, Math.max(minBottomHeight, (bottomCollapsed ? 0 : bottomHeight) + (e.key === "ArrowUp" ? step : -step))),
+          );
         }
       }}
     >
@@ -662,7 +665,7 @@ export function AppShell({
   );
 
   const renderShell = (leftRail: ReactNode, rightRail: ReactNode, bottomRail?: ReactNode) => (
-    <div className={cx("pl-appshell-frame", dragging && "pl-appshell-frame--dragging", className)}>
+    <div className={cx("pl-appshell-frame", dragging && "pl-appshell-frame--dragging", dragging === "y" && "pl-appshell-frame--dragging-vertical", className)}>
       {header != null && <div className="pl-appshell__header">{header}</div>}
       <div className="pl-appshell">
         {leftRail}

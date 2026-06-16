@@ -381,6 +381,10 @@
   cursor: col-resize;
   user-select: none;
 }
+/* Vertical (bottom-dock handle) drag — override the col-resize cursor with row-resize. */
+.pl-appshell-frame--dragging-vertical {
+  cursor: row-resize;
+}
 
 /* The gesture runs on window pointer listeners, but an iframe in a panel (a plugin
    view, an embedded doc) captures pointer events the instant the pointer crosses it —
