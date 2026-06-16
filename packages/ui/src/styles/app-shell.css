@@ -8,6 +8,12 @@
   gap: 2px;
   width: 64px;
   flex-shrink: 0;
+  /* Clip/scroll the icon column within the (possibly short) content row — otherwise,
+     when the bottom dock is tall, the column spills below the rail box and its
+     position:relative buttons paint over the bottom panel. */
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
   padding: 6px;
   background: var(--pl-color-bg-raised);
   border-right: var(--pl-border-width) solid var(--pl-color-border);
@@ -16,6 +22,43 @@
 .pl-rail--right {
   border-right: none;
   border-left: var(--pl-border-width) solid var(--pl-color-border);
+}
+
+/* Bottom dock rail — horizontal, compact, icon-only; transparent so it overlays the
+   util bar. Lives centered inside .pl-appshell__brail. */
+.pl-rail--bottom {
+  flex-direction: row;
+  width: auto;
+  gap: 4px;
+  padding: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  background: none;
+  border: none;
+  border-radius: var(--pl-radius);
+}
+/* Icon-only on the bottom rail (the button's `title` still gives the name on hover). */
+.pl-rail--bottom .pl-rail__btn {
+  padding: 6px;
+}
+.pl-rail--bottom .pl-rail__label {
+  display: none;
+}
+/* Corner-anchor the badge/dot — the side-rail `right` offsets are tuned for the wide
+   button and land mid-left on the narrow icon-only bottom button. */
+.pl-rail--bottom .pl-count--rail {
+  top: 2px;
+  right: 2px;
+}
+.pl-rail--bottom .pl-rail__dot {
+  top: 3px;
+  right: 3px;
+}
+/* Drop highlight — a rail accepting a dragged surface (any side). */
+.pl-rail--over {
+  outline: var(--pl-border-width) dashed var(--pl-color-fg);
+  outline-offset: -2px;
+  border-radius: var(--pl-radius);
 }
 
 .pl-rail__btn {
@@ -172,8 +215,10 @@
   background: var(--pl-color-bg);
   color: var(--pl-color-fg);
 }
-/* Utility bar — the bottom 40px track (third grid row). Desktop only. */
+/* Utility bar — the bottom 40px track (third grid row). Desktop only. Pinned at the
+   very bottom; `position: relative` so the bottom-dock drop zone can center over it. */
 .pl-appshell__utility {
+  position: relative;
   flex: 0 0 40px;
   height: 40px;
   display: flex;
@@ -239,6 +284,54 @@
   outline: none;
 }
 
+/* ── Bottom dock (full-width panel above the pinned util bar) ── */
+.pl-appshell__bottom {
+  position: relative;
+  z-index: 1; /* sit above the content row's position:relative rail buttons */
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--pl-color-bg);
+  border-top: var(--pl-border-width) solid var(--pl-color-border);
+}
+/* The drag handle that rides on top of the bottom panel — open (8px grab strip) or,
+   when the dock is collapsed, a thin reopen strip just above the util bar. */
+.pl-appshell__bhandle {
+  position: relative;
+  z-index: 1; /* same layer as the bottom panel — above the content row's rail buttons */
+  flex: 0 0 8px;
+  display: grid;
+  place-items: center;
+  cursor: row-resize;
+  touch-action: none;
+  background: var(--pl-color-bg-raised);
+  border-top: var(--pl-border-width) solid var(--pl-color-border);
+  transition: background var(--pl-motion-fast) var(--pl-motion-ease);
+}
+.pl-appshell__bhandle--reopen { flex-basis: 6px; }
+.pl-appshell__bhandle:hover,
+.pl-appshell__bhandle:focus-visible { background: var(--pl-color-bg-hover); outline: none; }
+.pl-appshell__bgrip {
+  width: 34px;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--pl-color-border-strong);
+}
+.pl-appshell__bhandle:hover .pl-appshell__bgrip { background: var(--pl-color-fg-muted); }
+/* The bottom dock's rail — a centered horizontal row of surface icons, overlaid on the
+   util bar's (empty) center. Peer to the side rails; click an icon to open it, drop a
+   dragged side icon here to dock it. */
+.pl-appshell__brail {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  align-items: center;
+  max-width: 60%;
+}
+
 /* Reopen handle — the grab strip a collapsed side leaves at its edge. Drag it in to
    size the panel open (VS Code style), or tap/Enter to pop it to its min width. */
 .pl-appshell__reopen {
@@ -287,6 +380,10 @@
 .pl-appshell-frame--dragging {
   cursor: col-resize;
   user-select: none;
+}
+/* Vertical (bottom-dock handle) drag — override the col-resize cursor with row-resize. */
+.pl-appshell-frame--dragging-vertical {
+  cursor: row-resize;
 }
 
 /* The gesture runs on window pointer listeners, but an iframe in a panel (a plugin
