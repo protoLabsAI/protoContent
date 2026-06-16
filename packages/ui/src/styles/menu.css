@@ -68,6 +68,36 @@
   flex: 1;
 }
 
+/* Trailing secondary action on a row (a second click target alongside the row's
+   onSelect). Pushed to the right edge by .pl-menu__label's flex:1. */
+.pl-menu__action {
+  display: inline-flex;
+  align-items: center;
+  margin-left: 4px;
+  padding: 2px;
+  border-radius: var(--pl-radius);
+  color: var(--pl-color-fg-muted);
+  cursor: pointer;
+}
+.pl-menu__action:hover {
+  background: var(--pl-color-bg-hover);
+  color: var(--pl-color-fg);
+}
+.pl-menu__action:focus-visible {
+  outline: 2px solid var(--pl-color-border-strong);
+  outline-offset: 1px;
+}
+.pl-menu__action[aria-disabled="true"] {
+  opacity: 0.4;
+  cursor: default;
+  /* No pointer-events:none — the click must still be absorbed by this span (its
+     handler stops propagation + no-ops when disabled), NOT fall through to the row. */
+}
+.pl-menu__action svg {
+  width: 14px;
+  height: 14px;
+}
+
 .pl-menu__subarrow {
   color: var(--pl-color-fg-muted);
   font-size: 14px;
