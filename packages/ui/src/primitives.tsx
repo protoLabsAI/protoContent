@@ -1,0 +1,200 @@
+import type { ButtonHTMLAttributes, HTMLAttributes, ReactNode } from "react";
+import { cx } from "./internal";
+import type { Status } from "./internal";
+
+/** The shared status tone, re-exported here as its canonical public home. */
+export type { Status } from "./internal";
+
+export type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
+  /** "primary"/"danger" read as a stronger border, not a fill (brand restraint);
+   *  "ghost" is transparent until hover. */
+  variant?: "default" | "primary" | "ghost" | "danger";
+  size?: "sm" | "md";
+  /** Icon-only: square, centered glyph. Pass `aria-label` for a11y. */
+  icon?: boolean;
+};
+export function Button({ variant = "default", size = "md", icon, className, ...rest }: ButtonProps) {
+  return (
+    <button
+      className={cx(
+        "pl-btn",
+        variant !== "default" && `pl-btn--${variant}`,
+        size === "sm" && "pl-btn--sm",
+        icon && "pl-btn--icon",
+        className,
+      )}
+      {...rest}
+    />
+  );
+}
+
+export function Badge({ status = "neutral", children }: { status?: Status; children: ReactNode }) {
+  return <span className={cx("pl-badge", status !== "neutral" && `pl-badge--${status}`)}>{children}</span>;
+}
+
+export function Card({ className, ...rest }: HTMLAttributes<HTMLDivElement>) {
+  return <div className={cx("pl-card", className)} {...rest} />;
+}
+
+export function Eyebrow({ children }: { children: ReactNode }) {
+  return <div className="pl-eyebrow">{children}</div>;
+}
+
+/** Empty state. Bare `<Empty>body</Empty>` still works; pass any of the slots
+ *  (icon / title / description / action) for the standard centered scaffold so
+ *  surfaces stop re-composing it around the wrapper. */
+export function Empty({
+  icon,
+  title,
+  description,
+  action,
+  className,
+  children,
+  ...rest
+}: HTMLAttributes<HTMLDivElement> & {
+  icon?: ReactNode;
+  title?: ReactNode;
+  description?: ReactNode;
+  action?: ReactNode;
+}) {
+  const slotted = icon != null || title != null || description != null || action != null;
+  return (
+    <div className={cx("pl-empty", slotted && "pl-empty--slotted", className)} {...rest}>
+      {icon != null && (
+        <div className="pl-empty__icon" aria-hidden>
+          {icon}
+        </div>
+      )}
+      {title != null && <div className="pl-empty__title">{title}</div>}
+      {description != null && <div className="pl-empty__desc">{description}</div>}
+      {children}
+      {action != null && <div className="pl-empty__action">{action}</div>}
+    </div>
+  );
+}
+
+/** Hairline rule. */
+export function Divider({ className, ...rest }: HTMLAttributes<HTMLHRElement>) {
+  return <hr className={cx("pl-divider", className)} {...rest} />;
+}
+
+/** Bordered note block — left-accent keyed to the status tone. */
+export function Callout({
+  tone = "neutral",
+  title,
+  children,
+}: {
+  tone?: Status;
+  title?: ReactNode;
+  children: ReactNode;
+}) {
+  return (
+    <div className={cx("pl-callout", tone !== "neutral" && `pl-callout--${tone}`)}>
+      {title != null && <div className="pl-callout__title">{title}</div>}
+      <div className="pl-callout__body">{children}</div>
+    </div>
+  );
+}
+
+/** Keyboard / inline-token chip. */
+export function Kbd({ children }: { children: ReactNode }) {
+  return <kbd className="pl-kbd">{children}</kbd>;
+}
+
+/** Standalone styled link (underline-offset treatment). Use the app's router
+ *  Link for internal navigation; this is for plain anchors. */
+export function TextLink({
+  className,
+  external,
+  ...rest
+}: HTMLAttributes<HTMLAnchorElement> & { href?: string; external?: boolean }) {
+  return (
+    <a
+      className={cx("pl-link", className)}
+      {...(external ? { target: "_blank", rel: "noreferrer noopener" } : {})}
+      {...rest}
+    />
+  );
+}
+
+/** Identity avatar — an image, or initials derived from `name`. */
+export function Avatar({
+  src,
+  alt,
+  name,
+  size = 28,
+  className,
+}: {
+  src?: string;
+  alt?: string;
+  name?: string;
+  size?: number;
+  className?: string;
+}) {
+  const initials = name
+    ? name
+        .trim()
+        .split(/\s+/)
+        .slice(0, 2)
+        .map((w) => w[0])
+        .join("")
+        .toUpperCase()
+    : "";
+  return (
+    <span
+      className={cx("pl-avatar", className)}
+      style={{ width: size, height: size, fontSize: Math.round(size * 0.38) }}
+      role="img"
+      aria-label={alt ?? name}
+    >
+      {src ? (
+        <img className="pl-avatar__img" src={src} alt={alt ?? name ?? ""} />
+      ) : (
+        <span aria-hidden>{initials || "?"}</span>
+      )}
+    </span>
+  );
+}
+
+/** Overlapping avatar stack — wrap Avatar children. */
+export function AvatarGroup({ className, ...rest }: HTMLAttributes<HTMLDivElement>) {
+  return <div className={cx("pl-avatar-group", className)} {...rest} />;
+}
+
+/** Interactive token / chip. Pass `onRemove` for a removable chip. */
+export function Tag({
+  children,
+  onRemove,
+  className,
+}: {
+  children: ReactNode;
+  onRemove?: () => void;
+  className?: string;
+}) {
+  return (
+    <span className={cx("pl-tag", className)}>
+      <span className="pl-tag__label">{children}</span>
+      {onRemove && (
+        <button type="button" className="pl-tag__remove" aria-label="Remove" onClick={onRemove}>
+          ×
+        </button>
+      )}
+    </span>
+  );
+}
+
+/** Brand mark — a token-sized, contained `<img>` (square by default). The
+ *  white-label logo primitive (vs Avatar, which is a person/initials affordance). */
+export function Logo({
+  src,
+  alt = "",
+  size = 22,
+  className,
+}: {
+  src: string;
+  alt?: string;
+  size?: number;
+  className?: string;
+}) {
+  return <img className={cx("pl-logo", className)} src={src} alt={alt} width={size} height={size} />;
+}

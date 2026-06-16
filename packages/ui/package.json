@@ -1,6 +1,6 @@
 {
   "name": "@protolabsai/ui",
-  "version": "0.3.0",
+  "version": "0.39.1",
   "publishConfig": {
     "access": "public",
     "registry": "https://registry.npmjs.org/"
@@ -12,21 +12,44 @@
     "*.css"
   ],
   "exports": {
-    ".": "./src/index.tsx",
-    "./styles.css": "./src/styles.css"
+    "./primitives": "./src/primitives.tsx",
+    "./layout": "./src/layout.tsx",
+    "./marketing": "./src/marketing.tsx",
+    "./navigation": "./src/navigation.tsx",
+    "./forms": "./src/forms.tsx",
+    "./overlays": "./src/overlays.tsx",
+    "./data": "./src/data.tsx",
+    "./menu": "./src/menu.tsx",
+    "./app-shell": "./src/app-shell.tsx",
+    "./tool-card": "./src/tool-card.tsx",
+    "./splash": "./src/splash.tsx",
+    "./theming": "./src/theming.tsx",
+    "./ai": "./src/ai.tsx",
+    "./styles.css": "./src/styles.css",
+    "./plugin-kit.css": "./dist/plugin-kit.css",
+    "./plugin-kit.js": "./src/plugin-kit.js"
   },
   "files": [
-    "src"
+    "src",
+    "dist"
   ],
   "scripts": {
+    "build": "node scripts/build-plugin-kit.mjs",
+    "build:plugin-kit": "node scripts/build-plugin-kit.mjs",
     "storybook": "storybook dev -p 6006 --no-open",
     "build-storybook": "storybook build -o storybook-static",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@dnd-kit/core": "^6.3.1",
+    "@dnd-kit/sortable": "^10.0.0",
+    "@dnd-kit/utilities": "^3.2.2",
     "@protolabsai/design": "workspace:*",
+    "@radix-ui/react-dropdown-menu": "^2.1.17",
+    "@radix-ui/react-popover": "^1.1.16",
     "@types/react": "^19.0.0",
-    "@types/react-dom": "^19.0.0"
+    "@types/react-dom": "^19.0.0",
+    "culori": "^4.0.2"
   },
   "peerDependencies": {
     "react": "^19.0.0",
@@ -35,6 +58,7 @@
   "devDependencies": {
     "@storybook/react": "^10.4.1",
     "@storybook/react-vite": "^10.4.1",
+    "@types/culori": "^4.0.1",
     "@vitejs/plugin-react": "^4.3.4",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",

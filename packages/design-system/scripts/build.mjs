@@ -5,9 +5,15 @@
  * Keeping these generated (never hand-edited) is the anti-drift guarantee:
  * the CSS the sites consume and the JSON the Tailwind preset reads both come
  * from the same object.
+ *
+ * Theme emission:
+ *   :root                                  — default (protoLabs.studio dark)
+ *   @media (prefers-color-scheme: light)   — OS preference drives light (apps)
+ *   :root[data-theme="light"|"dark"]       — explicit force (beats the media query;
+ *                                            marketing pins dark via [data-theme="dark"])
  */
 
-import { tokens } from "../src/tokens.js";
+import { tokens, light } from "../src/tokens.js";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -27,25 +33,50 @@ function flatten(obj, prefix, acc) {
   return acc;
 }
 
+const toVars = (obj, indent = "  ") =>
+  Object.entries(obj)
+    .map(([k, v]) => `${indent}${k}: ${v};`)
+    .join("\n");
+
+// Full default set (dark) + the light overrides and the matching dark values
+// for the same keys (so the explicit [data-theme="dark"] force can win).
 const flat = flatten(tokens, "--pl", {});
-const vars = Object.entries(flat)
-  .map(([k, v]) => `  ${k}: ${v};`)
-  .join("\n");
+const lightFlat = flatten(light, "--pl", {});
+// Every light override must correspond to a real default token, else the
+// forced-dark block below would emit `undefined`. Fail loudly instead.
+const orphans = Object.keys(lightFlat).filter((k) => !(k in flat));
+if (orphans.length) throw new Error(`light overrides reference unknown tokens: ${orphans.join(", ")}`);
+const darkVariant = Object.fromEntries(Object.keys(lightFlat).map((k) => [k, flat[k]]));
 
 const css = `/* GENERATED from src/tokens.js by scripts/build.mjs — do not edit by hand. */
 :root {
-${vars}
+  color-scheme: dark;
+${toVars(flat)}
 }
 
-/* Light-ground sites: the dark-mode gradient stops wash out, so swap to the
- * saturated variant. The rest of the palette is dark-first by design. */
+/* Light mode — the user's OS preference drives it. Apps inherit automatically;
+ * marketing pins dark with [data-theme="dark"] below (attribute selectors beat
+ * this media block on specificity). */
 @media (prefers-color-scheme: light) {
   :root {
-    --pl-gradient-brand: ${tokens.gradient.brandLight};
+    color-scheme: light;
+${toVars(lightFlat, "    ")}
   }
+}
+
+/* Explicit theme force — wins over the OS preference above. */
+:root[data-theme="light"] {
+  color-scheme: light;
+${toVars(lightFlat, "  ")}
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+${toVars(darkVariant, "  ")}
 }
 `;
 
 writeFileSync(join(dist, "tokens.css"), css);
-writeFileSync(join(dist, "tokens.json"), JSON.stringify(tokens, null, 2) + "\n");
-console.log(`[design] wrote dist/tokens.css (${Object.keys(flat).length} vars) + dist/tokens.json`);
+writeFileSync(join(dist, "tokens.json"), JSON.stringify({ ...tokens, light }, null, 2) + "\n");
+console.log(
+  `[design] wrote dist/tokens.css (${Object.keys(flat).length} vars, +${Object.keys(lightFlat).length} light overrides) + dist/tokens.json`,
+);

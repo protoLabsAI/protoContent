@@ -1,4 +1,5 @@
-import { Badge, Board, BoardCard, BoardColumn, Button, Empty, type Status } from "@protolabsai/ui";
+import { Badge, Button, Empty, type Status } from "@protolabsai/ui/primitives";
+import { Board, BoardCard, BoardColumn } from "@protolabsai/ui/navigation";
 import { useEffect } from "react";
 
 import { BOARD_COLUMNS, type BoardCard as Card } from "../lib";

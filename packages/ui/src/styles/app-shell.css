@@ -1,0 +1,503 @@
+/* @protolabsai/ui — app-shell styles (over @protolabsai/design --pl-* tokens). */
+
+/* ── SurfaceRail (icon rail) ─────────────────────────────────────────────────── */
+.pl-rail {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 2px;
+  width: 64px;
+  flex-shrink: 0;
+  /* Clip/scroll the icon column within the (possibly short) content row — otherwise,
+     when the bottom dock is tall, the column spills below the rail box and its
+     position:relative buttons paint over the bottom panel. */
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 6px;
+  background: var(--pl-color-bg-raised);
+  border-right: var(--pl-border-width) solid var(--pl-color-border);
+}
+
+.pl-rail--right {
+  border-right: none;
+  border-left: var(--pl-border-width) solid var(--pl-color-border);
+}
+
+/* Bottom dock rail — horizontal, compact, icon-only; transparent so it overlays the
+   util bar. Lives centered inside .pl-appshell__brail. */
+.pl-rail--bottom {
+  flex-direction: row;
+  width: auto;
+  gap: 4px;
+  padding: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  background: none;
+  border: none;
+  border-radius: var(--pl-radius);
+}
+/* Icon-only on the bottom rail (the button's `title` still gives the name on hover). */
+.pl-rail--bottom .pl-rail__btn {
+  padding: 6px;
+}
+.pl-rail--bottom .pl-rail__label {
+  display: none;
+}
+/* Corner-anchor the badge/dot — the side-rail `right` offsets are tuned for the wide
+   button and land mid-left on the narrow icon-only bottom button. */
+.pl-rail--bottom .pl-count--rail {
+  top: 2px;
+  right: 2px;
+}
+.pl-rail--bottom .pl-rail__dot {
+  top: 3px;
+  right: 3px;
+}
+/* Drop highlight — a rail accepting a dragged surface (any side). */
+.pl-rail--over {
+  outline: var(--pl-border-width) dashed var(--pl-color-fg);
+  outline-offset: -2px;
+  border-radius: var(--pl-radius);
+}
+
+.pl-rail__btn {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 8px 2px;
+  background: none;
+  border: none;
+  border-radius: var(--pl-radius);
+  color: var(--pl-color-fg-muted);
+  cursor: pointer;
+  font: inherit;
+  transition:
+    background var(--pl-motion-fast) var(--pl-motion-ease),
+    color var(--pl-motion-fast) var(--pl-motion-ease);
+}
+
+.pl-rail__btn:hover {
+  background: var(--pl-color-bg-hover);
+  color: var(--pl-color-fg);
+}
+
+.pl-rail__btn--active {
+  background: var(--pl-color-bg-subtle);
+  color: var(--pl-color-fg);
+}
+
+.pl-rail__icon {
+  display: inline-flex;
+}
+
+.pl-rail__icon svg {
+  width: 18px;
+  height: 18px;
+}
+
+.pl-rail__label {
+  max-width: 100%;
+  overflow: hidden;
+  font-size: 9px;
+  line-height: 1.1;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* rail count badge = shared .pl-count (primitives.css) + absolute positioning */
+.pl-count--rail {
+  position: absolute;
+  top: 4px;
+  right: 9px;
+  min-width: 15px;
+  height: 15px;
+  padding: 0 4px;
+  font-size: 9px;
+  color: var(--pl-color-fg);
+  border-color: var(--pl-color-border-strong);
+}
+
+.pl-rail__dot {
+  position: absolute;
+  top: 6px;
+  right: 14px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--pl-color-status-info);
+  animation: pl-dot-pulse var(--pl-motion-status) var(--pl-motion-ease-in-out) infinite;
+}
+
+/* ── MobileNav (bottom bar + drawer list) ────────────────────────────────────── */
+.pl-mobilenav {
+  display: flex;
+  align-items: stretch;
+  background: var(--pl-color-bg-raised);
+  border-top: var(--pl-border-width) solid var(--pl-color-border);
+}
+
+.pl-mobilenav__tab {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 8px 2px;
+  background: none;
+  border: none;
+  color: var(--pl-color-fg-muted);
+  font: inherit;
+  font-size: 10px;
+  cursor: pointer;
+}
+
+.pl-mobilenav__tab--active {
+  color: var(--pl-color-fg);
+}
+
+.pl-mobilenav__icon {
+  display: inline-flex;
+}
+
+.pl-mobilenav__icon svg {
+  width: 18px;
+  height: 18px;
+}
+
+.pl-mobilenav__list {
+  display: grid;
+  gap: 2px;
+}
+
+.pl-mobilenav__list-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 10px 8px;
+  background: none;
+  border: none;
+  border-radius: var(--pl-radius);
+  color: var(--pl-color-fg);
+  font: inherit;
+  font-size: 14px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.pl-mobilenav__list-item:hover {
+  background: var(--pl-color-bg-hover);
+}
+
+.pl-mobilenav__list-item--active {
+  background: var(--pl-color-bg-subtle);
+}
+
+/* ── AppShell (dual-rail + 3-column) ─────────────────────────────────────────── */
+/* Vertical frame: content row (1fr) + optional utility bar (40px). */
+.pl-appshell-frame {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  background: var(--pl-color-bg);
+  color: var(--pl-color-fg);
+}
+.pl-appshell {
+  display: flex;
+  align-items: stretch;
+  flex: 1 1 auto;
+  min-height: 0;
+  background: var(--pl-color-bg);
+  color: var(--pl-color-fg);
+}
+/* Utility bar — the bottom 40px track (third grid row). Desktop only. Pinned at the
+   very bottom; `position: relative` so the bottom-dock drop zone can center over it. */
+.pl-appshell__utility {
+  position: relative;
+  flex: 0 0 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  border-top: var(--pl-border-width) solid var(--pl-color-border);
+  background: var(--pl-color-bg-raised);
+}
+.pl-utilitybar {
+  display: flex;
+  align-items: center;
+  gap: var(--pl-space-2);
+  width: 100%;
+  height: 100%;
+  padding: 0 var(--pl-space-3);
+  font-size: 12px;
+  color: var(--pl-color-fg-muted);
+}
+.pl-utilitybar__cluster {
+  display: flex;
+  align-items: center;
+  gap: var(--pl-space-3);
+}
+.pl-utilitybar__spacer {
+  flex: 1;
+}
+
+.pl-appshell__col {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.pl-appshell__col--left {
+  flex: 1 1 auto;
+}
+
+.pl-appshell__col--right {
+  flex: 0 0 auto;
+  border-left: var(--pl-border-width) solid var(--pl-color-border);
+}
+
+/* When the left column is collapsed, the surviving column fills the stage
+   (no fixed width, no divider) instead of sitting at its controlled width. */
+.pl-appshell__col--fill {
+  flex: 1 1 auto;
+  border-left: none;
+}
+
+.pl-appshell__handle {
+  flex: 0 0 auto;
+  width: 5px;
+  cursor: col-resize;
+  background: transparent;
+  touch-action: none;
+  transition: background var(--pl-motion-fast) var(--pl-motion-ease);
+}
+
+.pl-appshell__handle:hover,
+.pl-appshell__handle:focus-visible {
+  background: var(--pl-color-border-strong);
+  outline: none;
+}
+
+/* ── Bottom dock (full-width panel above the pinned util bar) ── */
+.pl-appshell__bottom {
+  position: relative;
+  z-index: 1; /* sit above the content row's position:relative rail buttons */
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--pl-color-bg);
+  border-top: var(--pl-border-width) solid var(--pl-color-border);
+}
+/* Maximized: dragged past the content-collapse point. The content row and the util bar
+   hide; the panel grows to fill the frame (the handle stays — drag it back down to
+   restore). The header is the only chrome left above it. */
+.pl-appshell-frame--bfull > .pl-appshell,
+.pl-appshell-frame--bfull > .pl-appshell__utility {
+  display: none;
+}
+.pl-appshell-frame--bfull > .pl-appshell__bottom {
+  flex: 1 1 auto;
+}
+/* The drag handle that rides on top of the bottom panel — open (8px grab strip) or,
+   when the dock is collapsed, a thin reopen strip just above the util bar. */
+.pl-appshell__bhandle {
+  position: relative;
+  z-index: 1; /* same layer as the bottom panel — above the content row's rail buttons */
+  flex: 0 0 8px;
+  display: grid;
+  place-items: center;
+  cursor: row-resize;
+  touch-action: none;
+  background: var(--pl-color-bg-raised);
+  border-top: var(--pl-border-width) solid var(--pl-color-border);
+  transition: background var(--pl-motion-fast) var(--pl-motion-ease);
+}
+.pl-appshell__bhandle--reopen { flex-basis: 6px; }
+.pl-appshell__bhandle:hover,
+.pl-appshell__bhandle:focus-visible { background: var(--pl-color-bg-hover); outline: none; }
+.pl-appshell__bgrip {
+  width: 34px;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--pl-color-border-strong);
+}
+.pl-appshell__bhandle:hover .pl-appshell__bgrip { background: var(--pl-color-fg-muted); }
+/* The bottom dock's rail — a centered horizontal row of surface icons, overlaid on the
+   util bar's (empty) center. Peer to the side rails; click an icon to open it, drop a
+   dragged side icon here to dock it. */
+.pl-appshell__brail {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  align-items: center;
+  max-width: 60%;
+}
+
+/* Reopen handle — the grab strip a collapsed side leaves at its edge. Drag it in to
+   size the panel open (VS Code style), or tap/Enter to pop it to its min width. */
+.pl-appshell__reopen {
+  position: relative;
+  flex: 0 0 6px;
+  align-self: stretch;
+  padding: 0;
+  background: transparent;
+  border: none;
+  cursor: col-resize;
+  touch-action: none;
+  transition: background var(--pl-motion-fast) var(--pl-motion-ease);
+}
+.pl-appshell__reopen--right {
+  border-left: var(--pl-border-width) solid var(--pl-color-border);
+}
+.pl-appshell__reopen--left {
+  border-right: var(--pl-border-width) solid var(--pl-color-border);
+}
+.pl-appshell__reopen:hover,
+.pl-appshell__reopen:focus-visible {
+  background: var(--pl-color-bg-hover);
+  outline: none;
+}
+/* a centered grip that surfaces on hover/focus so the affordance is discoverable */
+.pl-appshell__reopen::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 2px;
+  height: 24px;
+  transform: translate(-50%, -50%);
+  border-radius: 2px;
+  background: var(--pl-color-border-strong);
+  opacity: 0;
+  transition: opacity var(--pl-motion-fast) var(--pl-motion-ease);
+}
+.pl-appshell__reopen:hover::after,
+.pl-appshell__reopen:focus-visible::after {
+  opacity: 1;
+}
+
+/* While a divider/reopen gesture is live, kill text selection + force the resize
+   cursor everywhere (the pointer roams the whole window during the drag). */
+.pl-appshell-frame--dragging {
+  cursor: col-resize;
+  user-select: none;
+}
+/* Vertical (bottom-dock handle) drag — override the col-resize cursor with row-resize. */
+.pl-appshell-frame--dragging-vertical {
+  cursor: row-resize;
+}
+
+/* The gesture runs on window pointer listeners, but an iframe in a panel (a plugin
+   view, an embedded doc) captures pointer events the instant the pointer crosses it —
+   so the drag stutters and the pointer-up that commits a collapse never arrives. Make
+   iframes pointer-transparent while dragging so the window keeps receiving the gesture;
+   the resize cursor still shows over the iframe area (inherited by the column behind it,
+   which carries the frame's `col-resize`). NB: an earlier version laid a full-window
+   fixed overlay here instead — it covered the divider handle and ate the second click of
+   a double-click (double-click-to-collapse), so this scopes the guard to iframes only. */
+.pl-appshell-frame--dragging iframe {
+  pointer-events: none;
+}
+
+.pl-appshell--mobile {
+  flex-direction: column;
+}
+
+.pl-appshell__mobile-stage {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+}
+
+/* ── Rail drag-and-drop (dnd-kit) ─────────────────────────────────────────────── */
+.pl-rail--sortable .pl-rail__btn {
+  cursor: grab;
+  touch-action: none;
+}
+.pl-rail--sortable .pl-rail__btn:active {
+  cursor: grabbing;
+}
+.pl-rail__btn--dragging {
+  opacity: 0.4;
+}
+/* The floating drag preview — same shape as a rail button, keeps icon + badge/dot. */
+.pl-rail__btn--overlay {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  width: 56px;
+  padding: 8px 2px;
+  color: var(--pl-color-fg);
+  background: var(--pl-color-bg-raised);
+  border: var(--pl-border-width) solid var(--pl-color-border-strong);
+  border-radius: var(--pl-radius);
+  box-shadow: var(--pl-shadow-popover);
+  cursor: grabbing;
+}
+
+/* ── Header (top bar) ─────────────────────────────────────────────────────────── */
+.pl-appshell__header {
+  flex: 0 0 48px;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  border-bottom: var(--pl-border-width) solid var(--pl-color-border);
+  background: var(--pl-color-bg-raised);
+}
+.pl-header {
+  display: flex;
+  align-items: center;
+  gap: var(--pl-space-3);
+  width: 100%;
+  height: 100%;
+  padding: 0 var(--pl-space-3);
+}
+.pl-header__brand {
+  display: flex;
+  align-items: center;
+  gap: var(--pl-space-2);
+  min-width: 0;
+}
+.pl-header__lockup {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+  line-height: 1.15;
+}
+.pl-header__name {
+  overflow: hidden;
+  font-size: 13px;
+  font-weight: var(--pl-font-weight-medium);
+  color: var(--pl-color-fg);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pl-header__org {
+  font-family: var(--pl-font-mono);
+  font-size: 10px;
+  color: var(--pl-color-fg-muted);
+}
+.pl-header__spacer {
+  flex: 1;
+}
+.pl-header__status {
+  display: flex;
+  align-items: center;
+}
+.pl-header__actions {
+  display: flex;
+  align-items: center;
+  gap: var(--pl-space-2);
+}

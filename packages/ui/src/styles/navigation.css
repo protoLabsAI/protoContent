@@ -1,0 +1,532 @@
+/* @protolabsai/ui — navigation styles (over @protolabsai/design --pl-* tokens). */
+
+/* ── Tabs ──────────────────────────────────────────────────────────────────── */
+.pl-tabs {
+  display: flex;
+  gap: 2px;
+  border-bottom: var(--pl-border-width) solid var(--pl-color-border);
+}
+
+.pl-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: none;
+  border: none;
+  border-bottom: 2px solid transparent;
+  color: var(--pl-color-fg-muted);
+  font: inherit;
+  font-family: var(--pl-font-sans);
+  padding: 8px 14px;
+  cursor: pointer;
+  border-radius: var(--pl-radius) var(--pl-radius) 0 0;
+}
+
+.pl-tab__icon {
+  display: inline-flex;
+  align-items: center;
+}
+
+.pl-tab__icon svg {
+  width: 15px;
+  height: 15px;
+}
+
+/* count badge is the shared .pl-count (primitives.css) */
+.pl-tab--active .pl-count {
+  color: var(--pl-color-fg);
+}
+
+.pl-tab:hover:not(:disabled) {
+  color: var(--pl-color-fg);
+}
+
+.pl-tab--active {
+  color: var(--pl-color-fg);
+  border-bottom-color: var(--pl-color-fg);
+}
+
+.pl-tab:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.pl-tab__lock {
+  margin-left: 5px;
+  opacity: 0.6;
+}
+
+/* Responsive Tabs (opt-in via `responsive`): below ~30rem of CONTAINER width the
+   strip collapses to a <select>. A container query responds to the Tabs' own
+   container — not the viewport — so it collapses inside a narrow panel/split too. */
+.pl-tabs-wrap--responsive {
+  container-type: inline-size;
+  width: 100%;
+}
+.pl-tabs__select {
+  display: none;
+  width: 100%;
+  padding: 6px 10px;
+  font: inherit;
+  color: var(--pl-color-fg);
+  background: var(--pl-color-bg-inset);
+  border: var(--pl-border-width) solid var(--pl-color-border);
+  border-radius: var(--pl-radius);
+}
+@container (max-width: 30rem) {
+  .pl-tabs-wrap--responsive > .pl-tabs {
+    display: none;
+  }
+  .pl-tabs-wrap--responsive > .pl-tabs__select {
+    display: block;
+  }
+}
+
+/* ── Segmented control (Tabs variant="segmented") ─────────────────────────── */
+/* A pill-style mode/scope toggle — semantically a toolbar of toggle buttons,
+   visually a single pill with a sliding active indicator. */
+.pl-tabs--segmented {
+  display: inline-flex;
+  gap: 2px;
+  padding: 3px;
+  background: var(--pl-color-bg-inset);
+  border: var(--pl-border-width) solid var(--pl-color-border);
+  border-bottom: var(--pl-border-width) solid var(--pl-color-border); /* override strip's border-bottom */
+  border-radius: calc(var(--pl-radius) + 3px); /* outer rounds a bit more than the pills */
+}
+
+.pl-seg {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: none;
+  border: none;
+  color: var(--pl-color-fg-muted);
+  font: inherit;
+  font-family: var(--pl-font-sans);
+  font-size: 0.8125rem;
+  font-weight: var(--pl-font-weight-medium);
+  padding: 4px 10px;
+  cursor: pointer;
+  border-radius: var(--pl-radius);
+  transition: color var(--pl-motion-fast) var(--pl-motion-ease),
+              background var(--pl-motion-fast) var(--pl-motion-ease);
+  white-space: nowrap;
+  user-select: none;
+}
+
+.pl-seg__icon {
+  display: inline-flex;
+  align-items: center;
+}
+
+.pl-seg__icon svg {
+  width: 13px;
+  height: 13px;
+}
+
+.pl-seg:hover:not(:disabled) {
+  color: var(--pl-color-fg);
+}
+
+.pl-seg--active {
+  background: var(--pl-color-bg-raised);
+  color: var(--pl-color-fg);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.18), 0 0 0 var(--pl-border-width) var(--pl-color-border);
+}
+
+.pl-seg:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.pl-seg:focus-visible {
+  outline: 2px solid var(--pl-color-focus);
+  outline-offset: 1px;
+}
+
+/* ── SideNav (vertical section navigation) ──────────────────────────────────── */
+/* The settings-IA rail — icon+label rows stacked vertically, the controlled-Tabs
+   API turned on its side. Active row reads with an inset accent bar (VS Code /
+   Linear). With `responsive` the rail collapses to a <select> below ~15rem of
+   CONTAINER width (its own column, not the viewport) — the same idiom as
+   .pl-tabs-wrap--responsive. */
+.pl-sidenav {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.pl-sidenav__group {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+.pl-sidenav__group + .pl-sidenav__group {
+  margin-top: var(--pl-space-3);
+}
+.pl-sidenav__group-label {
+  padding: var(--pl-space-1) var(--pl-space-2);
+  font-family: var(--pl-font-mono);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--pl-color-fg-subtle);
+}
+
+.pl-sidenav__item {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  padding: 7px 10px;
+  background: none;
+  border: none;
+  border-radius: var(--pl-radius);
+  color: var(--pl-color-fg-muted);
+  font: inherit;
+  font-family: var(--pl-font-sans);
+  font-size: 14px;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background var(--pl-motion-fast) var(--pl-motion-ease),
+    color var(--pl-motion-fast) var(--pl-motion-ease);
+}
+.pl-sidenav__item:hover:not(:disabled) {
+  background: var(--pl-color-bg-hover);
+  color: var(--pl-color-fg);
+}
+.pl-sidenav__item:focus-visible {
+  outline: 2px solid var(--pl-color-focus);
+  outline-offset: -2px;
+}
+.pl-sidenav__item--active {
+  background: var(--pl-color-bg-subtle);
+  color: var(--pl-color-fg);
+  font-weight: var(--pl-font-weight-medium);
+  box-shadow: inset 2px 0 0 var(--pl-color-accent);
+}
+/* count badge is the shared .pl-count (primitives.css) */
+.pl-sidenav__item--active .pl-count {
+  color: var(--pl-color-fg);
+}
+.pl-sidenav__item:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+.pl-sidenav__icon {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+.pl-sidenav__icon svg {
+  width: 16px;
+  height: 16px;
+}
+.pl-sidenav__label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pl-sidenav__lock {
+  margin-left: 4px;
+  opacity: 0.6;
+}
+.pl-sidenav__header {
+  margin-bottom: var(--pl-space-3);
+}
+
+/* Responsive SideNav (opt-in via `responsive`) — mirrors .pl-tabs-wrap--responsive. */
+.pl-sidenav-wrap--responsive {
+  container-type: inline-size;
+  width: 100%;
+}
+.pl-sidenav__select {
+  display: none;
+  width: 100%;
+  padding: 6px 10px;
+  font: inherit;
+  color: var(--pl-color-fg);
+  background: var(--pl-color-bg-inset);
+  border: var(--pl-border-width) solid var(--pl-color-border);
+  border-radius: var(--pl-radius);
+}
+@container (max-width: 15rem) {
+  .pl-sidenav-wrap--responsive > .pl-sidenav {
+    display: none;
+  }
+  .pl-sidenav-wrap--responsive > .pl-sidenav__select {
+    display: block;
+  }
+}
+
+/* ── Board (kanban) ────────────────────────────────────────────────────────── */
+.pl-board {
+  display: flex;
+  gap: 12px;
+  overflow-x: auto;
+  align-items: flex-start;
+}
+
+.pl-board-col {
+  flex: 1 0 200px;
+  min-width: 200px;
+  background: var(--pl-color-bg-raised);
+  border: var(--pl-border-width) solid var(--pl-color-border);
+  border-radius: var(--pl-radius);
+  display: flex;
+  flex-direction: column;
+}
+
+.pl-board-col__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 12px;
+  font-size: 12px;
+  font-weight: 600;
+  border-bottom: var(--pl-border-width) solid var(--pl-color-border);
+}
+
+.pl-board-col__count {
+  color: var(--pl-color-fg-muted);
+  font-family: var(--pl-font-mono);
+}
+
+.pl-board-col__body {
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 40px;
+}
+
+.pl-board-card {
+  text-align: left;
+  background: var(--pl-color-bg);
+  border: var(--pl-border-width) solid var(--pl-color-border);
+  border-radius: var(--pl-radius);
+  color: var(--pl-color-fg);
+  padding: 10px 12px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font: inherit;
+}
+
+.pl-board-card:hover {
+  border-color: var(--pl-color-fg);
+}
+
+/* ── PanelHeader (console panel header) ──────────────────────────────────────── */
+.pl-panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--pl-space-3);
+  padding: var(--pl-space-3) var(--pl-space-4);
+  border-bottom: var(--pl-border-width) solid var(--pl-color-border);
+}
+
+.pl-panel-header__kicker {
+  font-family: var(--pl-font-mono);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--pl-color-fg-muted);
+  margin-bottom: 2px;
+}
+
+.pl-panel-header__title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: var(--pl-font-weight-medium);
+  line-height: 1.2;
+  color: var(--pl-color-fg);
+}
+
+.pl-panel-header__actions {
+  display: flex;
+  align-items: center;
+  gap: var(--pl-space-2);
+  flex-shrink: 0;
+}
+
+.pl-panel-header--compact {
+  padding: var(--pl-space-2) var(--pl-space-3);
+}
+
+.pl-panel-header--compact .pl-panel-header__title {
+  font-size: 13px;
+}
+
+/* ── Accordion (disclosure) ───────────────────────────────────────────────────── */
+.pl-accordion {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: var(--pl-border-width) solid var(--pl-color-border);
+  border-radius: var(--pl-radius);
+}
+.pl-accordion__item + .pl-accordion__item {
+  border-top: var(--pl-border-width) solid var(--pl-color-border);
+}
+.pl-accordion__trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--pl-space-3);
+  width: 100%;
+  padding: var(--pl-space-3);
+  background: none;
+  border: none;
+  color: var(--pl-color-fg);
+  font: inherit;
+  font-size: 14px;
+  text-align: left;
+  cursor: pointer;
+  transition: background var(--pl-motion-fast) var(--pl-motion-ease);
+}
+.pl-accordion__trigger:hover {
+  background: var(--pl-color-bg-hover);
+}
+.pl-accordion__trigger:focus-visible {
+  outline: 2px solid var(--pl-color-focus);
+  outline-offset: -2px;
+}
+.pl-accordion__trigger:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.pl-accordion__title {
+  font-weight: var(--pl-font-weight-medium);
+}
+.pl-accordion__chevron {
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+  color: var(--pl-color-fg-muted);
+  transition: transform var(--pl-motion-fast) var(--pl-motion-ease);
+}
+.pl-accordion__item--open .pl-accordion__chevron {
+  transform: rotate(90deg);
+}
+.pl-accordion__panel {
+  padding: 0 var(--pl-space-3) var(--pl-space-3);
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--pl-color-fg-muted);
+}
+
+/* ── TabBar (browser-style session tabs) ────────────────────────────────────── */
+/* On a narrow window session tabs scroll horizontally (browser/VS Code behaviour).
+   With `responsive` the strip instead collapses to a <select> + the add "+" below
+   ~26rem of CONTAINER width (the protoAgent chat-panel breakpoint) — switching and
+   adding survive the collapse; per-tab close / inline rename degrade away. */
+.pl-tabbar {
+  display: flex;
+  align-items: stretch;
+  gap: 2px;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  border-bottom: var(--pl-border-width) solid var(--pl-color-border);
+}
+.pl-tabbar__tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  flex: 0 1 auto;
+  min-width: 92px;
+  max-width: 220px;
+  padding: 7px 10px 7px 12px;
+  background: none;
+  border: none;
+  border-bottom: 2px solid transparent;
+  color: var(--pl-color-fg-muted);
+  font-family: var(--pl-font-sans);
+  font-size: 13px;
+  cursor: pointer;
+  border-radius: var(--pl-radius) var(--pl-radius) 0 0;
+  transition:
+    background var(--pl-motion-fast) var(--pl-motion-ease),
+    color var(--pl-motion-fast) var(--pl-motion-ease);
+}
+.pl-tabbar__tab:hover {
+  background: var(--pl-color-bg-hover);
+  color: var(--pl-color-fg);
+}
+.pl-tabbar__tab:focus-visible {
+  outline: 2px solid var(--pl-color-accent);
+  outline-offset: -2px;
+}
+.pl-tabbar__tab--active {
+  color: var(--pl-color-fg);
+  background: var(--pl-color-bg-subtle);
+  border-bottom-color: var(--pl-color-accent);
+}
+.pl-tabbar__icon {
+  display: inline-flex;
+  align-items: center;
+}
+.pl-tabbar__icon svg {
+  width: 15px;
+  height: 15px;
+}
+.pl-tabbar__label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* inline rename uses the shared EditableText control (.pl-editable__input) */
+/* count badge is the shared .pl-count (primitives.css) */
+/* close / add extend the shared .pl-iconbtn (primitives.css) — deltas only */
+.pl-tabbar__close {
+  width: 18px;
+  height: 18px;
+  margin-right: -3px;
+  color: var(--pl-color-fg-subtle);
+  opacity: 0.7;
+  transition: opacity var(--pl-motion-fast) var(--pl-motion-ease);
+}
+.pl-tabbar__close:hover {
+  opacity: 1;
+}
+.pl-tabbar__add {
+  width: 28px;
+  flex-shrink: 0;
+  margin-left: 2px;
+}
+
+/* Responsive TabBar (opt-in via `responsive`) — mirrors .pl-tabs-wrap--responsive. */
+.pl-tabbar-wrap--responsive {
+  container-type: inline-size;
+  width: 100%;
+}
+.pl-tabbar__collapsed {
+  display: none;
+  align-items: center;
+  gap: 6px;
+}
+.pl-tabbar__select {
+  flex: 1;
+  min-width: 0;
+  padding: 6px 10px;
+  font: inherit;
+  color: var(--pl-color-fg);
+  background: var(--pl-color-bg-inset);
+  border: var(--pl-border-width) solid var(--pl-color-border);
+  border-radius: var(--pl-radius);
+}
+@container (max-width: 26rem) {
+  .pl-tabbar-wrap--responsive > .pl-tabbar {
+    display: none;
+  }
+  .pl-tabbar-wrap--responsive > .pl-tabbar__collapsed {
+    display: flex;
+  }
+}

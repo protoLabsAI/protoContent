@@ -1,0 +1,290 @@
+/* @protolabsai/ui — overlays styles (over @protolabsai/design --pl-* tokens). */
+
+/* ── Overlay scrim (Dialog + Drawer) ─────────────────────────────────────────── */
+.pl-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--pl-space-4);
+  background: var(--pl-color-overlay);
+}
+
+.pl-overlay--drawer {
+  padding: 0;
+}
+
+/* ── Dialog / Modal ──────────────────────────────────────────────────────────── */
+.pl-dialog {
+  display: flex;
+  flex-direction: column;
+  width: 480px;
+  max-width: 100%;
+  max-height: calc(100vh - 2 * var(--pl-space-4));
+  background: var(--pl-color-bg-raised);
+  border: var(--pl-border-width) solid var(--pl-color-border-strong);
+  border-radius: var(--pl-radius);
+  box-shadow: var(--pl-shadow-popover);
+}
+
+.pl-dialog:focus {
+  outline: none;
+}
+
+.pl-dialog__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--pl-space-3);
+  padding: var(--pl-space-3) var(--pl-space-4);
+  border-bottom: var(--pl-border-width) solid var(--pl-color-border);
+}
+
+.pl-dialog__title {
+  font-size: 14px;
+  font-weight: var(--pl-font-weight-medium);
+  color: var(--pl-color-fg);
+}
+
+/* extends the shared .pl-iconbtn (primitives.css) — delta only */
+.pl-dialog__close {
+  width: 24px;
+  height: 24px;
+  font-size: 18px;
+  line-height: 1;
+}
+
+
+.pl-dialog__body {
+  padding: var(--pl-space-4);
+  overflow-y: auto;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--pl-color-fg-muted);
+}
+
+.pl-dialog__foot {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--pl-space-2);
+  padding: var(--pl-space-3) var(--pl-space-4);
+  border-top: var(--pl-border-width) solid var(--pl-color-border);
+}
+
+/* ── Drawer (slide-in sheet) ─────────────────────────────────────────────────── */
+.pl-drawer {
+  display: flex;
+  flex-direction: column;
+  width: 420px;
+  max-width: 100%;
+  height: 100%;
+  background: var(--pl-color-bg-raised);
+  box-shadow: var(--pl-shadow-popover);
+  animation: pl-drawer-in var(--pl-motion-base) var(--pl-motion-ease);
+}
+
+.pl-drawer:focus {
+  outline: none;
+}
+
+.pl-drawer--right {
+  margin-left: auto;
+  border-left: var(--pl-border-width) solid var(--pl-color-border-strong);
+}
+
+.pl-drawer--left {
+  margin-right: auto;
+  border-right: var(--pl-border-width) solid var(--pl-color-border-strong);
+  animation-name: pl-drawer-in-left;
+}
+
+.pl-overlay--drawer:has(.pl-drawer--left) {
+  justify-content: flex-start;
+}
+
+@keyframes pl-drawer-in {
+  from {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes pl-drawer-in-left {
+  from {
+    transform: translateX(-100%);
+  }
+}
+
+.pl-drawer__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--pl-space-3);
+  padding: var(--pl-space-3) var(--pl-space-4);
+  border-bottom: var(--pl-border-width) solid var(--pl-color-border);
+}
+
+.pl-drawer__title {
+  font-size: 14px;
+  font-weight: var(--pl-font-weight-medium);
+  color: var(--pl-color-fg);
+}
+
+.pl-drawer__body {
+  flex: 1;
+  padding: var(--pl-space-4);
+  overflow-y: auto;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--pl-color-fg-muted);
+}
+
+.pl-drawer__foot {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--pl-space-2);
+  padding: var(--pl-space-3) var(--pl-space-4);
+  border-top: var(--pl-border-width) solid var(--pl-color-border);
+}
+
+/* ── Toast ───────────────────────────────────────────────────────────────────── */
+.pl-toast-stack {
+  position: fixed;
+  bottom: var(--pl-space-4);
+  right: var(--pl-space-4);
+  z-index: 1100;
+  display: flex;
+  flex-direction: column;
+  gap: var(--pl-space-2);
+  max-width: min(360px, calc(100vw - 2 * var(--pl-space-4)));
+}
+
+.pl-toast {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--pl-space-3);
+  padding: var(--pl-space-3);
+  background: var(--pl-color-bg-raised);
+  border: var(--pl-border-width) solid var(--pl-color-border);
+  border-left-width: 2px;
+  border-radius: var(--pl-radius);
+  box-shadow: var(--pl-shadow-popover);
+  animation: pl-toast-in var(--pl-motion-base) var(--pl-motion-ease);
+}
+
+@keyframes pl-toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+.pl-toast--success {
+  border-left-color: var(--pl-color-status-success);
+}
+
+.pl-toast--warning {
+  border-left-color: var(--pl-color-status-warning);
+}
+
+.pl-toast--error {
+  border-left-color: var(--pl-color-status-error);
+}
+
+.pl-toast--info {
+  border-left-color: var(--pl-color-status-info);
+}
+
+.pl-toast__body {
+  flex: 1;
+  min-width: 0;
+}
+
+.pl-toast__title {
+  font-family: var(--pl-font-mono);
+  font-size: 12px;
+  color: var(--pl-color-fg);
+  margin-bottom: 0.2rem;
+}
+
+.pl-toast__msg {
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--pl-color-fg-muted);
+}
+
+/* extends the shared .pl-iconbtn (primitives.css) — delta only */
+.pl-toast__close {
+  flex-shrink: 0;
+  font-size: 16px;
+  line-height: 1;
+}
+
+
+/* ── Tooltip (CSS-only) ──────────────────────────────────────────────────────── */
+.pl-tip-wrap {
+  position: relative;
+  display: inline-flex;
+}
+
+.pl-tip {
+  position: absolute;
+  z-index: 1200;
+  pointer-events: none;
+  white-space: nowrap;
+  padding: 0.25rem 0.5rem;
+  font-family: var(--pl-font-mono);
+  font-size: 11px;
+  color: var(--pl-color-fg);
+  background: var(--pl-color-bg-raised);
+  border: var(--pl-border-width) solid var(--pl-color-border-strong);
+  border-radius: var(--pl-radius);
+  box-shadow: var(--pl-shadow-popover);
+  opacity: 0;
+  transition: opacity var(--pl-motion-fast) var(--pl-motion-ease);
+}
+
+.pl-tip-wrap:hover .pl-tip,
+.pl-tip-wrap:focus-within .pl-tip {
+  opacity: 1;
+}
+
+.pl-tip--top {
+  bottom: calc(100% + 6px);
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.pl-tip--bottom {
+  top: calc(100% + 6px);
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.pl-tip--left {
+  right: calc(100% + 6px);
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.pl-tip--right {
+  left: calc(100% + 6px);
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+/* ── Popover (Radix-backed) ──────────────────────────────────────────────────── */
+.pl-popover {
+  min-width: 200px;
+  max-width: 320px;
+  padding: var(--pl-space-3);
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--pl-color-fg);
+  background: var(--pl-color-bg-raised);
+  border: var(--pl-border-width) solid var(--pl-color-border-strong);
+  border-radius: var(--pl-radius);
+  box-shadow: var(--pl-shadow-popover);
+  z-index: 1200;
+}

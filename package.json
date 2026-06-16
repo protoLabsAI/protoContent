@@ -4,7 +4,7 @@
   "private": true,
   "description": "protoLabs.studio marketing hub + content pipeline. Payload CMS on Next.js. Brand voice and corpus live here as Payload collections backed by JSON Schemas.",
   "license": "MIT",
-  "packageManager": "pnpm@9.12.0",
+  "packageManager": "pnpm@10.12.1",
   "scripts": {
     "dev": "pnpm --filter @protolabsai/payload dev",
     "build": "pnpm -r build",
@@ -28,6 +28,6 @@
   },
   "engines": {
     "node": ">=22.0.0",
-    "pnpm": ">=9.0.0"
+    "pnpm": ">=10.0.0"
   }
 }

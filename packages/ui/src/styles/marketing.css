@@ -1,0 +1,391 @@
+/* @protolabsai/ui — marketing styles (over @protolabsai/design --pl-* tokens). */
+
+/* ── gradient text (the one gradient — tagline word only) ── */
+.pl-gradient-text {
+  background: var(--pl-gradient-brand);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+/* ── hero ── */
+.pl-hero {
+  display: block;
+  padding: 5rem 0 3rem;
+}
+
+.pl-hero h1 {
+  margin: 0 0 1.25rem;
+  font-size: clamp(2rem, 4vw, 2.75rem);
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: -0.025em;
+}
+
+.pl-hero__cta {
+  display: flex;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+/* ── lead + section heading/intro ── */
+.pl-lead {
+  margin: 0 0 1.5rem;
+  font-size: 1.05rem;
+  line-height: 1.6;
+  color: var(--pl-color-fg-muted);
+  max-width: 60ch;
+}
+
+.pl-heading {
+  margin: 0 0 1rem;
+  font-size: 1.4rem;
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  color: var(--pl-color-fg);
+}
+
+.pl-section-intro {
+  margin: 0 0 2rem;
+  color: var(--pl-color-fg-muted);
+  max-width: 60ch;
+  line-height: 1.6;
+}
+
+/* ── steps (numbered process) ── */
+.pl-steps {
+  display: grid;
+  gap: 1.5rem;
+}
+
+.pl-step {
+  display: grid;
+  grid-template-columns: 2rem 1fr;
+  gap: 0.5rem;
+  align-items: baseline;
+}
+
+.pl-step__num {
+  font-family: var(--pl-font-mono);
+  font-size: 13px;
+  color: var(--pl-color-fg-muted);
+}
+
+.pl-step__title {
+  font-family: var(--pl-font-mono);
+  font-size: 13px;
+  margin-bottom: 0.4rem;
+  color: var(--pl-color-fg);
+}
+
+.pl-step__body {
+  color: var(--pl-color-fg-muted);
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+/* ── checks (checklist) ── */
+.pl-checks {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.pl-check {
+  display: grid;
+  grid-template-columns: 1.2rem 1fr;
+  gap: 0.5rem;
+  align-items: baseline;
+  font-size: 14px;
+  color: var(--pl-color-fg-muted);
+}
+
+.pl-check__mark {
+  color: var(--pl-color-fg);
+  font-family: var(--pl-font-mono);
+}
+
+.pl-check strong {
+  color: var(--pl-color-fg);
+  font-weight: 500;
+}
+
+/* ── deliverables (two-col, left-border cards) ── */
+.pl-deliverables {
+  display: grid;
+  gap: 1.5rem;
+}
+
+@media (min-width: 640px) {
+  .pl-deliverables {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.pl-deliverable {
+  border-left: var(--pl-border-width) solid var(--pl-color-border-strong);
+  padding-left: 1rem;
+}
+
+.pl-deliverable__title {
+  font-family: var(--pl-font-mono);
+  font-size: 13px;
+  margin-bottom: 0.4rem;
+  color: var(--pl-color-fg);
+}
+
+.pl-deliverable__body {
+  color: var(--pl-color-fg-muted);
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+/* ── post list (blog index) ── */
+.pl-post-list {
+  display: grid;
+  gap: 0;
+}
+
+.pl-post-item {
+  display: block;
+  padding: 1.25rem 0;
+  border-top: var(--pl-border-width) solid var(--pl-color-border);
+  text-decoration: none;
+  color: var(--pl-color-fg);
+  transition: opacity var(--pl-motion-fast) var(--pl-motion-ease);
+}
+
+.pl-post-item:last-of-type {
+  border-bottom: var(--pl-border-width) solid var(--pl-color-border);
+}
+
+.pl-post-item:hover {
+  opacity: 0.7;
+}
+
+.pl-post-item__meta {
+  font-family: var(--pl-font-mono);
+  font-size: 11px;
+  color: var(--pl-color-fg-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: 0.4rem;
+}
+
+.pl-post-item__title {
+  font-size: 1.05rem;
+  font-weight: 500;
+  margin-bottom: 0.4rem;
+}
+
+.pl-post-item__excerpt {
+  color: var(--pl-color-fg-muted);
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+/* ── prose (long-form rich text) ── */
+.pl-prose {
+  font-size: 1rem;
+  line-height: 1.7;
+  color: var(--pl-color-fg);
+}
+
+.pl-prose h2 {
+  font-size: 1.3rem;
+  margin-top: 2rem;
+  margin-bottom: 0.75rem;
+}
+
+.pl-prose h3 {
+  font-size: 1.1rem;
+  margin-top: 1.5rem;
+  margin-bottom: 0.5rem;
+}
+
+.pl-prose p {
+  margin: 1rem 0;
+}
+
+.pl-prose ul,
+.pl-prose ol {
+  margin: 1rem 0;
+  padding-left: 1.25rem;
+}
+
+.pl-prose li {
+  margin: 0.3rem 0;
+}
+
+.pl-prose code {
+  background: var(--pl-color-bg-raised);
+  padding: 0.1rem 0.35rem;
+  border-radius: var(--pl-radius);
+  color: var(--pl-color-fg);
+  font-size: 0.88em;
+}
+
+.pl-prose pre {
+  background: var(--pl-color-bg-raised);
+  border: var(--pl-border-width) solid var(--pl-color-border);
+  padding: 1rem;
+  border-radius: var(--pl-radius);
+  overflow-x: auto;
+  margin: 1rem 0;
+}
+
+.pl-prose pre code {
+  background: transparent;
+  padding: 0;
+}
+
+.pl-prose blockquote {
+  border-left: 2px solid var(--pl-color-border-strong);
+  padding-left: 1rem;
+  margin: 1.5rem 0;
+  color: var(--pl-color-fg-muted);
+}
+
+/* ── Changelog (release timeline) ─────────────────────────────────────────────── */
+.pl-changelog {
+  position: relative;
+  display: grid;
+  gap: 40px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+/* the timeline spine */
+.pl-changelog::before {
+  content: "";
+  position: absolute;
+  left: 12px;
+  top: 8px;
+  bottom: 0;
+  width: 1px;
+  background: var(--pl-color-border);
+}
+.pl-changelog__entry {
+  position: relative;
+  display: flex;
+  gap: 20px;
+}
+.pl-changelog__dot {
+  position: relative;
+  z-index: 1;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 25px;
+  height: 25px;
+  margin-top: 2px;
+  border-radius: 50%;
+  background: var(--pl-color-bg-raised);
+  border: var(--pl-border-width) solid var(--pl-color-border);
+}
+.pl-changelog__dot::after {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--pl-color-fg-subtle);
+}
+.pl-changelog__entry--latest .pl-changelog__dot {
+  background: color-mix(in oklch, var(--pl-color-accent) 15%, transparent);
+  border-color: color-mix(in oklch, var(--pl-color-accent) 50%, transparent);
+}
+.pl-changelog__entry--latest .pl-changelog__dot::after {
+  background: var(--pl-color-accent);
+}
+.pl-changelog__body {
+  flex: 1;
+  min-width: 0;
+  padding-bottom: 8px;
+}
+.pl-changelog__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.pl-changelog__version {
+  padding: 2px 8px;
+  font-family: var(--pl-font-mono);
+  font-size: 13px;
+  color: var(--pl-color-fg-muted);
+  background: var(--pl-color-bg-raised);
+  border: var(--pl-border-width) solid var(--pl-color-border);
+  border-radius: var(--pl-radius);
+  text-decoration: none;
+  transition: border-color var(--pl-motion-fast) var(--pl-motion-ease);
+}
+a.pl-changelog__version:hover {
+  border-color: var(--pl-color-accent);
+}
+.pl-changelog__entry--latest .pl-changelog__version {
+  color: var(--pl-color-accent-fg);
+  background: color-mix(in oklch, var(--pl-color-accent) 10%, transparent);
+  border-color: color-mix(in oklch, var(--pl-color-accent) 35%, transparent);
+}
+.pl-changelog__date {
+  font-size: 13px;
+  color: var(--pl-color-fg-subtle);
+}
+.pl-changelog__latest {
+  padding: 1px 6px;
+  font-family: var(--pl-font-mono);
+  font-size: 11px;
+  color: var(--pl-color-accent-fg);
+  background: color-mix(in oklch, var(--pl-color-accent) 8%, transparent);
+  border: var(--pl-border-width) solid color-mix(in oklch, var(--pl-color-accent) 25%, transparent);
+  border-radius: var(--pl-radius);
+}
+.pl-changelog__changes {
+  display: grid;
+  gap: 6px;
+}
+.pl-changelog__change {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--pl-color-fg);
+}
+.pl-changelog__bullet {
+  flex-shrink: 0;
+  margin-top: 1px;
+  color: var(--pl-color-fg-subtle);
+}
+.pl-changelog__tag {
+  flex-shrink: 0;
+  min-width: 52px;
+  padding: 0 6px;
+  font-family: var(--pl-font-mono);
+  font-size: 10px;
+  line-height: 18px;
+  text-align: center;
+  text-transform: lowercase;
+  border: var(--pl-border-width) solid var(--pl-color-border);
+  border-radius: var(--pl-radius);
+}
+.pl-changelog__tag--added {
+  color: var(--pl-color-status-success);
+  border-color: color-mix(in oklch, var(--pl-color-status-success) 35%, transparent);
+}
+.pl-changelog__tag--fixed {
+  color: var(--pl-color-status-info);
+  border-color: color-mix(in oklch, var(--pl-color-status-info) 35%, transparent);
+}
+.pl-changelog__tag--changed {
+  color: var(--pl-color-status-warning);
+  border-color: color-mix(in oklch, var(--pl-color-status-warning) 35%, transparent);
+}
+.pl-changelog__tag--removed {
+  color: var(--pl-color-status-error);
+  border-color: color-mix(in oklch, var(--pl-color-status-error) 35%, transparent);
+}

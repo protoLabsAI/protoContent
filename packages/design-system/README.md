@@ -64,7 +64,7 @@ The fleet pattern — any repo consuming this package:
    ```json
    {
      "surfaces": {
-       "docs": { "docs/public": { "favicon.svg": "favicon.svg" } },
+       "docs": { "docs/public": { "protolabs-icon-outline.svg": "protolabs-icon-outline.svg" } },
        "gallery": { "docs/assets/brand": "*" }
      }
    }
@@ -93,7 +93,7 @@ nested app's `prebuild`. See this repo's `brand-assets.config.json` for a live e
 | `css/base.css` | Reset + element defaults built on the tokens. |
 | `css/index.css` | The bundle (`tokens.css` + `base.css`). |
 | `tailwind/preset.cjs` | Tailwind theme mapping. |
-| `assets/` | Logos, icon treatments, banner, favicon. |
+| `assets/` | Logos, icon treatments, banner. The favicon/in-app mark is `protolabs-icon-outline.svg` (transparent ground). |
 
 ## Changing a token
 
