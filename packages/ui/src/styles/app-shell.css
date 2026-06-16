@@ -37,14 +37,12 @@
   border: none;
   border-radius: var(--pl-radius);
 }
+/* Icon-only on the bottom rail (the button's `title` still gives the name on hover). */
 .pl-rail--bottom .pl-rail__btn {
-  flex-direction: row;
-  gap: 5px;
-  padding: 4px 8px;
+  padding: 6px;
 }
 .pl-rail--bottom .pl-rail__label {
-  font-size: 11px;
-  max-width: 80px;
+  display: none;
 }
 /* Drop highlight — a rail accepting a dragged surface (any side). */
 .pl-rail--over {
