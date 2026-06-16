@@ -21,11 +21,13 @@ async function main() {
   const { default: config } = await import("@payload-config");
   const { seedVoice } = await import("./voice");
   const { seedAgenticHistorySeries } = await import("./series");
+  const { seedA2AMigration } = await import("./a2a-migration");
 
   const payload = await getPayload({ config });
   await seedVoice(payload);
-  // Content-pipeline seed — depends on surface-templates existing (seedVoice).
+  // Content-pipeline seeds — depend on surface-templates existing (seedVoice).
   await seedAgenticHistorySeries(payload);
+  await seedA2AMigration(payload);
   process.exit(0);
 }
 
