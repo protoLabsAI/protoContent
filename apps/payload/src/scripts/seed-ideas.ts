@@ -90,6 +90,17 @@ const IDEAS: SeedIdea[] = [
     pillar: "P1-breakdown",
   },
   {
+    title: "Your voice agent should be a pipeline, not a prompt loop",
+    source: "repo:ORBIS (status: public, open-source); app.py + agent/ + voice/ directories",
+    summary:
+      "ORBIS isn't a chat loop. The agent is a streaming Pipecat pipeline where the LLM is one node among ~16, and the tool surface is tiny because it's primarily a router that delegates to a fleet.",
+    notes:
+      "Angle 1 from the raw material: 'Your voice agent should be a pipeline, not a prompt loop.' The architecture + the latency-hiding processors. Broadly useful for anyone building voice agents. ORBIS is open source now, so the post can link straight to the code.\n\nThe chain (~16 nodes): mic → EchoGuardSuppressor → SpeakerGate → STT → AudioTagsTap → CancelGate → AskGate → UserAggregator → BargeInGate → MicroAckInjector → backchannel → delivery → LLM → StallWatchdog → TTS → output → ProsodyTagStripper → AssistantAggregator.\n\nKey nodes to highlight:\n- BargeInGate (agent/bargein.py) — ~half of VAD interrupts are false (a cough); holds a ~350ms grace window before cutting the bot off\n- MicroAckInjector (agent/micro_ack.py) — if no token in 2.5s, slips in 'mm, one sec' so there's no dead air\n- EchoGuardSuppressor (agent/echo_guard.py) — drops mic frames while the bot speaks + 800ms after (half-duplex)\n- Two-model LLM split (voice/llm/two_model.py) — router model for first call, cheaper content model after tool returns\n- System prompt composed per session (_effective_prompt, app.py:687) — base persona + TOOL rules + auto-generated CAPABILITIES block from registered tools + fleet roster\n- Narrow tools, heavy delegation (agent/tools.py) — 5 local sync tools + 2 async hand-offs (delegate_to, orchestrate)\n\nFollow-ups before publishing:\n- Turn key file refs into real, trimmed code snippets\n- Add a diagram of the pipeline chain\n- Link to the ORBIS repo (app.py, agent/, voice/)\n- [verify: exact node count in the pipeline] against current code",
+    surfaces: ["blog-opening", "twitter-thread"],
+    tags: ["ORBIS", "voice-agent", "pipecat", "streaming-pipeline", "agent-orchestration", "breakdown"],
+    pillar: "P1-breakdown",
+  },
+  {
     title: "Mech-vs-mech: two agents fight on a hex grid and you can replay every decision",
     source: "repo:PilotProtocol3d (status: pre-alpha)",
     summary:
