@@ -9,15 +9,17 @@ build/
 # package README's contract: consumers + the Docker build read them directly).
 !packages/design-system/dist/
 !packages/design-system/dist/**
+# @protolabsai/ui ships the generated plugin-kit.css the same way — no-build plugin
+# pages fetch it straight from the published package / CDN.
+!packages/ui/dist/
+!packages/ui/dist/**
 
 # Brand marks synced from @protolabsai/design/assets by `protolabs-sync-assets`
 # (config: brand-assets.config.json). Generated at build time — the design package
 # is the one tracked source. Don't edit or commit these; recolor/replace the mark in
 # the package and re-sync. (The docs/assets/brand gallery is a committed mirror, not
 # ignored — it's rendered on GitHub — and is guarded by `pnpm sync:assets:check`.)
-docs/public/favicon.svg
 docs/public/protolabs-icon-outline.svg
-apps/payload/public/favicon.svg
 apps/payload/public/protolabs-icon-outline.svg
 
 # Python (legacy/ only — kept for reference)
@@ -86,3 +88,7 @@ storybook-static/
 # VitePress
 docs/.vitepress/cache/
 docs/.vitepress/dist/
+
+# auto-mode runtime lock — must never be committed (its tracking causes
+# every concurrent auto-mode PR to conflict on it; cf. protoMaker #4109/#4120)
+.automaker-lock

@@ -90,6 +90,17 @@ const IDEAS: SeedIdea[] = [
     pillar: "P1-breakdown",
   },
   {
+    title: "Your voice agent should be a pipeline, not a prompt loop",
+    source: "repo:ORBIS (status: public, open-source); app.py + agent/ + voice/ directories",
+    summary:
+      "ORBIS isn't a chat loop. The agent is a streaming Pipecat pipeline where the LLM is one node among ~16, and the tool surface is tiny because it's primarily a router that delegates to a fleet.",
+    notes:
+      "Angle 1 from the raw material: 'Your voice agent should be a pipeline, not a prompt loop.' The architecture + the latency-hiding processors. Broadly useful for anyone building voice agents. ORBIS is open source now, so the post can link straight to the code.\n\nThe chain (~16 nodes): mic → EchoGuardSuppressor → SpeakerGate → STT → AudioTagsTap → CancelGate → AskGate → UserAggregator → BargeInGate → MicroAckInjector → backchannel → delivery → LLM → StallWatchdog → TTS → output → ProsodyTagStripper → AssistantAggregator.\n\nKey nodes to highlight:\n- BargeInGate (agent/bargein.py) — ~half of VAD interrupts are false (a cough); holds a ~350ms grace window before cutting the bot off\n- MicroAckInjector (agent/micro_ack.py) — if no token in 2.5s, slips in 'mm, one sec' so there's no dead air\n- EchoGuardSuppressor (agent/echo_guard.py) — drops mic frames while the bot speaks + 800ms after (half-duplex)\n- Two-model LLM split (voice/llm/two_model.py) — router model for first call, cheaper content model after tool returns\n- System prompt composed per session (_effective_prompt, app.py:687) — base persona + TOOL rules + auto-generated CAPABILITIES block from registered tools + fleet roster\n- Narrow tools, heavy delegation (agent/tools.py) — 5 local sync tools + 2 async hand-offs (delegate_to, orchestrate)\n\nFollow-ups before publishing:\n- Turn key file refs into real, trimmed code snippets\n- Add a diagram of the pipeline chain\n- Link to the ORBIS repo (app.py, agent/, voice/)\n- [verify: exact node count in the pipeline] against current code",
+    surfaces: ["blog-opening", "twitter-thread"],
+    tags: ["ORBIS", "voice-agent", "pipecat", "streaming-pipeline", "agent-orchestration", "breakdown"],
+    pillar: "P1-breakdown",
+  },
+  {
     title: "Mech-vs-mech: two agents fight on a hex grid and you can replay every decision",
     source: "repo:PilotProtocol3d (status: pre-alpha)",
     summary:
@@ -166,6 +177,18 @@ const IDEAS: SeedIdea[] = [
       "P2, the highest-altitude piece — the through-line that makes the rest legible. Risk: drifts toward founder-narrative (P6) and abstraction (V1/V8). Mitigate by grounding every substrate in a concrete artifact and a concrete dependency on the layer below. Read docs/explanation/story.md + portfolio.md before drafting. Probably a blog/LinkedIn long-form, not a thread. Hold until a few concrete breakdowns have shipped so this lands as synthesis, not manifesto.",
     surfaces: ["blog-opening", "linkedin"],
     tags: ["studio-brand", "decision-records", "breakdown"],
+    pillar: "P2-show-the-work",
+  },
+  {
+    title: "Your agent isn't sandboxed — what NVIDIA OpenShell taught us about isolating AI agents",
+    source:
+      "repo:protoLabsAI/protoAgent ADR 0008 (sandboxing-and-openshell) + ADR 0007 (directory-aware-operator-agent); PRs #410 (egress allowlist + OpenShell policy gen), #411 (Compose + K8s deploy), #409 (fenced fs toolset); external:NVIDIA OpenShell (docs.nvidia.com/openshell, github.com/NVIDIA/OpenShell)",
+    summary:
+      "Most 'agent sandboxes' are a vibe — a subprocess with a scrubbed env and an in-process path check. The fix isn't 'trust the model more' — it's isolation at the kernel: Landlock filesystem locking, seccomp syscall filtering, and deny-by-default network egress.",
+    notes:
+      "P2 pattern-explainer with a real confession in our own source. Open with protoAgent's execute_code docstring admitting 'isolation, not a true sandbox' — the three soft spots (subprocess runs as server user, advisory path fence, zero network egress control). Map NVIDIA OpenShell's four domains (Landlock, seccomp-BPF, netns+OPA egress proxy, inference routing) to what real isolation looks like. The two-layer fix we shipped: (1) deny-by-default egress allowlist on fetch_url (the real SSRF/exfil vector), (2) generate least-privilege OpenShell policy from protoAgent's own config (registry → Landlock paths, allowlist → egress). Two ideas to steal: one source of truth feeds both in-process and kernel layers; label your enforcement level honestly. Roxy (portfolio-manager fork) as the read-only tenant example — kernel-enforced, not persona-deep. GitHub channel. [verify: OpenShell schema pre-1.0 stability] before claiming any specific field names.",
+    surfaces: ["blog-opening", "twitter-thread", "linkedin"],
+    tags: ["protoAgent", "agent-sandboxing", "OpenShell", "security", "pattern-explainer"],
     pillar: "P2-show-the-work",
   },
 ];

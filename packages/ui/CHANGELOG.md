@@ -1,5 +1,424 @@
 # @protolabsai/ui
 
+## 0.39.1
+
+### Patch Changes
+
+- 2431d68: AppShell bottom dock: fix maximize in hosts that render their header outside the shell. The maximize gesture only fired on an overshoot _past_ the content-collapse point, and that overshoot has room to happen only when the shell renders a `header` (slack above the content row). A host whose topbar lives outside the AppShell (no `header` prop) had no slack, so the panel capped at "content collapsed, util bar still showing" and never went full-screen. Maximize now triggers on **either** signal — the overshoot **or** the handle dragged to the top edge of the frame — so it works regardless of where the host puts its chrome. Adds a `WithBottomDockNoHeader` story reproducing the header-less layout.
+
+## 0.39.0
+
+### Minor Changes
+
+- a6f92ae: AppShell bottom dock: drag it full-screen. The bottom panel is no longer capped at a viewport fraction — it now resizes against the measured frame, so dragging the handle up first collapses the content row (pushing the side rails up as before), then, past that point, **maximizes**: the content row and the util bar both hide and the panel fills the frame. The handle stays pinned at the top — drag it back down to restore. Maximized state is internal to the AppShell; no new props.
+
+## 0.38.0
+
+### Minor Changes
+
+- 2e7a323: app-shell: `AppShell` gains a **bottom dock** — a third surface dock that's a true peer of the side rails, just horizontal. A centered icon rail in the util bar (`bottomItems` + `activeBottom`, click to open) drives a full-width panel above the pinned util bar (`bottomContent` — one active surface, not tabs). A handle on top of the panel resizes/collapses it on the vertical axis (`bottomHeight`/`onBottomHeightChange`, `bottomCollapsed`/`onBottomCollapse`), mirroring the side divider — opening it pushes the rails + content up while the util bar stays put. Fully drag-and-drop: `RailOrder` gains `bottom`, and the bottom rail is a dnd-kit sortable + droppable, so a rail icon drags in from a side and a bottom icon drags back out. `onSelect`/`onRailContextMenu` widen to include `"bottom"`. Additive — existing consumers are unaffected (the `bottom` array is simply empty).
+
+## 0.37.0
+
+### Minor Changes
+
+- f15df68: menu: `MenuItem` gains an optional `action` slot — a trailing secondary control (icon + `aria-label` + `onClick`) for rows that carry a primary action (the row's `onSelect`) plus a second one, e.g. "switch to agent" vs. "open in a new window". Activating the action does NOT trigger the row's `onSelect` or close the menu. Closes #241; unblocks adopting DS `Menu` in consumers that hand-rolled a row with a primary + secondary action (e.g. an agent switcher).
+
+## 0.36.0
+
+### Minor Changes
+
+- daeaf56: forms: add `Combobox` — a datalist-backed type-or-pick text input. Unlike `Select`, free text stays valid (the `options` are suggestions, not a membership constraint), so it replaces the raw `<input list> + <datalist>` pattern consumers hand-roll for model/alias pickers. Controlled via `value` / `onValueChange`; the datalist id is generated internally. Closes #240.
+
+## 0.35.0
+
+### Minor Changes
+
+- 915ab5e: AppShell: a divider drag can now shrink the LEFT column all the way to
+  `minLeftWidth`, regardless of `maxRightWidth`. The single zero-sum divider made
+  `maxRightWidth` double as a floor on the left (on a wide span the left couldn't
+  go below `spanW − maxRightWidth` ≈ 50%, springing back when dragged smaller). A
+  user drag (and keyboard resize) now respects only the two column mins via a new
+  `clampDrag`; `maxRightWidth` still caps default/reopen widths via `clampOpen`.
+
+## 0.34.0
+
+### Minor Changes
+
+- 4ee7c6a: PromptInput: allow submit with attachments but no text. The send button (and
+  Enter) now fire when there's typed text **or** at least one pending attachment,
+  so an attachment-only message — e.g. dropping an image and hitting send with an
+  empty field — is sendable. Previously submit was gated on non-empty text only.
+
+## 0.33.0
+
+### Minor Changes
+
+- 2cc75cf: **PromptInput** — host-extension seams for command palettes and paste-to-attach (all additive, opt-in):
+  - `inputRef` — forwarded ref to the underlying textarea (focus it, read the caret for an @-mention / slash menu); merged with the internal auto-grow ref.
+  - `onKeyDown` — runs **before** the built-in Enter-to-submit; call `e.preventDefault()` to take over the key, so a host can drive a command-menu / autocomplete from the field (↑/↓/Enter/Esc).
+  - `onPaste` — paste handler on the field, for paste-to-attach (the host reads the clipboard).
+  - `overlay` — element rendered inside the now-`position: relative` prompt container, to anchor a popover (e.g. a slash-command dropdown above the field).
+
+  No behavior change when the new props are omitted.
+
+## 0.32.0
+
+### Minor Changes
+
+- 62569a1: Expand `@protolabsai/ui/ai` with composer, streaming, and message-action affordances:
+  - **PromptInput** — `attachments: PromptAttachment[]` renders removable chips above the field (file glyph / image thumbnail, name, size); `onRemoveAttachment` reveals the ✕; `onAttach` adds a built-in attach button (host owns the picker).
+  - **Conversation** now owns its scroll — with `autoScroll` (default) it sticks to the bottom as content streams in and surfaces a **jump-to-latest** button when the reader scrolls up. Give it a bounded height to scroll.
+  - **TypingIndicator** — pre-token "assistant is typing" dots (`role="status"`), distinct from `StreamingCursor`; honors `prefers-reduced-motion`.
+  - **MessageActions** / **MessageAction** — a hover toolbar (copy / regenerate / thumbs up / down). Plain actions vs toggles (`active` → `aria-pressed`); reveals on hover/focus, always-on for touch, `pinned` to keep it shown.
+
+  All presentation-only (host owns data), `--pl-*` token-driven, no new dependencies.
+
+## 0.31.0
+
+### Minor Changes
+
+- 2fb08a0: AppShell: the divider and reopen handles are now grab-and-drag only for pointer interactions — click/tap open/close toggling lives on the rail icons (the host's `onSelect`). Keyboard reopen (Enter/Space on a collapsed edge) is unchanged.
+  - Removed the divider's double-click-to-collapse.
+  - Removed the reopen handle's tap-to-open shortcut (a click that doesn't drag the side past its collapse threshold no longer pops the panel open).
+
+  Dragging the divider fully toward one side collapses that side (and grows the other to fill); dragging a collapsed edge sizes it back open. This drops the overlapping click affordances that made the handle feel ambiguous next to the icon toggles.
+
+## 0.30.0
+
+### Minor Changes
+
+- 1afad76: Add `SideNav` to `@protolabsai/ui/navigation` — vertical section navigation (the settings-IA rail; closes #225).
+
+  The vertical sibling of `Tabs`: same controlled API (`active` + `onSelect`) and same `TabItem` slots (`icon`/`badge`/`disabled`/`locked`). Pass flat `items` or `groups` for labeled clusters; `header` pins content above the rail (e.g. a segmented scope toggle); `responsive` collapses the rail to a `<select>` when its container is narrow (container query, mirroring responsive `Tabs`). All `--pl-*` token-driven, no new dependencies.
+
+### Patch Changes
+
+- Updated dependencies [d1cbc61]
+  - @protolabsai/design@0.6.0
+
+## 0.29.0
+
+### Minor Changes
+
+- f5d7a2a: Add `@protolabsai/ui/ai` — first-pass AI/chat component module.
+
+  `Conversation`, `Message`, `StreamingCursor`, `Reasoning`, `CodeBlock`, `ToolCall`, `PromptInput`, `Suggestion`. All `--pl-*` token-driven, no new dependencies.
+
+## 0.28.0
+
+### Minor Changes
+
+- 931c23c: Add `variant="segmented"` to `Tabs` — a pill-style scope toggle for binary/few-way mode selection. Uses `role="group"` + `aria-pressed` semantics (not `tablist`/`tab`). Closes #218.
+
+## 0.27.0
+
+### Minor Changes
+
+- 29ba44a: Add OS-adaptive light theme and 7 new theme presets.
+
+  **@protolabsai/design**: fix two missing tokens — `--pl-space-5` (20px) and `--pl-font-weight-semibold` (600), both were referenced in `splash.css` with no definition.
+
+  **@protolabsai/ui**: export `BUILTIN_PRESETS` and expand from 4 to 10 starter themes — Steel, Walnut, Midnight, Rose, Ocean, Stone Light, and Claudia (warm charcoal + coral accent, a tribute to Claude Code desktop). Marketing site and VitePress docs theme now follow OS `prefers-color-scheme` instead of being locked to dark.
+
+### Patch Changes
+
+- Updated dependencies [29ba44a]
+  - @protolabsai/design@0.5.1
+
+## 0.26.2
+
+### Patch Changes
+
+- 6c5d340: AppShell: drop the drag overlay added in 0.26.1 — it covered the divider handle and
+  swallowed the second click of a double-click, breaking double-click-to-collapse. The
+  iframe-drag fix stays via `.pl-appshell-frame--dragging iframe { pointer-events: none }`:
+  the window keeps the gesture when the pointer crosses a plugin iframe, and the `col-resize`
+  cursor still shows over the iframe (inherited by the column behind it). Resizing over
+  plugin iframes stays smooth; double-click-to-collapse works again.
+
+## 0.26.1
+
+### Patch Changes
+
+- 9122310: AppShell: fix the janky divider drag and lost collapse when a panel hosts an iframe.
+
+  The divider/reopen gesture tracks the pointer on **window** listeners, so an iframe in
+  a panel (a plugin view, an embedded doc) captured `pointermove`/`pointerup` the instant
+  the pointer crossed it — the column stopped following the pointer (stuttery drag) and the
+  pointer-up that **commits a collapse** was swallowed, so the panel "didn't close right."
+  It felt smooth in Storybook only because the stories used plain `<div>`s.
+
+  While a gesture is live we now lay a transparent fixed **drag overlay** over the shell:
+  it keeps the pointer on the window and carries the `col-resize` cursor over iframes (which
+  the frame's `cursor` alone can't reach). Iframes are also made `pointer-events: none` for
+  the duration as a belt-and-suspenders guard. Added a `WithIframePanels` story so the iframe
+  case is exercised in Storybook going forward.
+
+## 0.26.0
+
+### Minor Changes
+
+- 625d07d: **plugin-kit**: `apiFetch` is slug-aware — fleet-proxy-safe by default (#208).
+  - A view under the protoAgent fleet proxy (ADR 0042) lives at `/agents/<slug>/plugins/<id>/...`; a root-absolute `apiFetch("/api/plugins/<id>/x")` used to escape the proxy and silently hit the **host** agent. `apiFetch` now derives the slug-aware base from the page's own pathname (the prefix before `/plugins/`) and prepends it, so the same call reaches the right agent in the host window and under the proxy.
+  - New export **`apiUrl(path)`** (also on the `window.protoPluginView` global) for asset URLs and anything else that needs the base. Full URLs, relative paths, and already-prefixed paths pass through untouched — existing manual-base callers don't double-prefix.
+
+## 0.25.0
+
+### Minor Changes
+
+- 2052518: **BootGate**: failed state + own live-region (#203).
+  - `state?: "loading" | "failed"` (default `"loading"`) — `failed` hides the spinner (a spinner beside error copy + Retry reads as still-trying) and adds `.pl-bootgate--failed` as a styling hook.
+  - The root now carries `role="status" aria-live="polite"`, so screen readers announce `title`/`detail` swaps ("Starting…" → "isn't responding") without a host wrapper.
+
+  Lets protoAgent drop its live-region wrapper and the known failed-state spinner delta.
+
+- 4e01ed6: **TabBar**: `responsive` prop — container-query collapse, parity with `Tabs` (#204).
+  - `responsive?: boolean` wraps the strip in `.pl-tabbar-wrap--responsive` (`container-type: inline-size`) and collapses it to a `<select>` + the add "+" below ~26rem of _container_ width (the protoAgent chat-panel breakpoint). Switching and adding survive the collapse; per-tab close / inline rename degrade away while collapsed.
+  - String/number badges render in the collapsed options as ` (n)`.
+  - Opt-in — non-responsive output is byte-identical.
+
+  Unblocks protoAgent adopting `TabBar` for its chat session tabs (the bespoke frame existed only for the narrow-panel dropdown).
+
+## 0.24.0
+
+### Minor Changes
+
+- ca469a2: Add **Splash** + **BootGate** — boot-time brand surfaces extracted from the protoAgent + ORBIS consoles (both hand-rolled the same thing).
+  - **`Splash`** — full-screen brand bumper: logo slot + gradient wordmark + rise entrance. Self-dismisses with `holdMs`, exiting via an opacity fade (`fadeMs`, the ORBIS path) or the View Transitions API (`viewTransition`, the protoAgent path); `once` (a sessionStorage key) shows it a single time per tab session and skips automation. `gradient` (default on) flips the wordmark between the brand gradient and solid.
+  - **`BrandGradientDef`** — ships `#pl-brand-gradient` (the `--pl-gradient-brand` stops) so a slotted SVG logo can `fill="url(#pl-brand-gradient)"` to match the wordmark (CSS can't gradient a slotted SVG from outside).
+  - **`BootGate`** — cold-start shell: mark + spinner + title + detail + optional action. The host owns the stage/progress logic.
+
+  All slot-driven (icon-agnostic) and `--pl-*` themed, so they white-label. New export `@protolabsai/ui/splash`.
+
+## 0.23.0
+
+### Minor Changes
+
+- 6e6232d: Add **EditableText** — the canonical inline-rename control (label flips to an input in place; Enter commits, Esc cancels, blur commits or cancels by prop; optional `validate`; uncontrolled double-click or controlled via `editing`/`onEditingChange`). Extracted from TabBar's private rename rather than added alongside it: **TabBar now renders `EditableText`** and its bespoke `.pl-tabbar__edit` is deleted — one inline-editor in the DS instead of two. The fleet/session rename surfaces (protoContent #195) can drop their bespoke copies onto this.
+
+### Patch Changes
+
+- aac902d: DS consolidation — collapse duplicated CSS onto shared bases (no API/visual change):
+  - **`.pl-count`** (round numeric pill) replaces the three byte-similar copies `.pl-tab__badge` / `.pl-tabbar__badge` / `.pl-rail__badge` (rail keeps a `.pl-count--rail` position delta). Distinct from `.pl-badge` (a text/label pill).
+  - **`.pl-iconbtn`** (bare clickable glyph) is the shared base for the close / add / copy / dialog-dismiss / toast-dismiss buttons, each now a size/margin delta instead of a full re-declaration.
+  - ToolCard's running spinner reuses the shared `pl-spin` keyframe (dropped its duplicate `pl-toolcard-spin`).
+
+## 0.22.1
+
+### Patch Changes
+
+- a7cfc77: ToolCard: add an optional `actions` header slot — a trailing region (outside the disclosure toggle, so it can hold its own buttons) for a re-run or per-tool affordance. Confirmed nice-to-have from the #187 consumer review; keeps the frame future-proof without a later DS change.
+
+## 0.22.0
+
+### Minor Changes
+
+- 9131865: Add **ToolCard** (#187) — the streamed tool-call disclosure primitive. A sticky-collapsible row with a leading icon, name, duration, and a running→done/error status glyph that expands to a host-filled body slot; `nested` holds child cards for a subagent `task` (indented), and a `ToolSection` helper gives the labelled input/result sections a built-in copy affordance. Presentation only — `status`/`name`/`duration` come straight off the host's `ToolCall` wire type, and the per-tool value rendering (calculator equations, fetched-page previews, KV grids …) stays app-side as the body slot. New export `@protolabsai/ui/tool-card`. Ported from the protoAgent console's 52-class `tool-card-*` family; the ~17 generic chrome classes become the DS frame, the ~25 value-renderer classes stay in the console.
+
+## 0.21.0
+
+### Minor Changes
+
+- 0c37e50: Three components the protoAgent console crew kept hand-rolling (audit #176 re-sweep):
+  - **Grid** (#184) — responsive card grid. `min` (auto-fill floor — packs as many columns as fit) or `cols` (a fixed count, or a per-breakpoint `{ base, sm, md, lg, xl }` that cascades) + a token-scale `gap`. Replaces the bespoke `archetype-/subagent-/metric-grid`.
+  - **TabBar** (#186) — browser-style session tabs: per-tab close ✕, double-click inline rename, add-new "+". Every callback is optional — absence hides its affordance, degrading to a plain strip. Overflow-scrolls on a narrow window (it does NOT collapse to a `<select>` like `Tabs`, since that can't carry close/rename/add).
+  - **Empty** (#188) — additive `icon` / `title` / `description` / `action` slots for the standard centered scaffold; bare `<Empty>body</Empty>` is unchanged.
+
+## 0.20.0
+
+### Minor Changes
+
+- deabf47: AppShell: drag-to-reopen + recoverable collapse, and a collapse that triggers further in. The divider gesture now runs on window listeners and commits collapse only on **pointer-up** — so if a panel closes mid-drag you can drag back out before releasing to recover it. Collapse now fires once a side is dragged below **half its min** (you have to bring it well in, not just nudge past the min), and the panel visibly shrinks past its min toward the edge as you drag. A collapsed side leaves a **reopen handle** at its edge: drag it inward to size the panel back open (VS Code style), or tap / press Enter to pop it to its min width.
+
+## 0.19.1
+
+### Patch Changes
+
+- 0f602e3: plugin-kit: fix the handshake to match the real protoAgent console contract. The console (ADR 0038 theming bridge) posts a **curated** theme — `{ bg, bgPanel, fg, fgMuted, brand, border }` read from its own vars — not the full `--pl-*` set. The previous handshake applied only keys starting with `--pl-`, so against the real console it applied **nothing**. It now bridges the six curated keys onto the `--pl-*` tokens the components read (notably `brand → --pl-color-accent`) and handles the live `protoagent:theme` re-theme message. Verified against protoAgent `PluginView.tsx`, `docs/guides/plugin-views.md`, and `examples/plugins/chat_example`. Doc corrected to match.
+
+## 0.19.0
+
+### Minor Changes
+
+- 41baad4: Add the **plugin-view kit** — a no-build DS bundle for protoAgent plugin iframe pages (ADR 0026 console views). New exports: `@protolabsai/ui/plugin-kit.css` (a flattened single stylesheet: the `--pl-*` token defaults + base + every `.pl-*` component, no `@import`) and `@protolabsai/ui/plugin-kit.js` (the correct handshake — applies the console's full `--pl-*` theme bundle to `:root` and captures the bearer token). Replaces the broken bg/accent-only stub that plugins had copy-pasted. Generated via `scripts/build-plugin-kit.mjs`; how-to at `docs/how-to/build-a-plugin-view.md`.
+
+### Patch Changes
+
+- a9c064f: ThemePanel: fill the container instead of self-constraining. Dropped the panel's `max-width: 440px` and the groups' fixed `max-height: 460px` — the root now fills its container (`height: 100%`) and the token list flexes to take the remaining space and scrolls within it. The host sizes the panel now (wrap it in a sized box to constrain), matching the rest of the DS where components fill and the host bounds.
+
+## 0.18.0
+
+### Minor Changes
+
+- d1e2b6b: AppShell: left-column collapse + symmetric overdrag-to-close resize. New left-column API mirroring the right (`leftCollapsed`, `onLeftCollapse`, `minLeftWidth`) drives the left-panel close button. The divider is now one zero-sum handle — dragging grows one column as it shrinks the other, and overdragging 64px past a column's min toward its rail snaps that side closed (width preserved for restore). The surviving column fills the stage when its sibling is collapsed.
+
+## 0.17.0
+
+### Minor Changes
+
+- da8d5ea: `ThemePanel`: **every color token is now pickable, in any format** — not just 6-digit hex. Previously the swatch picker only appeared for hex tokens; `rgba` (borders, overlay) and `oklch` (light-mode status) tokens were text-only.
+  - All parseable colors get the visual picker; lengths (`radius`, `border-width`) stay text-only.
+  - A pick is written back in the token's **own format** — `hex` stays hex, `rgb`/`rgba` stays rgb(a) with its **alpha preserved**, `oklch` stays oklch, `hsl`/`oklab` too.
+  - The text field still accepts any CSS color in any format, so you can convert a token by typing (e.g. drop an `oklch(…)` into a hex token).
+
+  Adds `culori` for cross-format parsing/conversion (incl. sRGB↔OKLCH).
+
+## 0.16.0
+
+### Minor Changes
+
+- 3cdcc72: Add **`ThemePanel`** (`@protolabsai/ui/theming`) — a live, white-label theme editor and the control surface for the token system.
+  - **Live repaint** — every color + shape token (28: brand ramp, accent set, surfaces, text, status, borders, radius, border-width) gets a control; dragging a color picker writes the `--pl-*` var on `:root` and the whole document repaints in real time.
+  - **Registry auto-syncs** — derived from `@protolabsai/design/tokens.json` (same flatten as the build), so it always maps the current token set.
+  - **Light / dark** — segmented toggle over the existing `data-theme` mechanism.
+  - **Presets** — built-ins (protoLabs Dark/Light + example accents) plus user presets saved to `localStorage`; switch back anytime. **Copy CSS / JSON** to export the current overrides.
+  - **`applyStoredTheme()`** — helper to apply a user's persisted theme on app boot (call before first paint to avoid flash).
+
+  Persists the current theme to `localStorage` (`pl-theme`), so a chosen theme survives reloads.
+
+## 0.15.0
+
+### Minor Changes
+
+- 8418868: feat(ui): Tabs — opt-in `responsive` (collapse to a dropdown on narrow containers)
+
+  `<Tabs responsive>` collapses the horizontal strip to a `<select>` dropdown when its
+  **container** is narrow (a CSS container query — responds to the Tabs' own width, not
+  the viewport, so it works inside a narrow panel/split). Adds optional `responsive` +
+  `ariaLabel` props; the non-responsive output is unchanged (no breaking change).
+
+## 0.14.0
+
+### Minor Changes
+
+- a540f3b: Phase-2 Tier-1 components — four common gaps, all token-driven (theme + light-mode for free):
+  - **`Accordion` / `AccordionItem`** (`/navigation`) — vertical disclosure stack; uncontrolled (`defaultOpen`) or controlled (`open` + `onOpenChange`); ARIA `expanded`/`region`, rotating chevron, `disabled`.
+  - **`Progress`** (`/data`) — determinate or `indeterminate` bar; `status` tints the fill (default = brand accent); optional `label` + `showValue` caption; `role="progressbar"`.
+  - **`RadioGroup` / `Radio`** (`/forms`) — context-driven group owning `value` / `name` / change; mirrors the Checkbox/Switch label pattern; `role="radiogroup"`.
+  - **`Alert`** (`/data`) — inline status banner (icon + title/body, optional `action` + dismiss); the persistent counterpart to the transient Toast and the prose Callout; `role="alert"` for warning/error.
+
+## 0.13.0
+
+### Minor Changes
+
+- ee8ae6f: Add the **white-label AppShell top bar** (#159):
+  - **`Header`** (app-shell companion, like `UtilityBar`) — the 48px top bar: brand lockup (logo · `name` · `org` subline) on the left, `status` + `actions` on the right. `name`/`org` are props (white-label by design); `dragRegion` marks it as the desktop window drag region (Tauri `data-tauri-drag-region`).
+  - **`Logo`** (primitives) — a token-sized, contained `<img>` brand-mark atom (`src`/`alt`/`size`), the right semantic vs `Avatar` (person/initials).
+  - **AppShell `header` slot** — the 48px top row, completing the 3-row shell (header · content · utilityBar). Renders on both desktop and mobile. Presentation-only; the host composes a `Header`.
+
+## 0.12.0
+
+### Minor Changes
+
+- f7ad599: Add the **standard changelog marketing layout** to `@protolabsai/ui/marketing` — a themed release timeline (modeled on the ORBIS/protoAgent marketing changelog), encoded over `--pl-*` tokens so it themes for free in both modes and white-labels.
+  - **`Changelog`** (timeline `<ol>` with a spine) → **`ChangelogEntry`** (`version`, `date`, `latest`, `href` — accents the dot + version pill for the latest release) → **`ChangelogChange`** (one line; flat em-dash for **user-facing** notes, or a `tag` of `added`/`changed`/`fixed`/`removed` for a **technical** changelog — same layout, two registers).
+  - Latest-release accent uses `--pl-color-accent` (lavender on dark, indigo on light); change-type tags use the status hues.
+
+  Storybook page `Components/Marketing/Changelog` renders both the user-facing and technical variants — the user-facing changelog surface for the docs/marketing site.
+
+## 0.11.0
+
+### Minor Changes
+
+- a4cab62: DS additions:
+  - **`Checkbox` / `Switch` now spread `...rest`** onto the inner input (`id`, `name`, `aria-*`, `data-*`), so an external `<label htmlFor>` can associate — unblocks the label/control-grid a11y pattern. Additive, backwards-compatible. (#155)
+  - **`Avatar`** (+ `AvatarGroup`) — image or initials-from-`name`; overlapping stack. **`Tag`** — interactive token / removable chip (`onRemove`). Both in `@protolabsai/ui/primitives`, className-only.
+  - **AppShell `utilityBar` slot** + **`UtilityBar`** container — the bottom 40px track (third shell row) for global utility actions / status / tickers. Presentation-only slot the host fills; `UtilityBar` is a flex chrome (start cluster · spacer · end cluster) you compose shipped primitives into (StatusDot, Badge, Spinner, Menu). Desktop only — it does not render in the mobile shell.
+
+## 0.10.0
+
+### Minor Changes
+
+- bb8dbcc: Add **`Popover`** (and `PopoverClose`) to `@protolabsai/ui/overlays` — anchored floating content backed by `@radix-ui/react-popover`. The generic primitive under filters, pickers, and comboboxes (vs `Menu` for action lists, `Tooltip` for labels). Collision-aware positioning + outside-click/Esc dismissal handled by Radix; styled token-only over `--pl-*`. Controlled or uncontrolled via `open`/`onOpenChange`, with `side`/`align`.
+
+## 0.9.0
+
+### Minor Changes
+
+- 91b72a3: **AppShell: rail drag-and-drop + cross-rail** (dnd-kit). Drag a surface icon to reorder within a rail, or drag it across to the other rail. The drag overlay keeps the item's badge/dot. Opt-in + controlled: pass `onRailReorder((next: { left: string[]; right: string[] }) => void)` and the rails become draggable; the host persists the new order. Built on `@dnd-kit/{core,sortable,utilities}` with a 6px pointer activation (clicks still select) + keyboard sensor for a11y.
+
+## 0.8.1
+
+### Patch Changes
+
+- Updated dependencies [b6e8213]
+  - @protolabsai/design@0.5.0
+
+## 0.8.0
+
+### Minor Changes
+
+- 50a6add: **Restructure into domain modules with subpath exports.** The 1,300-line `index.tsx` / 1,500-line `styles.css` monolith is split into focused domain modules, each its own entry point.
+
+  **BREAKING (import paths):** there is no longer a root `@protolabsai/ui` barrel. Import from the domain:
+
+  ```diff
+  - import { Button, Dialog, AppShell } from "@protolabsai/ui";
+  + import { Button } from "@protolabsai/ui/primitives";
+  + import { Dialog } from "@protolabsai/ui/overlays";
+  + import { AppShell } from "@protolabsai/ui/app-shell";
+  ```
+
+  Subpaths: `primitives` (Button, Badge, Card, Eyebrow, Empty, Divider, Callout, Kbd, TextLink, `Status`), `layout` (Container, Section, Stat, Stats, Row), `marketing` (Hero, Lead, GradientText, Steps, Checks, Deliverables, PostList, Prose…), `navigation` (Tabs, Board, PanelHeader), `forms` (Field, Input, Textarea, Select, Switch, Checkbox), `overlays` (Dialog, ConfirmDialog, Drawer, Toast, Tooltip), `data` (Table, StatusDot, Spinner, ScrollArea, Skeleton), `menu` (Menu + parts), `app-shell` (SurfaceRail, MobileNav, AppShell).
+  - **No behavior change** — every component's API and output is identical (75/75 exports preserved); only the import path moves.
+  - Internal helpers (`cx`, `useFocusTrap`, etc.) are now genuinely private (no `exports` entry).
+  - **CSS unchanged for consumers** — still one `import "@protolabsai/ui/styles.css"`; internally it's an `@import` barrel over per-domain partials.
+  - In-repo consumers (the marketing site + cockpit) and the Storybook stories are migrated to the subpaths in this change.
+
+## 0.7.0
+
+### Minor Changes
+
+- ebb4c15: Add the **AppShell** convergence — the operator-console shell, lifted from protoAgent's production ADR 0035 dual-rail layout (#142, #143, #144):
+  - **`SurfaceRail`** — vertical icon rail both the left and right rails render through. Props-driven `RailItem[]` with `badge` (count, caps at "9+") or `dot` (pulsing). `onContextMenu` is the integration point for the DS `Menu` (right-click → host opens `menuRef.open({x,y})`). Closes #142.
+  - **`MobileNav`** — `<768px` shell: bottom quick-bar (first 5 pinned surfaces) + a "More" button that opens the full surface list in the DS `Drawer`. (Dropped the original `lucide-react` icons — the package stays icon-agnostic; the hamburger is an inline SVG.) Closes #143.
+  - **`AppShell`** — the composite: `[left rail][left column][resize handle][right column][right rail]`, collapsing to `MobileNav` below `mobileBreakpoint`. **Controlled** — the host owns the surface registry and persists rail order / widths / active state; AppShell owns layout + the resize/mobile mechanics. Resize handle is plain pointer math (clamped `minRightWidth`–`maxRightWidth`, default 280–720) with keyboard `←/→` nudge and full a11y (`role="separator"`, `aria-valuenow/min/max`, `aria-orientation`); `rightCollapsed` hides the right column. Move/reorder stay app-side, driven from the rail context menu (`onRailContextMenu`). Closes #144.
+
+## 0.6.0
+
+### Minor Changes
+
+- 8ec093d: Three more console components from the DS-adoption sweep (#134, #135, #136):
+  - **`Button`** — promotes `ghost` and `danger` to first-class `variant`s, adds `size` (`sm`/`md`) and `icon` (square icon-only, pair with `aria-label`). Backwards-compatible; `ConfirmDialog` now uses `variant="danger"` instead of a manual class. Closes #135.
+  - **`Skeleton`** / **`SkeletonGroup`** — shimmering loading placeholder: `Skeleton({ width, height, lines })` (a single bar or stacked text lines) + an optional group wrapper. Token-driven, static fill under `prefers-reduced-motion`. Closes #136.
+  - **`ScrollArea`** — carries `min-height: 0` (so it scrolls inside flex/grid parents — the classic min-size trap), `overscroll-behavior: contain`, and `scrollbar-gutter: stable`; adds a token `:focus-visible` ring and an optional `ariaLabel` prop that wires `role="region"` + `aria-label` + `tabIndex={0}` together. Closes #134.
+
+## 0.5.0
+
+### Minor Changes
+
+- 159555a: Add three console components from the protoAgent DS-adoption audit (#131, #132, #133):
+  - **`Menu` / `MenuItem` / `MenuSeparator` / `MenuLabel` / `MenuSub`** — a dropdown/context-menu primitive backed by `@radix-ui/react-dropdown-menu` (the package's first Radix dependency). Radix owns keyboard nav, focus, and collision-aware positioning; styling is token-only over `--pl-*`. Supports a standard click `trigger` **and** imperative open-at-coordinates via a ref (`menuRef.current.open({ x, y })`) for right-click menus. `MenuItem` takes an `icon`, `disabled`, and `destructive` tone; `MenuSub` nests. Closes #131.
+  - **`PanelHeader`** — dense operator-console panel header: `title` + optional `kicker` eyebrow + right-aligned `actions` slot, with a `compact` variant for nested panels. className-only. Closes #132.
+  - **`Tabs`** — `TabItem` gains optional `icon` (leading) and `badge` (trailing) slots. Additive and backwards-compatible. Closes #133.
+
+  Decision: hard interactive primitives (menus, popovers) adopt unstyled Radix for behavior and our CSS for styling; simple components stay className-only. No Tailwind.
+
+## 0.4.0
+
+### Minor Changes
+
+- 8d73a36: Add app-grade component primitives (and the tokens they need) so studio dashboards stop hand-rolling the same chrome.
+
+  **`@protolabsai/design` — new semantic surface/overlay tokens** (dark-first, authored semantically so a future light theme can reassign them without touching component CSS):
+  - `--pl-color-bg-subtle` — one step above raised; table stripes, list hover targets.
+  - `--pl-color-bg-hover` — interactive hover wash on raised/ground surfaces.
+  - `--pl-color-overlay` — modal / drawer scrim.
+  - `--pl-shadow-popover` — the one UI shadow family (visual-identity reserves shadows for popovers/command palette/dialogs/drawers/toasts).
+
+  **`@protolabsai/ui` — new components**, all className-only over `--pl-*`, theme-ready, with `prefers-reduced-motion` guards:
+  - Overlays & feedback: `Dialog`, `ConfirmDialog`, `Drawer`, `ToastProvider` + `useToast`, `Tooltip`.
+  - Data & status: `Table`/`THead`/`TBody`/`Tr`/`Th`/`Td`, `StatusDot`, `Spinner`, `ScrollArea`.
+  - Form controls: `Input`, `Textarea`, `Select`, `Switch`, `Checkbox`.
+
+  No app adoption in this release — these are staged for protoAgent / protoWorkstacean to consume in a later round.
+
+### Patch Changes
+
+- Updated dependencies [8d73a36]
+  - @protolabsai/design@0.4.0
+
 ## 0.3.0
 
 ### Minor Changes

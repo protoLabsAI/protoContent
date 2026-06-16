@@ -3,7 +3,9 @@ import Link from "next/link";
 import { getPayload } from "payload";
 import config from "@payload-config";
 import { RichText } from "@payloadcms/richtext-lexical/react";
-import { Eyebrow, Lead, Prose, Section } from "@protolabsai/ui";
+import { Eyebrow } from "@protolabsai/ui/primitives";
+import { Section } from "@protolabsai/ui/layout";
+import { Lead, Prose } from "@protolabsai/ui/marketing";
 
 type PublicationDetail = {
   id: string | number;

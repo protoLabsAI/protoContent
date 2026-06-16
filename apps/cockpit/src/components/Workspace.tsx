@@ -1,4 +1,6 @@
-import { Badge, Button, Card, Empty, Field, type Status, Tabs } from "@protolabsai/ui";
+import { Badge, Button, Card, Empty, type Status } from "@protolabsai/ui/primitives";
+import { Tabs } from "@protolabsai/ui/navigation";
+import { Field } from "@protolabsai/ui/forms";
 import { lazy, type ReactNode, Suspense, useState } from "react";
 
 import { type Cut, lexicalToText, STAGES, type Stage, textToLexical, unlockedStages } from "../lib";

@@ -1,0 +1,369 @@
+/* @protolabsai/ui — primitives styles (over @protolabsai/design --pl-* tokens). */
+
+.pl-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.5rem 0.9rem;
+  font-family: var(--pl-font-sans);
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--pl-color-fg);
+  background: transparent;
+  border: var(--pl-border-width) solid var(--pl-color-border-strong);
+  border-radius: var(--pl-radius);
+  cursor: pointer;
+  text-decoration: none;
+  transition:
+    border-color var(--pl-motion-fast) var(--pl-motion-ease),
+    color var(--pl-motion-fast) var(--pl-motion-ease),
+    background var(--pl-motion-fast) var(--pl-motion-ease);
+}
+
+.pl-btn:hover {
+  border-color: var(--pl-color-fg);
+}
+
+/* Primary ships as a stronger border, not a lavender fill — brand restraint. */
+.pl-btn--primary {
+  border-color: var(--pl-color-fg);
+}
+
+.pl-btn--primary:hover {
+  background: var(--pl-color-fg);
+  color: var(--pl-color-bg);
+}
+
+.pl-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.pl-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.15rem 0.5rem;
+  font-family: var(--pl-font-mono);
+  font-size: 11px;
+  line-height: 1.4;
+  text-transform: lowercase;
+  letter-spacing: 0.02em;
+  color: var(--pl-color-fg-muted);
+  background: var(--pl-color-bg-raised);
+  border: var(--pl-border-width) solid var(--pl-color-border);
+  border-radius: var(--pl-radius);
+}
+
+.pl-badge--success {
+  color: var(--pl-color-status-success);
+  border-color: color-mix(in oklch, var(--pl-color-status-success) 35%, transparent);
+}
+
+.pl-badge--warning {
+  color: var(--pl-color-status-warning);
+  border-color: color-mix(in oklch, var(--pl-color-status-warning) 35%, transparent);
+}
+
+.pl-badge--error {
+  color: var(--pl-color-status-error);
+  border-color: color-mix(in oklch, var(--pl-color-status-error) 35%, transparent);
+}
+
+.pl-badge--info {
+  color: var(--pl-color-status-info);
+  border-color: color-mix(in oklch, var(--pl-color-status-info) 35%, transparent);
+}
+
+.pl-card {
+  background: var(--pl-color-bg-raised);
+  border: var(--pl-border-width) solid var(--pl-color-border);
+  border-radius: var(--pl-radius);
+  padding: var(--pl-space-4);
+}
+
+.pl-eyebrow {
+  font-family: var(--pl-font-mono);
+  font-size: 11px;
+  font-weight: var(--pl-font-weight-medium);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--pl-color-fg-muted);
+}
+
+/* ── empty state ── */
+.pl-empty {
+  color: var(--pl-color-fg-muted);
+  font-family: var(--pl-font-mono);
+  font-size: 13px;
+  padding: 1rem 0;
+}
+
+/* Slotted form (icon/title/description/action) — centered scaffold. */
+.pl-empty--slotted {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--pl-space-2);
+  padding: var(--pl-space-6) var(--pl-space-4);
+  text-align: center;
+}
+.pl-empty__icon {
+  display: inline-flex;
+  margin-bottom: var(--pl-space-1);
+  color: var(--pl-color-fg-subtle);
+}
+.pl-empty__icon svg {
+  width: 28px;
+  height: 28px;
+}
+.pl-empty__title {
+  font-family: var(--pl-font-sans);
+  font-size: 14px;
+  font-weight: var(--pl-font-weight-medium);
+  color: var(--pl-color-fg);
+}
+.pl-empty__desc {
+  max-width: 44ch;
+  font-family: var(--pl-font-sans);
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--pl-color-fg-muted);
+}
+.pl-empty__action {
+  margin-top: var(--pl-space-2);
+}
+
+/* ── count badge (round numeric pill) — shared by Tabs / TabBar / SurfaceRail.
+   Distinct from .pl-badge (a lowercase text/label pill). ── */
+.pl-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 5px;
+  font-family: var(--pl-font-mono);
+  font-size: 10px;
+  line-height: 1;
+  color: var(--pl-color-fg-muted);
+  background: var(--pl-color-bg-subtle);
+  border: var(--pl-border-width) solid var(--pl-color-border);
+  border-radius: 999px;
+}
+
+/* ── icon button (bare clickable glyph) — shared base for close / add / copy /
+   dialog + toast dismiss. Each use adds its own size/margin delta. ── */
+.pl-iconbtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  color: var(--pl-color-fg-muted);
+  background: none;
+  border: none;
+  border-radius: var(--pl-radius);
+  cursor: pointer;
+  transition:
+    background var(--pl-motion-fast) var(--pl-motion-ease),
+    color var(--pl-motion-fast) var(--pl-motion-ease);
+}
+.pl-iconbtn:hover {
+  color: var(--pl-color-fg);
+  background: var(--pl-color-bg-hover);
+}
+
+/* ── divider ── */
+.pl-divider {
+  border: 0;
+  border-top: var(--pl-border-width) solid var(--pl-color-border);
+  margin: 2rem 0;
+}
+
+/* ── callout (note block) ── */
+.pl-callout {
+  background: var(--pl-color-bg-raised);
+  border: var(--pl-border-width) solid var(--pl-color-border);
+  border-left-width: 2px;
+  border-radius: var(--pl-radius);
+  padding: 0.85rem 1rem;
+}
+
+.pl-callout__title {
+  font-family: var(--pl-font-mono);
+  font-size: 12px;
+  text-transform: lowercase;
+  letter-spacing: 0.02em;
+  color: var(--pl-color-fg);
+  margin-bottom: 0.35rem;
+}
+
+.pl-callout__body {
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--pl-color-fg-muted);
+}
+
+.pl-callout--success {
+  border-left-color: var(--pl-color-status-success);
+}
+
+.pl-callout--warning {
+  border-left-color: var(--pl-color-status-warning);
+}
+
+.pl-callout--error {
+  border-left-color: var(--pl-color-status-error);
+}
+
+.pl-callout--info {
+  border-left-color: var(--pl-color-status-info);
+}
+
+/* ── kbd / inline token ── */
+.pl-kbd {
+  font-family: var(--pl-font-mono);
+  font-size: 0.82em;
+  padding: 0.1rem 0.4rem;
+  color: var(--pl-color-fg);
+  background: var(--pl-color-bg-raised);
+  border: var(--pl-border-width) solid var(--pl-color-border);
+  border-bottom-width: 2px;
+  border-radius: var(--pl-radius);
+}
+
+/* ── standalone link ── */
+.pl-link {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: var(--pl-color-border-strong);
+  transition:
+    text-decoration-color var(--pl-motion-fast) var(--pl-motion-ease),
+    color var(--pl-motion-fast) var(--pl-motion-ease);
+}
+
+.pl-link:hover {
+  text-decoration-color: var(--pl-color-fg);
+}
+
+/* Destructive confirm — error-toned border, fills error on hover. */
+.pl-btn--danger {
+  border-color: color-mix(in oklch, var(--pl-color-status-error) 60%, transparent);
+  color: var(--pl-color-status-error);
+}
+
+.pl-btn--danger:hover {
+  background: var(--pl-color-status-error);
+  border-color: var(--pl-color-status-error);
+  color: var(--pl-color-bg);
+}
+
+/* Ghost — transparent until hover, for toolbars / inline actions. */
+.pl-btn--ghost {
+  border-color: transparent;
+}
+
+.pl-btn--ghost:hover {
+  border-color: var(--pl-color-border-strong);
+  background: var(--pl-color-bg-hover);
+}
+
+.pl-btn--sm {
+  padding: 0.3rem 0.6rem;
+  font-size: 12px;
+}
+
+/* Icon-only — square, centered glyph. */
+.pl-btn--icon {
+  padding: 0;
+  width: 30px;
+  height: 30px;
+  justify-content: center;
+}
+
+.pl-btn--icon.pl-btn--sm {
+  width: 26px;
+  height: 26px;
+}
+
+.pl-btn--icon svg {
+  width: 16px;
+  height: 16px;
+}
+
+/* ── Avatar ──────────────────────────────────────────────────────────────────── */
+.pl-avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  overflow: hidden;
+  border-radius: 50%;
+  background: var(--pl-color-bg-subtle);
+  border: var(--pl-border-width) solid var(--pl-color-border);
+  color: var(--pl-color-fg-muted);
+  font-family: var(--pl-font-mono);
+  font-weight: var(--pl-font-weight-medium);
+  line-height: 1;
+  user-select: none;
+}
+.pl-avatar__img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.pl-avatar-group {
+  display: inline-flex;
+  align-items: center;
+}
+.pl-avatar-group > .pl-avatar {
+  margin-left: -8px;
+  box-shadow: 0 0 0 2px var(--pl-color-bg);
+}
+.pl-avatar-group > .pl-avatar:first-child {
+  margin-left: 0;
+}
+
+/* ── Tag / Chip ──────────────────────────────────────────────────────────────── */
+.pl-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 20px;
+  padding: 0 6px;
+  font-family: var(--pl-font-mono);
+  font-size: 11px;
+  color: var(--pl-color-fg);
+  background: var(--pl-color-bg-subtle);
+  border: var(--pl-border-width) solid var(--pl-color-border);
+  border-radius: var(--pl-radius);
+}
+.pl-tag__remove {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 14px;
+  height: 14px;
+  margin-right: -2px;
+  padding: 0;
+  font-size: 13px;
+  line-height: 1;
+  color: var(--pl-color-fg-muted);
+  background: none;
+  border: none;
+  border-radius: 50%;
+  cursor: pointer;
+}
+.pl-tag__remove:hover {
+  color: var(--pl-color-fg);
+  background: var(--pl-color-bg-hover);
+}
+
+/* ── Logo ────────────────────────────────────────────────────────────────────── */
+.pl-logo {
+  display: block;
+  flex-shrink: 0;
+  object-fit: contain;
+}

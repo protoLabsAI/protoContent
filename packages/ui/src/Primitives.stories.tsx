@@ -1,9 +1,45 @@
 import type { Meta, StoryObj } from "@storybook/react";
-import { Callout, Divider, Kbd, TextLink } from "./index";
+import { useState } from "react";
+import { Avatar, AvatarGroup, Callout, Divider, Kbd, Tag, TextLink } from "./primitives";
 
-const meta: Meta = { title: "Components/Primitives" };
+const meta: Meta = { title: "Components/Primitives/Atoms" };
 export default meta;
 type Story = StoryObj;
+
+export const Avatars: Story = {
+  render: () => (
+    <div style={{ display: "flex", gap: 24, alignItems: "center" }}>
+      <Avatar name="Jon Reed" />
+      <Avatar name="Cindi Vox" size={40} />
+      <Avatar name="ORBIS" size={22} />
+      <AvatarGroup>
+        <Avatar name="Jon Reed" />
+        <Avatar name="Cindi Vox" />
+        <Avatar name="Beads" />
+        <Avatar name="+3" />
+      </AvatarGroup>
+    </div>
+  ),
+};
+
+export const Tags: Story = {
+  render: () => {
+    function Demo() {
+      const [tags, setTags] = useState(["streaming", "a2a", "voice", "router"]);
+      return (
+        <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
+          <Tag>read-only</Tag>
+          {tags.map((t) => (
+            <Tag key={t} onRemove={() => setTags((ts) => ts.filter((x) => x !== t))}>
+              {t}
+            </Tag>
+          ))}
+        </div>
+      );
+    }
+    return <Demo />;
+  },
+};
 
 export const Callouts: Story = {
   render: () => (

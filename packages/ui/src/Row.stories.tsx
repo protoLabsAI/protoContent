@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react";
-import { Row, Stats, Stat } from "./index";
+import { Row, Stats, Stat } from "./layout";
 
-const meta: Meta<typeof Row> = { title: "Components/Row", component: Row };
+const meta: Meta<typeof Row> = { title: "Components/Layout/Row", component: Row };
 export default meta;
 type Story = StoryObj<typeof Row>;
 

@@ -7,19 +7,9 @@ import {
   HERO_HEADLINE_PREFIX,
   HERO_LEDE,
 } from "./_lib/marketing-copy";
-import {
-  Container,
-  Empty,
-  Eyebrow,
-  GradientText,
-  Hero,
-  HeroActions,
-  Lead,
-  PostItem,
-  PostList,
-  Row,
-  Section,
-} from "@protolabsai/ui";
+import { Empty, Eyebrow } from "@protolabsai/ui/primitives";
+import { Container, Row, Section } from "@protolabsai/ui/layout";
+import { GradientText, Hero, HeroActions, Lead, PostItem, PostList } from "@protolabsai/ui/marketing";
 
 // Opt out of static prerender. Two reasons:
 //   1. `payload.find()` below queries the DB for the latest blog posts; with

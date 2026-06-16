@@ -1,0 +1,312 @@
+import type { InputHTMLAttributes, ReactNode, SelectHTMLAttributes, TextareaHTMLAttributes } from "react";
+import { createContext, useContext, useEffect, useId, useState } from "react";
+import { cx } from "./internal";
+
+/** A labeled input/textarea bound to a string value (form fields, editors). */
+export function Field({
+  label,
+  value,
+  multiline,
+  readOnly,
+  placeholder,
+  onValueChange,
+  className,
+}: {
+  label: ReactNode;
+  value?: string;
+  multiline?: boolean;
+  readOnly?: boolean;
+  placeholder?: string;
+  onValueChange?: (value: string) => void;
+  className?: string;
+}) {
+  const shared = {
+    className: "pl-field__input",
+    value,
+    readOnly,
+    placeholder,
+    onChange: (e: { target: { value: string } }) => onValueChange?.(e.target.value),
+  };
+  return (
+    <label className={cx("pl-field", className)}>
+      <span className="pl-field__label">{label}</span>
+      {multiline ? <textarea {...shared} /> : <input {...shared} />}
+    </label>
+  );
+}
+
+export function Input({ className, ...rest }: InputHTMLAttributes<HTMLInputElement>) {
+  return <input className={cx("pl-input", className)} {...rest} />;
+}
+export function Textarea({ className, ...rest }: TextareaHTMLAttributes<HTMLTextAreaElement>) {
+  return <textarea className={cx("pl-input", "pl-textarea", className)} {...rest} />;
+}
+export function Select({ className, children, ...rest }: SelectHTMLAttributes<HTMLSelectElement>) {
+  return (
+    <select className={cx("pl-input", "pl-select", className)} {...rest}>
+      {children}
+    </select>
+  );
+}
+
+/** Type-or-pick text input (datalist-backed). Unlike `Select`, free text is always
+ *  valid — `options` are suggestions, not a membership constraint. The native
+ *  `<datalist>` gives keyboard-accessible, zero-popover-state autocomplete; its id is
+ *  generated so callers don't manage it. Controlled via `value` / `onValueChange`;
+ *  the rest of the input attributes (id, name, placeholder, disabled, aria-*, data-*)
+ *  spread onto the input. (#240) */
+export function Combobox({
+  value,
+  options,
+  onValueChange,
+  className,
+  ...rest
+}: Omit<InputHTMLAttributes<HTMLInputElement>, "value" | "onChange" | "list"> & {
+  value?: string;
+  options: string[];
+  onValueChange?: (value: string) => void;
+}) {
+  const listId = useId();
+  return (
+    <>
+      <input
+        {...rest}
+        className={cx("pl-input", "pl-combobox", className)}
+        value={value ?? ""}
+        list={listId}
+        onChange={(e) => onValueChange?.(e.target.value)}
+      />
+      <datalist id={listId}>
+        {/* de-dupe so duplicate suggestions don't trip React's key warning (or render twice) */}
+        {[...new Set(options)].map((opt) => (
+          <option key={opt} value={opt} />
+        ))}
+      </datalist>
+    </>
+  );
+}
+
+/** Toggle switch. Controlled via `checked` / `onCheckedChange`. Spreads the
+ *  rest of the input attributes (id, name, aria-*, data-*) onto the inner input —
+ *  so an external `<label htmlFor>` can associate. */
+export function Switch({
+  checked,
+  onCheckedChange,
+  label,
+  className,
+  ...rest
+}: Omit<InputHTMLAttributes<HTMLInputElement>, "onChange" | "type"> & {
+  onCheckedChange?: (checked: boolean) => void;
+  label?: ReactNode;
+}) {
+  return (
+    <label className={cx("pl-switch", rest.disabled && "pl-switch--disabled", className)}>
+      <input
+        type="checkbox"
+        {...rest}
+        className="pl-switch__input"
+        checked={checked}
+        onChange={(e) => onCheckedChange?.(e.target.checked)}
+      />
+      <span className="pl-switch__track" aria-hidden>
+        <span className="pl-switch__thumb" />
+      </span>
+      {label != null && <span className="pl-switch__label">{label}</span>}
+    </label>
+  );
+}
+
+/** Checkbox. Controlled via `checked` / `onCheckedChange`. Spreads the rest of
+ *  the input attributes (id, name, aria-*, data-*) onto the inner input, so an
+ *  external `<label htmlFor>` can associate. */
+export function Checkbox({
+  checked,
+  onCheckedChange,
+  label,
+  className,
+  ...rest
+}: Omit<InputHTMLAttributes<HTMLInputElement>, "onChange" | "type"> & {
+  onCheckedChange?: (checked: boolean) => void;
+  label?: ReactNode;
+}) {
+  return (
+    <label className={cx("pl-checkbox", rest.disabled && "pl-checkbox--disabled", className)}>
+      <input
+        type="checkbox"
+        {...rest}
+        className="pl-checkbox__input"
+        checked={checked}
+        onChange={(e) => onCheckedChange?.(e.target.checked)}
+      />
+      <span className="pl-checkbox__box" aria-hidden />
+      {label != null && <span className="pl-checkbox__label">{label}</span>}
+    </label>
+  );
+}
+
+type RadioCtx = {
+  name?: string;
+  value?: string;
+  onValueChange?: (value: string) => void;
+  disabled?: boolean;
+};
+const RadioContext = createContext<RadioCtx | null>(null);
+
+/** Groups radios — owns the selected `value`, a shared `name`, and the change
+ *  handler. Wrap Radio children. */
+export function RadioGroup({
+  value,
+  onValueChange,
+  name,
+  disabled,
+  className,
+  children,
+}: {
+  value?: string;
+  onValueChange?: (value: string) => void;
+  name?: string;
+  disabled?: boolean;
+  className?: string;
+  children: ReactNode;
+}) {
+  return (
+    <div className={cx("pl-radiogroup", className)} role="radiogroup">
+      <RadioContext.Provider value={{ name, value, onValueChange, disabled }}>
+        {children}
+      </RadioContext.Provider>
+    </div>
+  );
+}
+
+/** A single radio option. Reads selection + name from the enclosing RadioGroup. */
+export function Radio({
+  value,
+  label,
+  disabled,
+  className,
+}: {
+  value: string;
+  label?: ReactNode;
+  disabled?: boolean;
+  className?: string;
+}) {
+  const ctx = useContext(RadioContext);
+  const isDisabled = disabled || ctx?.disabled;
+  return (
+    <label className={cx("pl-radio", isDisabled && "pl-radio--disabled", className)}>
+      <input
+        type="radio"
+        className="pl-radio__input"
+        name={ctx?.name}
+        value={value}
+        checked={ctx?.value === value}
+        disabled={isDisabled}
+        onChange={() => ctx?.onValueChange?.(value)}
+      />
+      <span className="pl-radio__control" aria-hidden />
+      {label != null && <span className="pl-radio__label">{label}</span>}
+    </label>
+  );
+}
+
+/** Inline rename: a text label that flips to an input in place — Enter commits,
+ *  Esc cancels, blur commits (or cancels via `commitOnBlur={false}`). Uncontrolled
+ *  by default (double-click / Enter to edit); pass `editing` + `onEditingChange` to
+ *  drive it from a host (e.g. a paired trigger). The input is `font: inherit`, so the
+ *  flip is visually seamless. The canonical inline-edit control — TabBar renders this. */
+export function EditableText({
+  value,
+  onCommit,
+  onCancel,
+  validate,
+  commitOnBlur = true,
+  editing: editingProp,
+  onEditingChange,
+  placeholder,
+  className,
+  inputClassName,
+  "aria-label": ariaLabel,
+}: {
+  value: string;
+  onCommit: (next: string) => void;
+  onCancel?: () => void;
+  /** Optional inline validity — a falsy result blocks commit (stays in edit). */
+  validate?: (v: string) => boolean;
+  /** Blur commits (default) or cancels. */
+  commitOnBlur?: boolean;
+  /** Controlled edit state. Omit for uncontrolled (double-click to edit). */
+  editing?: boolean;
+  onEditingChange?: (editing: boolean) => void;
+  placeholder?: string;
+  className?: string;
+  inputClassName?: string;
+  "aria-label"?: string;
+}) {
+  const [uncontrolled, setUncontrolled] = useState(false);
+  const editing = editingProp ?? uncontrolled;
+  const setEditing = (v: boolean) => {
+    if (editingProp === undefined) setUncontrolled(v);
+    onEditingChange?.(v);
+  };
+  const [draft, setDraft] = useState(value);
+  // Reset the draft to the live value each time editing (re)starts.
+  useEffect(() => {
+    if (editing) setDraft(value);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [editing]);
+
+  const invalid = validate ? !validate(draft.trim()) : false;
+  const commit = () => {
+    const next = draft.trim();
+    if (validate && !validate(next)) return; // stay in edit while invalid
+    if (next && next !== value) onCommit(next);
+    setEditing(false);
+  };
+  const cancel = () => {
+    setDraft(value);
+    onCancel?.();
+    setEditing(false);
+  };
+
+  if (!editing) {
+    return (
+      <span
+        className={cx("pl-editable", className)}
+        tabIndex={0}
+        role="button"
+        aria-label={ariaLabel}
+        onDoubleClick={() => setEditing(true)}
+        onKeyDown={(e) => {
+          if (e.key === "Enter" || e.key === "F2") {
+            e.preventDefault();
+            setEditing(true);
+          }
+        }}
+      >
+        {value || placeholder}
+      </span>
+    );
+  }
+  return (
+    <input
+      className={cx("pl-editable__input", invalid && "pl-editable__input--invalid", inputClassName)}
+      autoFocus
+      value={draft}
+      placeholder={placeholder}
+      aria-label={ariaLabel}
+      aria-invalid={invalid || undefined}
+      onChange={(e) => setDraft(e.target.value)}
+      onClick={(e) => e.stopPropagation()}
+      onBlur={() => (commitOnBlur ? commit() : cancel())}
+      onKeyDown={(e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          commit();
+        } else if (e.key === "Escape") {
+          e.preventDefault();
+          cancel();
+        }
+      }}
+    />
+  );
+}

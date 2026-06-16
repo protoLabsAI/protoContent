@@ -1,5 +1,62 @@
 # @protolabsai/design
 
+## 0.6.0
+
+### Minor Changes
+
+- d1cbc61: Drop the flat-violet standalone-icon variants from the published assets: `protolabs-icon.svg`, `protolabs-icon-256.png`, `protolabs-icon-512.png`, `favicon.svg`. The standalone icon mark — favicon, in-app, inline-with-text — is now `protolabs-icon-outline.svg` on a transparent ground.
+
+  Downstream `brand-assets.config.json` setups that synced `favicon.svg` should switch the source to `protolabs-icon-outline.svg`.
+
+## 0.5.1
+
+### Patch Changes
+
+- 29ba44a: Add OS-adaptive light theme and 7 new theme presets.
+
+  **@protolabsai/design**: fix two missing tokens — `--pl-space-5` (20px) and `--pl-font-weight-semibold` (600), both were referenced in `splash.css` with no definition.
+
+  **@protolabsai/ui**: export `BUILTIN_PRESETS` and expand from 4 to 10 starter themes — Steel, Walnut, Midnight, Rose, Ocean, Stone Light, and Claudia (warm charcoal + coral accent, a tribute to Claude Code desktop). Marketing site and VitePress docs theme now follow OS `prefers-color-scheme` instead of being locked to dark.
+
+## 0.5.0
+
+### Minor Changes
+
+- b6e8213: Widen the semantic token set for white-label theming, and add a **light mode**.
+
+  **New semantic color tokens** (components key off these, never literal colors, so a theme swap restyles everything for free):
+  - Interactive accent — `--pl-color-accent`, `--pl-color-accent-hover`, `--pl-color-accent-fg` (the white-label swap point; = brand lavender by default).
+  - `--pl-color-focus` — focus-visible ring.
+  - Text — `--pl-color-fg-subtle` (3rd tier), `--pl-color-fg-on-accent` (text on accent fills).
+  - Surface — `--pl-color-bg-inset` (sunken: code wells, deep inputs).
+
+  **Brand palette widened.** Each anchor now has a light / base / deep step: `--pl-color-brand-lavender-deep` (#5b3fc9) and `--pl-color-brand-indigo-deep` (#4f46e5) join the existing light/base steps.
+
+  **Light mode.** A designed light palette (not an invert) ships alongside dark. The visitor's **OS preference drives it** (`@media (prefers-color-scheme: light)`) — apps inherit automatically. Explicit override via `:root[data-theme="light" | "dark"]` (beats the media query on specificity). **Marketing stays dark** by pinning `data-theme="dark"`. Design decisions: **lavender leads on dark, indigo leads on light** — the interactive accent becomes indigo `#6366f1` (fills) / indigo-deep `#4f46e5` (links/accent text) on light, since lavender fails AA on white; cards become the lightest surface (elevation flips); cool-neutral surfaces match the cool-purple brand; status hues darken for contrast. `color-scheme` is set so native controls/scrollbars match.
+
+  **White-label.** Our values are the default; consumers re-skin by overriding `--pl-color-*` (esp. `--pl-color-accent` / `-bg` / `-fg`) under their own scope. Brand-marks (`--pl-color-brand-*`) stay theme-invariant.
+
+  No breaking change — all existing tokens keep their names and dark values; this is purely additive plus the light/data-theme blocks.
+
+## 0.4.0
+
+### Minor Changes
+
+- 8d73a36: Add app-grade component primitives (and the tokens they need) so studio dashboards stop hand-rolling the same chrome.
+
+  **`@protolabsai/design` — new semantic surface/overlay tokens** (dark-first, authored semantically so a future light theme can reassign them without touching component CSS):
+  - `--pl-color-bg-subtle` — one step above raised; table stripes, list hover targets.
+  - `--pl-color-bg-hover` — interactive hover wash on raised/ground surfaces.
+  - `--pl-color-overlay` — modal / drawer scrim.
+  - `--pl-shadow-popover` — the one UI shadow family (visual-identity reserves shadows for popovers/command palette/dialogs/drawers/toasts).
+
+  **`@protolabsai/ui` — new components**, all className-only over `--pl-*`, theme-ready, with `prefers-reduced-motion` guards:
+  - Overlays & feedback: `Dialog`, `ConfirmDialog`, `Drawer`, `ToastProvider` + `useToast`, `Tooltip`.
+  - Data & status: `Table`/`THead`/`TBody`/`Tr`/`Th`/`Td`, `StatusDot`, `Spinner`, `ScrollArea`.
+  - Form controls: `Input`, `Textarea`, `Select`, `Switch`, `Checkbox`.
+
+  No app adoption in this release — these are staged for protoAgent / protoWorkstacean to consume in a later round.
+
 ## 0.3.0
 
 ### Minor Changes

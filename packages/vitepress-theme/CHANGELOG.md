@@ -1,5 +1,39 @@
 # @protolabsai/vitepress-theme
 
+## 0.3.5
+
+### Patch Changes
+
+- Updated dependencies [d1cbc61]
+  - @protolabsai/design@0.6.0
+
+## 0.3.4
+
+### Patch Changes
+
+- Updated dependencies [29ba44a]
+  - @protolabsai/design@0.5.1
+
+## 0.3.3
+
+### Patch Changes
+
+- ff58e0c: Doc links no longer show a persistent underline. VitePress hard-codes `text-decoration: underline` on `.vp-doc a`; the theme now paints the decoration transparent at rest and reveals it on hover (via `text-decoration-color`, so the underline box stays put — no layout shift).
+
+## 0.3.2
+
+### Patch Changes
+
+- Updated dependencies [b6e8213]
+  - @protolabsai/design@0.5.0
+
+## 0.3.1
+
+### Patch Changes
+
+- Updated dependencies [8d73a36]
+  - @protolabsai/design@0.4.0
+
 ## 0.3.0
 
 ### Minor Changes
