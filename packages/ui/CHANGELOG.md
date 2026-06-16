@@ -1,5 +1,11 @@
 # @protolabsai/ui
 
+## 0.36.0
+
+### Minor Changes
+
+- daeaf56: forms: add `Combobox` — a datalist-backed type-or-pick text input. Unlike `Select`, free text stays valid (the `options` are suggestions, not a membership constraint), so it replaces the raw `<input list> + <datalist>` pattern consumers hand-roll for model/alias pickers. Controlled via `value` / `onValueChange`; the datalist id is generated internally. Closes #240.
+
 ## 0.35.0
 
 ### Minor Changes
