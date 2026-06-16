@@ -41,6 +41,34 @@ export const Trigger: Story = {
   ),
 };
 
+// External-link glyph for the trailing-action demo.
+const ExternalLinkIcon = () => (
+  <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5">
+    <path d="M6 3H3v10h10v-3M9 3h4v4M13 3 7 9" />
+  </svg>
+);
+
+// MenuItem with a trailing secondary action — the row's onSelect is the primary
+// action (switch agent); the trailing glyph is a second action (open in a new
+// window) that doesn't trigger onSelect or close the menu. (protoAgent FleetSwitcher.)
+export const TrailingAction: Story = {
+  render: () => (
+    <Menu trigger={<Button>Switch agent ▾</Button>}>
+      <MenuLabel>Fleet</MenuLabel>
+      {["host", "ava", "roxy"].map((name) => (
+        <MenuItem
+          key={name}
+          icon={<Dot />}
+          onSelect={() => {}}
+          action={{ icon: <ExternalLinkIcon />, label: `Open ${name} in a new window`, onClick: () => {} }}
+        >
+          {name}
+        </MenuItem>
+      ))}
+    </Menu>
+  ),
+};
+
 export const RightClickAtCoords: Story = {
   render: () => {
     function Demo() {
