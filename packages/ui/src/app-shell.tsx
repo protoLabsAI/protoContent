@@ -403,22 +403,29 @@ export function AppShell({
       e.preventDefault();
       const startY = e.clientY;
       const { maxOpen, maxFull } = measureBottomBounds();
-      const FULL_GRAB = 24; // deliberate overshoot past content-collapse to maximize
+      const frameTop = frameRef.current?.getBoundingClientRect().top ?? 0;
+      const FULL_GRAB = 24; // overshoot past content-collapse to maximize (hosts with header slack)
+      const MAXIMIZE_ZONE = 12; // ...or pull the handle to the top of the frame (header-less hosts)
       const startH = bottomFull ? maxFull : bottomCollapsed ? 0 : bottomHeight;
       onBottomCollapse?.(false);
       const desired = (clientY: number) => startH + (startY - clientY);
+      // Maximize on EITHER signal so it works regardless of host chrome: an overshoot past
+      // maxOpen (only reachable when the shell renders a header — slack above the content
+      // row) OR the handle dragged to the frame's top edge (the only signal a header-less
+      // host like protoAgent can produce — its topbar lives outside the shell, so there is
+      // no slack and the overshoot alone can never fire).
+      const wantsFull = (clientY: number) => clientY <= frameTop + MAXIMIZE_ZONE || desired(clientY) >= maxOpen + FULL_GRAB;
       const move = (ev: PointerEvent) => {
-        const raw = desired(ev.clientY);
-        if (raw >= maxOpen + FULL_GRAB) {
+        if (wantsFull(ev.clientY)) {
           setBottomFull(true);
         } else {
           setBottomFull(false);
-          onBottomHeightChange?.(Math.max(0, Math.min(maxOpen, raw)));
+          onBottomHeightChange?.(Math.max(0, Math.min(maxOpen, desired(ev.clientY))));
         }
       };
       const up = (ev: PointerEvent) => {
         const raw = desired(ev.clientY);
-        if (raw >= maxOpen + FULL_GRAB) {
+        if (wantsFull(ev.clientY)) {
           setBottomFull(true);
         } else if (onBottomCollapse && raw < COLLAPSE_BOTTOM) {
           setBottomFull(false);

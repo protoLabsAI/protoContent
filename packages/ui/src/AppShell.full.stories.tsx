@@ -213,6 +213,79 @@ export const WithBottomDock: Story = {
   },
 };
 
+// Regression repro (bottom-dock full-screen): a host that renders its topbar OUTSIDE the
+// shell passes NO `header`, so the frame has no slack above the content row. Maximize must
+// still fire by pulling the bottom handle to the TOP of the frame — it can't rely on an
+// overshoot past the content-collapse point, which only header hosts can produce. (This is
+// protoAgent's exact layout; the headered WithBottomDock story masked the bug.) Drag the
+// bottom handle to the very top: the content row + util bar disappear and the panel fills.
+export const WithBottomDockNoHeader: Story = {
+  render: () => {
+    function Demo() {
+      const byId = new Map([...LEFT, ...RIGHT, ...BOTTOM_SURFACES].map((i) => [i.id, i] as const));
+      const [order, setOrder] = useState({
+        left: LEFT.map((i) => i.id),
+        right: RIGHT.map((i) => i.id),
+        bottom: BOTTOM_SURFACES.map((i) => i.id),
+      });
+      const [activeLeft, setActiveLeft] = useState("chat");
+      const [activeRight, setActiveRight] = useState("inbox");
+      const [activeBottom, setActiveBottom] = useState("terminal");
+      const [rightWidth, setRightWidth] = useState(340);
+      const [collapsed, setCollapsed] = useState(false);
+      const [leftCollapsed, setLeftCollapsed] = useState(false);
+      const [bottomHeight, setBottomHeight] = useState(200);
+      const [bottomCollapsed, setBottomCollapsed] = useState(false);
+      const leftItems = order.left.map((id) => byId.get(id)!);
+      const rightItems = order.right.map((id) => byId.get(id)!);
+      const bottomItems = order.bottom.map((id) => byId.get(id)!);
+      const activeBot = bottomItems.find((i) => i.id === activeBottom) ?? bottomItems[0];
+      return (
+        // Host layout = protoAgent's: a fixed external topbar, then the shell fills the rest
+        // (the flex:1 wrapper gives the frame's height:100% something to resolve against).
+        <div style={{ height: 540, display: "flex", flexDirection: "column", border: "1px solid var(--pl-color-border)", borderRadius: 4, overflow: "hidden" }}>
+          <div style={{ flex: "0 0 48px", display: "flex", alignItems: "center", padding: "0 12px", borderBottom: "1px solid var(--pl-color-border)", background: "var(--pl-color-bg-raised)" }}>
+            <Header logo={<Logo src={LOGO} alt="" />} name="protoAgent" org="protoLabs.studio" status={<StatusDot status="success" pulse />} />
+          </div>
+          <div style={{ flex: "1 1 0", minHeight: 0 }}>
+            <AppShell
+              leftItems={leftItems}
+              rightItems={rightItems}
+              bottomItems={bottomItems}
+              activeBottom={activeBottom}
+              onRailReorder={setOrder}
+              activeLeft={activeLeft}
+              activeRight={activeRight}
+              onSelect={(side, id) => {
+                if (side === "left") { setActiveLeft(id); setLeftCollapsed(false); }
+                else if (side === "right") { setActiveRight(id); setCollapsed(false); }
+                else { setActiveBottom(id); setBottomCollapsed(false); }
+              }}
+              rightWidth={rightWidth}
+              onRightWidthChange={setRightWidth}
+              rightCollapsed={collapsed}
+              onCollapse={setCollapsed}
+              leftCollapsed={leftCollapsed}
+              onLeftCollapse={setLeftCollapsed}
+              bottomHeight={bottomHeight}
+              onBottomHeightChange={setBottomHeight}
+              bottomCollapsed={bottomCollapsed}
+              onBottomCollapse={setBottomCollapsed}
+              leftContent={<><PanelHeader title={activeLeft} />{surfaceBody(activeLeft)}</>}
+              rightContent={<><PanelHeader compact title={activeRight} />{surfaceBody(activeRight)}</>}
+              bottomContent={<><PanelHeader compact title={activeBot?.label ?? "bottom"} />{surfaceBody(activeBot?.label ?? "bottom")}</>}
+              utilityBar={
+                <UtilityBar start={<StatusDot status="success" pulse label="connected · 3 agents" />} end={<Badge status="info">v0.11.0</Badge>} />
+              }
+            />
+          </div>
+        </div>
+      );
+    }
+    return <Demo />;
+  },
+};
+
 // Regression repro: real panels host IFRAMES (plugin views), not plain divs — the
 // reason the older stories felt smooth but the app felt sloppy. The divider gesture
 // runs on window pointer listeners, so without the drag overlay an iframe captures the
