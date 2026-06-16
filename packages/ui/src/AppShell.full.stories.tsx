@@ -141,6 +141,95 @@ export const Full: Story = {
   },
 };
 
+// Bottom dock — a third full-width panel above the pinned util bar. Drag a rail icon
+// onto the centered util-bar drop zone to dock it at the bottom; drag the handle on top
+// of the panel to resize/collapse (which pushes the rails + content up). Closing a side
+// leaves a top/bottom split.
+const BOTTOM_SURFACES: RailItem[] = [
+  { id: "terminal", label: "Terminal", icon: <G /> },
+  { id: "logs", label: "Logs", icon: <G /> },
+];
+
+export const WithBottomDock: Story = {
+  render: () => {
+    function Demo() {
+      const byId = new Map([...LEFT, ...RIGHT, ...BOTTOM_SURFACES].map((i) => [i.id, i] as const));
+      const [order, setOrder] = useState({
+        left: LEFT.map((i) => i.id),
+        right: RIGHT.map((i) => i.id),
+        bottom: BOTTOM_SURFACES.map((i) => i.id),
+      });
+      const [activeLeft, setActiveLeft] = useState("chat");
+      const [activeRight, setActiveRight] = useState("inbox");
+      const [activeBottom, setActiveBottom] = useState("terminal");
+      const [rightWidth, setRightWidth] = useState(340);
+      const [collapsed, setCollapsed] = useState(false);
+      const [leftCollapsed, setLeftCollapsed] = useState(false);
+      const [bottomHeight, setBottomHeight] = useState(200);
+      const [bottomCollapsed, setBottomCollapsed] = useState(false);
+      const leftItems = order.left.map((id) => byId.get(id)!);
+      const rightItems = order.right.map((id) => byId.get(id)!);
+      const bottomItems = order.bottom.map((id) => byId.get(id)!);
+      const activeBot = bottomItems.find((i) => i.id === activeBottom) ?? bottomItems[0];
+      return (
+        <div style={{ height: 540, border: "1px solid var(--pl-color-border)", borderRadius: 4, overflow: "hidden" }}>
+          <AppShell
+            leftItems={leftItems}
+            rightItems={rightItems}
+            bottomItems={bottomItems}
+            onRailReorder={setOrder}
+            activeLeft={activeLeft}
+            activeRight={activeRight}
+            onSelect={(side, id) => {
+              if (side === "left") { setActiveLeft(id); setLeftCollapsed(false); }
+              else { setActiveRight(id); setCollapsed(false); }
+            }}
+            rightWidth={rightWidth}
+            onRightWidthChange={setRightWidth}
+            rightCollapsed={collapsed}
+            onCollapse={setCollapsed}
+            leftCollapsed={leftCollapsed}
+            onLeftCollapse={setLeftCollapsed}
+            bottomHeight={bottomHeight}
+            onBottomHeightChange={setBottomHeight}
+            bottomCollapsed={bottomCollapsed}
+            onBottomCollapse={setBottomCollapsed}
+            leftContent={<><PanelHeader title={activeLeft} />{surfaceBody(activeLeft)}</>}
+            rightContent={<><PanelHeader compact title={activeRight} />{surfaceBody(activeRight)}</>}
+            bottomContent={
+              <>
+                <div style={{ display: "flex", gap: 2, padding: "6px 8px 0", borderBottom: "1px solid var(--pl-color-border)" }}>
+                  {bottomItems.map((s) => (
+                    <button
+                      key={s.id}
+                      onClick={() => setActiveBottom(s.id)}
+                      style={{
+                        padding: "5px 10px", border: "none", borderRadius: "4px 4px 0 0", cursor: "pointer", font: "inherit",
+                        background: activeBot?.id === s.id ? "var(--pl-color-bg-raised)" : "transparent",
+                        color: activeBot?.id === s.id ? "var(--pl-color-fg)" : "var(--pl-color-fg-muted)",
+                      }}
+                    >
+                      {s.label}
+                    </button>
+                  ))}
+                </div>
+                {surfaceBody(activeBot?.label ?? "bottom")}
+              </>
+            }
+            header={
+              <Header logo={<Logo src={LOGO} alt="" />} name="protoAgent" org="protoLabs.studio" status={<StatusDot status="success" pulse />} />
+            }
+            utilityBar={
+              <UtilityBar start={<StatusDot status="success" pulse label="connected · 3 agents" />} end={<Badge status="info">v0.11.0</Badge>} />
+            }
+          />
+        </div>
+      );
+    }
+    return <Demo />;
+  },
+};
+
 // Regression repro: real panels host IFRAMES (plugin views), not plain divs — the
 // reason the older stories felt smooth but the app felt sloppy. The divider gesture
 // runs on window pointer listeners, so without the drag overlay an iframe captures the

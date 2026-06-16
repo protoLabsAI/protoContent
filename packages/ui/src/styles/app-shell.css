@@ -172,8 +172,10 @@
   background: var(--pl-color-bg);
   color: var(--pl-color-fg);
 }
-/* Utility bar — the bottom 40px track (third grid row). Desktop only. */
+/* Utility bar — the bottom 40px track (third grid row). Desktop only. Pinned at the
+   very bottom; `position: relative` so the bottom-dock drop zone can center over it. */
 .pl-appshell__utility {
+  position: relative;
   flex: 0 0 40px;
   height: 40px;
   display: flex;
@@ -237,6 +239,61 @@
 .pl-appshell__handle:focus-visible {
   background: var(--pl-color-border-strong);
   outline: none;
+}
+
+/* ── Bottom dock (full-width panel above the pinned util bar) ── */
+.pl-appshell__bottom {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--pl-color-bg);
+  border-top: var(--pl-border-width) solid var(--pl-color-border);
+}
+/* The drag handle that rides on top of the bottom panel — open (8px grab strip) or,
+   when the dock is collapsed, a thin reopen strip just above the util bar. */
+.pl-appshell__bhandle {
+  flex: 0 0 8px;
+  display: grid;
+  place-items: center;
+  cursor: row-resize;
+  touch-action: none;
+  background: var(--pl-color-bg-raised);
+  border-top: var(--pl-border-width) solid var(--pl-color-border);
+  transition: background var(--pl-motion-fast) var(--pl-motion-ease);
+}
+.pl-appshell__bhandle--reopen { flex-basis: 6px; }
+.pl-appshell__bhandle:hover,
+.pl-appshell__bhandle:focus-visible { background: var(--pl-color-bg-hover); outline: none; }
+.pl-appshell__bgrip {
+  width: 34px;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--pl-color-border-strong);
+}
+.pl-appshell__bhandle:hover .pl-appshell__bgrip { background: var(--pl-color-fg-muted); }
+/* Drop zone overlaid on the util-bar center — only present mid-drag. */
+.pl-appshell__bdrop {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  align-items: center;
+  height: 26px;
+  padding: 0 16px;
+  font-size: 11px;
+  color: var(--pl-color-fg-muted);
+  border: var(--pl-border-width) dashed var(--pl-color-border-strong);
+  border-radius: var(--pl-radius);
+  background: var(--pl-color-bg-raised);
+  pointer-events: auto;
+}
+.pl-appshell__bdrop--over {
+  color: var(--pl-color-fg);
+  border-style: solid;
+  border-color: var(--pl-color-fg);
+  background: color-mix(in oklch, var(--pl-color-fg) 12%, var(--pl-color-bg-raised));
 }
 
 /* Reopen handle — the grab strip a collapsed side leaves at its edge. Drag it in to
