@@ -25,6 +25,7 @@ import {
   sortableKeyboardCoordinates,
   useSortable,
   verticalListSortingStrategy,
+  horizontalListSortingStrategy,
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { cx } from "./internal";
@@ -76,7 +77,7 @@ export function SurfaceRail({
   onSelect,
   onContextMenu,
 }: {
-  side: "left" | "right";
+  side: "left" | "right" | "bottom";
   ariaLabel: string;
   items: RailItem[];
   activeId: string;
@@ -84,7 +85,7 @@ export function SurfaceRail({
   onContextMenu?: (e: ReactMouseEvent, id: string) => void;
 }) {
   return (
-    <aside className={cx("pl-rail", side === "right" && "pl-rail--right")} aria-label={ariaLabel}>
+    <aside className={cx("pl-rail", side === "right" && "pl-rail--right", side === "bottom" && "pl-rail--bottom")} aria-label={ariaLabel}>
       {items.map((it) => (
         <button
           key={it.id}
@@ -136,21 +137,26 @@ function SortableRail({
   onSelect,
   onContextMenu,
 }: {
-  side: "left" | "right";
+  side: "left" | "right" | "bottom";
   ariaLabel: string;
   items: RailItem[];
   activeId: string;
   onSelect: (id: string) => void;
   onContextMenu?: (e: ReactMouseEvent, id: string) => void;
 }) {
-  const { setNodeRef } = useDroppable({ id: railDropId(side) });
+  const { setNodeRef, isOver } = useDroppable({ id: railDropId(side) });
   return (
     <aside
       ref={setNodeRef}
-      className={cx("pl-rail", "pl-rail--sortable", side === "right" && "pl-rail--right")}
+      className={cx(
+        "pl-rail", "pl-rail--sortable",
+        side === "right" && "pl-rail--right",
+        side === "bottom" && "pl-rail--bottom",
+        isOver && "pl-rail--over",
+      )}
       aria-label={ariaLabel}
     >
-      <SortableContext items={items.map((i) => i.id)} strategy={verticalListSortingStrategy}>
+      <SortableContext items={items.map((i) => i.id)} strategy={side === "bottom" ? horizontalListSortingStrategy : verticalListSortingStrategy}>
         {items.map((it) => (
           <SortableRailButton
             key={it.id}
@@ -162,18 +168,6 @@ function SortableRail({
         ))}
       </SortableContext>
     </aside>
-  );
-}
-
-// Centered drop zone overlaid on the util bar — drop a dragged rail icon here to dock
-// it at the bottom. Only present mid-drag (inside the DndContext); highlights on hover.
-function BottomRailDrop({ active }: { active: boolean }) {
-  const { setNodeRef, isOver } = useDroppable({ id: railDropId("bottom") });
-  if (!active) return null;
-  return (
-    <div ref={setNodeRef} className={cx("pl-appshell__bdrop", isOver && "pl-appshell__bdrop--over")} aria-hidden>
-      <span>{isOver ? "Drop to dock ▾" : "▾ dock at bottom"}</span>
-    </div>
   );
 }
 
@@ -278,9 +272,9 @@ export type AppShellProps = {
   rightItems: RailItem[];
   activeLeft: string;
   activeRight: string;
-  onSelect: (side: "left" | "right", id: string) => void;
+  onSelect: (side: "left" | "right" | "bottom", id: string) => void;
   /** Right-click on a rail icon — wire to a DS `Menu` for move/reorder etc. */
-  onRailContextMenu?: (side: "left" | "right", e: ReactMouseEvent, id: string) => void;
+  onRailContextMenu?: (side: "left" | "right" | "bottom", e: ReactMouseEvent, id: string) => void;
   /** Provide to make the rails drag-to-reorder + cross-rail draggable (dnd-kit).
    *  Controlled: the host receives the new id order per side and persists it.
    *  A dragged item keeps its badge/dot in the drag overlay. */
@@ -319,7 +313,10 @@ export type AppShellProps = {
    *  renders their tabs + body in `bottomContent`). Empty/omitted ⇒ no bottom dock,
    *  but the centered util-bar drop zone still accepts the first drop. */
   bottomItems?: RailItem[];
-  /** The bottom panel body (the host renders a tab strip + the active surface). */
+  /** Active bottom-dock surface id (highlights its icon in the bottom rail; the host
+   *  renders that surface's body in `bottomContent`). */
+  activeBottom?: string;
+  /** The active bottom surface's body — ONE surface (like left/right content), not tabs. */
   bottomContent?: ReactNode;
   /** Controlled bottom-panel height (px) + collapse — mirrors `rightWidth`/`rightCollapsed`,
    *  on the vertical axis. The handle on top of the panel drives both. */
@@ -363,6 +360,7 @@ export function AppShell({
   header,
   utilityBar,
   bottomItems = [],
+  activeBottom = "",
   bottomContent,
   bottomHeight = 0,
   onBottomHeightChange,
@@ -630,6 +628,7 @@ export function AppShell({
   const showHandle = showLeft && showRight;
   const ctxLeft = onRailContextMenu ? (e: ReactMouseEvent, id: string) => onRailContextMenu("left", e, id) : undefined;
   const ctxRight = onRailContextMenu ? (e: ReactMouseEvent, id: string) => onRailContextMenu("right", e, id) : undefined;
+  const ctxBottom = onRailContextMenu ? (e: ReactMouseEvent, id: string) => onRailContextMenu("bottom", e, id) : undefined;
 
   // Collapsed-but-present sides expose a reopen handle (drag in to size it open, or
   // tap to pop it to min) — VS Code style.
@@ -662,7 +661,7 @@ export function AppShell({
     </div>
   );
 
-  const renderShell = (leftRail: ReactNode, rightRail: ReactNode, bottomDrop?: ReactNode) => (
+  const renderShell = (leftRail: ReactNode, rightRail: ReactNode, bottomRail?: ReactNode) => (
     <div className={cx("pl-appshell-frame", dragging && "pl-appshell-frame--dragging", className)}>
       {header != null && <div className="pl-appshell__header">{header}</div>}
       <div className="pl-appshell">
@@ -738,10 +737,13 @@ export function AppShell({
       ) : hasBottom ? (
         bottomHandle(true)
       ) : null}
-      {(utilityBar != null || bottomDrop != null) && (
+      {(utilityBar != null || bottomRail != null) && (
         <div className="pl-appshell__utility">
           {utilityBar}
-          {bottomDrop}
+          {/* The bottom dock's rail — a centered row of surface icons in the util bar
+              (peer to the side rails, just horizontal). Click to open in the panel;
+              drop a side icon here to dock it. */}
+          {bottomRail != null && <div className="pl-appshell__brail">{bottomRail}</div>}
         </div>
       )}
     </div>
@@ -751,11 +753,15 @@ export function AppShell({
     return renderShell(
       <SurfaceRail side="left" ariaLabel="Left surfaces" items={leftItems} activeId={activeLeft} onSelect={(id) => onSelect("left", id)} onContextMenu={ctxLeft} />,
       <SurfaceRail side="right" ariaLabel="Right surfaces" items={rightItems} activeId={activeRight} onSelect={(id) => onSelect("right", id)} onContextMenu={ctxRight} />,
+      hasBottom ? (
+        <SurfaceRail side="bottom" ariaLabel="Bottom surfaces" items={bottomItems} activeId={activeBottom} onSelect={(id) => onSelect("bottom", id)} onContextMenu={ctxBottom} />
+      ) : undefined,
     );
   }
 
   const leftRailItems = order.left.map((id) => byId.get(id)).filter((i): i is RailItem => Boolean(i));
   const rightRailItems = order.right.map((id) => byId.get(id)).filter((i): i is RailItem => Boolean(i));
+  const bottomRailItems = order.bottom.map((id) => byId.get(id)).filter((i): i is RailItem => Boolean(i));
   const activeItem = activeId ? byId.get(activeId) : null;
 
   return (
@@ -770,7 +776,7 @@ export function AppShell({
       {renderShell(
         <SortableRail side="left" ariaLabel="Left surfaces" items={leftRailItems} activeId={activeLeft} onSelect={(id) => onSelect("left", id)} onContextMenu={ctxLeft} />,
         <SortableRail side="right" ariaLabel="Right surfaces" items={rightRailItems} activeId={activeRight} onSelect={(id) => onSelect("right", id)} onContextMenu={ctxRight} />,
-        <BottomRailDrop active={!!activeId} />,
+        <SortableRail side="bottom" ariaLabel="Bottom surfaces" items={bottomRailItems} activeId={activeBottom} onSelect={(id) => onSelect("bottom", id)} onContextMenu={ctxBottom} />,
       )}
       <DragOverlay>
         {activeItem ? (

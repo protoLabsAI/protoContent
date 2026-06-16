@@ -177,12 +177,14 @@ export const WithBottomDock: Story = {
             leftItems={leftItems}
             rightItems={rightItems}
             bottomItems={bottomItems}
+            activeBottom={activeBottom}
             onRailReorder={setOrder}
             activeLeft={activeLeft}
             activeRight={activeRight}
             onSelect={(side, id) => {
               if (side === "left") { setActiveLeft(id); setLeftCollapsed(false); }
-              else { setActiveRight(id); setCollapsed(false); }
+              else if (side === "right") { setActiveRight(id); setCollapsed(false); }
+              else { setActiveBottom(id); setBottomCollapsed(false); }
             }}
             rightWidth={rightWidth}
             onRightWidthChange={setRightWidth}
@@ -196,26 +198,7 @@ export const WithBottomDock: Story = {
             onBottomCollapse={setBottomCollapsed}
             leftContent={<><PanelHeader title={activeLeft} />{surfaceBody(activeLeft)}</>}
             rightContent={<><PanelHeader compact title={activeRight} />{surfaceBody(activeRight)}</>}
-            bottomContent={
-              <>
-                <div style={{ display: "flex", gap: 2, padding: "6px 8px 0", borderBottom: "1px solid var(--pl-color-border)" }}>
-                  {bottomItems.map((s) => (
-                    <button
-                      key={s.id}
-                      onClick={() => setActiveBottom(s.id)}
-                      style={{
-                        padding: "5px 10px", border: "none", borderRadius: "4px 4px 0 0", cursor: "pointer", font: "inherit",
-                        background: activeBot?.id === s.id ? "var(--pl-color-bg-raised)" : "transparent",
-                        color: activeBot?.id === s.id ? "var(--pl-color-fg)" : "var(--pl-color-fg-muted)",
-                      }}
-                    >
-                      {s.label}
-                    </button>
-                  ))}
-                </div>
-                {surfaceBody(activeBot?.label ?? "bottom")}
-              </>
-            }
+            bottomContent={<><PanelHeader compact title={activeBot?.label ?? "bottom"} />{surfaceBody(activeBot?.label ?? "bottom")}</>}
             header={
               <Header logo={<Logo src={LOGO} alt="" />} name="protoAgent" org="protoLabs.studio" status={<StatusDot status="success" pulse />} />
             }

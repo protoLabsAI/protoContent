@@ -18,6 +18,33 @@
   border-left: var(--pl-border-width) solid var(--pl-color-border);
 }
 
+/* Bottom dock rail — horizontal, compact, icon-only; transparent so it overlays the
+   util bar. Lives centered inside .pl-appshell__brail. */
+.pl-rail--bottom {
+  flex-direction: row;
+  width: auto;
+  gap: 4px;
+  padding: 0;
+  background: none;
+  border: none;
+  border-radius: var(--pl-radius);
+}
+.pl-rail--bottom .pl-rail__btn {
+  flex-direction: row;
+  gap: 5px;
+  padding: 4px 8px;
+}
+.pl-rail--bottom .pl-rail__label {
+  font-size: 11px;
+  max-width: 80px;
+}
+/* Drop highlight — a rail accepting a dragged surface (any side). */
+.pl-rail--over {
+  outline: var(--pl-border-width) dashed var(--pl-color-fg);
+  outline-offset: -2px;
+  border-radius: var(--pl-radius);
+}
+
 .pl-rail__btn {
   position: relative;
   display: flex;
@@ -272,28 +299,17 @@
   background: var(--pl-color-border-strong);
 }
 .pl-appshell__bhandle:hover .pl-appshell__bgrip { background: var(--pl-color-fg-muted); }
-/* Drop zone overlaid on the util-bar center — only present mid-drag. */
-.pl-appshell__bdrop {
+/* The bottom dock's rail — a centered horizontal row of surface icons, overlaid on the
+   util bar's (empty) center. Peer to the side rails; click an icon to open it, drop a
+   dragged side icon here to dock it. */
+.pl-appshell__brail {
   position: absolute;
   left: 50%;
   top: 50%;
   transform: translate(-50%, -50%);
   display: flex;
   align-items: center;
-  height: 26px;
-  padding: 0 16px;
-  font-size: 11px;
-  color: var(--pl-color-fg-muted);
-  border: var(--pl-border-width) dashed var(--pl-color-border-strong);
-  border-radius: var(--pl-radius);
-  background: var(--pl-color-bg-raised);
-  pointer-events: auto;
-}
-.pl-appshell__bdrop--over {
-  color: var(--pl-color-fg);
-  border-style: solid;
-  border-color: var(--pl-color-fg);
-  background: color-mix(in oklch, var(--pl-color-fg) 12%, var(--pl-color-bg-raised));
+  max-width: 60%;
 }
 
 /* Reopen handle — the grab strip a collapsed side leaves at its edge. Drag it in to
