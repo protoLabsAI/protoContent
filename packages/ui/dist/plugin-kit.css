@@ -44,11 +44,13 @@
   --pl-font-line-height-heading: 1.2;
   --pl-font-weight-body: 440;
   --pl-font-weight-medium: 500;
+  --pl-font-weight-semibold: 600;
   --pl-radius: 4px;
   --pl-space-1: 4px;
   --pl-space-2: 8px;
   --pl-space-3: 12px;
   --pl-space-4: 16px;
+  --pl-space-5: 20px;
   --pl-space-6: 24px;
   --pl-space-8: 32px;
   --pl-space-12: 48px;
@@ -1226,6 +1228,187 @@ a.pl-changelog__version:hover {
   }
 }
 
+/* ── Segmented control (Tabs variant="segmented") ─────────────────────────── */
+/* A pill-style mode/scope toggle — semantically a toolbar of toggle buttons,
+   visually a single pill with a sliding active indicator. */
+.pl-tabs--segmented {
+  display: inline-flex;
+  gap: 2px;
+  padding: 3px;
+  background: var(--pl-color-bg-inset);
+  border: var(--pl-border-width) solid var(--pl-color-border);
+  border-bottom: var(--pl-border-width) solid var(--pl-color-border); /* override strip's border-bottom */
+  border-radius: calc(var(--pl-radius) + 3px); /* outer rounds a bit more than the pills */
+}
+
+.pl-seg {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: none;
+  border: none;
+  color: var(--pl-color-fg-muted);
+  font: inherit;
+  font-family: var(--pl-font-sans);
+  font-size: 0.8125rem;
+  font-weight: var(--pl-font-weight-medium);
+  padding: 4px 10px;
+  cursor: pointer;
+  border-radius: var(--pl-radius);
+  transition: color var(--pl-motion-fast) var(--pl-motion-ease),
+              background var(--pl-motion-fast) var(--pl-motion-ease);
+  white-space: nowrap;
+  user-select: none;
+}
+
+.pl-seg__icon {
+  display: inline-flex;
+  align-items: center;
+}
+
+.pl-seg__icon svg {
+  width: 13px;
+  height: 13px;
+}
+
+.pl-seg:hover:not(:disabled) {
+  color: var(--pl-color-fg);
+}
+
+.pl-seg--active {
+  background: var(--pl-color-bg-raised);
+  color: var(--pl-color-fg);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.18), 0 0 0 var(--pl-border-width) var(--pl-color-border);
+}
+
+.pl-seg:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.pl-seg:focus-visible {
+  outline: 2px solid var(--pl-color-focus);
+  outline-offset: 1px;
+}
+
+/* ── SideNav (vertical section navigation) ──────────────────────────────────── */
+/* The settings-IA rail — icon+label rows stacked vertically, the controlled-Tabs
+   API turned on its side. Active row reads with an inset accent bar (VS Code /
+   Linear). With `responsive` the rail collapses to a <select> below ~15rem of
+   CONTAINER width (its own column, not the viewport) — the same idiom as
+   .pl-tabs-wrap--responsive. */
+.pl-sidenav {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.pl-sidenav__group {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+.pl-sidenav__group + .pl-sidenav__group {
+  margin-top: var(--pl-space-3);
+}
+.pl-sidenav__group-label {
+  padding: var(--pl-space-1) var(--pl-space-2);
+  font-family: var(--pl-font-mono);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--pl-color-fg-subtle);
+}
+
+.pl-sidenav__item {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  padding: 7px 10px;
+  background: none;
+  border: none;
+  border-radius: var(--pl-radius);
+  color: var(--pl-color-fg-muted);
+  font: inherit;
+  font-family: var(--pl-font-sans);
+  font-size: 14px;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background var(--pl-motion-fast) var(--pl-motion-ease),
+    color var(--pl-motion-fast) var(--pl-motion-ease);
+}
+.pl-sidenav__item:hover:not(:disabled) {
+  background: var(--pl-color-bg-hover);
+  color: var(--pl-color-fg);
+}
+.pl-sidenav__item:focus-visible {
+  outline: 2px solid var(--pl-color-focus);
+  outline-offset: -2px;
+}
+.pl-sidenav__item--active {
+  background: var(--pl-color-bg-subtle);
+  color: var(--pl-color-fg);
+  font-weight: var(--pl-font-weight-medium);
+  box-shadow: inset 2px 0 0 var(--pl-color-accent);
+}
+/* count badge is the shared .pl-count (primitives.css) */
+.pl-sidenav__item--active .pl-count {
+  color: var(--pl-color-fg);
+}
+.pl-sidenav__item:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+.pl-sidenav__icon {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+.pl-sidenav__icon svg {
+  width: 16px;
+  height: 16px;
+}
+.pl-sidenav__label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pl-sidenav__lock {
+  margin-left: 4px;
+  opacity: 0.6;
+}
+.pl-sidenav__header {
+  margin-bottom: var(--pl-space-3);
+}
+
+/* Responsive SideNav (opt-in via `responsive`) — mirrors .pl-tabs-wrap--responsive. */
+.pl-sidenav-wrap--responsive {
+  container-type: inline-size;
+  width: 100%;
+}
+.pl-sidenav__select {
+  display: none;
+  width: 100%;
+  padding: 6px 10px;
+  font: inherit;
+  color: var(--pl-color-fg);
+  background: var(--pl-color-bg-inset);
+  border: var(--pl-border-width) solid var(--pl-color-border);
+  border-radius: var(--pl-radius);
+}
+@container (max-width: 15rem) {
+  .pl-sidenav-wrap--responsive > .pl-sidenav {
+    display: none;
+  }
+  .pl-sidenav-wrap--responsive > .pl-sidenav__select {
+    display: block;
+  }
+}
+
 /* ── Board (kanban) ────────────────────────────────────────────────────────── */
 .pl-board {
   display: flex;
@@ -1563,6 +1746,13 @@ a.pl-changelog__version:hover {
 
 .pl-select {
   cursor: pointer;
+}
+
+/* Combobox — a datalist-backed text input (type any value or pick a suggestion).
+   Inherits .pl-input (incl. width:100%); the browser supplies the native suggestion
+   affordance. Selector kept as a hook for future combobox-specific styling. */
+.pl-combobox {
+  /* no combobox-specific rules yet */
 }
 
 /* Switch */
@@ -2466,6 +2656,36 @@ a.pl-changelog__version:hover {
   flex: 1;
 }
 
+/* Trailing secondary action on a row (a second click target alongside the row's
+   onSelect). Pushed to the right edge by .pl-menu__label's flex:1. */
+.pl-menu__action {
+  display: inline-flex;
+  align-items: center;
+  margin-left: 4px;
+  padding: 2px;
+  border-radius: var(--pl-radius);
+  color: var(--pl-color-fg-muted);
+  cursor: pointer;
+}
+.pl-menu__action:hover {
+  background: var(--pl-color-bg-hover);
+  color: var(--pl-color-fg);
+}
+.pl-menu__action:focus-visible {
+  outline: 2px solid var(--pl-color-border-strong);
+  outline-offset: 1px;
+}
+.pl-menu__action[aria-disabled="true"] {
+  opacity: 0.4;
+  cursor: default;
+  /* No pointer-events:none — the click must still be absorbed by this span (its
+     handler stops propagation + no-ops when disabled), NOT fall through to the row. */
+}
+.pl-menu__action svg {
+  width: 14px;
+  height: 14px;
+}
+
 .pl-menu__subarrow {
   color: var(--pl-color-fg-muted);
   font-size: 14px;
@@ -2498,6 +2718,12 @@ a.pl-changelog__version:hover {
   gap: 2px;
   width: 64px;
   flex-shrink: 0;
+  /* Clip/scroll the icon column within the (possibly short) content row — otherwise,
+     when the bottom dock is tall, the column spills below the rail box and its
+     position:relative buttons paint over the bottom panel. */
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
   padding: 6px;
   background: var(--pl-color-bg-raised);
   border-right: var(--pl-border-width) solid var(--pl-color-border);
@@ -2506,6 +2732,43 @@ a.pl-changelog__version:hover {
 .pl-rail--right {
   border-right: none;
   border-left: var(--pl-border-width) solid var(--pl-color-border);
+}
+
+/* Bottom dock rail — horizontal, compact, icon-only; transparent so it overlays the
+   util bar. Lives centered inside .pl-appshell__brail. */
+.pl-rail--bottom {
+  flex-direction: row;
+  width: auto;
+  gap: 4px;
+  padding: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  background: none;
+  border: none;
+  border-radius: var(--pl-radius);
+}
+/* Icon-only on the bottom rail (the button's `title` still gives the name on hover). */
+.pl-rail--bottom .pl-rail__btn {
+  padding: 6px;
+}
+.pl-rail--bottom .pl-rail__label {
+  display: none;
+}
+/* Corner-anchor the badge/dot — the side-rail `right` offsets are tuned for the wide
+   button and land mid-left on the narrow icon-only bottom button. */
+.pl-rail--bottom .pl-count--rail {
+  top: 2px;
+  right: 2px;
+}
+.pl-rail--bottom .pl-rail__dot {
+  top: 3px;
+  right: 3px;
+}
+/* Drop highlight — a rail accepting a dragged surface (any side). */
+.pl-rail--over {
+  outline: var(--pl-border-width) dashed var(--pl-color-fg);
+  outline-offset: -2px;
+  border-radius: var(--pl-radius);
 }
 
 .pl-rail__btn {
@@ -2662,8 +2925,10 @@ a.pl-changelog__version:hover {
   background: var(--pl-color-bg);
   color: var(--pl-color-fg);
 }
-/* Utility bar — the bottom 40px track (third grid row). Desktop only. */
+/* Utility bar — the bottom 40px track (third grid row). Desktop only. Pinned at the
+   very bottom; `position: relative` so the bottom-dock drop zone can center over it. */
 .pl-appshell__utility {
+  position: relative;
   flex: 0 0 40px;
   height: 40px;
   display: flex;
@@ -2729,6 +2994,64 @@ a.pl-changelog__version:hover {
   outline: none;
 }
 
+/* ── Bottom dock (full-width panel above the pinned util bar) ── */
+.pl-appshell__bottom {
+  position: relative;
+  z-index: 1; /* sit above the content row's position:relative rail buttons */
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--pl-color-bg);
+  border-top: var(--pl-border-width) solid var(--pl-color-border);
+}
+/* Maximized: dragged past the content-collapse point. The content row and the util bar
+   hide; the panel grows to fill the frame (the handle stays — drag it back down to
+   restore). The header is the only chrome left above it. */
+.pl-appshell-frame--bfull > .pl-appshell,
+.pl-appshell-frame--bfull > .pl-appshell__utility {
+  display: none;
+}
+.pl-appshell-frame--bfull > .pl-appshell__bottom {
+  flex: 1 1 auto;
+}
+/* The drag handle that rides on top of the bottom panel — open (8px grab strip) or,
+   when the dock is collapsed, a thin reopen strip just above the util bar. */
+.pl-appshell__bhandle {
+  position: relative;
+  z-index: 1; /* same layer as the bottom panel — above the content row's rail buttons */
+  flex: 0 0 8px;
+  display: grid;
+  place-items: center;
+  cursor: row-resize;
+  touch-action: none;
+  background: var(--pl-color-bg-raised);
+  border-top: var(--pl-border-width) solid var(--pl-color-border);
+  transition: background var(--pl-motion-fast) var(--pl-motion-ease);
+}
+.pl-appshell__bhandle--reopen { flex-basis: 6px; }
+.pl-appshell__bhandle:hover,
+.pl-appshell__bhandle:focus-visible { background: var(--pl-color-bg-hover); outline: none; }
+.pl-appshell__bgrip {
+  width: 34px;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--pl-color-border-strong);
+}
+.pl-appshell__bhandle:hover .pl-appshell__bgrip { background: var(--pl-color-fg-muted); }
+/* The bottom dock's rail — a centered horizontal row of surface icons, overlaid on the
+   util bar's (empty) center. Peer to the side rails; click an icon to open it, drop a
+   dragged side icon here to dock it. */
+.pl-appshell__brail {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  align-items: center;
+  max-width: 60%;
+}
+
 /* Reopen handle — the grab strip a collapsed side leaves at its edge. Drag it in to
    size the panel open (VS Code style), or tap/Enter to pop it to its min width. */
 .pl-appshell__reopen {
@@ -2777,6 +3100,10 @@ a.pl-changelog__version:hover {
 .pl-appshell-frame--dragging {
   cursor: col-resize;
   user-select: none;
+}
+/* Vertical (bottom-dock handle) drag — override the col-resize cursor with row-resize. */
+.pl-appshell-frame--dragging-vertical {
+  cursor: row-resize;
 }
 
 /* The gesture runs on window pointer listeners, but an iframe in a panel (a plugin
@@ -3307,4 +3634,586 @@ a.pl-changelog__version:hover {
 }
 .pl-theme-row--changed .pl-theme-row__value {
   border-color: var(--pl-color-accent);
+}
+
+/* ── ui component: ai.css ──────────────────────────────────────────────────── */
+/* @protolabsai/ui — AI / chat components (Conversation, Message, PromptInput,
+   Reasoning, CodeBlock, ToolCall, Suggestion, StreamingCursor).
+   All --pl-* driven; no hardcoded colors. */
+
+/* ── Conversation ──────────────────────────────────────────────────────────── */
+/* The wrap is the positioning context for the jump button; the scroll layer owns
+   overflow; .pl-convo is the padded, gapped message column. Bound the wrap's
+   height (flex child with min-height:0, or a fixed height) for scroll to engage. */
+.pl-convo-wrap {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.pl-convo-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.pl-convo {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 16px;
+}
+
+/* Jump-to-latest — floats over the bottom of the viewport when scrolled up. */
+.pl-convo__jump {
+  position: absolute;
+  bottom: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: var(--pl-border-width) solid var(--pl-color-border);
+  background: var(--pl-color-bg-raised);
+  color: var(--pl-color-fg-muted);
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.22);
+  transition: color var(--pl-motion-fast) var(--pl-motion-ease),
+              border-color var(--pl-motion-fast) var(--pl-motion-ease),
+              background var(--pl-motion-fast) var(--pl-motion-ease);
+}
+.pl-convo__jump:hover {
+  color: var(--pl-color-fg);
+  border-color: var(--pl-color-border-strong);
+  background: var(--pl-color-bg-hover);
+}
+.pl-convo__jump svg {
+  width: 16px;
+  height: 16px;
+}
+
+/* ── Message ───────────────────────────────────────────────────────────────── */
+.pl-message {
+  display: flex;
+  gap: 12px;
+  padding: 12px 0;
+}
+
+/* User messages align to the right */
+.pl-message--user {
+  flex-direction: row-reverse;
+}
+
+.pl-message__avatar {
+  flex-shrink: 0;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--pl-color-bg-subtle);
+  color: var(--pl-color-fg-muted);
+  font-size: 0.75rem;
+  font-weight: var(--pl-font-weight-medium);
+  overflow: hidden;
+  margin-top: 2px;
+}
+
+.pl-message--assistant .pl-message__avatar {
+  background: color-mix(in srgb, var(--pl-color-accent) 14%, var(--pl-color-bg-subtle));
+  color: var(--pl-color-accent-fg);
+}
+
+.pl-message__body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.pl-message__content {
+  font-size: 0.9rem;
+  line-height: 1.65;
+  color: var(--pl-color-fg);
+}
+
+/* User bubble */
+.pl-message--user .pl-message__content {
+  background: var(--pl-color-bg-subtle);
+  border: var(--pl-border-width) solid var(--pl-color-border);
+  border-radius: calc(var(--pl-radius) * 2.5) calc(var(--pl-radius) * 2.5) var(--pl-radius) calc(var(--pl-radius) * 2.5);
+  padding: 8px 12px;
+  align-self: flex-end;
+  max-width: 80%;
+}
+
+/* System messages — de-emphasized, centered */
+.pl-message--system {
+  justify-content: center;
+}
+.pl-message--system .pl-message__content {
+  font-size: 0.78rem;
+  color: var(--pl-color-fg-subtle);
+  text-align: center;
+  padding: 4px 12px;
+  background: var(--pl-color-bg-inset);
+  border-radius: 100px;
+  display: inline-block;
+}
+
+.pl-message__ts {
+  font-size: 0.7rem;
+  color: var(--pl-color-fg-subtle);
+  margin-top: 2px;
+}
+.pl-message--user .pl-message__ts {
+  text-align: right;
+}
+
+/* Streaming pulse on the left border */
+.pl-message--streaming .pl-message__body {
+  border-left: 2px solid var(--pl-color-accent);
+  padding-left: 10px;
+  animation: pl-message-stream-pulse 1.4s ease-in-out infinite;
+}
+
+@keyframes pl-message-stream-pulse {
+  0%, 100% { border-color: var(--pl-color-accent); }
+  50%       { border-color: color-mix(in srgb, var(--pl-color-accent) 35%, transparent); }
+}
+
+/* ── MessageActions (hover toolbar) ──────────────────────────────────────────── */
+/* Reveal on hover/focus of the parent message; always on for touch (no hover) or
+   when pinned. The row reserves its height so revealing it never reflows the thread. */
+.pl-msg-actions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  margin-top: 4px;
+  opacity: 0;
+  transition: opacity var(--pl-motion-fast) var(--pl-motion-ease);
+}
+.pl-message:hover .pl-msg-actions,
+.pl-message:focus-within .pl-msg-actions,
+.pl-msg-actions--pinned {
+  opacity: 1;
+}
+@media (hover: none) {
+  .pl-msg-actions { opacity: 1; }
+}
+.pl-msg-actions--end {
+  justify-content: flex-end;
+}
+.pl-msg-action {
+  width: 26px;
+  height: 26px;
+}
+.pl-msg-action svg {
+  width: 14px;
+  height: 14px;
+}
+.pl-msg-action--active {
+  color: var(--pl-color-accent);
+  background: color-mix(in srgb, var(--pl-color-accent) 14%, transparent);
+}
+.pl-msg-action--active:hover {
+  background: color-mix(in srgb, var(--pl-color-accent) 22%, transparent);
+}
+
+/* ── StreamingCursor ────────────────────────────────────────────────────────── */
+.pl-streaming-cursor {
+  display: inline-block;
+  width: 2px;
+  height: 1em;
+  margin-left: 1px;
+  vertical-align: text-bottom;
+  background: var(--pl-color-accent);
+  border-radius: 1px;
+  animation: pl-cursor-blink 0.9s step-end infinite;
+}
+
+@keyframes pl-cursor-blink {
+  0%, 100% { opacity: 1; }
+  50%       { opacity: 0; }
+}
+
+/* ── TypingIndicator ──────────────────────────────────────────────────────────── */
+/* Three dots reusing the @pl-dot-pulse keyframe (defined in Reasoning) with a
+   staggered delay for a left-to-right wave. */
+.pl-typing {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 2px;
+}
+.pl-typing__dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--pl-color-fg-subtle);
+  animation: pl-dot-pulse 1.2s ease-in-out infinite;
+}
+.pl-typing__dot:nth-child(2) { animation-delay: 0.18s; }
+.pl-typing__dot:nth-child(3) { animation-delay: 0.36s; }
+
+@media (prefers-reduced-motion: reduce) {
+  .pl-typing__dot { animation: none; opacity: 0.6; }
+}
+
+/* ── Reasoning ─────────────────────────────────────────────────────────────── */
+.pl-reasoning {
+  border: var(--pl-border-width) solid var(--pl-color-border);
+  border-radius: var(--pl-radius);
+  background: var(--pl-color-bg-inset);
+  overflow: hidden;
+  margin: 4px 0;
+}
+
+.pl-reasoning__toggle {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  background: none;
+  border: none;
+  padding: 8px 10px;
+  cursor: pointer;
+  color: var(--pl-color-fg-muted);
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: var(--pl-font-weight-medium);
+  text-align: left;
+  transition: color var(--pl-motion-fast) var(--pl-motion-ease);
+}
+
+.pl-reasoning__toggle:hover:not(:disabled) {
+  color: var(--pl-color-fg);
+}
+
+.pl-reasoning__toggle:disabled {
+  cursor: default;
+}
+
+.pl-reasoning__chevron {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+  transition: transform var(--pl-motion-fast) var(--pl-motion-ease);
+}
+
+.pl-reasoning--open .pl-reasoning__chevron {
+  transform: rotate(90deg);
+}
+
+.pl-reasoning__label {
+  flex: 1;
+}
+
+.pl-reasoning__pulse {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--pl-color-accent);
+  flex-shrink: 0;
+  animation: pl-dot-pulse 1.2s ease-in-out infinite;
+}
+
+@keyframes pl-dot-pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50%       { opacity: 0.4; transform: scale(0.75); }
+}
+
+.pl-reasoning__body {
+  padding: 2px 12px 10px 28px;
+  font-size: 0.8rem;
+  line-height: 1.6;
+  color: var(--pl-color-fg-muted);
+  border-top: var(--pl-border-width) solid var(--pl-color-border);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+/* ── CodeBlock ──────────────────────────────────────────────────────────────── */
+.pl-code-block {
+  border: var(--pl-border-width) solid var(--pl-color-border);
+  border-radius: var(--pl-radius);
+  overflow: hidden;
+  background: var(--pl-color-bg-inset);
+  margin: 4px 0;
+}
+
+.pl-code-block__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 10px;
+  border-bottom: var(--pl-border-width) solid var(--pl-color-border);
+  background: var(--pl-color-bg-raised);
+  gap: 8px;
+}
+
+.pl-code-block__lang {
+  font-family: var(--pl-font-mono);
+  font-size: 0.72rem;
+  color: var(--pl-color-fg-subtle);
+  letter-spacing: 0.02em;
+  text-transform: lowercase;
+}
+
+.pl-code-block__copy {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: none;
+  border: none;
+  color: var(--pl-color-fg-muted);
+  font: inherit;
+  font-size: 0.72rem;
+  cursor: pointer;
+  padding: 2px 6px;
+  border-radius: var(--pl-radius);
+  margin-left: auto;
+  transition: color var(--pl-motion-fast) var(--pl-motion-ease),
+              background var(--pl-motion-fast) var(--pl-motion-ease);
+}
+
+.pl-code-block__copy:hover {
+  color: var(--pl-color-fg);
+  background: var(--pl-color-bg-hover);
+}
+
+.pl-code-block__copy svg {
+  width: 13px;
+  height: 13px;
+}
+
+.pl-code-block__pre {
+  margin: 0;
+  padding: 12px 14px;
+  overflow-x: auto;
+  background: transparent;
+}
+
+.pl-code-block__code {
+  font-family: var(--pl-font-mono);
+  font-size: 0.8rem;
+  line-height: 1.6;
+  color: var(--pl-color-fg);
+  white-space: pre;
+}
+
+/* ── PromptInput ────────────────────────────────────────────────────────────── */
+.pl-prompt {
+  /* Positioning context for the `overlay` slot (e.g. a slash-command popover). */
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  border: var(--pl-border-width) solid var(--pl-color-border);
+  border-radius: calc(var(--pl-radius) * 2);
+  background: var(--pl-color-bg-raised);
+  transition: border-color var(--pl-motion-fast) var(--pl-motion-ease),
+              box-shadow var(--pl-motion-fast) var(--pl-motion-ease);
+}
+
+.pl-prompt:focus-within {
+  border-color: var(--pl-color-accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--pl-color-focus) 18%, transparent);
+}
+
+.pl-prompt--disabled {
+  opacity: 0.55;
+}
+
+/* Attachment chips row (above the field) */
+.pl-prompt__attachments {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 10px 12px 2px;
+}
+.pl-prompt__chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 220px;
+  padding: 4px 6px 4px 8px;
+  background: var(--pl-color-bg-inset);
+  border: var(--pl-border-width) solid var(--pl-color-border);
+  border-radius: var(--pl-radius);
+  font-size: 0.78rem;
+  color: var(--pl-color-fg);
+}
+.pl-prompt__chip-icon {
+  display: inline-flex;
+  align-items: center;
+  color: var(--pl-color-fg-subtle);
+  flex-shrink: 0;
+}
+.pl-prompt__chip-icon svg {
+  width: 14px;
+  height: 14px;
+}
+.pl-prompt__chip-thumb {
+  width: 20px;
+  height: 20px;
+  border-radius: 3px;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+.pl-prompt__chip-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pl-prompt__chip-size {
+  color: var(--pl-color-fg-subtle);
+  font-family: var(--pl-font-mono);
+  font-size: 0.72rem;
+  flex-shrink: 0;
+}
+.pl-prompt__chip-remove {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  color: var(--pl-color-fg-subtle);
+}
+
+/* Attach button (shares .pl-iconbtn) */
+.pl-prompt__attach {
+  width: 30px;
+  height: 30px;
+  flex-shrink: 0;
+}
+.pl-prompt__attach svg {
+  width: 16px;
+  height: 16px;
+}
+.pl-prompt__attach:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.pl-prompt__field {
+  background: none;
+  border: none;
+  outline: none;
+  resize: none;
+  overflow-y: hidden;
+  min-height: 40px;
+  max-height: 160px;
+  overflow-y: auto;
+  padding: 10px 14px 4px;
+  font: inherit;
+  font-family: var(--pl-font-sans);
+  font-size: 0.9rem;
+  line-height: 1.55;
+  color: var(--pl-color-fg);
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.pl-prompt__field::placeholder {
+  color: var(--pl-color-fg-subtle);
+}
+
+.pl-prompt__bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 8px 8px;
+}
+
+.pl-prompt__actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex: 1;
+}
+
+.pl-prompt__send {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: none;
+  background: var(--pl-color-accent);
+  color: var(--pl-color-fg-on-accent);
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background var(--pl-motion-fast) var(--pl-motion-ease),
+              opacity var(--pl-motion-fast) var(--pl-motion-ease);
+  margin-left: auto;
+}
+
+.pl-prompt__send:hover:not(:disabled) {
+  background: var(--pl-color-accent-hover);
+}
+
+.pl-prompt__send:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.pl-prompt__send--loading {
+  background: var(--pl-color-status-error);
+  opacity: 1;
+}
+
+.pl-prompt__send--loading:hover {
+  background: color-mix(in srgb, var(--pl-color-status-error) 80%, #000);
+}
+
+.pl-prompt__send svg {
+  width: 14px;
+  height: 14px;
+}
+
+/* ── Suggestion ─────────────────────────────────────────────────────────────── */
+.pl-suggestion {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  background: var(--pl-color-bg-raised);
+  border: var(--pl-border-width) solid var(--pl-color-border);
+  border-radius: 100px;
+  color: var(--pl-color-fg-muted);
+  font: inherit;
+  font-family: var(--pl-font-sans);
+  font-size: 0.82rem;
+  cursor: pointer;
+  transition: color var(--pl-motion-fast) var(--pl-motion-ease),
+              border-color var(--pl-motion-fast) var(--pl-motion-ease),
+              background var(--pl-motion-fast) var(--pl-motion-ease);
+  white-space: nowrap;
+}
+
+.pl-suggestion:hover:not(:disabled) {
+  color: var(--pl-color-fg);
+  border-color: var(--pl-color-border-strong);
+  background: var(--pl-color-bg-hover);
+}
+
+.pl-suggestion:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.pl-suggestion__icon {
+  display: inline-flex;
+  align-items: center;
+  color: var(--pl-color-fg-subtle);
+}
+
+.pl-suggestion__icon svg {
+  width: 13px;
+  height: 13px;
 }

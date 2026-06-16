@@ -295,6 +295,16 @@
   background: var(--pl-color-bg);
   border-top: var(--pl-border-width) solid var(--pl-color-border);
 }
+/* Maximized: dragged past the content-collapse point. The content row and the util bar
+   hide; the panel grows to fill the frame (the handle stays — drag it back down to
+   restore). The header is the only chrome left above it. */
+.pl-appshell-frame--bfull > .pl-appshell,
+.pl-appshell-frame--bfull > .pl-appshell__utility {
+  display: none;
+}
+.pl-appshell-frame--bfull > .pl-appshell__bottom {
+  flex: 1 1 auto;
+}
 /* The drag handle that rides on top of the bottom panel — open (8px grab strip) or,
    when the dock is collapsed, a thin reopen strip just above the util bar. */
 .pl-appshell__bhandle {
