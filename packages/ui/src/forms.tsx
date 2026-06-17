@@ -260,13 +260,16 @@ export function RadioCardGroup({
   className?: string;
   children: ReactNode;
 }) {
+  // Native radios group by `name` — fall back to a stable generated one so arrow-key
+  // navigation + single-select work even when the caller omits it.
+  const autoName = useId();
   return (
     <div
       className={cx("pl-radiocard-group", className)}
       role="radiogroup"
       style={{ "--pl-radiocard-min": min } as CSSProperties}
     >
-      <RadioCardContext.Provider value={{ name, value, onValueChange, disabled }}>
+      <RadioCardContext.Provider value={{ name: name ?? autoName, value, onValueChange, disabled }}>
         {children}
       </RadioCardContext.Provider>
     </div>
