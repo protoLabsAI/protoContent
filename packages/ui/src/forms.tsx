@@ -294,19 +294,23 @@ export function RadioCard({
   const ctx = useContext(RadioCardContext);
   const isDisabled = disabled || ctx?.disabled;
   const selected = ctx?.value === value;
+  // A real radio input (visually hidden) drives the card — native arrow-key navigation,
+  // roving focus, and form submission via the group's `name`. The card is its label.
   return (
-    <button
-      type="button"
-      role="radio"
-      aria-checked={selected}
-      disabled={isDisabled}
-      className={cx("pl-radiocard", selected && "pl-radiocard--selected", isDisabled && "pl-radiocard--disabled", className)}
-      onClick={() => ctx?.onValueChange?.(value)}
-    >
+    <label className={cx("pl-radiocard", selected && "pl-radiocard--selected", isDisabled && "pl-radiocard--disabled", className)}>
+      <input
+        type="radio"
+        className="pl-radiocard__input"
+        name={ctx?.name}
+        value={value}
+        checked={selected}
+        disabled={isDisabled}
+        onChange={() => ctx?.onValueChange?.(value)}
+      />
       {icon != null && <span className="pl-radiocard__icon">{icon}</span>}
       {title != null && <span className="pl-radiocard__title">{title}</span>}
       {blurb != null && <span className="pl-radiocard__blurb">{blurb}</span>}
-    </button>
+    </label>
   );
 }
 
