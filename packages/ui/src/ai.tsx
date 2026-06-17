@@ -94,12 +94,20 @@ export function Conversation({
 export type MessageRole = "user" | "assistant" | "system";
 
 /** A single message in a conversation. `avatar` accepts any element (icon,
- *  initials div, image). `streaming` pulses the border while text is arriving. */
+ *  initials div, image). `streaming` pulses the border while text is arriving.
+ *
+ *  `queued` marks a message that hasn't landed yet — a mid-turn steer waiting to
+ *  fold into the running turn (queue-while-working). It dims the bubble and adds a
+ *  pending footer (spinner + `queuedLabel`); pass `onCancel` for a ✕ to drop it
+ *  before it's consumed. Pair with `<PromptInput busy>`. */
 export function Message({
   role = "assistant",
   avatar,
   timestamp,
   streaming = false,
+  queued = false,
+  queuedLabel = "Queued",
+  onCancel,
   children,
   className,
 }: {
@@ -110,6 +118,12 @@ export function Message({
   timestamp?: ReactNode;
   /** True while the message content is still streaming in. */
   streaming?: boolean;
+  /** True while the message is queued (not yet folded into the running turn). */
+  queued?: boolean;
+  /** Pending-footer text shown while `queued` (default "Queued"). */
+  queuedLabel?: ReactNode;
+  /** When set + `queued`, renders a ✕ to cancel the message before it's consumed. */
+  onCancel?: () => void;
   children: ReactNode;
   className?: string;
 }) {
@@ -119,6 +133,7 @@ export function Message({
         "pl-message",
         `pl-message--${role}`,
         streaming && "pl-message--streaming",
+        queued && "pl-message--queued",
         className,
       )}
     >
@@ -129,6 +144,25 @@ export function Message({
       )}
       <div className="pl-message__body">
         <div className="pl-message__content">{children}</div>
+        {queued && (
+          <div className="pl-message__queued">
+            <span className="pl-message__queued-spinner" aria-hidden />
+            <span className="pl-message__queued-label">{queuedLabel}</span>
+            {onCancel && (
+              <button
+                type="button"
+                className="pl-iconbtn pl-message__queued-cancel"
+                aria-label="Cancel queued message"
+                title="Cancel"
+                onClick={onCancel}
+              >
+                <svg viewBox="0 0 16 16" width="11" height="11" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden>
+                  <path d="M4 4l8 8M12 4l-8 8" />
+                </svg>
+              </button>
+            )}
+          </div>
+        )}
         {timestamp != null && <div className="pl-message__ts">{timestamp}</div>}
       </div>
     </div>
@@ -419,6 +453,17 @@ function AttachmentChip({ a, onRemove }: { a: PromptAttachment; onRemove?: (id: 
  *  "describe this image") can be sent. The `actions` slot still renders left of
  *  send — use it for a model picker etc.
  *
+ *  **Two busy modes — pick one:**
+ *  - `loading` — the field disables and the send button becomes a Stop square
+ *    (its `onSubmit` doubles as stop). Use for the simple one-shot case where you
+ *    can't type while a response streams.
+ *  - `busy` + `onQueue` — **queue-while-working** (mid-turn steering). The field
+ *    stays LIVE while a turn runs: Enter/Send calls `onQueue` (not `onSubmit`) so
+ *    the typed message folds into the running turn. The send button stays Send,
+ *    and — when `onStop` is given — a distinct Stop control renders beside it. Pair
+ *    with a `<Message queued>` bubble to show the pending message. Don't pass
+ *    `loading` in this mode; `busy` supersedes it for the field-live behavior.
+ *
  *  Host-extension seams for command palettes / paste-to-attach: `inputRef`
  *  forwards the textarea; `onKeyDown` runs before Enter-to-submit (preventDefault
  *  to take over the key); `onPaste` fires on the field; `overlay` renders inside
@@ -429,6 +474,9 @@ export function PromptInput({
   onSubmit,
   placeholder = "Message…",
   loading = false,
+  busy = false,
+  onQueue,
+  onStop,
   disabled = false,
   attachments,
   onRemoveAttachment,
@@ -444,8 +492,18 @@ export function PromptInput({
   onChange: (value: string) => void;
   onSubmit: () => void;
   placeholder?: string;
-  /** True while a response is streaming — disables submit and shows a stop indicator. */
+  /** Simple busy mode — disables the field and turns send into a Stop square.
+   *  Mutually exclusive with `busy`; use `busy` for queue-while-working. */
   loading?: boolean;
+  /** Queue-while-working mode — keep the field live during a running turn so the
+   *  user can type a steer. Routes Enter/Send to `onQueue` and (with `onStop`)
+   *  renders a distinct Stop control. */
+  busy?: boolean;
+  /** Called on Enter/Send while `busy` — the message to fold into the running
+   *  turn. Required for `busy` to do anything on submit. */
+  onQueue?: () => void;
+  /** When set + `busy`, renders a self-contained Stop button beside Send. */
+  onStop?: () => void;
   disabled?: boolean;
   /** Pending attachments — rendered as chips above the field. */
   attachments?: PromptAttachment[];
@@ -482,6 +540,16 @@ export function PromptInput({
   // A message is sendable when there's text OR at least one attachment — an
   // attachment-only send (e.g. "describe this image") is valid.
   const hasAttachments = attachments != null && attachments.length > 0;
+  const hasContent = value.trim().length > 0 || hasAttachments;
+
+  // Dispatch a submit: while `busy` (queue-while-working) the message folds into
+  // the running turn via `onQueue`; otherwise it's a normal `onSubmit`. The simple
+  // `loading` mode (or `disabled`) blocks both.
+  const fire = () => {
+    if (disabled || loading || !hasContent) return;
+    if (busy) onQueue?.();
+    else onSubmit();
+  };
 
   const handleKey = (e: ReactKeyboardEvent<HTMLTextAreaElement>) => {
     // Host first — it may consume the key (command menu nav) via preventDefault.
@@ -489,7 +557,7 @@ export function PromptInput({
     if (e.defaultPrevented) return;
     if (e.key === "Enter" && !e.shiftKey) {
       e.preventDefault();
-      if (!loading && !disabled && (value.trim() || hasAttachments)) onSubmit();
+      fire();
     }
   };
 
@@ -500,7 +568,10 @@ export function PromptInput({
     else if (inputRef) (inputRef as { current: HTMLTextAreaElement | null }).current = el;
   };
 
-  const canSubmit = !disabled && !loading && (value.trim().length > 0 || hasAttachments);
+  // `busy` keeps the field live (the whole point of queue-while-working); only the
+  // simple `loading` mode or an explicit `disabled` locks it.
+  const fieldDisabled = disabled || loading;
+  const canSend = hasContent && !disabled && !loading;
 
   return (
     <div className={cx("pl-prompt", disabled && "pl-prompt--disabled", className)}>
@@ -519,7 +590,7 @@ export function PromptInput({
         onKeyDown={handleKey}
         onPaste={onPaste}
         placeholder={placeholder}
-        disabled={disabled || loading}
+        disabled={fieldDisabled}
         rows={1}
         aria-label={placeholder}
       />
@@ -539,15 +610,30 @@ export function PromptInput({
           </button>
         )}
         {actions != null && <div className="pl-prompt__actions">{actions}</div>}
+        {busy && onStop && (
+          // Queue-while-working: send stays "Send" (it queues), so Stop is its own
+          // control. Sits left of the send button.
+          <button
+            type="button"
+            className="pl-iconbtn pl-prompt__stop"
+            onClick={onStop}
+            aria-label="Stop"
+            title="Stop"
+          >
+            <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden>
+              <rect x="4" y="4" width="8" height="8" rx="1.5" />
+            </svg>
+          </button>
+        )}
         <button
           className={cx("pl-prompt__send", loading && "pl-prompt__send--loading")}
           type="button"
-          onClick={onSubmit}
-          disabled={!canSubmit && !loading}
+          onClick={loading ? onSubmit : fire}
+          disabled={loading ? false : !canSend}
           aria-label={loading ? "Stop" : "Send"}
         >
           {loading ? (
-            // Stop square
+            // Stop square (simple `loading` mode — send doubles as stop)
             <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden>
               <rect x="4" y="4" width="8" height="8" rx="1.5" />
             </svg>
