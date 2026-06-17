@@ -1,4 +1,4 @@
-import type { InputHTMLAttributes, ReactNode, SelectHTMLAttributes, TextareaHTMLAttributes } from "react";
+import type { CSSProperties, InputHTMLAttributes, ReactNode, SelectHTMLAttributes, TextareaHTMLAttributes } from "react";
 import { createContext, useContext, useEffect, useId, useState } from "react";
 import { cx } from "./internal";
 
@@ -31,6 +31,29 @@ export function Field({
     <label className={cx("pl-field", className)}>
       <span className="pl-field__label">{label}</span>
       {multiline ? <textarea {...shared} /> : <input {...shared} />}
+    </label>
+  );
+}
+
+/** Label + an arbitrary control — a `Select`, `Combobox`, password `Input`, or an input
+ *  with an adjacent `datalist`. `Field` renders its OWN input, so it can't host these;
+ *  FormField slots `children` where Field puts its input, with an optional `hint` below. */
+export function FormField({
+  label,
+  hint,
+  children,
+  className,
+}: {
+  label: ReactNode;
+  hint?: ReactNode;
+  children: ReactNode;
+  className?: string;
+}) {
+  return (
+    <label className={cx("pl-field", className)}>
+      <span className="pl-field__label">{label}</span>
+      {children}
+      {hint != null && <span className="pl-field__hint">{hint}</span>}
     </label>
   );
 }
@@ -206,6 +229,84 @@ export function Radio({
       <span className="pl-radio__control" aria-hidden />
       {label != null && <span className="pl-radio__label">{label}</span>}
     </label>
+  );
+}
+
+type RadioCardCtx = {
+  name?: string;
+  value?: string;
+  onValueChange?: (value: string) => void;
+  disabled?: boolean;
+};
+const RadioCardContext = createContext<RadioCardCtx | null>(null);
+
+/** Groups RadioCards — a single-select set of pressable cards (icon + title + blurb),
+ *  laid out in an auto-fit grid (`min` is the column floor; a 2-card set lands side by
+ *  side). Owns the selected `value` + change handler, like RadioGroup. */
+export function RadioCardGroup({
+  value,
+  onValueChange,
+  name,
+  disabled,
+  min = "200px",
+  className,
+  children,
+}: {
+  value?: string;
+  onValueChange?: (value: string) => void;
+  name?: string;
+  disabled?: boolean;
+  min?: string;
+  className?: string;
+  children: ReactNode;
+}) {
+  return (
+    <div
+      className={cx("pl-radiocard-group", className)}
+      role="radiogroup"
+      style={{ "--pl-radiocard-min": min } as CSSProperties}
+    >
+      <RadioCardContext.Provider value={{ name, value, onValueChange, disabled }}>
+        {children}
+      </RadioCardContext.Provider>
+    </div>
+  );
+}
+
+/** A single selectable card. Reads selection from the enclosing RadioCardGroup. Any of
+ *  `icon` / `title` / `blurb` are optional, so it covers icon-led tiles and plain
+ *  title+blurb choices alike. */
+export function RadioCard({
+  value,
+  icon,
+  title,
+  blurb,
+  disabled,
+  className,
+}: {
+  value: string;
+  icon?: ReactNode;
+  title?: ReactNode;
+  blurb?: ReactNode;
+  disabled?: boolean;
+  className?: string;
+}) {
+  const ctx = useContext(RadioCardContext);
+  const isDisabled = disabled || ctx?.disabled;
+  const selected = ctx?.value === value;
+  return (
+    <button
+      type="button"
+      role="radio"
+      aria-checked={selected}
+      disabled={isDisabled}
+      className={cx("pl-radiocard", selected && "pl-radiocard--selected", isDisabled && "pl-radiocard--disabled", className)}
+      onClick={() => ctx?.onValueChange?.(value)}
+    >
+      {icon != null && <span className="pl-radiocard__icon">{icon}</span>}
+      {title != null && <span className="pl-radiocard__title">{title}</span>}
+      {blurb != null && <span className="pl-radiocard__blurb">{blurb}</span>}
+    </button>
   );
 }
 

@@ -1,6 +1,15 @@
 import type { Meta, StoryObj } from "@storybook/react";
 import { useState } from "react";
-import { Checkbox, Combobox, Field, Input, Radio, RadioGroup, Select, Switch, Textarea } from "./forms";
+import { Checkbox, Combobox, Field, FormField, Input, Radio, RadioCard, RadioCardGroup, RadioGroup, Select, Switch, Textarea } from "./forms";
+
+// Inline demo glyph — the DS is icon-agnostic, so stories don't pull an icon lib.
+const Glyph = ({ d }: { d: string }) => (
+  <svg width={20} height={20} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+    <path d={d} />
+  </svg>
+);
+const cpuIcon = "M9 9h6v6H9zM4 9h2M4 15h2M18 9h2M18 15h2M9 4v2M15 4v2M9 18v2M15 18v2";
+const botIcon = "M12 8V4M8 8h8a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2v-6a2 2 0 0 1 2-2zM9 13h.01M15 13h.01";
 
 const meta: Meta = { title: "Components/Forms" };
 export default meta;
@@ -9,29 +18,18 @@ type Story = StoryObj;
 export const Inputs: Story = {
   render: () => (
     <div style={{ display: "grid", gap: 16, maxWidth: 360 }}>
-      <Field label="Inline field (label + input)" value="streaming-router" />
-      <label style={{ display: "grid", gap: 6 }}>
-        <span style={{ fontSize: 11, textTransform: "uppercase", letterSpacing: "0.05em", color: "var(--pl-color-fg-muted)" }}>
-          Standalone Input
-        </span>
-        <Input placeholder="e.g. claude-opus-4-8" />
-      </label>
-      <label style={{ display: "grid", gap: 6 }}>
-        <span style={{ fontSize: 11, textTransform: "uppercase", letterSpacing: "0.05em", color: "var(--pl-color-fg-muted)" }}>
-          Select
-        </span>
+      <Field label="Inline field (Field — owns its input)" value="streaming-router" />
+      {/* FormField wraps an arbitrary control Field can't host (Select / datalist / etc.). */}
+      <FormField label="Select (FormField)">
         <Select defaultValue="a2a">
           <option value="in-process">in-process</option>
           <option value="a2a">remote A2A</option>
           <option value="fn">function handler</option>
         </Select>
-      </label>
-      <label style={{ display: "grid", gap: 6 }}>
-        <span style={{ fontSize: 11, textTransform: "uppercase", letterSpacing: "0.05em", color: "var(--pl-color-fg-muted)" }}>
-          Textarea
-        </span>
+      </FormField>
+      <FormField label="Textarea (FormField)" hint="A hint sits below the control.">
         <Textarea placeholder="System prompt…" />
-      </label>
+      </FormField>
       <Input placeholder="disabled" disabled />
     </div>
   ),
@@ -97,6 +95,30 @@ export const Radios: Story = {
           <Radio value="fn" label="Function handler" />
           <Radio value="managed" label="Managed (disabled)" disabled />
         </RadioGroup>
+      );
+    }
+    return <Demo />;
+  },
+};
+
+export const RadioCards: Story = {
+  render: () => {
+    function Demo() {
+      const [runtime, setRuntime] = useState("native");
+      return (
+        <div style={{ display: "grid", gap: 16, maxWidth: 460 }}>
+          {/* Plain title + blurb (a 2-up choice). */}
+          <RadioCardGroup value={runtime} onValueChange={setRuntime} name="runtime">
+            <RadioCard value="native" title="Native model" blurb="Run turns on an OpenAI-compatible gateway." />
+            <RadioCard value="acp" title="Coding agent (ACP)" blurb="Hand each turn to a CLI coding agent." />
+          </RadioCardGroup>
+          {/* Icon-led tiles in an auto-fit grid. */}
+          <RadioCardGroup value={runtime} onValueChange={setRuntime} name="runtime-icons" min="140px">
+            <RadioCard value="native" icon={<Glyph d={cpuIcon} />} title="Native" blurb="Gateway loop" />
+            <RadioCard value="acp" icon={<Glyph d={botIcon} />} title="ACP" blurb="CLI agent" />
+            <RadioCard value="managed" icon={<Glyph d={cpuIcon} />} title="Managed" blurb="Disabled" disabled />
+          </RadioCardGroup>
+        </div>
       );
     }
     return <Demo />;
