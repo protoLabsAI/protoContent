@@ -2005,7 +2005,15 @@ a.pl-changelog__version:hover {
   box-shadow: 0 0 0 1px var(--pl-color-accent);
   background: color-mix(in srgb, var(--pl-color-accent) 12%, var(--pl-color-bg-raised));
 }
-.pl-radiocard:focus-visible {
+/* The real radio input that drives the card — visually hidden, keeps native semantics. */
+.pl-radiocard__input {
+  position: absolute;
+  width: 0;
+  height: 0;
+  margin: 0;
+  opacity: 0;
+}
+.pl-radiocard:has(.pl-radiocard__input:focus-visible) {
   outline: 2px solid var(--pl-color-accent);
   outline-offset: 2px;
 }
