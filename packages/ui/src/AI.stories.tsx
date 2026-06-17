@@ -119,6 +119,105 @@ async function route(utterance: string, ctx: SessionCtx) {
   },
 };
 
+/** Queue-while-working (mid-turn steering). While the assistant streams, the
+ *  composer stays LIVE: Enter queues a steer (folds into the running turn) instead
+ *  of being disabled, the send button stays "Send", and a distinct Stop control
+ *  appears beside it. Queued steers render as dimmed `<Message queued>` bubbles
+ *  with a ✕ to cancel before they're consumed; on Stop they settle into the
+ *  thread. Drive it: Send a message (starts the turn) → type + Enter to queue →
+ *  ✕ to cancel a steer → Stop to settle. */
+export const Steering: Story = {
+  parameters: { layout: "fullscreen" },
+  render: () => {
+    type Turn = { role: "user" | "assistant"; text: string };
+    function Demo() {
+      const [input, setInput] = useState("");
+      const [busy, setBusy] = useState(false);
+      const [queued, setQueued] = useState<{ id: string; text: string }[]>([]);
+      const [thread, setThread] = useState<Turn[]>([
+        { role: "user", text: "Draft the release notes for the v0.42 voice-kit bump." },
+        { role: "assistant", text: "Here's a first pass, grouped by surface and led with the breaking change." },
+      ]);
+      const nextId = useRef(0);
+
+      // Idle Send: append the message and start a streaming turn.
+      const send = () => {
+        if (!input.trim()) return;
+        setThread((t) => [...t, { role: "user", text: input.trim() }]);
+        setInput("");
+        setBusy(true);
+      };
+      // Busy Send/Enter: queue a steer into the running turn.
+      const queue = () => {
+        if (!input.trim()) return;
+        setQueued((q) => [...q, { id: `s${nextId.current++}`, text: input.trim() }]);
+        setInput("");
+      };
+      const cancel = (id: string) => setQueued((q) => q.filter((x) => x.id !== id));
+      // Stop: the turn ends — queued steers settle into the thread, then the reply.
+      const stop = () => {
+        setThread((t) => [
+          ...t,
+          ...queued.map((q) => ({ role: "user" as const, text: q.text })),
+          { role: "assistant" as const, text: "Updated — folded in your steers and regrouped the notes." },
+        ]);
+        setQueued([]);
+        setBusy(false);
+      };
+
+      return (
+        <div style={{ display: "flex", flexDirection: "column", height: "100vh", maxWidth: 740, margin: "0 auto" }}>
+          <Conversation style={{ flex: 1, minHeight: 0 }}>
+            {thread.map((m, i) => (
+              <Message key={i} role={m.role} avatar={m.role === "user" ? <UserAvatar /> : <BotAvatar />}>
+                {m.text}
+              </Message>
+            ))}
+
+            {busy && (
+              <Message role="assistant" avatar={<BotAvatar />} streaming>
+                <span>Pulling the changeset summaries and grouping by surface</span>
+                <StreamingCursor />
+              </Message>
+            )}
+
+            {/* Queued steers — pending until the running turn folds them in. */}
+            {queued.map((q) => (
+              <Message
+                key={q.id}
+                role="user"
+                avatar={<UserAvatar />}
+                queued
+                queuedLabel="queued — folds in at the next step"
+                onCancel={() => cancel(q.id)}
+              >
+                {q.text}
+              </Message>
+            ))}
+          </Conversation>
+
+          <div style={{ padding: "12px 16px", borderTop: "1px solid var(--pl-color-border)" }}>
+            <PromptInput
+              value={input}
+              onChange={setInput}
+              onSubmit={send}
+              busy={busy}
+              onQueue={queue}
+              onStop={stop}
+              placeholder={
+                busy
+                  ? "Steer the agent — Enter queues into the running turn"
+                  : "Message the agent…"
+              }
+            />
+          </div>
+        </div>
+      );
+    }
+    return <Demo />;
+  },
+};
+
 /** Auto-scroll + typing indicator: Conversation owns its scroll and stays pinned
  *  to the bottom as the reply streams (typing dots → token stream → done). Scroll
  *  up mid-stream and the jump-to-latest button appears. */
