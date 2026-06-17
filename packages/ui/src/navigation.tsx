@@ -1,5 +1,20 @@
-import type { ButtonHTMLAttributes, HTMLAttributes, ReactNode } from "react";
+import type { ButtonHTMLAttributes, CSSProperties, HTMLAttributes, ReactNode } from "react";
 import { useId, useState } from "react";
+import {
+  DndContext,
+  PointerSensor,
+  closestCenter,
+  useSensor,
+  useSensors,
+  type DragEndEvent,
+} from "@dnd-kit/core";
+import {
+  SortableContext,
+  arrayMove,
+  horizontalListSortingStrategy,
+  useSortable,
+} from "@dnd-kit/sortable";
+import { CSS } from "@dnd-kit/utilities";
 import { cx } from "./internal";
 import { EditableText } from "./forms";
 
@@ -207,11 +222,49 @@ export type TabBarItem = {
   badge?: ReactNode;
 };
 
+// Sortable wiring handed to a tab when drag-to-reorder is enabled.
+type SortableTabBits = {
+  setNodeRef: (el: HTMLElement | null) => void;
+  listeners: ReturnType<typeof useSortable>["listeners"];
+  style: CSSProperties;
+  isDragging: boolean;
+};
+
+/** Render-prop wrapper that isolates the `useSortable` hook (so the tab markup
+ *  stays a single shared render). `disabled` turns drag off — e.g. while a tab is
+ *  mid-rename. */
+function SortableTab({
+  id,
+  disabled,
+  children,
+}: {
+  id: string;
+  disabled: boolean;
+  children: (bits: SortableTabBits) => ReactNode;
+}) {
+  const { setNodeRef, listeners, transform, transition, isDragging } = useSortable({ id, disabled });
+  return (
+    <>
+      {children({
+        setNodeRef,
+        listeners,
+        style: { transform: CSS.Translate.toString(transform), transition },
+        isDragging,
+      })}
+    </>
+  );
+}
+
 /** Browser-style session tabs: closable, inline-renamable, with an add-new "+".
  *  Every interaction callback is optional — absence hides its affordance, so with
  *  just `items`/`activeId`/`onSelect` it degrades to a plain tab strip. Pass
  *  `onClose` for per-tab ✕, `onRename` to enable double-click-to-edit, `onAdd` for
- *  the trailing "+". */
+ *  the trailing "+", `onReorder` to enable drag-to-reorder.
+ *
+ *  `onReorder` opt-in: when set, tabs become draggable (pointer drag; reorder
+ *  fires `onReorder(next)` with the new item order). Drag is suppressed on the
+ *  close ✕ and while a tab is mid-rename. Keyboard select (Enter/Space) is
+ *  preserved — keyboard-driven reordering is not wired here (follow-up). */
 export function TabBar({
   items,
   activeId,
@@ -219,6 +272,7 @@ export function TabBar({
   onClose,
   onRename,
   onAdd,
+  onReorder,
   addLabel = "New tab",
   responsive = false,
   ariaLabel,
@@ -229,6 +283,8 @@ export function TabBar({
   onClose?: (id: string) => void;
   onRename?: (id: string, label: string) => void;
   onAdd?: () => void;
+  /** Enable drag-to-reorder; called with the reordered items on drop. */
+  onReorder?: (next: TabBarItem[]) => void;
   addLabel?: string;
   /** Collapse the strip to a `<select>` (+ the add "+") when the TabBar's *container*
    *  is narrow (a CSS container query — its own width, not the viewport, so it works
@@ -239,6 +295,17 @@ export function TabBar({
 }) {
   // Which tab is mid-rename; the inline editor itself is the shared EditableText.
   const [editingId, setEditingId] = useState<string | null>(null);
+  // Pointer-only sensor — keeps the existing Enter/Space keyboard-select handler
+  // intact (a keyboard sensor would shadow it). 5px slop so a click still selects.
+  const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 5 } }));
+  const handleDragEnd = ({ active, over }: DragEndEvent) => {
+    if (!over || active.id === over.id) return;
+    const from = items.findIndex((i) => i.id === active.id);
+    const to = items.findIndex((i) => i.id === over.id);
+    if (from < 0 || to < 0 || from === to) return;
+    onReorder?.(arrayMove(items, from, to));
+  };
+
   const addButton = onAdd && (
     <button type="button" className="pl-iconbtn pl-tabbar__add" aria-label={addLabel} title={addLabel} onClick={onAdd}>
       <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
@@ -246,61 +313,91 @@ export function TabBar({
       </svg>
     </button>
   );
-  const strip = (
-    <div className="pl-tabbar" role="tablist" aria-label={ariaLabel}>
-      {items.map((t) => (
-        <div
-          key={t.id}
-          role="tab"
-          tabIndex={0}
-          aria-selected={t.id === activeId}
-          className={cx("pl-tabbar__tab", t.id === activeId && "pl-tabbar__tab--active")}
-          onClick={() => editingId !== t.id && onSelect(t.id)}
-          onDoubleClick={() => onRename && setEditingId(t.id)}
-          onKeyDown={(e) => {
-            if (editingId === t.id) return;
-            if (e.key === "Enter" || e.key === " ") {
-              e.preventDefault();
-              onSelect(t.id);
-            }
+
+  // One tab. `drag` carries the sortable wiring when reorder is enabled (null
+  // otherwise); the markup is identical either way.
+  const renderTab = (t: TabBarItem, drag: SortableTabBits | null) => (
+    <div
+      key={t.id}
+      ref={drag?.setNodeRef}
+      role="tab"
+      tabIndex={0}
+      aria-selected={t.id === activeId}
+      className={cx(
+        "pl-tabbar__tab",
+        t.id === activeId && "pl-tabbar__tab--active",
+        drag?.isDragging && "pl-tabbar__tab--dragging",
+      )}
+      style={drag?.style}
+      onClick={() => editingId !== t.id && onSelect(t.id)}
+      onDoubleClick={() => onRename && setEditingId(t.id)}
+      onKeyDown={(e) => {
+        if (editingId === t.id) return;
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          onSelect(t.id);
+        }
+      }}
+      {...(drag?.listeners ?? {})}
+    >
+      {t.icon != null && (
+        <span className="pl-tabbar__icon" aria-hidden>
+          {t.icon}
+        </span>
+      )}
+      {editingId === t.id ? (
+        <EditableText
+          editing
+          value={t.label}
+          aria-label="Rename tab"
+          onCommit={(v) => onRename?.(t.id, v)}
+          onEditingChange={(e) => {
+            if (!e) setEditingId(null);
+          }}
+        />
+      ) : (
+        <span className="pl-tabbar__label">{t.label}</span>
+      )}
+      {t.badge != null && <span className="pl-count">{t.badge}</span>}
+      {onClose && editingId !== t.id && (
+        <button
+          type="button"
+          className="pl-iconbtn pl-tabbar__close"
+          aria-label={`Close ${t.label}`}
+          // Stop the press from starting a drag (so ✕ stays a plain click).
+          onPointerDown={(e) => e.stopPropagation()}
+          onClick={(e) => {
+            e.stopPropagation();
+            onClose(t.id);
           }}
         >
-          {t.icon != null && (
-            <span className="pl-tabbar__icon" aria-hidden>
-              {t.icon}
-            </span>
-          )}
-          {editingId === t.id ? (
-            <EditableText
-              editing
-              value={t.label}
-              aria-label="Rename tab"
-              onCommit={(v) => onRename?.(t.id, v)}
-              onEditingChange={(e) => {
-                if (!e) setEditingId(null);
-              }}
-            />
-          ) : (
-            <span className="pl-tabbar__label">{t.label}</span>
-          )}
-          {t.badge != null && <span className="pl-count">{t.badge}</span>}
-          {onClose && editingId !== t.id && (
-            <button
-              type="button"
-              className="pl-iconbtn pl-tabbar__close"
-              aria-label={`Close ${t.label}`}
-              onClick={(e) => {
-                e.stopPropagation();
-                onClose(t.id);
-              }}
-            >
-              <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round">
-                <path d="M6 6l12 12M18 6L6 18" />
-              </svg>
-            </button>
-          )}
-        </div>
-      ))}
+          <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round">
+            <path d="M6 6l12 12M18 6L6 18" />
+          </svg>
+        </button>
+      )}
+    </div>
+  );
+
+  const tabEls = onReorder
+    ? items.map((t) => (
+        <SortableTab key={t.id} id={t.id} disabled={editingId === t.id}>
+          {(drag) => renderTab(t, drag)}
+        </SortableTab>
+      ))
+    : items.map((t) => renderTab(t, null));
+
+  const strip = (
+    <div className={cx("pl-tabbar", onReorder && "pl-tabbar--sortable")} role="tablist" aria-label={ariaLabel}>
+      {onReorder ? (
+        <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
+          <SortableContext items={items.map((i) => i.id)} strategy={horizontalListSortingStrategy}>
+            {tabEls}
+          </SortableContext>
+        </DndContext>
+      ) : (
+        tabEls
+      )}
       {addButton}
     </div>
   );
