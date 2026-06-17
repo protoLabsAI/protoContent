@@ -468,6 +468,16 @@
   background: var(--pl-color-bg-subtle);
   border-bottom-color: var(--pl-color-accent);
 }
+/* Drag-to-reorder (TabBar onReorder). Tabs grab; the dragged one lifts. Scoped to
+   --sortable so the plain strip still scrolls/selects normally on touch. */
+.pl-tabbar--sortable .pl-tabbar__tab {
+  cursor: grab;
+  touch-action: none;
+}
+.pl-tabbar__tab--dragging {
+  opacity: 0.5;
+  cursor: grabbing;
+}
 .pl-tabbar__icon {
   display: inline-flex;
   align-items: center;

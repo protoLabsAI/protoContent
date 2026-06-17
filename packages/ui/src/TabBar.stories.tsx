@@ -51,6 +51,52 @@ export const Sessions: Story = {
   },
 };
 
+/** `onReorder` — drag a tab to reorder the strip. Pointer drag (5px slop so a
+ *  click still selects); the close ✕ and a mid-rename tab don't start a drag.
+ *  Coexists with close / rename / add. */
+export const Reorderable: Story = {
+  render: () => {
+    function Demo() {
+      const [tabs, setTabs] = useState<TabBarItem[]>([
+        { id: "a", label: "research" },
+        { id: "b", label: "draft", badge: 3 },
+        { id: "c", label: "review" },
+        { id: "d", label: "ship" },
+      ]);
+      const [active, setActive] = useState("a");
+      let seq = tabs.length;
+      return (
+        <div style={{ maxWidth: 560 }}>
+          <TabBar
+            ariaLabel="Sessions"
+            items={tabs}
+            activeId={active}
+            onSelect={setActive}
+            onReorder={setTabs}
+            onClose={(id) => {
+              setTabs((ts) => {
+                const next = ts.filter((t) => t.id !== id);
+                if (id === active && next[0]) setActive(next[0].id);
+                return next;
+              });
+            }}
+            onRename={(id, label) => setTabs((ts) => ts.map((t) => (t.id === id ? { ...t, label } : t)))}
+            onAdd={() => {
+              const id = `s${++seq}`;
+              setTabs((ts) => [...ts, { id, label: `session ${seq}` }]);
+              setActive(id);
+            }}
+          />
+          <p style={{ fontFamily: "var(--pl-font-mono)", fontSize: 12, color: "var(--pl-color-fg-muted)" }}>
+            order: {tabs.map((t) => t.id).join(" → ")} · drag to reorder
+          </p>
+        </div>
+      );
+    }
+    return <Demo />;
+  },
+};
+
 /** `responsive` — below ~26rem of *container* width the strip collapses to a
  *  <select> + the add "+" (switching and adding survive; close/rename degrade
  *  away while collapsed). Drag the panel edge to resize. */
