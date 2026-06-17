@@ -1,5 +1,19 @@
 # @protolabsai/ui
 
+## 0.41.0
+
+### Minor Changes
+
+- 071ca7b: Two new form components, closing the gaps the setup-wizard audit surfaced (#254, #255):
+  - **`FormField`** — label + an arbitrary control (`Select`, `Combobox`, password `Input`, an input with an adjacent `datalist`). `Field` renders its own input and can't host these; `FormField` slots `children` with an optional `hint` below, reusing the `pl-field` label styling so it matches `Field`.
+  - **`RadioCard` / `RadioCardGroup`** — a single-select set of pressable cards (optional icon + title + blurb) in an auto-fit grid (`min` sets the column floor). Active state uses `--pl-color-accent`. For option pickers where plain radios are too small — runtime/persona choosers, plan tiles.
+
+### Patch Changes
+
+- 250eeca: RadioCardGroup falls back to a generated `name` (`useId`) when one isn't supplied, so the native radios always share a group — arrow-key navigation and single-select work even without an explicit `name`.
+- d29b3ca: RadioCardGroup treats an explicit empty `name=""` the same as omitted (falls back to the generated id), so an empty string can't silently break radio grouping.
+- d707348: RadioCard now renders a real (visually hidden) `<input type="radio">` instead of a `role="radio"` button — restoring native keyboard arrow-key navigation, roving focus, and form submission via the group's `name`. The card is the input's label.
+
 ## 0.40.0
 
 ### Minor Changes
