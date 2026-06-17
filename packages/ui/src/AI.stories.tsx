@@ -119,6 +119,102 @@ async function route(utterance: string, ctx: SessionCtx) {
   },
 };
 
+/** Queue-while-working (mid-turn steering). While the assistant streams, the
+ *  composer stays LIVE: Enter queues a steer (folds into the running turn) instead
+ *  of being disabled, the send button stays "Send", and a distinct Stop control
+ *  appears beside it. Queued steers render as dimmed `<Message queued>` bubbles
+ *  with a ✕ to cancel before they're consumed; on turn-end they settle into the
+ *  thread. Drive it: "Start a turn" → type + Enter to queue → Stop to settle. */
+export const Steering: Story = {
+  parameters: { layout: "fullscreen" },
+  render: () => {
+    function Demo() {
+      const [input, setInput] = useState("");
+      const [busy, setBusy] = useState(false);
+      const [queued, setQueued] = useState<{ id: string; text: string }[]>([]);
+      // Settled steers that have folded into the thread (after Stop / turn-end).
+      const [settled, setSettled] = useState<string[]>([]);
+      const nextId = useRef(0);
+
+      const queue = () => {
+        if (!input.trim()) return;
+        setQueued((q) => [...q, { id: `s${nextId.current++}`, text: input.trim() }]);
+        setInput("");
+      };
+      const cancel = (id: string) => setQueued((q) => q.filter((x) => x.id !== id));
+      const stop = () => {
+        // Turn ends: queued steers settle into the thread.
+        setSettled((s) => [...s, ...queued.map((q) => q.text)]);
+        setQueued([]);
+        setBusy(false);
+      };
+
+      return (
+        <div style={{ display: "flex", flexDirection: "column", height: "100vh", maxWidth: 740, margin: "0 auto" }}>
+          <Conversation style={{ flex: 1, minHeight: 0 }}>
+            <Message role="user" avatar={<UserAvatar />}>
+              Draft the release notes for the v0.42 voice-kit bump.
+            </Message>
+
+            {settled.map((text, i) => (
+              <Message key={`settled-${i}`} role="user" avatar={<UserAvatar />}>
+                {text}
+              </Message>
+            ))}
+
+            {busy ? (
+              <Message role="assistant" avatar={<BotAvatar />} streaming>
+                <span>Pulling the changeset summaries and grouping by surface</span>
+                <StreamingCursor />
+              </Message>
+            ) : (
+              <Message role="assistant" avatar={<BotAvatar />}>
+                Here's a first pass at the release notes, grouped by surface and led with the breaking change.
+              </Message>
+            )}
+
+            {/* Queued steers — pending until the running turn folds them in. */}
+            {queued.map((q) => (
+              <Message
+                key={q.id}
+                role="user"
+                avatar={<UserAvatar />}
+                queued
+                queuedLabel="queued — folds in at the next step"
+                onCancel={() => cancel(q.id)}
+              >
+                {q.text}
+              </Message>
+            ))}
+          </Conversation>
+
+          <div style={{ padding: "12px 16px", borderTop: "1px solid var(--pl-color-border)" }}>
+            {!busy && (
+              <div style={{ marginBottom: 10 }}>
+                <Suggestion onClick={() => setBusy(true)}>▶ Start a turn (simulate streaming)</Suggestion>
+              </div>
+            )}
+            <PromptInput
+              value={input}
+              onChange={setInput}
+              onSubmit={() => undefined}
+              busy={busy}
+              onQueue={queue}
+              onStop={stop}
+              placeholder={
+                busy
+                  ? "Steer the agent — Enter queues into the running turn"
+                  : "Message the agent…"
+              }
+            />
+          </div>
+        </div>
+      );
+    }
+    return <Demo />;
+  },
+};
+
 /** Auto-scroll + typing indicator: Conversation owns its scroll and stays pinned
  *  to the bottom as the reply streams (typing dots → token stream → done). Scroll
  *  up mid-stream and the jump-to-latest button appears. */

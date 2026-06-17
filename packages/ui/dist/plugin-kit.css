@@ -3855,6 +3855,42 @@ a.pl-changelog__version:hover {
   50%       { border-color: color-mix(in srgb, var(--pl-color-accent) 35%, transparent); }
 }
 
+/* Queued — a mid-turn steer waiting to fold into the running turn. Dimmed so it
+   reads as "not landed yet"; settles to a normal message once consumed. */
+.pl-message--queued .pl-message__content {
+  opacity: 0.6;
+  border-style: dashed;
+}
+.pl-message__queued {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  align-self: flex-end;
+  font-size: 0.72rem;
+  color: var(--pl-color-fg-muted);
+}
+.pl-message--user .pl-message__queued {
+  flex-direction: row-reverse;
+}
+.pl-message__queued-spinner {
+  width: 11px;
+  height: 11px;
+  border: 1.5px solid color-mix(in srgb, var(--pl-color-fg-muted) 40%, transparent);
+  border-top-color: var(--pl-color-fg-muted);
+  border-radius: 50%;
+  /* shared keyframe (data.css) */
+  animation: pl-spin var(--pl-motion-loading) var(--pl-motion-linear) infinite;
+}
+.pl-message__queued-cancel {
+  width: 18px;
+  height: 18px;
+  color: var(--pl-color-fg-muted);
+}
+.pl-message__queued-cancel:hover,
+.pl-message__queued-cancel:focus-visible {
+  color: var(--pl-color-fg);
+}
+
 /* ── MessageActions (hover toolbar) ──────────────────────────────────────────── */
 /* Reveal on hover/focus of the parent message; always on for touch (no hover) or
    when pinned. The row reserves its height so revealing it never reflows the thread. */
@@ -4242,6 +4278,26 @@ a.pl-changelog__version:hover {
 .pl-prompt__send svg {
   width: 14px;
   height: 14px;
+}
+
+/* Queue-while-working Stop — a quiet bordered control beside Send (which stays
+   "Send" because it queues the steer). Reads as text until hover. */
+.pl-prompt__stop {
+  width: 30px;
+  height: 30px;
+  border: var(--pl-border-width) solid var(--pl-color-border);
+  border-radius: 50%;
+  color: var(--pl-color-fg-muted);
+  flex-shrink: 0;
+}
+.pl-prompt__stop:hover,
+.pl-prompt__stop:focus-visible {
+  color: var(--pl-color-status-error);
+  border-color: color-mix(in srgb, var(--pl-color-status-error) 50%, var(--pl-color-border));
+}
+.pl-prompt__stop svg {
+  width: 12px;
+  height: 12px;
 }
 
 /* ── Suggestion ─────────────────────────────────────────────────────────────── */
