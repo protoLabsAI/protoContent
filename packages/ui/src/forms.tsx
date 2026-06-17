@@ -269,7 +269,7 @@ export function RadioCardGroup({
       role="radiogroup"
       style={{ "--pl-radiocard-min": min } as CSSProperties}
     >
-      <RadioCardContext.Provider value={{ name: name ?? autoName, value, onValueChange, disabled }}>
+      <RadioCardContext.Provider value={{ name: name || autoName, value, onValueChange, disabled }}>
         {children}
       </RadioCardContext.Provider>
     </div>
