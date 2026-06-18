@@ -204,6 +204,10 @@ function PluginViewBody({ ctx, config }: { ctx: PaletteContext; config: PluginVi
   const theme = overrides.theme ?? config.theme;
   const token = overrides.token ?? config.token;
   const ref = useRef<HTMLIFrameElement>(null);
+  // Keep `back` current for the iframe keydown listener without re-attaching it.
+  const backRef = useRef(ctx.back);
+  backRef.current = ctx.back;
+  const innerDocRef = useRef<Document | null>(null);
 
   // The sender side of the protoAgent handshake: srcDoc iframes are opaque-origin so
   // they only accept "*"; a real same-origin URL gets its precise origin.
@@ -220,6 +224,37 @@ function PluginViewBody({ ctx, config }: { ctx: PaletteContext; config: PluginVi
     post("protoagent:theme");
   }, [post]);
 
+  // Keystrokes inside a (cross-document) iframe never bubble to the palette, so Escape
+  // can't pop back the normal way. For a same-origin page, listen on its own document
+  // and route Escape straight to back(); also focus the frame so it's usable on open.
+  // Best-effort — a cross-origin page throws on document access (the host's window-level
+  // Escape still covers the case where focus is on the panel, not inside the frame).
+  const escFromFrame = useCallback((e: KeyboardEvent) => {
+    if (e.key === "Escape") {
+      e.preventDefault();
+      backRef.current();
+    }
+  }, []);
+  const onLoad = useCallback(() => {
+    post("protoagent:init");
+    try {
+      const doc = ref.current?.contentWindow?.document ?? null;
+      if (doc) {
+        doc.addEventListener("keydown", escFromFrame);
+        innerDocRef.current = doc;
+      }
+      ref.current?.focus();
+    } catch {
+      /* cross-origin frame — skip; the host window Escape covers panel focus */
+    }
+  }, [post, escFromFrame]);
+  useEffect(
+    () => () => {
+      innerDocRef.current?.removeEventListener("keydown", escFromFrame);
+    },
+    [escFromFrame],
+  );
+
   return (
     <div className="pl-cmdk-plugin" style={{ height: config.height ?? 460 }}>
       <iframe
@@ -229,7 +264,7 @@ function PluginViewBody({ ctx, config }: { ctx: PaletteContext; config: PluginVi
         src={url}
         srcDoc={srcDoc}
         sandbox={config.sandbox ?? "allow-scripts allow-same-origin allow-forms allow-popups"}
-        onLoad={() => post("protoagent:init")}
+        onLoad={onLoad}
       />
     </div>
   );
@@ -351,14 +386,23 @@ export function CommandPalette({
     else close();
   }, [stack.length, close]);
 
+  // Escape pops the view stack (closing at the root) — a WINDOW listener, not just the
+  // panel's onKeyDown, so it fires when focus has fallen to the body (e.g. after a morph)
+  // or anywhere in the parent document. (Escape pressed inside an iframe view is handled
+  // by that view — see pluginView.)
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") back();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open, back]);
+
   const onPanelKeyDown = useCallback(
     (e: ReactKeyboardEvent<HTMLDivElement>) => {
-      if (e.key === "Escape") {
-        e.stopPropagation();
-        back();
-        return;
-      }
-      // Tab-trap only matters for the modal presentations.
+      // Tab-trap only matters for the modal presentations. (Escape is handled by the
+      // window-level listener above, so it works regardless of where focus is.)
       if (e.key === "Tab" && isOverlay) {
         const node = panelRef.current;
         if (!node) return;
@@ -375,7 +419,7 @@ export function CommandPalette({
         }
       }
     },
-    [back, isOverlay],
+    [isOverlay],
   );
 
   const active = stack[stack.length - 1];
