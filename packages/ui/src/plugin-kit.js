@@ -7,9 +7,14 @@
 // (coherent dark) defaults. See protoAgent docs/guides/plugin-views.md +
 // examples/plugins/chat_example.
 //
-// Two ways to use it (no build step for either):
-//   1. <script type="module">: import { initPluginView } from ".../plugin-kit.js"
-//   2. classic <script src=".../plugin-kit.js">: use the window.protoPluginView global
+// This file is an ES MODULE (top-level `export`s) — a classic `<script src>` can't
+// parse it (`Unexpected token 'export'`). The no-build pattern is a dynamic import,
+// which also resolves the slug-aware base at runtime (a static specifier can't):
+//   const kit = await import(base + "/_ds/plugin-kit.js");
+//   kit.initPluginView(); await kit.apiFetch("/api/plugins/<id>/x");
+// (A static `import { initPluginView } from ".../plugin-kit.js"` works too when the
+// path is fixed.) `window.protoPluginView` is set as a side effect on load — a
+// devtools-poking convenience, NOT a classic-`<script src>` entry point.
 // Or inline the snippet from docs/how-to/build-a-plugin-view.md.
 
 // Curated console key → the --pl-* token(s) the DS components actually read.
@@ -112,7 +117,10 @@ export function apiFetch(input, init) {
   return fetch(typeof input === "string" ? apiUrl(input) : input, { ...opts, headers });
 }
 
-// Expose a global for classic <script src> (no-build) pages that can't use imports.
+// Side-effect global, set when this module loads — handy for devtools poking. NOT a
+// classic-`<script src>` path: the top-level `export`s above make this an ES module,
+// so a non-module script tag fails to parse and never reaches this line. Consume the
+// kit via dynamic `import()` (see the header).
 if (typeof window !== "undefined") {
   window.protoPluginView = { initPluginView, getToken, apiFetch, apiUrl };
 }
