@@ -41,6 +41,14 @@ export type RailItem = {
   dot?: boolean;
 };
 
+/** A tab in the AppShell dock strip (dock mode). */
+export type DockTabItem = {
+  id: string;
+  label: string;
+  /** Leading glyph (e.g. a status dot or surface icon). */
+  icon?: ReactNode;
+};
+
 /** Icon + label + badge/dot — shared by the rail buttons and the drag overlay
  *  (so a dragged item keeps its count/dot). */
 function RailItemInner({ item }: { item: RailItem }) {
@@ -171,6 +179,76 @@ function SortableRail({
   );
 }
 
+// ── Dock tab strip — sortable tabs that share the AppShell's DndContext ──
+function DockTab({ item, active, onSelect, onClose }: {
+  item: DockTabItem;
+  active: boolean;
+  onSelect: (id: string) => void;
+  onClose?: (id: string) => void;
+}) {
+  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: item.id });
+  return (
+    <div
+      ref={setNodeRef}
+      className={cx("pl-docktab", active && "pl-docktab--active", isDragging && "pl-docktab--dragging")}
+      style={{ transform: CSS.Translate.toString(transform), transition }}
+      onClick={() => onSelect(item.id)}
+      {...attributes}
+      {...listeners}
+      role="tab"
+      tabIndex={0}
+      aria-selected={active}
+      onKeyDown={(e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          onSelect(item.id);
+        }
+      }}
+    >
+      {item.icon != null && <span className="pl-docktab__icon" aria-hidden>{item.icon}</span>}
+      <span className="pl-docktab__label">{item.label}</span>
+      {onClose && (
+        <button
+          type="button"
+          className="pl-iconbtn pl-docktab__close"
+          aria-label={`Close ${item.label}`}
+          onPointerDown={(e) => e.stopPropagation()}
+          onClick={(e) => {
+            e.stopPropagation();
+            onClose(item.id);
+          }}
+        >
+          <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round">
+            <path d="M6 6l12 12M18 6L6 18" />
+          </svg>
+        </button>
+      )}
+    </div>
+  );
+}
+
+function DockTabStrip({ dropId, tabs, items, activeTab, onSelect, onClose }: {
+  dropId: string;
+  tabs: string[];
+  items: Map<string, DockTabItem>;
+  activeTab: string | null;
+  onSelect: (id: string) => void;
+  onClose?: (id: string) => void;
+}) {
+  const { setNodeRef, isOver } = useDroppable({ id: dropId });
+  return (
+    <div ref={setNodeRef} className={cx("pl-docktabs", isOver && "pl-docktabs--over")} role="tablist" aria-label="Dock tabs">
+      <SortableContext items={tabs} strategy={horizontalListSortingStrategy}>
+        {tabs.map((id) => {
+          const item = items.get(id) ?? { id, label: id };
+          return <DockTab key={id} item={item} active={id === activeTab} onSelect={onSelect} onClose={onClose} />;
+        })}
+      </SortableContext>
+      {tabs.length === 0 && <span className="pl-docktabs__hint">drop a panel here</span>}
+    </div>
+  );
+}
+
 export type MobileItem = { id: string; label: string; icon: ReactNode };
 
 /** Mobile shell (<768px): a bottom quick-bar (first 5 pinned surfaces) + a
@@ -279,6 +357,23 @@ export type AppShellProps = {
    *  Controlled: the host receives the new id order per side and persists it.
    *  A dragged item keeps its badge/dot in the drag overlay. */
   onRailReorder?: (next: RailOrder) => void;
+  /** Dock mode: a sortable tab strip atop the left panel that shares the rails'
+   *  ONE DndContext. A tab can be dragged onto a rail (tear-out → it becomes a
+   *  top-level panel) and a rail item dragged into the strip (re-dock → a tab); both
+   *  reorder. Requires `onRailReorder` (the shared context). The host owns the tab
+   *  content (render it in `leftContent` keyed on `dockActiveTab`); a torn-out tab
+   *  only shows in the rail if its id also resolves to a rail item, so views should
+   *  share one id-space across `dockTabs` and the rail items. */
+  dockTabs?: DockTabItem[];
+  /** Active dock tab (controlled). Falls back to the first tab when omitted. */
+  dockActiveTab?: string;
+  /** A dock tab was selected (clicked). */
+  onDockSelect?: (id: string) => void;
+  /** When set, each dock tab gets a close ✕. */
+  onDockClose?: (id: string) => void;
+  /** Fired after a dock move (reorder / tear-out / re-dock) with the new rail
+   *  order + tab order. Moves commit on drop. */
+  onDockMove?: (next: { order: RailOrder; tabs: string[] }) => void;
   leftContent: ReactNode;
   rightContent: ReactNode;
   /** Controlled right-column width (px). */
@@ -341,6 +436,11 @@ export function AppShell({
   onSelect,
   onRailContextMenu,
   onRailReorder,
+  dockTabs,
+  dockActiveTab,
+  onDockSelect,
+  onDockClose,
+  onDockMove,
   leftContent,
   rightContent,
   rightWidth,
@@ -592,6 +692,30 @@ export function AppShell({
     if (!activeId) setOrder(propOrder);
   }, [propOrder, activeId]);
 
+  // ── Dock mode (tabs ↔ rails in one DndContext), gated by `dockTabs` ──
+  const dockMode = !!dockTabs && dndEnabled;
+  const tabDropId = "__dock__:tabs";
+  const propTabs = useMemo(() => dockTabs?.map((t) => t.id) ?? [], [dockTabs]);
+  const tabItems = useMemo(() => {
+    const m = new Map<string, DockTabItem>();
+    dockTabs?.forEach((t) => m.set(t.id, t));
+    return m;
+  }, [dockTabs]);
+  const [tabs, setTabs] = useState<string[]>(propTabs);
+  // Active tab is controlled by `dockActiveTab` when given, else tracked internally.
+  const [internalActiveTab, setInternalActiveTab] = useState<string | null>(propTabs[0] ?? null);
+  const activeTab = dockActiveTab ?? internalActiveTab;
+  const setActiveTab = (id: string | null) => {
+    setInternalActiveTab(id);
+    if (id != null) onDockSelect?.(id);
+  };
+  useEffect(() => {
+    if (activeId) return;
+    // Content-equality guard: the host passes a fresh `dockTabs` array each render,
+    // so bail when the ids already match (else setState churns every render).
+    setTabs((cur) => (cur.length === propTabs.length && cur.every((v, i) => v === propTabs[i]) ? cur : propTabs));
+  }, [propTabs, activeId]);
+
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
     useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
@@ -654,6 +778,72 @@ export function AppShell({
     setActiveId(null);
     setOrder(propOrder);
   };
+
+  // Dock handlers — generic over {left,right,bottom,tabs} so tabs and rails move
+  // within the SAME context. Used only in dock mode; the rail path is untouched.
+  type DockSide = "left" | "right" | "bottom" | "tabs";
+  const dockSideOf = (id: string, o: RailOrder, t: string[]): DockSide | null => {
+    if (id === tabDropId || t.includes(id)) return "tabs";
+    return sideOf(id, o);
+  };
+  const dockDragStart = (e: DragStartEvent) => setActiveId(String(e.active.id));
+  // Drop-only: ALL moves happen on drop. (A live `onDragOver` move thrashed
+  // dnd-kit's rect measurement in the AppShell's nested-scroll layout → "Maximum
+  // update depth". SortableContext still animates within-container live.)
+  const dockDragEnd = (e: DragEndEvent) => {
+    const { active, over } = e;
+    setActiveId(null);
+    if (!over) return;
+    const a = String(active.id);
+    const overId = String(over.id);
+    const from = dockSideOf(a, order, tabs);
+    const to = dockSideOf(overId, order, tabs);
+    if (!from || !to) return;
+    const targetArr = to === "tabs" ? tabs : order[to];
+    const overIdx = overId === tabDropId || overId.startsWith("__rail__:") ? -1 : targetArr.indexOf(overId);
+    let nextOrder = order;
+    let nextTabs = tabs;
+    if (from === to) {
+      if (a === overId || overIdx < 0) return;
+      if (to === "tabs") {
+        const oi = tabs.indexOf(a);
+        if (oi < 0 || oi === overIdx) return;
+        nextTabs = arrayMove(tabs, oi, overIdx);
+        setTabs(nextTabs);
+      } else {
+        const arr = order[to];
+        const oi = arr.indexOf(a);
+        if (oi < 0 || oi === overIdx) return;
+        nextOrder = { ...order, [to]: arrayMove(arr, oi, overIdx) };
+        setOrder(nextOrder);
+      }
+    } else {
+      // cross-container: remove from source, insert into target at the drop point
+      if (from === "tabs") nextTabs = tabs.filter((x) => x !== a);
+      else nextOrder = { ...nextOrder, [from]: order[from].filter((x) => x !== a) };
+      const at = overIdx < 0 ? targetArr.length : overIdx;
+      if (to === "tabs") nextTabs = [...nextTabs.slice(0, at), a, ...nextTabs.slice(at)];
+      else { const base = nextOrder[to]; nextOrder = { ...nextOrder, [to]: [...base.slice(0, at), a, ...base.slice(at)] }; }
+      setOrder(nextOrder);
+      setTabs(nextTabs);
+      if (activeTab && !nextTabs.includes(activeTab)) setActiveTab(nextTabs[0] ?? null);
+    }
+    onDockMove?.({ order: nextOrder, tabs: nextTabs });
+  };
+  const dockDragCancel = () => { setActiveId(null); setOrder(propOrder); setTabs(propTabs); };
+
+  // The dock tab strip — sortable tabs in a `__dock__:tabs` droppable, rendered
+  // INSIDE renderShell (so they live in the AppShell's DndContext).
+  const dockTabStrip = dockMode ? (
+    <DockTabStrip
+      dropId={tabDropId}
+      tabs={tabs}
+      items={tabItems}
+      activeTab={activeTab}
+      onSelect={setActiveTab}
+      onClose={onDockClose}
+    />
+  ) : null;
 
   if (isMobile && mobileItems && onMobileSelect && quickBarIds) {
     return (
@@ -747,6 +937,7 @@ export function AppShell({
         )}
         {showLeft && (
           <main ref={leftColRef} className="pl-appshell__col pl-appshell__col--left">
+            {dockTabStrip}
             {leftContent}
           </main>
         )}
@@ -835,10 +1026,10 @@ export function AppShell({
     <DndContext
       sensors={sensors}
       collisionDetection={closestCenter}
-      onDragStart={handleDragStart}
-      onDragOver={handleDragOver}
-      onDragEnd={handleDragEnd}
-      onDragCancel={handleDragCancel}
+      onDragStart={dockMode ? dockDragStart : handleDragStart}
+      onDragOver={dockMode ? undefined : handleDragOver}
+      onDragEnd={dockMode ? dockDragEnd : handleDragEnd}
+      onDragCancel={dockMode ? dockDragCancel : handleDragCancel}
     >
       {renderShell(
         <SortableRail side="left" ariaLabel="Left surfaces" items={leftRailItems} activeId={activeLeft} onSelect={(id) => onSelect("left", id)} onContextMenu={ctxLeft} />,
@@ -849,6 +1040,14 @@ export function AppShell({
         {activeItem ? (
           <div className="pl-rail__btn pl-rail__btn--overlay">
             <RailItemInner item={activeItem} />
+          </div>
+        ) : activeId && tabs.includes(activeId) ? (
+          // Dragging a dock tab — float its label (+ icon) as the overlay chip.
+          <div className="pl-docktab pl-docktab--overlay">
+            {tabItems.get(activeId)?.icon != null && (
+              <span className="pl-docktab__icon" aria-hidden>{tabItems.get(activeId)?.icon}</span>
+            )}
+            <span className="pl-docktab__label">{tabItems.get(activeId)?.label ?? activeId}</span>
           </div>
         ) : null}
       </DragOverlay>

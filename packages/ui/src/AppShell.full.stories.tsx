@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react";
+import type { ReactNode } from "react";
 import { useState } from "react";
 import { Badge, Button, Logo } from "./primitives";
 import { PanelHeader } from "./navigation";
@@ -133,6 +134,69 @@ export const Full: Story = {
             mobileActiveId={activeLeft}
             onMobileSelect={setActiveLeft}
             quickBarIds={["chat", "activity", "flows", "inbox", "telemetry"]}
+          />
+        </div>
+      );
+    }
+    return <Demo />;
+  },
+};
+
+// ── Dock mode — tabs ⇄ rails in one DndContext ───────────────────────────────
+// A tab strip atop the left panel that shares the rails' ONE DndContext. Drag a tab
+// onto a rail to tear it out (it becomes a top-level panel/icon); drag a rail item
+// onto the strip to dock it as a tab; reorder within either; ✕ closes a tab.
+//
+// Note the model: a torn-out tab renders in the rail because the view ids share ONE
+// registry (DOCK_BY_ID) — a "view" has both a tab and a rail-icon form. Give dock
+// tabs an `icon` and the host renders the active tab's content (keyed on
+// `dockActiveTab`).
+const Dot = ({ c }: { c: string }) => (
+  <span style={{ width: 8, height: 8, borderRadius: "50%", background: c, display: "inline-block" }} />
+);
+const DOCK_VIEWS: (RailItem & { tabIcon: ReactNode })[] = [
+  { id: "main", label: "Main", icon: <G />, tabIcon: <Dot c="var(--pl-color-status-success)" /> },
+  { id: "research", label: "Research", icon: <G />, tabIcon: <Dot c="var(--pl-color-accent)" /> },
+  { id: "draft", label: "Draft", icon: <G />, tabIcon: <Dot c="var(--pl-color-fg-subtle)" /> },
+  { id: "review", label: "Review", icon: <G />, tabIcon: <Dot c="var(--pl-color-status-warning)" /> },
+];
+const DOCK_BY_ID = new Map([...LEFT, ...RIGHT, ...DOCK_VIEWS].map((i) => [i.id, i] as const));
+const dockLabel = (id: string) => DOCK_BY_ID.get(id)?.label ?? id;
+const dockIcon = (id: string) => (DOCK_BY_ID.get(id) as { tabIcon?: ReactNode } | undefined)?.tabIcon;
+
+export const DockMode: Story = {
+  render: () => {
+    function Demo() {
+      const [order, setOrder] = useState({ left: LEFT.map((i) => i.id), right: RIGHT.map((i) => i.id), bottom: [] as string[] });
+      const [tabs, setTabs] = useState(DOCK_VIEWS.map((v) => v.id));
+      const [activeTab, setActiveTab] = useState("main");
+      const [activeLeft, setActiveLeft] = useState("chat");
+      const [activeRight, setActiveRight] = useState("inbox");
+      const [rightWidth, setRightWidth] = useState(340);
+      const leftItems = order.left.map((id) => DOCK_BY_ID.get(id)).filter((i): i is RailItem => Boolean(i));
+      const rightItems = order.right.map((id) => DOCK_BY_ID.get(id)).filter((i): i is RailItem => Boolean(i));
+      return (
+        <div style={{ height: 480, border: "1px solid var(--pl-color-border)", borderRadius: 4, overflow: "hidden" }}>
+          <AppShell
+            leftItems={leftItems}
+            rightItems={rightItems}
+            onRailReorder={(o) => setOrder((p) => ({ ...p, ...o }))}
+            dockTabs={tabs.map((id) => ({ id, label: dockLabel(id), icon: dockIcon(id) }))}
+            dockActiveTab={activeTab}
+            onDockSelect={setActiveTab}
+            onDockClose={(id) => setTabs((t) => t.filter((x) => x !== id))}
+            onDockMove={({ order: o, tabs: t }) => {
+              setOrder((p) => ({ ...p, ...o }));
+              setTabs(t);
+            }}
+            activeLeft={activeLeft}
+            activeRight={activeRight}
+            onSelect={(side, id) => (side === "left" ? setActiveLeft(id) : setActiveRight(id))}
+            rightWidth={rightWidth}
+            onRightWidthChange={setRightWidth}
+            leftContent={surfaceBody(tabs.includes(activeTab) ? `${dockLabel(activeTab)} tab` : "no tab — drag one in from a rail")}
+            rightContent={surfaceBody(activeRight)}
+            header={<Header logo={<Logo src={LOGO} alt="" />} name="protoAgent" org="protoLabs.studio" />}
           />
         </div>
       );

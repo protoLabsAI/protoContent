@@ -501,3 +501,78 @@
   align-items: center;
   gap: var(--pl-space-2);
 }
+
+/* ── Dock tab strip (AppShell dock mode — drag tabs ↔ rails) ── */
+.pl-docktabs {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 8px;
+  min-height: 40px;
+  flex-shrink: 0;
+  border-bottom: var(--pl-border-width) solid var(--pl-color-border);
+  background: var(--pl-color-bg-subtle);
+  overflow-x: auto;
+}
+.pl-docktabs--over {
+  outline: 2px dashed var(--pl-color-accent);
+  outline-offset: -3px;
+}
+.pl-docktabs__hint {
+  font-size: 0.72rem;
+  color: var(--pl-color-fg-subtle);
+  padding: 0 4px;
+}
+.pl-docktab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 8px 5px 12px;
+  border-radius: var(--pl-radius);
+  border: var(--pl-border-width) solid transparent;
+  background: none;
+  color: var(--pl-color-fg-muted);
+  font: inherit;
+  font-size: 13px;
+  cursor: grab;
+  white-space: nowrap;
+  touch-action: none;
+}
+.pl-docktab:hover {
+  color: var(--pl-color-fg);
+  background: var(--pl-color-bg-hover);
+}
+.pl-docktab:focus-visible {
+  outline: 2px solid var(--pl-color-accent);
+  outline-offset: -2px;
+}
+.pl-docktab--active {
+  background: var(--pl-color-bg);
+  border-color: var(--pl-color-border);
+  color: var(--pl-color-fg);
+}
+.pl-docktab--dragging {
+  opacity: 0.5;
+  cursor: grabbing;
+}
+.pl-docktab__icon {
+  display: inline-flex;
+  align-items: center;
+}
+.pl-docktab__close {
+  width: 18px;
+  height: 18px;
+  margin-right: -2px;
+  color: var(--pl-color-fg-subtle);
+}
+.pl-docktab__close:hover,
+.pl-docktab__close:focus-visible {
+  color: var(--pl-color-fg);
+}
+/* Drag overlay — the tab floating under the cursor. */
+.pl-docktab--overlay {
+  cursor: grabbing;
+  background: var(--pl-color-bg-raised);
+  border-color: var(--pl-color-border);
+  box-shadow: var(--pl-shadow-lg, 0 8px 24px rgba(0, 0, 0, 0.3));
+}
