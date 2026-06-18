@@ -21,6 +21,7 @@
     "./data": "./src/data.tsx",
     "./menu": "./src/menu.tsx",
     "./app-shell": "./src/app-shell.tsx",
+    "./command-palette": "./src/command-palette.tsx",
     "./tool-card": "./src/tool-card.tsx",
     "./splash": "./src/splash.tsx",
     "./theming": "./src/theming.tsx",
@@ -49,7 +50,8 @@
     "@radix-ui/react-popover": "^1.1.16",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
-    "culori": "^4.0.2"
+    "culori": "^4.0.2",
+    "framer-motion": "^11.18.0"
   },
   "peerDependencies": {
     "react": "^19.0.0",
