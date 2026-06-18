@@ -1,5 +1,12 @@
 # @protolabsai/cockpit
 
+## 0.0.47
+
+### Patch Changes
+
+- Updated dependencies [fb60bad]
+  - @protolabsai/ui@0.44.0
+
 ## 0.0.46
 
 ### Patch Changes
