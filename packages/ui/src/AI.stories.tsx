@@ -365,6 +365,36 @@ export const ReasoningBlock: Story = {
   ),
 };
 
+// `surface` tiers (#273). On a raised panel (a chat stream), the default inset
+// reads as a recessed hole; `subtle`/`raised` lift it to a "thinking" surface.
+export const ReasoningSurfaces: Story = {
+  render: () => (
+    <div
+      style={{
+        maxWidth: 560,
+        margin: 16,
+        padding: 16,
+        display: "flex",
+        flexDirection: "column",
+        gap: 12,
+        background: "var(--pl-color-bg-raised)",
+        border: "1px solid var(--pl-color-border)",
+        borderRadius: 8,
+      }}
+    >
+      <Reasoning defaultOpen title='surface="inset" (default — reads as a hole here)'>
+        {`Inset is the darkest surface — correct on the page ground, sunken below a raised panel.`}
+      </Reasoning>
+      <Reasoning defaultOpen surface="subtle" title='surface="subtle"'>
+        {`Subtle sits just above the panel — a quiet "thinking" surface inline in a chat stream.`}
+      </Reasoning>
+      <Reasoning defaultOpen surface="raised" title='surface="raised"'>
+        {`Raised matches the panel; the border alone separates it.`}
+      </Reasoning>
+    </div>
+  ),
+};
+
 export const CodeBlocks: Story = {
   render: () => (
     <div style={{ maxWidth: 600, padding: 16, display: "flex", flexDirection: "column", gap: 12 }}>

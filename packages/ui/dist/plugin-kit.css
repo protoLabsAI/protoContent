@@ -1758,6 +1758,56 @@ a.pl-changelog__version:hover {
   cursor: pointer;
 }
 
+/* ── DropdownSelect — themed, popover-backed select (#274) ──
+   The trigger reuses .pl-input/.pl-select; it just lays out the value + caret.
+   The open list reuses .pl-menu (menu.css) so it follows --pl-* like Menu. */
+.pl-dropselect {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  text-align: left;
+}
+.pl-dropselect__value {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pl-dropselect__value--placeholder {
+  color: var(--pl-color-fg-muted);
+}
+.pl-dropselect__caret {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+  color: var(--pl-color-fg-muted);
+  transition: transform var(--pl-motion-fast) var(--pl-motion-ease);
+}
+.pl-dropselect[data-state="open"] .pl-dropselect__caret {
+  transform: rotate(180deg);
+}
+/* Match the trigger width and cap height to the viewport. Doubled .pl-menu class
+   beats menu.css's later `.pl-menu { min-width: 180px }`. */
+.pl-menu.pl-dropselect__menu {
+  min-width: var(--radix-dropdown-menu-trigger-width, 180px);
+  max-height: var(--radix-dropdown-menu-content-available-height);
+  overflow-y: auto;
+}
+/* Reserve the leading checkmark column so labels align whether selected or not. */
+.pl-dropselect__check {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 14px;
+  flex-shrink: 0;
+  color: var(--pl-color-accent);
+}
+.pl-dropselect__check svg {
+  width: 14px;
+  height: 14px;
+}
+
 /* Combobox — a datalist-backed text input (type any value or pick a suggestion).
    Inherits .pl-input (incl. width:100%); the browser supplies the native suggestion
    affordance. Selector kept as a hook for future combobox-specific styling. */
@@ -3290,6 +3340,376 @@ a.pl-changelog__version:hover {
   gap: var(--pl-space-2);
 }
 
+/* ── ui component: command-palette.css ─────────────────────────────────────── */
+/* @protolabsai/ui — command-palette styles (over @protolabsai/design --pl-* tokens).
+ * The morphing ⌘K palette: a portaled scrim + a panel whose width/height is driven
+ * by framer-motion (do NOT set width/height here — the host animates them inline). */
+
+/* ── Scrim: top-anchored, not vertically centered (palette convention) ─────────── */
+.pl-cmdk-overlay {
+  align-items: flex-start;
+  padding-top: 12vh;
+}
+
+/* ── Panel ──────────────────────────────────────────────────────────────────────
+ * width + height are set inline by framer-motion; we only style the chrome.
+ * overflow:hidden keeps the morph clipped to the rounded corners. */
+.pl-cmdk__panel {
+  display: flex;
+  flex-direction: column;
+  max-width: calc(100vw - 2 * var(--pl-space-4));
+  max-height: calc(100vh - 16vh);
+  overflow: hidden;
+  background: var(--pl-color-bg-raised);
+  border: var(--pl-border-width) solid var(--pl-color-border-strong);
+  border-radius: var(--pl-radius);
+  box-shadow: var(--pl-shadow-popover);
+}
+
+.pl-cmdk__panel:focus {
+  outline: none;
+}
+
+/* ── Header bar (only shown in pushed/non-root views) ──────────────────────────── */
+.pl-cmdk__head {
+  display: flex;
+  align-items: center;
+  gap: var(--pl-space-2);
+  padding: var(--pl-space-2) var(--pl-space-3);
+  border-bottom: var(--pl-border-width) solid var(--pl-color-border);
+}
+
+.pl-cmdk__title {
+  font-size: 13px;
+  font-weight: var(--pl-font-weight-medium);
+  color: var(--pl-color-fg);
+}
+
+.pl-cmdk__head-spacer {
+  flex: 1;
+}
+
+/* extends the shared .pl-iconbtn (primitives.css) — delta only */
+.pl-cmdk__back {
+  width: 26px;
+  height: 26px;
+}
+
+.pl-cmdk__close {
+  width: 26px;
+  height: 26px;
+  font-size: 18px;
+  line-height: 1;
+}
+
+/* ── Body (morph stage) ────────────────────────────────────────────────────────── */
+.pl-cmdk__body {
+  position: relative; /* popLayout exits absolutely-position out of flow */
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.pl-cmdk__view {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+/* ── Footer hints ──────────────────────────────────────────────────────────────── */
+.pl-cmdk__foot {
+  display: flex;
+  align-items: center;
+  padding: var(--pl-space-2) var(--pl-space-3);
+  border-top: var(--pl-border-width) solid var(--pl-color-border);
+  background: var(--pl-color-bg-subtle);
+}
+
+.pl-cmdk__hints {
+  display: flex;
+  gap: var(--pl-space-3);
+}
+
+.pl-cmdk__hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  color: var(--pl-color-fg-subtle);
+}
+
+.pl-cmdk__kbd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 16px;
+  padding: 1px 4px;
+  font-family: var(--pl-font-mono);
+  font-size: 10px;
+  color: var(--pl-color-fg-muted);
+  background: var(--pl-color-bg-inset);
+  border: var(--pl-border-width) solid var(--pl-color-border);
+  border-radius: 4px;
+}
+
+/* ── Commands view ─────────────────────────────────────────────────────────────── */
+.pl-cmdk-commands {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.pl-cmdk-commands__search {
+  display: flex;
+  align-items: center;
+  gap: var(--pl-space-2);
+  padding: var(--pl-space-3) var(--pl-space-3);
+  border-bottom: var(--pl-border-width) solid var(--pl-color-border);
+}
+
+.pl-cmdk-commands__search-icon {
+  display: inline-flex;
+  color: var(--pl-color-fg-subtle);
+}
+
+.pl-cmdk-commands__input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  font-family: var(--pl-font-sans);
+  font-size: 15px;
+  color: var(--pl-color-fg);
+}
+
+.pl-cmdk-commands__input::placeholder {
+  color: var(--pl-color-fg-subtle);
+}
+
+.pl-cmdk-commands__list {
+  overflow-y: auto;
+  max-height: 340px;
+  padding: var(--pl-space-2);
+}
+
+.pl-cmdk-commands__empty {
+  padding: var(--pl-space-5) var(--pl-space-3);
+  text-align: center;
+  font-size: 13px;
+  color: var(--pl-color-fg-subtle);
+}
+
+.pl-cmdk-commands__group {
+  padding: var(--pl-space-2) var(--pl-space-2) 4px;
+  font-family: var(--pl-font-mono);
+  font-size: 10px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--pl-color-fg-subtle);
+}
+
+.pl-cmdk-commands__item {
+  display: flex;
+  align-items: center;
+  gap: var(--pl-space-3);
+  width: 100%;
+  padding: 8px var(--pl-space-3);
+  border: none;
+  border-radius: calc(var(--pl-radius) - 2px);
+  background: transparent;
+  text-align: left;
+  font-size: 14px;
+  color: var(--pl-color-fg);
+  cursor: pointer;
+}
+
+.pl-cmdk-commands__item--sel {
+  background: var(--pl-color-accent);
+  color: var(--pl-color-fg-on-accent);
+}
+
+.pl-cmdk-commands__item--disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.pl-cmdk-commands__icon {
+  display: inline-flex;
+  flex-shrink: 0;
+  color: currentColor;
+  opacity: 0.85;
+}
+
+.pl-cmdk-commands__label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pl-cmdk-commands__hint {
+  flex-shrink: 0;
+  font-size: 12px;
+  color: var(--pl-color-fg-muted);
+}
+
+.pl-cmdk-commands__item--sel .pl-cmdk-commands__hint {
+  color: inherit;
+  opacity: 0.75;
+}
+
+/* ── Chat view ─────────────────────────────────────────────────────────────────── */
+.pl-cmdk-chat {
+  display: flex;
+  flex-direction: column;
+  height: 440px;
+  min-height: 0;
+}
+
+.pl-cmdk-chat__convo {
+  flex: 1;
+  min-height: 0;
+  padding: var(--pl-space-2) var(--pl-space-2) 0;
+}
+
+.pl-cmdk-chat__suggestions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--pl-space-2);
+  padding: var(--pl-space-2) var(--pl-space-3);
+}
+
+.pl-cmdk-chat .pl-prompt {
+  margin: var(--pl-space-2) var(--pl-space-3) var(--pl-space-3);
+}
+
+.pl-cmdk-chat__missing {
+  padding: var(--pl-space-5) var(--pl-space-4);
+  font-size: 13px;
+  color: var(--pl-color-fg-muted);
+}
+
+/* ── Notepad view ──────────────────────────────────────────────────────────────── */
+.pl-cmdk-note {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.pl-cmdk-note__field {
+  height: 360px;
+  resize: none;
+  border: none;
+  outline: none;
+  padding: var(--pl-space-3) var(--pl-space-4);
+  background: transparent;
+  font-family: var(--pl-font-sans);
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--pl-color-fg);
+}
+
+.pl-cmdk-note__field::placeholder {
+  color: var(--pl-color-fg-subtle);
+}
+
+.pl-cmdk-note__meta {
+  padding: var(--pl-space-2) var(--pl-space-4);
+  border-top: var(--pl-border-width) solid var(--pl-color-border);
+  font-family: var(--pl-font-mono);
+  font-size: 11px;
+  color: var(--pl-color-fg-subtle);
+}
+
+/* ── Presentation: inline (embedded in-app tool) ───────────────────────────────── */
+.pl-cmdk--inline {
+  width: 100%;
+}
+
+.pl-cmdk__panel--inline {
+  max-width: 100%;
+  max-height: none;
+  box-shadow: none;
+}
+
+/* ── Presentation: fullscreen (frameless desktop palette window) ────────────────── */
+.pl-cmdk-overlay--full {
+  align-items: stretch;
+  padding: 0;
+}
+
+.pl-cmdk__panel--fullscreen {
+  width: 100%;
+  height: 100%;
+  max-width: 100%;
+  max-height: 100%;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+/* The list grows to fill a fullscreen window instead of capping at 340px. */
+.pl-cmdk__panel--fullscreen .pl-cmdk-commands {
+  flex: 1;
+  min-height: 0;
+}
+
+.pl-cmdk__panel--fullscreen .pl-cmdk-commands__list {
+  flex: 1;
+  max-height: none;
+}
+
+/* ── Source attribution (header chip + per-row chip) ───────────────────────────── */
+.pl-cmdk__source,
+.pl-cmdk-commands__chip {
+  flex-shrink: 0;
+  padding: 1px 6px;
+  font-family: var(--pl-font-mono);
+  font-size: 10px;
+  color: var(--pl-color-fg-muted);
+  background: var(--pl-color-bg-inset);
+  border: var(--pl-border-width) solid var(--pl-color-border);
+  border-radius: 999px;
+}
+
+.pl-cmdk-commands__item--sel .pl-cmdk-commands__chip {
+  color: inherit;
+  background: color-mix(in srgb, currentColor 16%, transparent);
+  border-color: color-mix(in srgb, currentColor 30%, transparent);
+}
+
+/* ── Async-provider spinner (in the search row) ────────────────────────────────── */
+.pl-cmdk-commands__spinner {
+  flex-shrink: 0;
+  width: 13px;
+  height: 13px;
+  border: 2px solid var(--pl-color-border-strong);
+  border-top-color: var(--pl-color-accent);
+  border-radius: 50%;
+  animation: pl-cmdk-spin var(--pl-motion-loading, 0.7s) linear infinite;
+}
+
+@keyframes pl-cmdk-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ── Plugin (iframe) view ──────────────────────────────────────────────────────── */
+.pl-cmdk-plugin {
+  display: flex;
+  min-height: 0;
+}
+
+.pl-cmdk-plugin__frame {
+  flex: 1;
+  width: 100%;
+  border: none;
+  background: var(--pl-color-bg);
+}
+
 /* ── ui component: tool-card.css ───────────────────────────────────────────── */
 /* @protolabsai/ui — ToolCard (streamed tool-call disclosure). Ported from the
    protoAgent console's tool-card family onto --pl-* tokens. The frame only — the
@@ -3980,12 +4400,22 @@ a.pl-changelog__version:hover {
 }
 
 /* ── Reasoning ─────────────────────────────────────────────────────────────── */
+/* Background is a component-scoped var so consumers can lift it without overriding
+   the whole rule. Defaults to --pl-color-bg-inset (sunken); the `surface` prop
+   swaps the var to a lighter tier for inline-in-chat use. See Reasoning (#273). */
 .pl-reasoning {
   border: var(--pl-border-width) solid var(--pl-color-border);
   border-radius: var(--pl-radius);
-  background: var(--pl-color-bg-inset);
+  background: var(--pl-color-reasoning-bg, var(--pl-color-bg-inset));
   overflow: hidden;
   margin: 4px 0;
+}
+
+.pl-reasoning--surface-subtle {
+  --pl-color-reasoning-bg: var(--pl-color-bg-subtle);
+}
+.pl-reasoning--surface-raised {
+  --pl-color-reasoning-bg: var(--pl-color-bg-raised);
 }
 
 .pl-reasoning__toggle {
