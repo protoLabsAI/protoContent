@@ -55,6 +55,17 @@ jobs:
         # package is the source of truth; the mirror must match it.
         run: pnpm sync:assets:check
 
+      - name: Plugin kit in sync
+        # packages/ui/dist/plugin-kit.css is a committed, generated no-build bundle
+        # (the styles/*.css partials flattened for plugin iframe pages). Nothing
+        # regenerates it on publish, so it silently drifts when a partial changes
+        # without a rebuild (it had been missing command-palette.css since the
+        # palette landed in #266, caught + repaired in #275). Rebuild and fail if
+        # it drifted: the partials are the source of truth; the committed bundle
+        # must match. Regenerate with
+        # `pnpm --filter @protolabsai/ui build:plugin-kit` and commit.
+        run: pnpm plugin-kit:check
+
       - name: Test
         run: pnpm -r --if-present test
 
