@@ -270,13 +270,21 @@ export function TypingIndicator({
 // ── Reasoning ────────────────────────────────────────────────────────────────
 
 /** Collapsible thinking / chain-of-thought block. While `streaming`, the header
- *  shows a pulse and stays expanded; once done it becomes collapsible. */
+ *  shows a pulse and stays expanded; once done it becomes collapsible.
+ *
+ *  `surface` picks the block's background tier. The default `"inset"` (sunken,
+ *  the darkest surface) suits a code-well / page-ground context. Inline in a chat
+ *  stream — where the panel is already `--pl-color-bg-raised` — inset reads as a
+ *  recessed hole *below* the panel; pass `surface="subtle"` (or `"raised"`) to lift
+ *  it to a quiet "thinking" surface that sits at or above the panel. (Consumers can
+ *  also set `--pl-color-reasoning-bg` directly for an arbitrary value.) (#273) */
 export function Reasoning({
   children,
   open: controlledOpen,
   onOpenChange,
   defaultOpen,
   streaming = false,
+  surface = "inset",
   title,
   className,
 }: {
@@ -288,6 +296,9 @@ export function Reasoning({
   defaultOpen?: boolean;
   /** True while the model is still thinking — shows animated indicator, locks open. */
   streaming?: boolean;
+  /** Background tier. `"inset"` (default) sits below the page ground; `"subtle"` /
+   *  `"raised"` lift it for inline-in-chat use so it doesn't read as a hole. */
+  surface?: "inset" | "subtle" | "raised";
   /** Header label. Defaults to "Thinking…" while streaming, "Reasoning" when done. */
   title?: ReactNode;
   className?: string;
@@ -315,6 +326,7 @@ export function Reasoning({
         "pl-reasoning",
         isOpen && "pl-reasoning--open",
         streaming && "pl-reasoning--streaming",
+        surface !== "inset" && `pl-reasoning--surface-${surface}`,
         className,
       )}
     >

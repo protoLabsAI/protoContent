@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react";
 import { useState } from "react";
-import { Checkbox, Combobox, Field, FormField, Input, Radio, RadioCard, RadioCardGroup, RadioGroup, Select, Switch, Textarea } from "./forms";
+import { Checkbox, Combobox, DropdownSelect, Field, FormField, Input, Radio, RadioCard, RadioCardGroup, RadioGroup, Select, Switch, Textarea } from "./forms";
 
 // Inline demo glyph — the DS is icon-agnostic, so stories don't pull an icon lib.
 const Glyph = ({ d }: { d: string }) => (
@@ -55,6 +55,33 @@ export const Comboboxes: Story = {
             </span>
             <Combobox value={custom} options={models} onValueChange={setCustom} placeholder="anything goes" />
           </label>
+        </div>
+      );
+    }
+    return <Demo />;
+  },
+};
+
+export const DropdownSelects: Story = {
+  render: () => {
+    function Demo() {
+      const transports = [
+        { value: "in-process", label: "in-process", icon: <Glyph d={cpuIcon} /> },
+        { value: "a2a", label: "remote A2A", icon: <Glyph d={botIcon} /> },
+        { value: "fn", label: "function handler", icon: <Glyph d={cpuIcon} /> },
+        { value: "managed", label: "managed (disabled)", disabled: true },
+      ];
+      const [transport, setTransport] = useState("a2a");
+      return (
+        <div style={{ display: "grid", gap: 16, maxWidth: 360 }}>
+          {/* Themed option list (vs. the OS-drawn native Select menu above). */}
+          <FormField label="DropdownSelect — themed option list" hint="The open menu follows --pl-* in any theme.">
+            <DropdownSelect value={transport} onValueChange={setTransport} options={transports} />
+          </FormField>
+          <FormField label="Empty (placeholder)">
+            <DropdownSelect options={transports} placeholder="Pick a transport…" onValueChange={() => {}} />
+          </FormField>
+          <DropdownSelect options={transports} value="a2a" disabled aria-label="Disabled transport" />
         </div>
       );
     }

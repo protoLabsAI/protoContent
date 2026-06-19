@@ -1,5 +1,6 @@
 import type { CSSProperties, InputHTMLAttributes, ReactNode, SelectHTMLAttributes, TextareaHTMLAttributes } from "react";
 import { createContext, useContext, useEffect, useId, useState } from "react";
+import * as RDropdown from "@radix-ui/react-dropdown-menu";
 import { cx } from "./internal";
 
 /** A labeled input/textarea bound to a string value (form fields, editors). */
@@ -69,6 +70,109 @@ export function Select({ className, children, ...rest }: SelectHTMLAttributes<HT
     <select className={cx("pl-input", "pl-select", className)} {...rest}>
       {children}
     </select>
+  );
+}
+
+/** An option for `DropdownSelect`. `label` defaults to `value`. */
+export type DropdownSelectOption = {
+  value: string;
+  label?: ReactNode;
+  icon?: ReactNode;
+  disabled?: boolean;
+};
+
+/** A themed, popover-backed single-select. Unlike the native `Select` — whose
+ *  *open* option list is OS-drawn and ignores our tokens — the option list here is
+ *  a Radix-portaled popover (the same `.pl-menu` surface as `Menu`), so it follows
+ *  `--pl-*` in any theme and matches the console in dark mode. Radix owns keyboard
+ *  nav, type-ahead, and collision-aware positioning; the list announces as a menu
+ *  of single-select (radio) items.
+ *
+ *  Controlled via `value` / `onValueChange` (the DS convention — cf. `Combobox`,
+ *  `RadioGroup`), with an `options` array. The trigger reuses the `.pl-select`
+ *  closed-control styling, so it sits inside a `FormField` like the native one.
+ *  Pass `name` to mirror the value into a hidden input for native form submission.
+ *  Keep the native `Select` for plain forms where OS chrome is acceptable. (#274) */
+export function DropdownSelect({
+  value,
+  onValueChange,
+  options,
+  placeholder = "Select…",
+  disabled,
+  align = "start",
+  id,
+  name,
+  className,
+  "aria-label": ariaLabel,
+}: {
+  value?: string;
+  onValueChange?: (value: string) => void;
+  options: DropdownSelectOption[];
+  /** Shown (muted) when nothing is selected. */
+  placeholder?: ReactNode;
+  disabled?: boolean;
+  align?: "start" | "center" | "end";
+  id?: string;
+  /** When set, mirrors `value` into a hidden input so the control submits in a form. */
+  name?: string;
+  className?: string;
+  "aria-label"?: string;
+}) {
+  const [open, setOpen] = useState(false);
+  const selected = options.find((o) => o.value === value);
+  return (
+    <RDropdown.Root open={open} onOpenChange={setOpen} modal={false}>
+      <RDropdown.Trigger asChild disabled={disabled}>
+        <button
+          type="button"
+          id={id}
+          className={cx("pl-input", "pl-select", "pl-dropselect", className)}
+          aria-label={ariaLabel}
+        >
+          <span className={cx("pl-dropselect__value", selected == null && "pl-dropselect__value--placeholder")}>
+            {selected ? selected.label ?? selected.value : placeholder}
+          </span>
+          <svg className="pl-dropselect__caret" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+            <path d="M4 6l4 4 4-4" />
+          </svg>
+        </button>
+      </RDropdown.Trigger>
+      {name != null && <input type="hidden" name={name} value={value ?? ""} />}
+      <RDropdown.Portal>
+        <RDropdown.Content
+          className="pl-menu pl-dropselect__menu"
+          align={align}
+          sideOffset={4}
+          collisionPadding={8}
+          loop
+        >
+          <RDropdown.RadioGroup value={value} onValueChange={(v) => onValueChange?.(v)}>
+            {options.map((o) => (
+              <RDropdown.RadioItem
+                key={o.value}
+                className="pl-menu__item pl-dropselect__item"
+                value={o.value}
+                disabled={o.disabled}
+              >
+                <span className="pl-dropselect__check" aria-hidden>
+                  <RDropdown.ItemIndicator>
+                    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                      <path d="M3.5 8.5L6.5 11.5L12.5 4.5" />
+                    </svg>
+                  </RDropdown.ItemIndicator>
+                </span>
+                {o.icon != null && (
+                  <span className="pl-menu__icon" aria-hidden>
+                    {o.icon}
+                  </span>
+                )}
+                <span className="pl-menu__label">{o.label ?? o.value}</span>
+              </RDropdown.RadioItem>
+            ))}
+          </RDropdown.RadioGroup>
+        </RDropdown.Content>
+      </RDropdown.Portal>
+    </RDropdown.Root>
   );
 }
 

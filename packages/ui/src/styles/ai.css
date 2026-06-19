@@ -263,12 +263,22 @@
 }
 
 /* ── Reasoning ─────────────────────────────────────────────────────────────── */
+/* Background is a component-scoped var so consumers can lift it without overriding
+   the whole rule. Defaults to --pl-color-bg-inset (sunken); the `surface` prop
+   swaps the var to a lighter tier for inline-in-chat use. See Reasoning (#273). */
 .pl-reasoning {
   border: var(--pl-border-width) solid var(--pl-color-border);
   border-radius: var(--pl-radius);
-  background: var(--pl-color-bg-inset);
+  background: var(--pl-color-reasoning-bg, var(--pl-color-bg-inset));
   overflow: hidden;
   margin: 4px 0;
+}
+
+.pl-reasoning--surface-subtle {
+  --pl-color-reasoning-bg: var(--pl-color-bg-subtle);
+}
+.pl-reasoning--surface-raised {
+  --pl-color-reasoning-bg: var(--pl-color-bg-raised);
 }
 
 .pl-reasoning__toggle {
