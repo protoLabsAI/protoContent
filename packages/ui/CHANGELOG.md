@@ -1,5 +1,12 @@
 # @protolabsai/ui
 
+## 0.45.0
+
+### Minor Changes
+
+- 59e03c3: forms: add `DropdownSelect` — a themed, popover-backed single-select. The native `Select`'s _open_ option list is OS-drawn and ignores `--pl-*` (an OS-dark popup in dark mode); `DropdownSelect` renders the list as a Radix-portaled `.pl-menu` popover, so it follows the theme and matches the console like `Menu` does. Controlled via `value` / `onValueChange` with an `options` array; the trigger reuses the `.pl-select` closed-control styling so it drops into a `FormField`, and `name` mirrors the value into a hidden input for native form submission. The native `Select` stays for plain forms where OS chrome is fine. (#274)
+- 59e03c3: ai: `Reasoning` gains a `surface` prop (`"inset"` | `"subtle"` | `"raised"`). The block hardcoded `--pl-color-bg-inset` — the darkest surface — which is _below_ a raised chat panel, so inline in a stream it read as a recessed hole. The default stays `"inset"` (correct on the page ground); pass `surface="subtle"` (or `"raised"`) to lift it to a quiet "thinking" surface that sits at or above the panel. Implemented via a component-scoped `--pl-color-reasoning-bg` var, so consumers can also set an arbitrary background without overriding the whole rule. (#273)
+
 ## 0.44.2
 
 ### Patch Changes
