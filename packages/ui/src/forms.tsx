@@ -137,7 +137,8 @@ export function DropdownSelect({
           </svg>
         </button>
       </RDropdown.Trigger>
-      {name != null && <input type="hidden" name={name} value={value ?? ""} />}
+      {/* Disabled mirrors native <select disabled>: a disabled control isn't submitted. */}
+      {name != null && <input type="hidden" name={name} value={value ?? ""} disabled={disabled} />}
       <RDropdown.Portal>
         <RDropdown.Content
           className="pl-menu pl-dropselect__menu"
