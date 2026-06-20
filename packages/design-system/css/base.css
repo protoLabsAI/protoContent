@@ -26,17 +26,21 @@ body {
 }
 
 a {
-  color: inherit;
+  /* Links read as links via the brand color; the underline is drawn but
+   * transparent at rest (no layout shift) and revealed on hover. This keeps
+   * inline-link affordance without a faint always-on underline, and matches
+   * @protolabsai/vitepress-theme. */
+  color: var(--pl-color-brand-lavender);
   text-decoration: underline;
   text-underline-offset: 3px;
-  text-decoration-color: var(--pl-color-border-strong);
+  text-decoration-color: transparent;
   transition:
     text-decoration-color var(--pl-motion-fast) var(--pl-motion-ease),
     color var(--pl-motion-fast) var(--pl-motion-ease);
 }
 
 a:hover {
-  text-decoration-color: var(--pl-color-fg);
+  text-decoration-color: currentColor;
 }
 
 :where(a, button):focus-visible {
