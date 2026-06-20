@@ -1,5 +1,12 @@
 # @protolabsai/ui
 
+## 0.45.2
+
+### Patch Changes
+
+- Updated dependencies [28eb226]
+  - @protolabsai/design@0.7.0
+
 ## 0.45.1
 
 ### Patch Changes
