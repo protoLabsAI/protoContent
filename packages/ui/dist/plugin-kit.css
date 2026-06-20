@@ -1189,7 +1189,7 @@ a.pl-changelog__version:hover {
 
 .pl-tab--active {
   color: var(--pl-color-fg);
-  border-bottom-color: var(--pl-color-fg);
+  border-bottom-color: var(--pl-color-accent);
 }
 
 .pl-tab:disabled {
