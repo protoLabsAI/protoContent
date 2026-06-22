@@ -1,5 +1,11 @@
 # @protolabsai/ui
 
+## 0.45.3
+
+### Patch Changes
+
+- 22a3f4d: Fix interleaved-reasoning spacing: bump .pl-message\_\_body gap to --pl-space-2 token and remove .pl-reasoning self-margin so children space uniformly via the container gap.
+
 ## 0.45.2
 
 ### Patch Changes
