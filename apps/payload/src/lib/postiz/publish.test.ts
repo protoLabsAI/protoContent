@@ -177,6 +177,7 @@ describe("maybePublishCutViaPostiz", () => {
 
     await maybePublishCutViaPostiz(p as never, CUT);
 
+    expect(fetchMock).toHaveBeenCalledTimes(1);
     const body = JSON.parse(fetchMock.mock.calls[0][1].body);
     expect(body.posts[0].settings.__type).toBe("x");
     expect(body.posts[0].settings.threadCount).toBe(5);

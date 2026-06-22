@@ -275,6 +275,7 @@ describe("reconcilePublications", () => {
 
     await reconcilePublications(p as never);
 
+    expect(p.update as ReturnType<typeof vi.fn>).toHaveBeenCalledTimes(1);
     const updateData = (p.update as ReturnType<typeof vi.fn>).mock.calls[0][0].data;
     // Should be undefined, not null
     expect(updateData.external_url).toBeUndefined();
