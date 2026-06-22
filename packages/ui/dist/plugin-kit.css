@@ -4235,7 +4235,7 @@ a.pl-changelog__version:hover {
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: var(--pl-space-2);
 }
 
 .pl-message__content {
@@ -4412,7 +4412,6 @@ a.pl-changelog__version:hover {
   border-radius: var(--pl-radius);
   background: var(--pl-color-reasoning-bg, var(--pl-color-bg-inset));
   overflow: hidden;
-  margin: 4px 0;
 }
 
 .pl-reasoning--surface-subtle {
