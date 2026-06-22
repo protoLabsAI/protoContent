@@ -1,5 +1,12 @@
 # @protolabsai/cockpit
 
+## 0.0.53
+
+### Patch Changes
+
+- Updated dependencies [22a3f4d]
+  - @protolabsai/ui@0.45.3
+
 ## 0.0.52
 
 ### Patch Changes
