@@ -94,6 +94,19 @@ export const SurfaceTemplates: CollectionConfig = {
         { label: "Locked", value: "locked" },
       ],
     },
+    {
+      name: "audience",
+      type: "select",
+      defaultValue: "free-practitioner",
+      admin: {
+        description:
+          "Register (v5 §3). free-practitioner = peer-voice, V9 applies, explainer prefaces banned. paid-learner = teaching-voice, V9 lifts. Gates the explainer-preface bans in renderSystemPrompt.",
+      },
+      options: [
+        { label: "Free practitioner", value: "free-practitioner" },
+        { label: "Paid learner", value: "paid-learner" },
+      ],
+    },
     // ─────────── Postiz cross-posting (optional) ───────────
     {
       name: "postiz_integration_id",

@@ -54,6 +54,12 @@ export default function FrontendLayout({ children }: { children: React.ReactNode
           rel="stylesheet"
         />
         <link rel="icon" type="image/svg+xml" href="/protolabs-icon-outline.svg" />
+        <link
+          rel="alternate"
+          type="application/rss+xml"
+          title="protoLabs.studio — Breakdowns"
+          href="/feed.xml"
+        />
       </head>
       <body>
         <Nav />

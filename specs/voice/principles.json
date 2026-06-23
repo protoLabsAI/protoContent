@@ -52,7 +52,7 @@
     "slug": "mechanics-over-feelings",
     "title": "Mechanics over feelings",
     "kind": "voice",
-    "body": "Don't perform emotion — describe the thing. \"We're excited to announce\" is banned; \"excited\" is forbidden, \"shipped\" is required. If the thing is good, the thing being good is the announcement.",
+    "body": "Don't perform emotion — describe the thing. \"We're excited to announce\" is banned: lead with what shipped, not how you feel about it. If the thing is good, the thing being good is the announcement.",
     "status": "locked"
   },
   {
@@ -69,7 +69,7 @@
     "title": "Assume competence (free practitioner surfaces)",
     "kind": "voice",
     "body": "Scope (v5): this rule governs the FREE practitioner surfaces — README, breakdowns, release notes, social. There the reader operates where we operate: they know what context windows and tokens are, they read CLI output and JSON without UI handholding, they fork code and hack it. Don't define terms they use; don't explain mechanics they already operate. \"For those unfamiliar…,\" \"If you're new to…,\" \"Let's start with the basics,\" \"Imagine you're a developer who…\" — all delete and find a different way in. V9 does NOT apply to the paid learner surfaces (courses, build-your-own-system guides), where explaining the basics is the product. Know which surface you're on: peer-voice here, teaching-voice there.",
-    "status": "stable"
+    "status": "locked"
   },
   {
     "id": "P1",
@@ -125,15 +125,15 @@
     "title": "Patterns over products (open core)",
     "kind": "north-star",
     "body": "Two kinds of output: experiences (games, simulators) ship as products to be consumed; infrastructure (protoMaker, voice-as-code, the dark factory) ships as open patterns to be studied, forked, and stolen — MIT-licensed, free to hack. The open core stays open. On top of it we also build paid layers — a hosted/managed version, premium features, and guided teaching (courses that walk newcomers through building the system). Forkers get the working demonstration with no roadmap owed to them; buyers get convenience, support, and the guided build. Roadmaps and support are part of the paid layer, not a debt to free forks. No feature requests from people who haven't read the docs. (v5: \"no smoothing for newcomers\" retired — smoothing is now a paid product, governed by P8.)",
-    "status": "stable"
+    "status": "locked"
   },
   {
     "id": "P8",
     "slug": "open-core-paid-edges",
     "title": "Open core, paid edges",
     "kind": "north-star",
-    "body": "The core stays open — patterns and substrates ship MIT-licensed and forkable (P1, P7); you can always fork the substrate, the core is never paywalled. Revenue comes from the edges built on top: gated/licensed premium features, a hosted or managed version, paid educational products (build-your-own-system courses, deep guides), and the productized experiences (games). Pay-what-you-want and donations stay available alongside the paid paths for those who'd rather support voluntarily, and still double as interest gauges. Professional services (consulting, contract work, paid speaking) remain a separate channel. What we still refuse: paywalling the open core itself, and compulsion mechanics — dark-pattern upsells, manufactured scarcity, FOMO countdowns. Honest paid tiers: in. Manipulation: out. **How to write a product (the framing agents get wrong):** open and forkable describe the *substrates* (e.g. protoVoice, the agent fleet — MIT). The *products* on top (ORBIS, the experiences) are the paid edge — free to download and run, pay-what-you-want to support, with gated premium features, source private. Never call a product open-source or forkable — that is the substrates; say it is built on a stack you can fork. Never call a product a paid app or say buy it — it is free to download; say support it and unlock the extras. Open underneath; free-to-run with paid edges on top. (Supersedes the v3.9 \"money is voluntary, never gated\" lock — see foundation.md changelog v5.0.)",
-    "status": "stable"
+    "body": "The core stays open — patterns and substrates ship MIT-licensed and forkable (P1, P7); you can always fork the substrate, the core is never paywalled. Revenue comes from the edges built on top: gated/licensed premium features, a hosted or managed version, paid educational products (build-your-own-system courses, deep guides), and the productized experiences (games). Pay-what-you-want and donations stay available alongside the paid paths for those who'd rather support voluntarily, and still double as interest gauges. Professional services (consulting, contract work, paid speaking) remain a separate channel. What we still refuse: paywalling the open core itself, and compulsion mechanics — dark-pattern upsells, manufactured scarcity, FOMO countdowns. Honest paid tiers: in. Manipulation: out. **How to write a product (the framing agents get wrong):** open and forkable describe the *substrates* (e.g. protoVoice, the agent fleet — MIT). The *products* on top (ORBIS, the experiences) are the paid edge — free to download and run, pay-what-you-want to support, with gated premium features, source private. Never call a product open-source or forkable — that is the substrates; say it is built on a stack you can fork. A product (ORBIS, the experiences) is free to download and run; the paid tier adds premium features or a hosted/managed version. Name what the paid tier costs and what it adds, plainly — no euphemism, and don't flip it the other way by calling a free-to-run product a \"paid app.\" Open underneath; free-to-run with paid edges on top. (Supersedes the v3.9 \"money is voluntary, never gated\" lock — see foundation.md changelog v5.0.)",
+    "status": "locked"
   },
   {
     "id": "V10",
