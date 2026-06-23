@@ -128,6 +128,57 @@ export function ToolCard({
   );
 }
 
+/** A collapsed summary standing in for a run of SETTLED tool cards — folds a wall of
+ *  finished cards into one chip ("6 tools" / "6 tools · 1 failed") with an aggregate
+ *  status glyph, expanding to reveal the folded cards. The host decides what's settled
+ *  (the DS stays policy-free, same as `status`/`icon`): render the running cards as full
+ *  `ToolCard`s and pass the finished ones here so the active work stays prominent.
+ *  Collapsed + STICKY by default — same disclosure contract as `ToolCard`. */
+export function ToolCardSummary({
+  count,
+  label = "tools",
+  status = "done",
+  failedCount,
+  defaultOpen = false,
+  children,
+  className,
+}: {
+  /** Number of folded cards — rendered "6 tools". */
+  count: number;
+  /** Unit noun; the host pluralizes (e.g. "tool" when count is 1). */
+  label?: string;
+  /** Aggregate glyph — "error" when any folded card failed, else "done". */
+  status?: Exclude<ToolCardStatus, "running">;
+  /** When set (> 0), appends "· N failed" so a hidden failure stays visible. */
+  failedCount?: number;
+  defaultOpen?: boolean;
+  /** The folded ToolCards, revealed on expand. */
+  children: ReactNode;
+  className?: string;
+}) {
+  const [open, setOpen] = useState(defaultOpen);
+  const text = failedCount ? `${count} ${label} · ${failedCount} failed` : `${count} ${label}`;
+  return (
+    <div className={cx("pl-toolcard-summary", `pl-toolcard-summary--${status}`, className)}>
+      <button
+        type="button"
+        className="pl-toolcard-summary__head"
+        aria-expanded={open}
+        onClick={() => setOpen((v) => !v)}
+      >
+        <span className={cx("pl-toolcard__caret", open && "pl-toolcard__caret--open")} aria-hidden>
+          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M9 6l6 6-6 6" />
+          </svg>
+        </span>
+        <StatusGlyph status={status} />
+        <span className="pl-toolcard-summary__text">{text}</span>
+      </button>
+      {open && <div className="pl-toolcard-summary__body">{children}</div>}
+    </div>
+  );
+}
+
 function CopyButton({ text }: { text: string }) {
   const [copied, setCopied] = useState(false);
   return (
