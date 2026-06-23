@@ -29,15 +29,16 @@ Files in `docs/assets/brand/`:
 - **In-app nav + favicon + inline-with-text → `protolabs-icon-outline.svg`** (face-only, violet strokes, transparent ground). Scales cleanly from 16px (favicon) up through nav heights (~22px) and into body text without losing detail. Pair with the wordmark text rendered as HTML alongside (don't bake the wordmark into the image at these sizes).
 - **Print / business-card / signoff line → `protolabs-logo.svg`** (flat wordmark+icon combo) at moderate size.
 
-The neon treatment is the *current brand mark* at moderate-to-large sizes. The flat treatments are **small-size siblings** — same mark, less detail loss when shrunk under ~64px. The outline treatment is the **content-adjacent sibling** — same mark, no visual weight, sits next to text.
+The neon treatment is the *current brand mark* at moderate-to-large sizes; the outline treatment is the small-size and content-adjacent sibling — same mark, no visual weight, scales clean from 16px and sits next to text. The flat wordmark (`protolabs-logo.svg`) covers small horizontal lockups (nav, signature).
 
-Three weights, one mark:
+Two weights, one mark:
 
 | Weight | Background | Robot | When |
 |---|---|---|---|
-| Neon | filled with glow | white-on-violet (with halo) | large-format brand presence |
-| Flat-on-violet | filled solid violet | white strokes | small-size where neon detail blurs |
-| Outline-only | transparent | violet strokes | inline-with-text, no-compete contexts |
+| Neon | filled with glow | violet mark on dark, with halo | large-format brand presence |
+| Outline-only | transparent | violet strokes | inline-with-text, favicon, small sizes |
+
+(There is no solid-violet-background / white-mark icon variant — that asset doesn't exist and isn't used.)
 
 ### Usage rules
 
