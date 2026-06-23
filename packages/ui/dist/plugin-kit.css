@@ -2324,56 +2324,37 @@ a.pl-changelog__version:hover {
 }
 
 
-/* ── Tooltip (CSS-only) ──────────────────────────────────────────────────────── */
+/* ── Tooltip (Radix-backed, collision-aware) ─────────────────────────────────── */
+/* The trigger wrapper; the bubble itself is portaled + positioned by Radix (so no
+   absolute/side rules here — Radix's inline transform handles placement + flips). */
 .pl-tip-wrap {
-  position: relative;
   display: inline-flex;
 }
 
 .pl-tip {
-  position: absolute;
   z-index: 1200;
+  max-width: 16rem;
   pointer-events: none;
-  white-space: nowrap;
   padding: 0.25rem 0.5rem;
   font-family: var(--pl-font-mono);
   font-size: 11px;
+  line-height: 1.4;
   color: var(--pl-color-fg);
   background: var(--pl-color-bg-raised);
   border: var(--pl-border-width) solid var(--pl-color-border-strong);
   border-radius: var(--pl-radius);
   box-shadow: var(--pl-shadow-popover);
-  opacity: 0;
-  transition: opacity var(--pl-motion-fast) var(--pl-motion-ease);
+  user-select: none;
+  animation: pl-tip-in var(--pl-motion-fast) var(--pl-motion-ease);
 }
 
-.pl-tip-wrap:hover .pl-tip,
-.pl-tip-wrap:focus-within .pl-tip {
-  opacity: 1;
-}
-
-.pl-tip--top {
-  bottom: calc(100% + 6px);
-  left: 50%;
-  transform: translateX(-50%);
-}
-
-.pl-tip--bottom {
-  top: calc(100% + 6px);
-  left: 50%;
-  transform: translateX(-50%);
-}
-
-.pl-tip--left {
-  right: calc(100% + 6px);
-  top: 50%;
-  transform: translateY(-50%);
-}
-
-.pl-tip--right {
-  left: calc(100% + 6px);
-  top: 50%;
-  transform: translateY(-50%);
+@keyframes pl-tip-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
 }
 
 /* ── Popover (Radix-backed) ──────────────────────────────────────────────────── */
