@@ -1,0 +1,31 @@
+{
+  "id": "blog-body",
+  "name": "Blog post — body",
+  "channel": "blog",
+  "audience": "free-practitioner",
+  "role": "The body of the canonical deep-dive, after the blog-opening hook. The source-of-truth teardown that the newsletter, the thread, and the video script all funnel to (see substack, twitter-thread). Free practitioner surface: a breakdown handed to a peer, not a tutorial. Where the argument actually gets made — section by section, grounded, honest about where it breaks.",
+  "tone_register": "Operator, generous. Walks a peer through what happened and what we changed — shows the judgment, keeps the writer off the stage (P6/V10).",
+  "length": "As long as the argument needs; most run 800–2000 words. No padding to hit a length, no cutting the load-bearing detail to be brief.",
+  "status": "draft",
+  "rules": [
+    "Free practitioner surface (v5 §3): peer register, V9 applies. No 'what is an agent', no token primers, no 'for those unfamiliar'. Explain what's NOVEL; assume what's foundational. (Teaching-voice belongs on course-lesson, never here.)",
+    "One idea per section. A section earns its heading by making one point and grounding it (V1/V8) — a number, a real path, a snippet of actual output. If a section has no specific in it, it isn't a section yet.",
+    "Vary sentence length for meaning, not as a habit (V11). A wall of short sentences reads as mechanical as a wall of long ones; let a full thought run long, then land the turn short.",
+    "Weave the limits into the prose (P2), don't bolt them on. State where it breaks where it's relevant, in running prose — never as a 'Where it breaks:' colon-label (that signpost is a V12 tell).",
+    "Code is content, not decoration. Show real commands and real output, fenced with a language tag; inline `identifiers` in prose. Prefer the smallest runnable snippet to a screenshot of one; elide the boring middle with `…` and say what you cut.",
+    "Close on the turn, not a summary. End where the argument lands — what you'd tell a peer to take away, or the next open question. No 'In conclusion', no restating the post back to the reader (V12).",
+    "Lead with what we learned, not who did it (V10/P6). 'Here's the wall and how we got past it' — the writer's judgment shows, the writer's self stays off the stage."
+  ],
+  "skeleton": "[blog-opening hook — owned by the blog-opening surface]\n\n[the setup: the specific situation, with the number or the failure that started it]\n\n[body sections, one idea each — the mechanic, grounded in a real example / command / output; limits stated in prose where relevant]\n\n[the turn: what changed, what to take away, or the open question that's next]\n\n[earned links out: the repo, the ADR, the PR — where the reader goes to verify or fork]",
+  "examples": {
+    "on_voice": [
+      "We ran every feature through one agent that wrote the code and reviewed its own PR. It was fast — 14 minutes from ticket to merge — but the failure mode was invisible: about a third of merged PRs carried a defect the same agent had been asked to catch. Writer and reviewer shared a blind spot, so the review was theater.\n\nSplitting the roles fixed the numbers but cost latency. A second agent, prompted only to find reasons to reject and given no memory of writing the code, dropped the defect rate under 8%. Feature-to-merge rose to 21 minutes. We took the trade; a slow merge beats a fast defect that ships.\n\nThis is where it stays fragile. The reviewer and writer share a base model, so a blind spot in that model survives both roles. We catch those in CI, not in review, and we say so in the README. The full setup, prompts and gate and CI config, is in the repo: github.com/protoLabsAI/protoMaker."
+    ],
+    "off_voice": [
+      {
+        "text": "In this section, we'll dive into our agent architecture. But first, for those unfamiliar, let's start with the basics: what is an LLM agent? An agent is a program that calls a language model in a loop. Now that we've covered that, let's explore the intricate tapestry of our robust, cutting-edge review pipeline. In conclusion, splitting agents is a game-changer.",
+        "diagnosis": "Stacked failures: explainer prefaces and a token-primer on a peer surface (V9/§3), AI tells ('dive into', 'explore', 'intricate tapestry', 'robust', 'cutting-edge'), a hype word ('game-changer'), signposting ('In this section', 'In conclusion'), and a summary-restatement close. It explains what the reader knows and decorates what it should ground. A practitioner closes the tab at 'for those unfamiliar'."
+      }
+    ]
+  }
+}
