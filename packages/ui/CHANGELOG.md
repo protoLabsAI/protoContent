@@ -1,5 +1,12 @@
 # @protolabsai/ui
 
+## 0.47.1
+
+### Patch Changes
+
+- 54352f7: ToolCardSummary: the chip now shows a resting border + raised fill (reads as a card at
+  rest, not only on hover) — matching the surrounding ToolCards.
+
 ## 0.47.0
 
 ### Minor Changes
