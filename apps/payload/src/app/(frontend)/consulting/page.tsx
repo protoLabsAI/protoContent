@@ -65,9 +65,9 @@ export default function ConsultingPage() {
 
           <div style={{ marginTop: "2rem" }}>
             <Stats>
-              <Stat value="6,795" label="PRs merged" />
+              <Stat value="9,400+" label="PRs merged" />
               <Stat value="14,000+" label="contributions, past year" />
-              <Stat value="82" label="repos · 26 open source" />
+              <Stat value="119" label="repos · 56 public" />
               <Stat value="$8.56" label="avg agent cost / feature" />
             </Stats>
           </div>
