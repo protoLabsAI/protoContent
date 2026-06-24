@@ -78,6 +78,7 @@ export interface Config {
     drafts: Draft;
     cuts: Cut;
     publications: Publication;
+    media: Media;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
@@ -96,6 +97,7 @@ export interface Config {
     drafts: DraftsSelect<false> | DraftsSelect<true>;
     cuts: CutsSelect<false> | CutsSelect<true>;
     publications: PublicationsSelect<false> | PublicationsSelect<true>;
+    media: MediaSelect<false> | MediaSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
@@ -662,6 +664,10 @@ export interface Publication {
    */
   excerpt?: string | null;
   /**
+   * Optional hero image — rendered above the post and used as the social card (og:image) when set, else a generated card.
+   */
+  hero_image?: (number | null) | Media;
+  /**
    * The rendered content. For pipeline-produced posts this can be copied from cut.draft.body during the publish step; for retroactively-imported content it's filled in directly.
    */
   body?: {
@@ -721,6 +727,34 @@ export interface Publication {
   notes?: string | null;
   updatedAt: string;
   createdAt: string;
+}
+/**
+ * Images for hero cards + in-body graphics. Always set alt text.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "media".
+ */
+export interface Media {
+  id: number;
+  /**
+   * Accessible description — describe the image (required).
+   */
+  alt: string;
+  /**
+   * Optional caption shown under the image.
+   */
+  caption?: string | null;
+  updatedAt: string;
+  createdAt: string;
+  url?: string | null;
+  thumbnailURL?: string | null;
+  filename?: string | null;
+  mimeType?: string | null;
+  filesize?: number | null;
+  width?: number | null;
+  height?: number | null;
+  focalX?: number | null;
+  focalY?: number | null;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -789,6 +823,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'publications';
         value: number | Publication;
+      } | null)
+    | ({
+        relationTo: 'media';
+        value: number | Media;
       } | null);
   globalSlug?: string | null;
   user: {
@@ -1081,6 +1119,7 @@ export interface PublicationsSelect<T extends boolean = true> {
   channel?: T;
   slug?: T;
   excerpt?: T;
+  hero_image?: T;
   body?: T;
   scheduled_date?: T;
   published_date?: T;
@@ -1092,6 +1131,25 @@ export interface PublicationsSelect<T extends boolean = true> {
   notes?: T;
   updatedAt?: T;
   createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "media_select".
+ */
+export interface MediaSelect<T extends boolean = true> {
+  alt?: T;
+  caption?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  url?: T;
+  thumbnailURL?: T;
+  filename?: T;
+  mimeType?: T;
+  filesize?: T;
+  width?: T;
+  height?: T;
+  focalX?: T;
+  focalY?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
