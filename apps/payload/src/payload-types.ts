@@ -291,6 +291,10 @@ export interface SurfaceTemplate {
     | null;
   status?: ('draft' | 'stable' | 'locked') | null;
   /**
+   * Register (v5 §3). free-practitioner = peer-voice, V9 applies, explainer prefaces banned. paid-learner = teaching-voice, V9 lifts. Gates the explainer-preface bans in renderSystemPrompt.
+   */
+  audience?: ('free-practitioner' | 'paid-learner') | null;
+  /**
    * Postiz integration ID for this surface. Leave empty for on-site-only surfaces (blog-opening, release-notes). Discover via GET /api/postiz/integrations once configured.
    */
   postiz_integration_id?: string | null;
@@ -412,6 +416,14 @@ export interface Idea {
         id?: string | null;
       }[]
     | null;
+  /**
+   * Series this idea belongs to (e.g. 'agentic-history'). Groups the parts of a multi-part series. Empty for standalone ideas.
+   */
+  series_slug?: string | null;
+  /**
+   * 1-based position within the series. Empty for standalone ideas.
+   */
+  series_part?: number | null;
   /**
    * Dedup key for fleet-surfaced ideas (source + first link). Set by POST /api/content-intake; empty for manually-created ideas. See protoContent#12.
    */
@@ -928,6 +940,7 @@ export interface SurfaceTemplatesSelect<T extends boolean = true> {
         id?: T;
       };
   status?: T;
+  audience?: T;
   postiz_integration_id?: T;
   postiz_platform_type?: T;
   postiz_settings_extra?: T;
@@ -978,6 +991,8 @@ export interface IdeasSelect<T extends boolean = true> {
         tag?: T;
         id?: T;
       };
+  series_slug?: T;
+  series_part?: T;
   intake_key?: T;
   refine_recommendation?: T;
   refine_summary?: T;
