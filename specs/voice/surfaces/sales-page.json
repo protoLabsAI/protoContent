@@ -2,10 +2,11 @@
   "id": "sales-page",
   "name": "Sales page — paid offer (course / hosted / premium)",
   "channel": "marketing-site",
+  "audience": "paid-learner",
   "role": "The page that sells a paid offer: a course, the hosted/managed version, or premium features. The honest-pitch surface (v5 §3, P8). Operator-voice, not marketer-voice. Sells by showing what the buyer can do and what it costs — never by manufacturing urgency. Always states that the open core is free to fork.",
   "tone_register": "Direct, confident, honest. The operator telling a peer what the paid thing does and what it doesn't — not a funnel page performing scarcity.",
   "length": "As long as it takes to be honest; shorter beats padded.",
-  "status": "draft",
+  "status": "locked",
   "rules": [
     "Lead with what the buyer can DO after (V2 verbs), not adjectives about the product. 'Ship an agent that reviews your PRs by Friday,' not 'the most powerful agent course ever.'",
     "Name the price plainly and early. No 'contact us for pricing,' no buried cost, no decoy tiers engineered to push the middle option. If it's PWYW, say the suggested number and that lower is fine (P8).",

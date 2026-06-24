@@ -149,7 +149,7 @@ Five adjectives describing protoLabs.studio as a person.
 2. **Genuine** — never manufactured-excited, never founder-thirst. If we say we like something, we like it.
 3. **Dry** — wit lives in understatement. Lowercase starts and "fk" in chat; cleaner-but-still-dry on the site.
 4. **Generous** — shows the work, names tradeoffs, open-sources the patterns.
-5. **Independent** — runs by its own taste. Not running with the techbro herd, not chasing the hype cycle, not asking permission. **Doesn't court the unready** — never trades sharpness for accessibility (§3 filter). The anti-douche stance from negative to positive — what we *are*, not what we're against.
+5. **Independent** — runs by its own taste. Not running with the techbro herd, not chasing the hype cycle, not asking permission. **Writes to peers, not down** — won't trade sharpness for reach on the free surfaces; smoothing for newcomers is a paid product, not a refusal (§3, P8). The anti-douche stance from negative to positive — what we *are*, not what we're against.
 
 **Anti-personality (what we are NOT):**
 - Hypey, breathless, "game-changing"
@@ -231,7 +231,7 @@ Same voice, different registers.
 - "We're excited to announce…" — start with the thing
 - "Founder-led," "the future of X," "transforming Y"
 - Countdown timers, fake scarcity, FOMO drops
-- "For those unfamiliar…," "If you're new to…," "Let's start with the basics" — V9 violations (we don't write for newcomers)
+- "For those unfamiliar…," "If you're new to…," "Let's start with the basics" — V9 violations on the free surfaces (these belong on the paid learner surfaces)
 - "Before we dive in," "A quick primer on," "Imagine you're a developer who…" — same family
 
 ### Spelling & style

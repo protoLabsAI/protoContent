@@ -36,6 +36,7 @@ import { Outlines } from "./collections/Outlines";
 import { Drafts } from "./collections/Drafts";
 import { Cuts } from "./collections/Cuts";
 import { Publications } from "./collections/Publications";
+import { Media } from "./collections/Media";
 import { voiceEndpoints } from "./endpoints/voice";
 import { aiEndpoints } from "./endpoints/ai";
 import { healthEndpoints } from "./endpoints/health";
@@ -67,9 +68,8 @@ const useS3 = Boolean(process.env.S3_ENDPOINT && process.env.S3_BUCKET);
 const plugins = useS3
   ? [
       s3Storage({
-        // No upload collections wired in yet; this is the connection-side
-        // setup so the plugin is ready when we add a media collection.
-        collections: {},
+        // The Media collection stores files under media/ in the bucket.
+        collections: { media: { prefix: "media" } },
         bucket: process.env.S3_BUCKET!,
         config: {
           endpoint: process.env.S3_ENDPOINT!,
@@ -119,6 +119,8 @@ export default buildConfig({
     Drafts,
     Cuts,
     Publications,
+    // Uploads — hero cards + in-body graphics (→ MinIO/S3 via s3Storage).
+    Media,
   ],
   endpoints: [
     // Voice composition — /api/voice/context, /api/voice/surfaces

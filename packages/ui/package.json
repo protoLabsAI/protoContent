@@ -1,6 +1,6 @@
 {
   "name": "@protolabsai/ui",
-  "version": "0.45.3",
+  "version": "0.48.2",
   "publishConfig": {
     "access": "public",
     "registry": "https://registry.npmjs.org/"
@@ -26,6 +26,7 @@
     "./splash": "./src/splash.tsx",
     "./theming": "./src/theming.tsx",
     "./ai": "./src/ai.tsx",
+    "./markdown": "./src/markdown.tsx",
     "./styles.css": "./src/styles.css",
     "./plugin-kit.css": "./dist/plugin-kit.css",
     "./plugin-kit.js": "./src/plugin-kit.js"
@@ -39,7 +40,7 @@
     "build:plugin-kit": "node scripts/build-plugin-kit.mjs",
     "storybook": "storybook dev -p 6006 --no-open",
     "build-storybook": "storybook build -o storybook-static",
-    "test": "node --test src/styles/ai-spacing.test.mjs",
+    "test": "node --test src/styles/ai-spacing.test.mjs src/styles/markdown.test.mjs",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
@@ -49,23 +50,34 @@
     "@protolabsai/design": "workspace:*",
     "@radix-ui/react-dropdown-menu": "^2.1.17",
     "@radix-ui/react-popover": "^1.1.16",
+    "@radix-ui/react-tooltip": "^1.2.10",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
     "culori": "^4.0.2",
-    "framer-motion": "^11.18.0"
+    "framer-motion": "^11.18.0",
+    "rehype-katex": "^7.0.1",
+    "remark-math": "^6.0.0"
   },
   "peerDependencies": {
     "react": "^19.0.0",
-    "react-dom": "^19.0.0"
+    "react-dom": "^19.0.0",
+    "streamdown": "^2.5.0"
+  },
+  "peerDependenciesMeta": {
+    "streamdown": {
+      "optional": true
+    }
   },
   "devDependencies": {
     "@storybook/react": "^10.4.1",
     "@storybook/react-vite": "^10.4.1",
     "@types/culori": "^4.0.1",
     "@vitejs/plugin-react": "^4.3.4",
+    "katex": "^0.17.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "storybook": "^10.4.1",
+    "streamdown": "^2.5.0",
     "typescript": "^5.6.0",
     "vite": "^6.0.0"
   }

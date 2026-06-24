@@ -1,0 +1,146 @@
+import type { ComponentProps } from "react";
+import { Streamdown, defaultRehypePlugins, defaultRemarkPlugins } from "streamdown";
+import type { ControlsConfig, IconMap, ThemeInput } from "streamdown";
+import rehypeKatex from "rehype-katex";
+import remarkMath from "remark-math";
+import { cx } from "./internal";
+
+// Surface streamdown's config types so consumers configure `Markdown` without
+// reaching into the peer dep directly (and so the `./ai` re-export carries them).
+export type { ControlsConfig, IconMap, ThemeInput };
+
+/** Default Shiki theme pair `[light, dark]`. The DS renders the *dark* palette in
+ *  both themes (see markdown.css) — code wells stay a dark surface, a deliberate,
+ *  common choice — so in practice the dark half of this pair is what shows. Pass
+ *  your own `shikiTheme` (and add a light-mode rule) to opt into light code wells. */
+const DEFAULT_SHIKI_THEME: [ThemeInput, ThemeInput] = ["github-light", "github-dark"];
+
+// streamdown ships GFM + sanitize/harden but NO math, and its `remarkPlugins` /
+// `rehypePlugins` props *replace* the built-in defaults rather than extend them. So
+// we spread the defaults back in and append math — rehype-katex runs last (after
+// harden) so its output survives sanitization. Glyph layout needs `katex.min.css`
+// (opt-in; see the docstring); without it math renders as plain markup, not broken.
+const DEFAULT_REMARK_PLUGINS = [...Object.values(defaultRemarkPlugins), remarkMath];
+const DEFAULT_REHYPE_PLUGINS = [...Object.values(defaultRehypePlugins), rehypeKatex];
+
+/** remark plugin: rewrite ```mermaid fences to a plain code language so streamdown's
+ *  mermaid engine never runs. mermaid is the heaviest dep and does async DOM work that
+ *  can lock up the tab on re-render or a failed render, so it's off by default (opt in
+ *  with `renderMermaid`). A tiny recursive mdast walk — no unist-util-visit dep. */
+function mermaidToCodeBlock() {
+  return (tree: unknown) => {
+    const walk = (node: { type?: string; lang?: string; children?: unknown[] }) => {
+      if (!node || typeof node !== "object") return;
+      if (node.type === "code" && node.lang === "mermaid") node.lang = "text";
+      if (Array.isArray(node.children)) node.children.forEach((c) => walk(c as typeof node));
+    };
+    walk(tree as { children?: unknown[] });
+  };
+}
+
+/** Chat-sensible chrome default: keep **copy** (useful in an AI bubble), drop
+ *  **download** + **fullscreen**. Fullscreen especially opens a portal *outside*
+ *  `.pl-markdown` that the DS scope can't theme. Pass `controls={true}` for the full
+ *  set, or your own `ControlsConfig` per surface. (Image download isn't part of
+ *  `controls`; it stays, styled + hover-revealed.) */
+const DEFAULT_CONTROLS: ControlsConfig = {
+  code: { copy: true, download: false },
+  table: { copy: true, download: false, fullscreen: false },
+  mermaid: { copy: true, download: false, fullscreen: false, panZoom: true },
+};
+
+/** External links open directly (new tab, `rel="noopener"`). streamdown's
+ *  confirm-before-navigate gate is OFF by default — a per-link interstitial is
+ *  friction in a chat, and it's separate from XSS hardening (which stays on). Pass
+ *  `linkSafety={{ enabled: true }}` to bring the gate back. */
+const DEFAULT_LINK_SAFETY = { enabled: false };
+
+export type MarkdownProps = Omit<ComponentProps<typeof Streamdown>, "children"> & {
+  /** Markdown source. Pass the *growing* string while streaming — incomplete
+   *  tokens are hardened (`parseIncompleteMarkdown`, streamdown's default) so a
+   *  half-written code fence / table / link doesn't flash broken mid-stream. */
+  children: string;
+  /** Render ```mermaid fences as live diagrams (streamdown's mermaid engine).
+   *  **Off by default**: mermaid is the heaviest dependency and does async DOM work
+   *  that can lock up the tab on re-render or a failed render — so fences render as a
+   *  themed code block. Set this to opt into live diagrams. */
+  renderMermaid?: boolean;
+};
+
+/**
+ * Brand-styled streaming-markdown renderer for AI output — the on-brand renderer
+ * for assistant message bodies (chat, the playground, Discord). Wraps
+ * [`streamdown`](https://github.com/vercel/streamdown): streaming-hardened markdown
+ * with Shiki code highlighting, Mermaid diagrams, KaTeX math, and GFM (tables, task
+ * lists, footnotes, strikethrough). XSS-safe (no raw HTML; sanitized + hardened).
+ *
+ * Everything — typography **and** streamdown's interactive chrome (code copy /
+ * download, table action bar, mermaid actions) — is themed to `--pl-*` via
+ * `markdown.css`, so you drop hand-rolled `.markdown` CSS and direct streamdown use.
+ *
+ * **Setup** (once, at the app root, in this order):
+ * ```ts
+ * import "@protolabsai/design/css";       // --pl-* tokens + base
+ * import "@protolabsai/ui/styles.css";    // component styles (incl. .pl-markdown)
+ * ```
+ *
+ * **`streamdown` is an optional peer** — install it where you use this:
+ * `npm i streamdown` (brings Shiki + Mermaid + KaTeX; the heaviest dep in the tree).
+ *
+ * **Opt-in stylesheets** (kept out of `styles.css` so non-markdown consumers don't
+ * pay for them):
+ * - **Math glyphs** — math (`$…$`, `$$…$$`) is parsed by default; add
+ *   `import "katex/dist/katex.min.css"` to style the glyphs (without it, math renders
+ *   as plain markup, not broken).
+ * - **Streaming token fade** — `import "streamdown/styles.css"` for the per-token
+ *   fade-in keyframes.
+ *
+ * **Code-split it** (the engine is large — keep it out of your initial chunk):
+ * ```tsx
+ * const Markdown = lazy(() =>
+ *   import("@protolabsai/ui/markdown").then((m) => ({ default: m.Markdown })));
+ * // render inside <Suspense fallback={<div className="pl-markdown">{text}</div>}>
+ * ```
+ *
+ * **Chrome controls** default to copy-only (download + fullscreen off — a chat bubble
+ * rarely needs them, and fullscreen opens a portal outside `.pl-markdown` the DS can't
+ * theme). Pass `controls={true}` for the full set, or a `ControlsConfig` per surface:
+ * ```tsx
+ * <Markdown controls={true}>{text}</Markdown> // copy + download + fullscreen back on
+ * ```
+ *
+ * All `Streamdown` props pass through (`controls`, `icons`, `mermaid`, `linkSafety`,
+ * `components`, `lineNumbers`, …).
+ *
+ * @example
+ * <Markdown shikiTheme={["github-light", "github-dark"]}>{assistantText}</Markdown>
+ */
+export function Markdown({
+  className,
+  shikiTheme = DEFAULT_SHIKI_THEME,
+  controls = DEFAULT_CONTROLS,
+  linkSafety = DEFAULT_LINK_SAFETY,
+  renderMermaid = false,
+  remarkPlugins,
+  rehypePlugins,
+  ...rest
+}: MarkdownProps) {
+  return (
+    <div className={cx("pl-markdown", className)}>
+      <Streamdown
+        shikiTheme={shikiTheme}
+        controls={controls}
+        linkSafety={linkSafety}
+        // Defaults (GFM + math) first, then the mermaid→code guard (unless opted in),
+        // then consumer plugins.
+        remarkPlugins={[
+          ...DEFAULT_REMARK_PLUGINS,
+          ...(renderMermaid ? [] : [mermaidToCodeBlock]),
+          ...(remarkPlugins ?? []),
+        ]}
+        rehypePlugins={[...DEFAULT_REHYPE_PLUGINS, ...(rehypePlugins ?? [])]}
+        {...rest}
+      />
+    </div>
+  );
+}

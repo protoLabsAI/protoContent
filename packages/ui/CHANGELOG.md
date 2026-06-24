@@ -1,5 +1,60 @@
 # @protolabsai/ui
 
+## 0.48.2
+
+### Patch Changes
+
+- 6f2b7b0: Eyebrow now owns its bottom spacing. Section labels (`Tools`, `Experiments`, `Recent`, hero kickers) were sitting flush against the heading, intro, or table directly below them — the gap was accidental, supplied by whatever followed, and absent wherever content sat right under the eyebrow (e.g. the marketing homepage sections). `.pl-eyebrow` now carries a `margin-bottom`; every element that follows it already sets `margin-top: 0`, so there's no doubling.
+- f5fb533: Stats derives its desktop column count from the number of Stat children, so a 3-stat row renders a clean 3-up instead of leaving a trailing gap in the fixed 4-column grid. Falls back to 4 columns when the count is unavailable. No call-site changes needed.
+
+## 0.48.1
+
+### Patch Changes
+
+- 01c9af4: markdown: fixes to the 0.48.0 renderer after reviewing it against streamdown's real output.
+  - **Chrome layout** — streamdown positions its action buttons with Tailwind utilities that are inert in a non-Tailwind DS, so code/table/image/mermaid copy·download·fullscreen buttons fell out of place. Re-pin every action cluster; one broad `button:not([data-streamdown="link"])` rule themes any chrome button.
+  - **Links** — streamdown renders links as `<button>` when its safety gate is on, whose UA chrome showed through as a box. Reset it so links read as links (covers footnote refs/backrefs).
+  - **Math** — streamdown bundles no math; wire `remark-math` + `rehype-katex` into the defaults (spreading streamdown's own defaults back so GFM survives). `katex/dist/katex.min.css` stays opt-in for glyphs.
+  - **Mermaid off by default** — fences render as a themed code block (mermaid is the heaviest dep and can lock up the tab on re-render / failed render). Opt into live diagrams with the new `renderMermaid` prop.
+  - **Chat-sensible defaults** — chrome `controls` are copy-only (download + fullscreen off — fullscreen opens a portal the DS can't theme); the external-link confirm gate is off (links open in a new tab; XSS hardening is separate and stays on). All overridable.
+
+## 0.48.0
+
+### Minor Changes
+
+- b271466: markdown: add `Markdown` — a brand-styled streaming-markdown renderer for AI output (`@protolabsai/ui/markdown`, also re-exported from `./ai`). Wraps [streamdown](https://github.com/vercel/streamdown) (streaming-hardened markdown, Shiki code highlighting, Mermaid, KaTeX, GFM) and themes **both** the prose and streamdown's interactive chrome — code copy/download, the table action bar + fullscreen, mermaid actions — to `--pl-*` via streamdown's stable `[data-streamdown="…"]` hooks. No Tailwind reliance, so consumers drop hand-rolled `.markdown` CSS and direct streamdown use; the chrome now reads as the DS quiet icon button instead of bare floating boxes (#297).
+
+  `streamdown` is an **optional peer** — install it where you render markdown; its engine (Shiki + Mermaid + KaTeX, the heaviest dep in the tree) only loads for the `./markdown` entry, so plain `Message`/`Conversation` consumers don't pay for it. Math (`katex/dist/katex.min.css`) and the streaming token-fade (`streamdown/styles.css`) stay opt-in stylesheets. Code wells render the dark Shiki palette in both themes; pass `shikiTheme` to change. Closes #298 (and folds in #297).
+
+## 0.47.1
+
+### Patch Changes
+
+- 54352f7: ToolCardSummary: the chip now shows a resting border + raised fill (reads as a card at
+  rest, not only on hover) — matching the surrounding ToolCards.
+
+## 0.47.0
+
+### Minor Changes
+
+- 27b518a: ToolCard: add `ToolCardSummary` — a collapsed, expandable chip that folds a run of
+  settled tool-call cards into one row ("6 tools" / "6 tools · 1 failed") with an aggregate
+  status glyph. Lets a streaming-tool consumer spotlight the active card and recede
+  finished work without hand-rolling the collapse. The host decides what's settled; the DS
+  stays policy-free (same contract as `status`/`icon`).
+
+## 0.46.0
+
+### Minor Changes
+
+- f802d1d: `Tooltip` is now collision-aware. It was a CSS-only bubble (`pl-tip`, absolutely positioned, no portal) that clipped when its trigger sat near a viewport edge — e.g. a button in the corner of a utility bar. It's now backed by Radix Tooltip: portaled, with `side` as the _preferred_ edge that auto-flips/shifts to stay on screen (`collisionPadding`), matching the collision behavior `Popover` already had.
+  - Same default API (`label`, `side`, `children`) — drop-in. New optional props: `align`, `sideOffset`, `collisionPadding`, `delayDuration`.
+  - Self-contained: no app-root `TooltipProvider` required (each instance scopes its own).
+  - The trigger wraps `children` in a span, so it anchors any child — **including disabled buttons** (which don't emit pointer events themselves), which the old version couldn't.
+  - An empty `label` now renders the child bare instead of an empty bubble.
+
+  Adds `@radix-ui/react-tooltip` as a dependency.
+
 ## 0.45.3
 
 ### Patch Changes

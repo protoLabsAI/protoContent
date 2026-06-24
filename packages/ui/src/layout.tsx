@@ -1,3 +1,4 @@
+import { Children } from "react";
 import type { CSSProperties, HTMLAttributes, ReactNode } from "react";
 import { cx } from "./internal";
 
@@ -18,9 +19,20 @@ export function Section({ className, ...rest }: HTMLAttributes<HTMLElement>) {
   return <section className={cx("pl-section", className)} {...rest} />;
 }
 
-/** Stats grid — wrap Stat children. Two columns, four at ≥640px. */
-export function Stats({ className, ...rest }: HTMLAttributes<HTMLDivElement>) {
-  return <div className={cx("pl-stats", className)} {...rest} />;
+/** Stats grid — wrap Stat children. Two columns on mobile; one column per
+ *  child at ≥640px (derived from the child count), so 3 stats render a clean
+ *  3-up instead of leaving a gap in a fixed 4-col grid. */
+export function Stats({ className, style, children, ...rest }: HTMLAttributes<HTMLDivElement>) {
+  const cols = Children.toArray(children).length;
+  return (
+    <div
+      className={cx("pl-stats", className)}
+      style={{ "--pl-stats-cols": cols, ...style } as CSSProperties}
+      {...rest}
+    >
+      {children}
+    </div>
+  );
 }
 
 type GridCols = number | { base?: number; sm?: number; md?: number; lg?: number; xl?: number };

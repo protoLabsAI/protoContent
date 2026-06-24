@@ -15,6 +15,7 @@ import { corpusCaptureHook } from "../lib/corpus-capture";
 
 export const Publications: CollectionConfig = {
   slug: "publications",
+  versions: { maxPerDoc: 100 },
   labels: { singular: "Publication", plural: "Publications" },
   admin: {
     useAsTitle: "title",
@@ -72,6 +73,15 @@ export const Publications: CollectionConfig = {
       name: "excerpt",
       type: "textarea",
       admin: { description: "Short preview shown in the blog index. One or two sentences." },
+    },
+    {
+      name: "hero_image",
+      type: "upload",
+      relationTo: "media",
+      admin: {
+        description:
+          "Optional hero image — rendered above the post and used as the social card (og:image) when set, else a generated card.",
+      },
     },
     {
       name: "body",

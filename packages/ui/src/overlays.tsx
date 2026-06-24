@@ -1,6 +1,7 @@
 import type { ReactNode, RefObject } from "react";
 import { createContext, useCallback, useContext, useEffect, useId, useRef, useState } from "react";
 import * as RPopover from "@radix-ui/react-popover";
+import * as RTooltip from "@radix-ui/react-tooltip";
 import { cx } from "./internal";
 import type { Status } from "./internal";
 import { Button } from "./primitives";
@@ -280,22 +281,50 @@ export function useToast() {
 }
 
 /** CSS-only hover/focus tooltip. Wrap the trigger; `label` is the bubble. */
+/** A collision-aware tooltip (Radix-backed). `side` is the *preferred* edge — it
+ *  auto-flips/shifts to stay within the viewport (`collisionPadding`), so a tooltip
+ *  on an edge control (e.g. a corner utility-bar button) never clips. Self-contained:
+ *  no app-root `TooltipProvider` needed — each instance scopes its own. An empty
+ *  `label` renders the child bare. The trigger wraps `children` in a span, so it
+ *  anchors any child, including disabled buttons (which don't emit pointer events
+ *  themselves). */
 export function Tooltip({
   label,
   side = "top",
+  align = "center",
+  sideOffset = 6,
+  collisionPadding = 8,
+  delayDuration = 200,
   children,
 }: {
   label: ReactNode;
   side?: "top" | "bottom" | "left" | "right";
+  align?: "start" | "center" | "end";
+  sideOffset?: number;
+  collisionPadding?: number;
+  delayDuration?: number;
   children: ReactNode;
 }) {
+  if (label === null || label === undefined || label === "") return <>{children}</>;
   return (
-    <span className="pl-tip-wrap">
-      {children}
-      <span className={cx("pl-tip", `pl-tip--${side}`)} role="tooltip">
-        {label}
-      </span>
-    </span>
+    <RTooltip.Provider delayDuration={delayDuration}>
+      <RTooltip.Root>
+        <RTooltip.Trigger asChild>
+          <span className="pl-tip-wrap">{children}</span>
+        </RTooltip.Trigger>
+        <RTooltip.Portal>
+          <RTooltip.Content
+            className="pl-tip"
+            side={side}
+            align={align}
+            sideOffset={sideOffset}
+            collisionPadding={collisionPadding}
+          >
+            {label}
+          </RTooltip.Content>
+        </RTooltip.Portal>
+      </RTooltip.Root>
+    </RTooltip.Provider>
   );
 }
 
