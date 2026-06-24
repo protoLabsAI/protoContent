@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react";
 import { useEffect, useRef, useState } from "react";
+import "katex/dist/katex.min.css"; // opt-in: glyph styling for $…$ / $$…$$ math
 import { Markdown } from "./markdown";
 import { Conversation, Message } from "./ai";
 
@@ -57,13 +58,39 @@ flowchart LR
 | beta     | second   |   2,048 |
 | gamma    | third    |   4,096 |
 
-![alt text](https://example.com/image.png)
+![protoLabs placeholder](https://placehold.co/640x200/1a1a1f/9b87f2?text=protoLabs.studio)
 
 ---
 
 Final paragraph after a horizontal rule.
 
 [^1]: The footnote definition.
+`;
+
+// Streaming demo fixture — deliberately light. Mermaid and math are expensive to
+// re-render, and re-rendering on every 40ms tick (a streamed mermaid fence re-runs the
+// diagram each time it's "complete") is a memory/CPU trap. Text + code + table is
+// enough to show incomplete-token hardening without that cost.
+const STREAM_DOC = `## Streaming markdown
+
+The text grows token-by-token, and **incomplete markup is hardened** — a half-written
+code fence or table never flashes broken mid-stream.
+
+\`\`\`ts
+export async function run(steps: Step[]) {
+  for (const step of steps) await step();
+}
+\`\`\`
+
+| Stage | Status |
+| ----- | ------ |
+| parse | done   |
+| build | done   |
+| ship  | live   |
+
+- hardened code fences
+- hardened tables
+- a [link](https://example.com) that stays intact
 `;
 
 /** The full element audit (#298 acceptance). Headings, lists, task lists, tables,
@@ -103,13 +130,14 @@ And the results:
   ),
 };
 
-/** Chat-trimmed chrome: keep code copy, drop the table download + fullscreen
- *  controls a bubble doesn't need (#297 — "decide what a chat needs"). */
-export const ChatControls: Story = {
+/** Controls override: the default is copy-only (download + fullscreen off). Pass
+ *  `controls={true}` to bring the full set back (#297 — "decide what a chat needs").
+ *  Hover the table to reveal its action cluster. */
+export const FullControls: Story = {
   render: () => (
     <div style={{ maxWidth: 760, padding: 24 }}>
-      <Markdown controls={{ code: true, table: { copy: true, download: false } }}>
-        {`| Feature | State |\n| ------- | ----- |\n| copy    | on    |\n| download | off  |\n\n\`\`\`bash\nnpm i streamdown\n\`\`\`\n`}
+      <Markdown controls={true}>
+        {`| Feature  | State |\n| -------- | ----- |\n| copy     | on    |\n| download | on    |\n\n\`\`\`bash\nnpm i streamdown\n\`\`\`\n`}
       </Markdown>
     </div>
   ),
@@ -120,18 +148,18 @@ export const ChatControls: Story = {
 export const Streaming: Story = {
   render: () => {
     function Demo() {
-      const [n, setN] = useState(SMOKE.length);
+      const [n, setN] = useState(STREAM_DOC.length);
       const timer = useRef<ReturnType<typeof setInterval> | undefined>(undefined);
       const play = () => {
         clearInterval(timer.current);
         setN(0);
         timer.current = setInterval(() => {
           setN((prev) => {
-            if (prev >= SMOKE.length) {
+            if (prev >= STREAM_DOC.length) {
               clearInterval(timer.current);
               return prev;
             }
-            return Math.min(prev + 12, SMOKE.length);
+            return Math.min(prev + 12, STREAM_DOC.length);
           });
         }, 40);
       };
@@ -146,7 +174,7 @@ export const Streaming: Story = {
           >
             Replay stream
           </button>
-          <Markdown>{SMOKE.slice(0, n)}</Markdown>
+          <Markdown>{STREAM_DOC.slice(0, n)}</Markdown>
         </div>
       );
     }
