@@ -1,5 +1,8 @@
 # Node
-node_modules/
+# `node_modules` (no trailing slash): the slash form matches directories only,
+# and git treats a pnpm symlink as a file, so `node_modules/` let symlinked
+# node_modules get committed and break CI (#288, #289). Slash-less catches both.
+node_modules
 .next/
 .turbo/
 dist/

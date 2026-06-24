@@ -2,6 +2,8 @@ import Link from "next/link";
 import { Eyebrow } from "@protolabsai/ui/primitives";
 import { Container, Section, Stat, Stats } from "@protolabsai/ui/layout";
 import { Check, Checks, Deliverable, Deliverables, Heading, Hero, HeroActions, Lead, SectionIntro, Step, Steps } from "@protolabsai/ui/marketing";
+import { JsonLd } from "../_components/JsonLd";
+import { consultingServiceSchema } from "../_lib/structured-data";
 
 export const metadata = {
   title: "Consulting",
@@ -45,6 +47,7 @@ const REJECT = [
 export default function ConsultingPage() {
   return (
     <>
+      <JsonLd data={consultingServiceSchema()} />
       <Hero>
         <Container>
           <Eyebrow>Consulting</Eyebrow>

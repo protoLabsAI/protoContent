@@ -4,8 +4,9 @@
  * local disk otherwise). Public read so the marketing site can serve them;
  * operators manage them.
  *
- * No image resizing yet (sharp isn't wired into buildConfig) — the original is
- * stored and served. Responsive sizes + a 1200×630 OG crop are a follow-up.
+ * sharp generates resized renditions on upload: `thumbnail`/`card`/`hero` for
+ * responsive rendering and `og` (1200×630, focal-point crop) for social cards.
+ * The original is always kept.
  */
 
 import type { CollectionConfig } from "payload";
@@ -27,6 +28,17 @@ export const Media: CollectionConfig = {
   },
   upload: {
     mimeTypes: ["image/*"],
+    focalPoint: true,
+    adminThumbnail: "thumbnail",
+    imageSizes: [
+      // 16:9 thumbnail for the blog index + admin.
+      { name: "thumbnail", width: 480, height: 270, position: "centre" },
+      // Responsive renditions (proportional — no crop).
+      { name: "card", width: 1024 },
+      { name: "hero", width: 1600 },
+      // Exact social-card dimensions — used as og:image for a pixel-perfect crop.
+      { name: "og", width: 1200, height: 630, position: "centre" },
+    ],
   },
   fields: [
     {
