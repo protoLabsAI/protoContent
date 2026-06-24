@@ -7,6 +7,11 @@ import { Eyebrow } from "@protolabsai/ui/primitives";
 import { Section } from "@protolabsai/ui/layout";
 import { Lead, Prose } from "@protolabsai/ui/marketing";
 
+// DB-driven post body — opt out of static prerender (same as the homepage / index) so
+// a re-seed (e.g. updated content, new links) shows without an image rebuild, and a
+// post published after the build resolves instead of caching a 404.
+export const dynamic = "force-dynamic";
+
 type PublicationDetail = {
   id: string | number;
   title: string;
