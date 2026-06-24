@@ -13,6 +13,7 @@ import { canReadCorpus, canWriteCorpus, isOperator } from "../lib/access";
 
 export const CorpusEntries: CollectionConfig = {
   slug: "corpus-entries",
+  versions: { maxPerDoc: 100 },
   labels: { singular: "Corpus entry", plural: "Corpus entries" },
   admin: {
     useAsTitle: "id_code",

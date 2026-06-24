@@ -15,6 +15,7 @@ import { outlineGenHook } from "../lib/outline-gen";
 
 export const Ideas: CollectionConfig = {
   slug: "ideas",
+  versions: { maxPerDoc: 100 },
   labels: { singular: "Idea", plural: "Ideas" },
   admin: {
     useAsTitle: "title",
