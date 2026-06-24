@@ -75,6 +75,15 @@ export const Publications: CollectionConfig = {
       admin: { description: "Short preview shown in the blog index. One or two sentences." },
     },
     {
+      name: "hero_image",
+      type: "upload",
+      relationTo: "media",
+      admin: {
+        description:
+          "Optional hero image — rendered above the post and used as the social card (og:image) when set, else a generated card.",
+      },
+    },
+    {
       name: "body",
       type: "richText",
       admin: {
