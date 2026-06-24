@@ -6,6 +6,8 @@ import { RichText } from "@payloadcms/richtext-lexical/react";
 import { Eyebrow } from "@protolabsai/ui/primitives";
 import { Section } from "@protolabsai/ui/layout";
 import { Lead, Prose } from "@protolabsai/ui/marketing";
+import { JsonLd } from "../../_components/JsonLd";
+import { blogPostingSchema } from "../../_lib/structured-data";
 
 // DB-driven post body — opt out of static prerender (same as the homepage / index) so
 // a re-seed (e.g. updated content, new links) shows without an image rebuild, and a
@@ -22,6 +24,7 @@ type PublicationDetail = {
   published_date?: string | null;
   original_written_date?: string | null;
   is_backdated?: boolean | null;
+  updatedAt?: string | null;
   channel: string;
   pub_status: string;
   hero_image?:
@@ -125,9 +128,22 @@ export default async function BlogPost({ params }: { params: Promise<{ slug: str
 
   const date = post.published_date ?? post.scheduled_date;
   const hero = heroOf(post);
+  const heroImage = hero?.sizes?.og?.url ?? hero?.url ?? undefined;
 
   return (
-    <Section>
+    <>
+      <JsonLd
+        data={blogPostingSchema({
+          title: post.title,
+          slugOrId: post.slug ?? String(post.id),
+          excerpt: post.excerpt,
+          published_date: post.published_date,
+          scheduled_date: post.scheduled_date,
+          updatedAt: post.updatedAt,
+          image: heroImage,
+        })}
+      />
+      <Section>
       <article className="pl-container">
         <Link href="/blog" className="pl-link" style={{ fontSize: 12, fontFamily: "var(--pl-font-mono)" }}>
           ← Blog
@@ -172,6 +188,7 @@ export default async function BlogPost({ params }: { params: Promise<{ slug: str
           )}
         </Prose>
       </article>
-    </Section>
+      </Section>
+    </>
   );
 }
