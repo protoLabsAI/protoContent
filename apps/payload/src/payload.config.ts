@@ -21,6 +21,7 @@ import { postgresAdapter } from "@payloadcms/db-postgres";
 import { sqliteAdapter } from "@payloadcms/db-sqlite";
 import { lexicalEditor } from "@payloadcms/richtext-lexical";
 import { s3Storage } from "@payloadcms/storage-s3";
+import sharp from "sharp";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { buildConfig } from "payload";
@@ -95,6 +96,8 @@ export default buildConfig({
     },
   },
   editor: lexicalEditor(),
+  // sharp powers image resizing — the Media collection's imageSizes + OG crop.
+  sharp,
   db,
   plugins,
   // GraphQL stays access-controlled (unauth reads return 403) with introspection
