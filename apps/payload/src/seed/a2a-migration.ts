@@ -4,9 +4,10 @@
  * Creates the full pipeline chain: Idea -> Outline -> Draft -> Cuts -> Publications.
  * First published blog post for protoLabs.studio.
  *
- * Idempotent: skips creating records that already exist (by title, or slug for
- * publications), but refreshes the draft + publication body on every run so content
- * fixes (e.g. linked references) land without deleting the record first.
+ * Idempotent: skips any record whose title (or slug for publications) already exists.
+ * Existing bodies are NEVER overwritten — a published post (incl. any human edit /
+ * shorter rewrite) is the source of truth in the DB, not this seed file. To re-seed
+ * fresh content, delete the record first.
  */
 
 import { createHash } from "node:crypto";
@@ -358,13 +359,9 @@ export async function seedA2AMigration(payload: Payload): Promise<void> {
   let draftId: string | number;
   if (draftExisting.docs.length > 0) {
     draftId = draftExisting.docs[0].id;
-    // Refresh the body so a re-seed picks up content fixes (e.g. linked references).
-    await payload.update({
-      collection: "drafts",
-      id: draftId,
-      data: { body: richTextBody(BLOG_BODY_SECTIONS) } as never,
-    });
-    payload.logger.info(`[seed-a2a-migration] draft exists — body refreshed: ${draftId}`);
+    // Skip — never overwrite an existing record's body. Edits made in the admin (or a
+    // shorter rewrite) live in the DB and must not be clobbered by a re-seed.
+    payload.logger.info(`[seed-a2a-migration] draft exists, skipping: ${draftId}`);
   } else {
     const draftBody = richTextBody(BLOG_BODY_SECTIONS);
     const draft = await payload.create({
@@ -442,14 +439,10 @@ export async function seedA2AMigration(payload: Payload): Promise<void> {
     limit: 1,
   });
   if (blogPubExisting.docs.length > 0) {
-    // Refresh the published body so a re-seed pushes content fixes (e.g. linked refs).
-    await payload.update({
-      collection: "publications",
-      id: blogPubExisting.docs[0].id,
-      data: { body: richTextBody(BLOG_BODY_SECTIONS) } as never,
-    });
+    // Skip — never overwrite a published body. The live post (incl. any shorter
+    // rewrite) is the source of truth; a re-seed must not push the seed body over it.
     payload.logger.info(
-      `[seed-a2a-migration] blog publication exists — body refreshed: ${blogPubExisting.docs[0].id}`,
+      `[seed-a2a-migration] blog publication exists, skipping: ${blogPubExisting.docs[0].id}`,
     );
   } else {
     const now = new Date().toISOString();
