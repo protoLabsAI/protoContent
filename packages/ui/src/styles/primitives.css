@@ -83,6 +83,10 @@
 }
 
 .pl-eyebrow {
+  /* Owns the gap to whatever it labels (heading, intro, or table). Following
+     blocks (.pl-hero h1, .pl-section-intro, .pl-lead) all set margin-top: 0,
+     so this is the single source of that spacing — no doubling. */
+  margin: 0 0 var(--pl-space-3);
   font-family: var(--pl-font-mono);
   font-size: 11px;
   font-weight: var(--pl-font-weight-medium);
