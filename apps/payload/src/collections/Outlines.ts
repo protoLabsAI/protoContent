@@ -12,6 +12,7 @@ import { draftGenHook } from "../lib/draft-gen";
 
 export const Outlines: CollectionConfig = {
   slug: "outlines",
+  versions: { maxPerDoc: 100 },
   labels: { singular: "Outline", plural: "Outlines" },
   admin: {
     useAsTitle: "title",

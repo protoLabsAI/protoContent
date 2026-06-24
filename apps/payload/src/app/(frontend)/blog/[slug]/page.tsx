@@ -7,6 +7,11 @@ import { Eyebrow } from "@protolabsai/ui/primitives";
 import { Section } from "@protolabsai/ui/layout";
 import { Lead, Prose } from "@protolabsai/ui/marketing";
 
+// DB-driven post body — opt out of static prerender (same as the homepage / index) so
+// a re-seed (e.g. updated content, new links) shows without an image rebuild, and a
+// post published after the build resolves instead of caching a 404.
+export const dynamic = "force-dynamic";
+
 type PublicationDetail = {
   id: string | number;
   title: string;
@@ -20,6 +25,22 @@ type PublicationDetail = {
   channel: string;
   pub_status: string;
 };
+
+// Some stored Lexical bodies carry heading nodes with `level` instead of
+// Payload's `tag` (a body-generator mismatch — root cause tracked in beads).
+// The default heading converter then calls createElement(node.tag) with tag
+// undefined and 500s the whole page. Backfill `tag` from `level` so RichText
+// renders; a no-op for well-formed bodies.
+function normalizeLexical<T>(node: T): T {
+  if (!node || typeof node !== "object") return node;
+  const n = node as Record<string, unknown>;
+  if (n.type === "heading" && !n.tag) {
+    n.tag = `h${(n.level as number) ?? 2}`;
+  }
+  if (Array.isArray(n.children)) n.children.forEach((c) => normalizeLexical(c));
+  if (n.root) normalizeLexical(n.root);
+  return node;
+}
 
 async function fetchPostBySlugOrId(slugOrId: string): Promise<PublicationDetail | null> {
   const payload = await getPayload({ config });
@@ -79,7 +100,7 @@ export default async function BlogPost({ params }: { params: Promise<{ slug: str
         <Prose>
           {post.body ? (
             // eslint-disable-next-line @typescript-eslint/no-explicit-any
-            <RichText data={post.body as any} />
+            <RichText data={normalizeLexical(structuredClone(post.body)) as any} />
           ) : (
             <p style={{ color: "var(--pl-color-fg-muted)" }}>No body content yet.</p>
           )}

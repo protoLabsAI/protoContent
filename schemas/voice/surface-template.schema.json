@@ -37,6 +37,11 @@
       "enum": ["draft", "stable", "locked"],
       "description": "Maturity. 'draft' = working version; 'stable' = in use; 'locked' = decided, change with intent. Optional."
     },
+    "audience": {
+      "type": "string",
+      "enum": ["free-practitioner", "paid-learner"],
+      "description": "Which register governs this surface (v5 §3). 'free-practitioner' (the default if omitted) = peer-voice, V9 applies, explainer prefaces banned. 'paid-learner' = teaching-voice, V9 lifts, explaining the basics is the product. Gates the explainer-preface bans in the prompt renderer."
+    },
     "rules": {
       "type": "array",
       "items": { "type": "string" },

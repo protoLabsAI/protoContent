@@ -14,6 +14,7 @@ import { cutGenHook } from "../lib/cut-gen";
 
 export const Drafts: CollectionConfig = {
   slug: "drafts",
+  versions: { maxPerDoc: 100 },
   labels: { singular: "Draft", plural: "Drafts" },
   admin: {
     useAsTitle: "title",

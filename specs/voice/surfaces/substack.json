@@ -2,10 +2,11 @@
   "id": "substack",
   "name": "Substack — newsletter post",
   "channel": "substack",
+  "audience": "free-practitioner",
   "role": "Owned-email audience. A digestible, standalone take on one idea, ending with an earned funnel to the canonical deep-dive on the blog. Distribution surface, not the source of truth — the blog is. Published manually (outside the Postiz social fan-out).",
   "tone_register": "Peer, dry",
   "length": "~600–900 words",
-  "status": "draft",
+  "status": "locked",
   "rules": [
     "This is a free practitioner surface — peer register (v5 §3). Digestible is not intro-to: no 'what is an agent', no token primers, no hand-holding. Shorter, not dumber. (Teaching-voice belongs on the paid learner surfaces, never here.)",
     "One idea, one concrete hook. Open with a failure, a number, or a specific moment — not 'Hey folks' or a newsletter-y throat-clear (V7: lead with the thing).",
@@ -17,7 +18,7 @@
   "skeleton": "[concrete hook — a failure, a number, or a moment]\n\n[the one idea, with the load-bearing mechanic]\n\n[why it matters for a reader who already operates here (§3)]\n\n[earned funnel: the full teardown lives on the blog — <link>]",
   "examples": {
     "on_voice": [
-      "A one-line script asked our agent to review a PRD and got back `-32009 VERSION_NOT_SUPPORTED`. The agents could reach each other fine. They just couldn't collaborate — the caller forgot one header.\n\nThat gap is the whole story of moving a polyglot agent fleet to A2A 1.0. \"Can talk\" is a socket. \"Can reliably hand work to each other\" is a contract: one shared envelope, declared skills, structured results a consumer parses without guessing. We deleted ~6k lines of hand-rolled protocol to get there — the substrate is the UX.\n\nThe full teardown — the decision record, the gotchas that cost us a debugging session each, and the repo — is on the blog: protolabs.studio/blog/a2a-1-0"
+      "A one-line script asked our agent to review a PRD and got back `-32009 VERSION_NOT_SUPPORTED`. The agents could reach each other fine. They just couldn't collaborate, because the caller forgot one header.\n\nThat gap is the whole story of moving a polyglot agent fleet to A2A 1.0. \"Can talk\" is a socket. \"Can reliably hand work to each other\" is a contract — one shared envelope, declared skills, structured results a consumer parses without guessing. We deleted ~6k lines of hand-rolled protocol to get there. The shared contract does the work the glue code used to.\n\nThe full teardown is on the blog: the decision record, the gotchas that cost us a debugging session each, and the repo. protolabs.studio/blog/a2a-1-0"
     ],
     "off_voice": [
       {
