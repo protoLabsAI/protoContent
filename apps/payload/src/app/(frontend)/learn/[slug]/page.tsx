@@ -7,6 +7,7 @@ import { Eyebrow } from "@protolabsai/ui/primitives";
 import { Section } from "@protolabsai/ui/layout";
 import { Lead, Prose } from "@protolabsai/ui/marketing";
 import { JsonLd } from "../../_components/JsonLd";
+import { MarkdownBody } from "../../_components/MarkdownBody";
 import { learnGuideSchema } from "../../_lib/structured-data";
 
 // DB-driven body — opt out of static prerender (same as the blog post page).
@@ -18,6 +19,7 @@ type TutorialDetail = {
   slug?: string | null;
   excerpt?: string | null;
   body?: unknown;
+  body_markdown?: string | null;
   difficulty?: string | null;
   est_time?: string | null;
   series?: string | null;
@@ -185,14 +187,18 @@ export default async function LearnGuide({ params }: { params: Promise<{ slug: s
               </ul>
             </div>
           )}
-          <Prose>
-            {guide.body ? (
-              // eslint-disable-next-line @typescript-eslint/no-explicit-any
-              <RichText data={normalizeLexical(structuredClone(guide.body)) as any} />
-            ) : (
-              <p style={{ color: "var(--pl-color-fg-muted)" }}>No content yet.</p>
-            )}
-          </Prose>
+          {guide.body_markdown ? (
+            <MarkdownBody>{guide.body_markdown}</MarkdownBody>
+          ) : (
+            <Prose>
+              {guide.body ? (
+                // eslint-disable-next-line @typescript-eslint/no-explicit-any
+                <RichText data={normalizeLexical(structuredClone(guide.body)) as any} />
+              ) : (
+                <p style={{ color: "var(--pl-color-fg-muted)" }}>No content yet.</p>
+              )}
+            </Prose>
+          )}
         </article>
       </Section>
     </>

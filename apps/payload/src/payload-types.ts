@@ -670,7 +670,7 @@ export interface Publication {
    */
   hero_image?: (number | null) | Media;
   /**
-   * The rendered content. For pipeline-produced posts this can be copied from cut.draft.body during the publish step; for retroactively-imported content it's filled in directly.
+   * Lexical body — the admin editor surface and the render fallback. For Markdown-authored posts the Markdown source (below) is what renders.
    */
   body?: {
     root: {
@@ -687,6 +687,10 @@ export interface Publication {
     };
     [k: string]: unknown;
   } | null;
+  /**
+   * Markdown source. When set, this renders via the DS Markdown renderer (code highlighting, etc.) instead of the Lexical body. Authored Markdown lives here verbatim.
+   */
+  body_markdown?: string | null;
   /**
    * When it's planned to publish. For backdated content, this is when it ENTERS the timeline.
    */
@@ -836,7 +840,7 @@ export interface Tutorial {
    */
   hero_image?: (number | null) | Media;
   /**
-   * The guide body. Authored in Markdown and converted via markdownToLexical at seed time.
+   * Lexical body — the admin editor surface and the render fallback. The Markdown source (below) is what renders.
    */
   body?: {
     root: {
@@ -853,6 +857,10 @@ export interface Tutorial {
     };
     [k: string]: unknown;
   } | null;
+  /**
+   * Markdown source. When set, this renders via the DS Markdown renderer (code highlighting, etc.) instead of the Lexical body.
+   */
+  body_markdown?: string | null;
   /**
    * When it went live.
    */
@@ -1229,6 +1237,7 @@ export interface PublicationsSelect<T extends boolean = true> {
   excerpt?: T;
   hero_image?: T;
   body?: T;
+  body_markdown?: T;
   scheduled_date?: T;
   published_date?: T;
   is_backdated?: T;
@@ -1257,6 +1266,7 @@ export interface TutorialsSelect<T extends boolean = true> {
   prerequisites?: T;
   hero_image?: T;
   body?: T;
+  body_markdown?: T;
   published_date?: T;
   updatedAt?: T;
   createdAt?: T;

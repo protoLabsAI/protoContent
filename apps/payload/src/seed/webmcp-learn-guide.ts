@@ -100,7 +100,13 @@ export async function seedWebmcpLearnGuide(payload: Payload): Promise<void> {
     limit: 1,
   });
   if (existing.docs.length > 0) {
-    payload.logger.info(`[seed-webmcp-learn-guide] exists, skipping: ${existing.docs[0].id}`);
+    const doc = existing.docs[0] as { id: string | number; body_markdown?: string | null };
+    if (!doc.body_markdown) {
+      await payload.update({ collection: "tutorials", id: doc.id, data: { body_markdown: BODY_MD } as never });
+      payload.logger.info(`[seed-webmcp-learn-guide] backfilled body_markdown: ${doc.id}`);
+    } else {
+      payload.logger.info(`[seed-webmcp-learn-guide] exists, skipping: ${doc.id}`);
+    }
     return;
   }
 
@@ -119,6 +125,7 @@ export async function seedWebmcpLearnGuide(payload: Payload): Promise<void> {
       prerequisites: "Comfortable with JavaScript/TypeScript and JSON Schema\nAn app with a validate-then-commit path (a form, an editor, a config)",
       excerpt: EXCERPT,
       body,
+      body_markdown: BODY_MD,
       published_date: PUBLISHED_AT,
     } as never,
   });
