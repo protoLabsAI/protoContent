@@ -4811,13 +4811,16 @@ a.pl-changelog__version:hover {
 /* ── ui component: markdown.css ────────────────────────────────────────────── */
 /* @protolabsai/ui — Markdown renderer (the <Markdown> component over streamdown).
    Themes BOTH the rendered prose AND streamdown's interactive chrome (code / table /
-   mermaid action buttons) to the brand. All --pl-* driven; no hardcoded colors and
-   no Tailwind reliance — streamdown tags every element with a stable
-   [data-streamdown="…"] attribute, which is what we target. (protoContent #298/#297)
+   mermaid action buttons) to the brand. All --pl-* driven; no hardcoded colors.
 
-   streamdown ships only a tiny animation stylesheet; all prose + chrome styling is
-   owned here. Math (KaTeX) and the streaming token-fade are opt-in stylesheets the
-   consumer imports separately — see the <Markdown> docstring. */
+   streamdown styles everything with Tailwind utility classes, which are INERT here
+   (the DS isn't Tailwind) — so this file owns the full visual layer: colors AND the
+   chrome *layout* (streamdown positions its action buttons with Tailwind, so without
+   it they fall out of place — we re-pin them). We target streamdown's stable
+   [data-streamdown="…"] hooks. (protoContent #298/#297)
+
+   Math (KaTeX) and the streaming token-fade are opt-in stylesheets the consumer
+   imports separately — see the <Markdown> docstring. */
 
 /* ── Container ─────────────────────────────────────────────────────────────── */
 /* Reset the chat content container's pre-wrap (assistant prose reflows normally)
@@ -4883,12 +4886,30 @@ a.pl-changelog__version:hover {
 /* ── Inline ────────────────────────────────────────────────────────────────── */
 .pl-markdown [data-streamdown="strong"] { font-weight: var(--pl-font-weight-semibold, 600); }
 
+/* Links: with the safety gate off (the default) streamdown renders plain <a>
+   anchors; with it on, links become click-intercepted <button>s whose UA chrome
+   shows through inert Tailwind `appearance-none` and reads as a box. Style both as a
+   plain text link — covers anchors, those buttons, and footnote refs/backrefs. */
 .pl-markdown [data-streamdown="link"] {
+  appearance: none;
+  -webkit-appearance: none;
+  background: none;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  font: inherit;
   color: var(--pl-color-accent);
   text-decoration: underline;
   text-underline-offset: 2px;
+  cursor: pointer;
 }
 .pl-markdown [data-streamdown="link"]:hover { text-decoration-thickness: 2px; }
+
+.pl-markdown [data-streamdown="superscript"] {
+  font-size: 0.75em;
+  line-height: 0;
+  vertical-align: super;
+}
 
 .pl-markdown [data-streamdown="inline-code"] {
   font-family: var(--pl-font-mono);
@@ -4900,6 +4921,11 @@ a.pl-changelog__version:hover {
 }
 
 /* ── Images ────────────────────────────────────────────────────────────────── */
+.pl-markdown [data-streamdown="image-wrapper"] {
+  position: relative;
+  display: inline-block;
+  margin: 0.6em 0;
+}
 .pl-markdown [data-streamdown="image"] {
   max-width: 100%;
   height: auto;
@@ -4910,10 +4936,34 @@ a.pl-changelog__version:hover {
   color: var(--pl-color-fg-subtle);
   font-size: 0.85em;
 }
+/* The image hover-overlay (an inert Tailwind box without Tailwind) — keep it from
+   eating pointer events over the image. */
+.pl-markdown [data-streamdown="image-wrapper"] > div:not([data-streamdown]) {
+  pointer-events: none;
+}
+/* streamdown's "Download image" button floats bottom-right of the image with a
+   surface + hover-reveal — all via inert Tailwind, so re-create it. (Positioned +
+   surfaced here; the shared chrome-button rule below handles colour/sizing.) */
+.pl-markdown [data-streamdown="image-wrapper"] button:not([data-streamdown="link"]) {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  width: 28px;
+  height: 28px;
+  background: var(--pl-color-bg-raised);
+  border: var(--pl-border-width) solid var(--pl-color-border);
+  opacity: 0;
+  transition:
+    opacity var(--pl-motion-fast) var(--pl-motion-ease),
+    color var(--pl-motion-fast) var(--pl-motion-ease),
+    background var(--pl-motion-fast) var(--pl-motion-ease);
+}
+.pl-markdown [data-streamdown="image-wrapper"]:hover button,
+.pl-markdown [data-streamdown="image-wrapper"]:focus-within button {
+  opacity: 1;
+}
 
 /* ── Footnotes (GFM) ───────────────────────────────────────────────────────── */
-.pl-markdown [data-streamdown="superscript"] a,
-.pl-markdown .footnotes a { color: var(--pl-color-accent); }
 .pl-markdown .footnotes {
   margin-top: 1.2em;
   padding-top: 0.6em;
@@ -4923,15 +4973,39 @@ a.pl-changelog__version:hover {
 }
 
 /* ── Tables ────────────────────────────────────────────────────────────────── */
-/* The wrapper owns horizontal scroll on overflow so a wide table never blows out
-   the chat column. */
 .pl-markdown [data-streamdown="table-wrapper"] {
   position: relative;
-  margin: 0 0 0.6em;
-  overflow-x: auto;
+  margin: 0.6em 0;
   border: var(--pl-border-width) solid var(--pl-color-border);
   border-radius: var(--pl-radius);
+  overflow: hidden;
 }
+/* The action cluster is an unlabeled first-child div holding the copy / download /
+   fullscreen buttons. streamdown floats it with Tailwind (inert here) — pin it to the
+   top-right and reveal on hover so it doesn't sit over the data. `:has(button)` keeps
+   this off the table when controls are disabled (then first-child is the table). */
+.pl-markdown [data-streamdown="table-wrapper"] > div:first-child:has(button) {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  z-index: 5;
+  display: inline-flex;
+  align-items: center;
+  gap: 1px;
+  padding: 2px;
+  border: var(--pl-border-width) solid var(--pl-color-border);
+  border-radius: var(--pl-radius);
+  background: var(--pl-color-bg-raised);
+  opacity: 0;
+  transition: opacity var(--pl-motion-fast) var(--pl-motion-ease);
+}
+.pl-markdown [data-streamdown="table-wrapper"]:hover > div:first-child:has(button),
+.pl-markdown [data-streamdown="table-wrapper"]:focus-within > div:first-child:has(button) {
+  opacity: 1;
+}
+/* The element wrapping the <table> owns horizontal scroll on overflow. */
+.pl-markdown [data-streamdown="table-wrapper"] > div:last-child { overflow-x: auto; }
+
 .pl-markdown [data-streamdown="table"] {
   width: 100%;
   border-collapse: collapse;
@@ -4955,6 +5029,7 @@ a.pl-changelog__version:hover {
 /* ── Code blocks ───────────────────────────────────────────────────────────── */
 /* Code wells stay a dark surface in both themes (deliberate — see <Markdown>). */
 .pl-markdown [data-streamdown="code-block"] {
+  position: relative;
   margin: 0.6em 0;
   border: var(--pl-border-width) solid var(--pl-color-border);
   border-radius: var(--pl-radius);
@@ -4964,15 +5039,26 @@ a.pl-changelog__version:hover {
 .pl-markdown [data-streamdown="code-block-header"] {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 5px 8px 5px 10px;
+  min-height: 30px;
+  /* right padding leaves room for the absolutely-pinned action cluster */
+  padding: 0 76px 0 10px;
   border-bottom: var(--pl-border-width) solid var(--pl-color-border);
   background: var(--pl-color-bg-raised);
   font-family: var(--pl-font-mono);
   font-size: 0.72rem;
   color: var(--pl-color-fg-subtle);
   letter-spacing: 0.02em;
+}
+/* streamdown wraps the actions in a sticky, negative-margin Tailwind div (inert) —
+   pin the group to the header's top-right ourselves. */
+.pl-markdown [data-streamdown="code-block-actions"] {
+  position: absolute;
+  top: 3px;
+  right: 6px;
+  z-index: 10;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
 }
 .pl-markdown [data-streamdown="code-block-body"] {
   margin: 0;
@@ -4984,10 +5070,10 @@ a.pl-changelog__version:hover {
   line-height: 1.6;
 }
 
-/* Shiki dual-theme: streamdown inlines the light palette and exposes the dark one
-   as --shiki-dark. We force the dark tokens so code reads correctly on the dark
-   well in both DS themes; the well (above) owns the background. Override `shikiTheme`
-   + drop this rule for light code wells. */
+/* Shiki dual-theme: streamdown inlines the light palette and exposes the dark one as
+   --shiki-dark. We force the dark tokens so code reads on the dark well in both DS
+   themes; the well (above) owns the background. Override `shikiTheme` + drop this for
+   light code wells. */
 .pl-markdown [data-streamdown="code-block"] .shiki,
 .pl-markdown [data-streamdown="code-block"] .shiki span {
   color: var(--shiki-dark, inherit) !important;
@@ -4996,64 +5082,40 @@ a.pl-changelog__version:hover {
 }
 
 /* ── Interactive chrome (#297) ─────────────────────────────────────────────── */
-/* streamdown's per-block action buttons (copy / download / fullscreen) ship with
-   inert Tailwind utility classes. Restyle them as the DS's quiet icon button
-   (à la .pl-iconbtn / MessageAction) so they read as branded controls, not bare
-   floating boxes. Targeted by stable [data-streamdown] hooks + the action groups. */
-.pl-markdown [data-streamdown="code-block-copy-button"],
-.pl-markdown [data-streamdown="code-block-download-button"],
-.pl-markdown [data-streamdown="code-block-actions"] button,
-.pl-markdown [data-streamdown="table-wrapper"] button,
-.pl-markdown [data-streamdown="table-fullscreen"],
-.pl-markdown [data-streamdown="mermaid-block-actions"] button {
+/* streamdown renders ALL its action controls — code/table/image/mermaid copy ·
+   download · fullscreen — as <button>s styled with inert Tailwind utilities, so
+   without Tailwind they render as bare UA boxes. One rule themes every chrome button
+   (all <button>s except the link buttons handled above) as the DS quiet icon button;
+   per-context positioning + any surface lives with each block (code-block-actions,
+   table action bar, image-wrapper). Catches buttons streamdown adds in future too. */
+.pl-markdown button:not([data-streamdown="link"]) {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 5px;
-  padding: 3px 6px;
+  padding: 3px;
   color: var(--pl-color-fg-muted);
   background: none;
   border: none;
   border-radius: calc(var(--pl-radius) - 1px);
   cursor: pointer;
   font: inherit;
-  font-size: 0.72rem;
   transition:
     color var(--pl-motion-fast) var(--pl-motion-ease),
-    background var(--pl-motion-fast) var(--pl-motion-ease);
+    background var(--pl-motion-fast) var(--pl-motion-ease),
+    opacity var(--pl-motion-fast) var(--pl-motion-ease);
 }
-.pl-markdown [data-streamdown="code-block-copy-button"]:hover,
-.pl-markdown [data-streamdown="code-block-download-button"]:hover,
-.pl-markdown [data-streamdown="code-block-actions"] button:hover,
-.pl-markdown [data-streamdown="table-wrapper"] button:hover,
-.pl-markdown [data-streamdown="table-fullscreen"]:hover,
-.pl-markdown [data-streamdown="mermaid-block-actions"] button:hover {
+.pl-markdown button:not([data-streamdown="link"]):hover {
   color: var(--pl-color-fg);
   background: var(--pl-color-bg-hover);
 }
-.pl-markdown [data-streamdown="code-block-copy-button"] svg,
-.pl-markdown [data-streamdown="code-block-download-button"] svg,
-.pl-markdown [data-streamdown="code-block-actions"] button svg,
-.pl-markdown [data-streamdown="table-wrapper"] button svg,
-.pl-markdown [data-streamdown="table-fullscreen"] svg,
-.pl-markdown [data-streamdown="mermaid-block-actions"] button svg {
-  width: 13px;
-  height: 13px;
-}
-
-/* Table / mermaid action groups float over the top-right corner — give them a
-   quiet raised surface so the cluster reads as one control, not loose boxes. */
-.pl-markdown [data-streamdown="mermaid-block-actions"] {
-  display: inline-flex;
-  align-items: center;
-  gap: 2px;
-  padding: 2px;
-  border: var(--pl-border-width) solid var(--pl-color-border);
-  border-radius: var(--pl-radius);
-  background: var(--pl-color-bg-raised);
+.pl-markdown button:not([data-streamdown="link"]) svg {
+  width: 14px;
+  height: 14px;
 }
 
 /* ── Mermaid ───────────────────────────────────────────────────────────────── */
+/* When streamdown renders a diagram (client-side), the block carries its own hooks.
+   Until then it falls back to the code-block path above, which is already themed. */
 .pl-markdown [data-streamdown="mermaid-block"] {
   position: relative;
   margin: 0.6em 0;
@@ -5062,6 +5124,19 @@ a.pl-changelog__version:hover {
   border-radius: var(--pl-radius);
   background: var(--pl-color-bg-subtle);
   overflow-x: auto;
+}
+.pl-markdown [data-streamdown="mermaid-block-actions"] {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  z-index: 5;
+  display: inline-flex;
+  align-items: center;
+  gap: 1px;
+  padding: 2px;
+  border: var(--pl-border-width) solid var(--pl-color-border);
+  border-radius: var(--pl-radius);
+  background: var(--pl-color-bg-raised);
 }
 
 /* ── Math (KaTeX) ──────────────────────────────────────────────────────────── */

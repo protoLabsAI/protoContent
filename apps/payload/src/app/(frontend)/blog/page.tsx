@@ -4,6 +4,11 @@ import { Empty, Eyebrow } from "@protolabsai/ui/primitives";
 import { Container, Section } from "@protolabsai/ui/layout";
 import { PostItem, PostList, SectionIntro } from "@protolabsai/ui/marketing";
 
+// DB-driven listing — opt out of static prerender (same as the homepage). Otherwise
+// Next freezes the `payload.find()` result at build time, so a post published/seeded
+// after the image build never appears and the index shows "No posts yet."
+export const dynamic = "force-dynamic";
+
 export const metadata = {
   title: "Blog",
   description:
