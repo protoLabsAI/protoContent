@@ -14,6 +14,7 @@ import { maybePublishCutViaPostiz } from "../lib/postiz/publish";
 
 export const Cuts: CollectionConfig = {
   slug: "cuts",
+  versions: { maxPerDoc: 100 },
   labels: { singular: "Cut", plural: "Cuts" },
   admin: {
     useAsTitle: "title",
