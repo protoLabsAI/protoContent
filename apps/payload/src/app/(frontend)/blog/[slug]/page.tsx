@@ -24,7 +24,18 @@ type PublicationDetail = {
   is_backdated?: boolean | null;
   channel: string;
   pub_status: string;
+  hero_image?:
+    | { url?: string | null; alt?: string | null; caption?: string | null }
+    | string
+    | number
+    | null;
 };
+
+/** The hero upload, populated (depth > 0) — null when unset or not yet resolved. */
+function heroOf(post: PublicationDetail) {
+  const h = post.hero_image;
+  return h && typeof h === "object" && h.url ? h : null;
+}
 
 // Some stored Lexical bodies carry heading nodes with `level` instead of
 // Payload's `tag` (a body-generator mismatch — root cause tracked in beads).
@@ -69,8 +80,11 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const path = `/blog/${post.slug ?? slug}`;
   const description = post.excerpt ?? undefined;
   const publishedTime = post.published_date ?? post.scheduled_date ?? undefined;
-  // og:image is auto-injected by the colocated opengraph-image.tsx (the per-post
-  // card); only the text needs overriding so shares stop inheriting the root card.
+  // og:image chain: a hero image (if set) wins; otherwise the colocated
+  // opengraph-image.tsx generates the per-post card. Setting `images` here
+  // overrides the generated card.
+  const hero = heroOf(post);
+  const images = hero ? [{ url: hero.url!, alt: hero.alt ?? post.title }] : undefined;
   return {
     title: post.title,
     description,
@@ -81,11 +95,13 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
       description,
       url: path,
       publishedTime: publishedTime ?? undefined,
+      ...(images ? { images } : {}),
     },
     twitter: {
       card: "summary_large_image",
       title: post.title,
       description,
+      ...(images ? { images: images.map((i) => i.url) } : {}),
     },
   };
 }
@@ -98,6 +114,7 @@ export default async function BlogPost({ params }: { params: Promise<{ slug: str
   if (post.channel !== "blog" || post.pub_status !== "published") notFound();
 
   const date = post.published_date ?? post.scheduled_date;
+  const hero = heroOf(post);
 
   return (
     <Section>
@@ -105,6 +122,27 @@ export default async function BlogPost({ params }: { params: Promise<{ slug: str
         <Link href="/blog" className="pl-link" style={{ fontSize: 12, fontFamily: "var(--pl-font-mono)" }}>
           ← Blog
         </Link>
+        {hero && (
+          <figure style={{ margin: "1.5rem 0 0" }}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={hero.url!}
+              alt={hero.alt ?? ""}
+              style={{
+                width: "100%",
+                height: "auto",
+                borderRadius: "var(--pl-radius)",
+                border: "var(--pl-border-width) solid var(--pl-color-border)",
+                display: "block",
+              }}
+            />
+            {hero.caption && (
+              <figcaption style={{ marginTop: "0.5rem", fontSize: 13, color: "var(--pl-color-fg-muted)" }}>
+                {hero.caption}
+              </figcaption>
+            )}
+          </figure>
+        )}
         <h1 style={{ fontSize: "1.85rem", margin: "1.5rem 0 0.5rem", fontWeight: 500, letterSpacing: "-0.025em" }}>
           {post.title}
         </h1>
