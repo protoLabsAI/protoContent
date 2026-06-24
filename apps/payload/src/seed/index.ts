@@ -22,12 +22,14 @@ async function main() {
   const { seedVoice } = await import("./voice");
   const { seedAgenticHistorySeries } = await import("./series");
   const { seedA2AMigration } = await import("./a2a-migration");
+  const { seedAgentFirstWeb } = await import("./agent-first-web");
 
   const payload = await getPayload({ config });
   await seedVoice(payload);
   // Content-pipeline seeds — depend on surface-templates existing (seedVoice).
   await seedAgenticHistorySeries(payload);
   await seedA2AMigration(payload);
+  await seedAgentFirstWeb(payload);
   process.exit(0);
 }
 
