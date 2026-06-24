@@ -7,6 +7,7 @@ import { Eyebrow } from "@protolabsai/ui/primitives";
 import { Section } from "@protolabsai/ui/layout";
 import { Lead, Prose } from "@protolabsai/ui/marketing";
 import { JsonLd } from "../../_components/JsonLd";
+import { MarkdownBody } from "../../_components/MarkdownBody";
 import { blogPostingSchema } from "../../_lib/structured-data";
 
 // DB-driven post body — opt out of static prerender (same as the homepage / index) so
@@ -20,6 +21,7 @@ type PublicationDetail = {
   slug?: string | null;
   excerpt?: string | null;
   body?: unknown;
+  body_markdown?: string | null;
   scheduled_date?: string | null;
   published_date?: string | null;
   original_written_date?: string | null;
@@ -179,14 +181,18 @@ export default async function BlogPost({ params }: { params: Promise<{ slug: str
           )}
         </Eyebrow>
         {post.excerpt && <Lead style={{ marginTop: "1rem" }}>{post.excerpt}</Lead>}
-        <Prose>
-          {post.body ? (
-            // eslint-disable-next-line @typescript-eslint/no-explicit-any
-            <RichText data={normalizeLexical(structuredClone(post.body)) as any} />
-          ) : (
-            <p style={{ color: "var(--pl-color-fg-muted)" }}>No body content yet.</p>
-          )}
-        </Prose>
+        {post.body_markdown ? (
+          <MarkdownBody>{post.body_markdown}</MarkdownBody>
+        ) : (
+          <Prose>
+            {post.body ? (
+              // eslint-disable-next-line @typescript-eslint/no-explicit-any
+              <RichText data={normalizeLexical(structuredClone(post.body)) as any} />
+            ) : (
+              <p style={{ color: "var(--pl-color-fg-muted)" }}>No body content yet.</p>
+            )}
+          </Prose>
+        )}
       </article>
       </Section>
     </>
