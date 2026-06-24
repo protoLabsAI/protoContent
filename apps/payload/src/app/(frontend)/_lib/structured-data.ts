@@ -86,9 +86,46 @@ export function blogPostingSchema(post: BlogPostInput) {
     dateModified: post.updatedAt ?? published,
     url,
     mainEntityOfPage: url,
-    image: [post.image ?? `${url}/opengraph-image`],
+    // Only a real (hero) image — the per-post OG card lives at a hashed URL Next
+    // injects into og:image; a hardcoded `/opengraph-image` path would 404.
+    ...(post.image ? { image: [post.image] } : {}),
     author: { "@id": ORG_ID, name: "protoLabs.studio" },
     publisher: { "@id": ORG_ID },
     isPartOf: { "@id": SITE_ID },
+  };
+}
+
+type LearnGuideInput = {
+  title: string;
+  slugOrId: string;
+  excerpt?: string | null;
+  published_date?: string | null;
+  updatedAt?: string | null;
+  difficulty?: string | null;
+  access?: string | null;
+  /** Absolute image URL (hero rendition); defaults to the generated card. */
+  image?: string | null;
+};
+
+export function learnGuideSchema(g: LearnGuideInput) {
+  const url = `${BASE}/learn/${g.slugOrId}`;
+  const published = g.published_date ?? undefined;
+  return {
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    "@id": `${url}#guide`,
+    headline: g.title,
+    ...(g.excerpt ? { description: g.excerpt } : {}),
+    ...(published ? { datePublished: published } : {}),
+    dateModified: g.updatedAt ?? published,
+    url,
+    mainEntityOfPage: url,
+    ...(g.image ? { image: [g.image] } : {}),
+    author: { "@id": ORG_ID, name: "protoLabs.studio" },
+    publisher: { "@id": ORG_ID },
+    isPartOf: { "@id": SITE_ID },
+    ...(g.difficulty ? { proficiencyLevel: g.difficulty } : {}),
+    learningResourceType: "tutorial",
+    isAccessibleForFree: g.access !== "paid",
   };
 }

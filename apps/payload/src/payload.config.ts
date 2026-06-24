@@ -37,6 +37,7 @@ import { Outlines } from "./collections/Outlines";
 import { Drafts } from "./collections/Drafts";
 import { Cuts } from "./collections/Cuts";
 import { Publications } from "./collections/Publications";
+import { Tutorials } from "./collections/Tutorials";
 import { Media } from "./collections/Media";
 import { voiceEndpoints } from "./endpoints/voice";
 import { aiEndpoints } from "./endpoints/ai";
@@ -122,6 +123,8 @@ export default buildConfig({
     Drafts,
     Cuts,
     Publications,
+    // Teaching surface — /learn tutorials (ADR 0008), separate from the blog.
+    Tutorials,
     // Uploads — hero cards + in-body graphics (→ MinIO/S3 via s3Storage).
     Media,
   ],
