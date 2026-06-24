@@ -66,9 +66,27 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const { slug } = await params;
   const post = await fetchPostBySlugOrId(slug);
   if (!post) return { title: "Not found" };
+  const path = `/blog/${post.slug ?? slug}`;
+  const description = post.excerpt ?? undefined;
+  const publishedTime = post.published_date ?? post.scheduled_date ?? undefined;
+  // og:image is auto-injected by the colocated opengraph-image.tsx (the per-post
+  // card); only the text needs overriding so shares stop inheriting the root card.
   return {
     title: post.title,
-    description: post.excerpt ?? undefined,
+    description,
+    alternates: { canonical: path },
+    openGraph: {
+      type: "article",
+      title: post.title,
+      description,
+      url: path,
+      publishedTime: publishedTime ?? undefined,
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: post.title,
+      description,
+    },
   };
 }
 
