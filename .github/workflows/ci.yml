@@ -27,7 +27,7 @@ concurrency:
 
 jobs:
   check:
-    runs-on: namespace-profile-protolabs-linux
+    runs-on: ${{ vars.NSC_RUNNER || 'namespace-profile-protolabs-linux' }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -76,7 +76,7 @@ jobs:
     # (the guard step self-skips the bot's Version PR internally rather than via a
     # job-level `if:`, so the release PR isn't blocked waiting on a skipped check).
     if: github.event_name == 'pull_request'
-    runs-on: namespace-profile-protolabs-linux
+    runs-on: ${{ vars.NSC_RUNNER || 'namespace-profile-protolabs-linux' }}
     steps:
       - name: Guard — the release PR carries no changeset
         id: guard
