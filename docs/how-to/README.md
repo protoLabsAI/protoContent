@@ -8,6 +8,7 @@ If you're brand new, start at [Tutorials](../tutorials/). If you want to know th
 
 - **[Run the stack](run-the-stack.md)** — boot Payload, run the seed, verify endpoints.
 - **[Add a voice spec](add-a-voice-spec.md)** — add a principle, lexicon entry, style rule, or surface template.
+- **[Author a blog post](author-a-blog-post.md)** — write the body in Markdown (converted to Lexical at seed time), wire the seed, ship to prod. The Markdown-first workflow — no hand-built node trees.
 - **[Seed the voice DB](seed-the-voice-db.md)** — make a spec change live (local `pnpm seed` + the prod on-demand `seed` service). Voice is DB-driven, so editing a spec does nothing until it's seeded.
 - **[Recover content](recover-content.md)** — get a post back: version history (admin Versions tab), the nightly mirrored backups, and the rule that the seed never overwrites a published body.
 - **[Use the MCP tools](use-the-mcp-tools.md)** — drive studio-brand from Claude Code.
