@@ -30,6 +30,11 @@ const BLOG_SLUG = "agent-first-web-provenance";
 const EXCERPT =
   "Everyone's arguing about agent access. The fight that decides whether the agent-first web is worth reading is provenance, and it's the one part a principles paper can't ship.";
 
+// Teaser — the spoke that drives to the deep dive. One claim + the link.
+const TWITTER_SLUG = `${BLOG_SLUG}-twitter`;
+const TEASER = `Every post we publish records where it came from: human-written, or model-drafted then human-edited. A new paper wants that tag on every page of the web, signed and verifiable. Why that fight won't resolve like the access one:
+https://protolabs.studio/blog/agent-first-web-provenance`;
+
 const BODY_MD = `Every post we publish carries a field for where it came from: written by a human, or drafted by a model and edited by one of us. It costs one column on a database row, because we own both ends of the loop — the model that writes and the model that trains on what it wrote. "Towards an Agent-First Web" ([arXiv 2606.19116](https://arxiv.org/abs/2606.19116)) wants that same tag on every page of the web, signed and checkable against a public key. That's the gap between a database field and a 30-year coordination problem.
 
 The paper redesigns the web for agents across three layers: access, economics, and content. Ten principles. Nine are about who gets in and who pays. The tenth is provenance, the only one that decides whether an agent-first web is worth reading, and the only one nobody can force.
@@ -64,6 +69,8 @@ export async function seedAgentFirstWeb(payload: Payload): Promise<void> {
     payload.logger.error("[seed-agent-first-web] blog-opening surface not found — run `pnpm seed` first");
     return;
   }
+
+  const twitterSurfaceId = await resolveSurfaceId(payload, "twitter-single");
 
   const body = await markdownToLexical(payload, BODY_MD);
 
@@ -219,6 +226,63 @@ export async function seedAgentFirstWeb(payload: Payload): Promise<void> {
       } as never,
     });
     payload.logger.info(`[seed-agent-first-web] created blog publication: slug=${BLOG_SLUG}`);
+  }
+
+  // ── Teaser: twitter Cut + Publication (the spoke to the deep dive) ──
+  // pub_status stays "scheduled" — there's no auto-publish to X yet (Postiz is
+  // tracked on studio-brand-gef), so the operator posts it by hand and flips
+  // it to "published". The copy lives on the Cut; edit it in the admin.
+  if (twitterSurfaceId) {
+    const teaserCutTitle = `${BLOG_TITLE} — teaser`;
+    const teaserCutExisting = await payload.find({
+      collection: "cuts",
+      where: { title: { equals: teaserCutTitle } },
+      limit: 1,
+    });
+    let teaserCutId: string | number;
+    if (teaserCutExisting.docs.length > 0) {
+      teaserCutId = teaserCutExisting.docs[0].id;
+      payload.logger.info(`[seed-agent-first-web] teaser cut exists: ${teaserCutId}`);
+    } else {
+      const teaserCut = await payload.create({
+        collection: "cuts",
+        data: {
+          title: teaserCutTitle,
+          cut_status: "approved",
+          draft: draftId,
+          surface: twitterSurfaceId,
+          content: TEASER,
+        } as never,
+      });
+      teaserCutId = teaserCut.id;
+      payload.logger.info(`[seed-agent-first-web] created teaser cut: ${teaserCutId}`);
+    }
+
+    const teaserPubExisting = await payload.find({
+      collection: "publications",
+      where: { slug: { equals: TWITTER_SLUG } },
+      limit: 1,
+    });
+    if (teaserPubExisting.docs.length > 0) {
+      payload.logger.info(
+        `[seed-agent-first-web] teaser publication exists, skipping: ${teaserPubExisting.docs[0].id}`,
+      );
+    } else {
+      await payload.create({
+        collection: "publications",
+        data: {
+          title: `${BLOG_TITLE} — teaser`,
+          pub_status: "scheduled",
+          cut: teaserCutId,
+          channel: "twitter",
+          slug: TWITTER_SLUG,
+          scheduled_date: PUBLISHED_AT,
+        } as never,
+      });
+      payload.logger.info(`[seed-agent-first-web] created teaser publication: slug=${TWITTER_SLUG}`);
+    }
+  } else {
+    payload.logger.warn("[seed-agent-first-web] twitter-single surface not found — skipping teaser");
   }
 
   payload.logger.info("[seed-agent-first-web] done");
