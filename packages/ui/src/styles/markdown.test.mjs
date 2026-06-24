@@ -1,0 +1,61 @@
+import { describe, it } from "node:test";
+import { readFileSync } from "node:fs";
+import { resolve, dirname } from "node:path";
+import { fileURLToPath } from "node:url";
+import assert from "node:assert/strict";
+
+const __dirname = dirname(fileURLToPath(import.meta.url));
+
+function readCss(filename) {
+  return readFileSync(resolve(__dirname, filename), "utf-8");
+}
+
+// The renderer themes prose + streamdown's interactive chrome via stable
+// [data-streamdown="…"] hooks. These must hold in BOTH the source partial and the
+// flattened plugin-kit bundle (no-build iframe consumers) — the bundle is generated
+// and silently drifts, so we assert it here too. (protoContent #298/#297)
+const SELECTORS = [
+  '.pl-markdown', // container
+  '[data-streamdown="heading-1"]', // typography
+  '[data-streamdown="inline-code"]',
+  '[data-streamdown="table-header-cell"]', // tables
+  '[data-streamdown="code-block"]', // code well
+  '[data-streamdown="code-block-copy-button"]', // chrome (#297)
+  '[data-streamdown="table-fullscreen"]', // chrome (#297)
+  '[data-streamdown="mermaid-block-actions"]', // chrome (#297)
+];
+
+describe("markdown.css — brand-themed renderer", () => {
+  const srcCss = readCss("markdown.css");
+  const distCss = readCss("../../dist/plugin-kit.css");
+
+  const files = [
+    { name: "src/styles/markdown.css", css: srcCss },
+    { name: "dist/plugin-kit.css", css: distCss },
+  ];
+
+  for (const { name, css } of files) {
+    describe(name, () => {
+      for (const sel of SELECTORS) {
+        it(`themes ${sel}`, () => {
+          assert.ok(css.includes(sel), `${name} is missing a rule for ${sel}`);
+        });
+      }
+
+      it("is token-driven (references --pl-* custom properties)", () => {
+        assert.match(css, /var\(--pl-color-/, "should style via --pl-color-* tokens");
+      });
+
+      it("has no hardcoded hex colors (use tokens, not literals)", () => {
+        // Scope the scan to the markdown section in the flattened bundle, and strip
+        // comments first (issue refs like "#298" aren't colors).
+        const section = name.startsWith("dist")
+          ? css.slice(css.indexOf(".pl-markdown"))
+          : css;
+        const code = section.replace(/\/\*[\s\S]*?\*\//g, "");
+        const hex = code.match(/#[0-9a-fA-F]{3,8}\b/g);
+        assert.equal(hex, null, `markdown CSS must not hardcode hex colors: ${hex}`);
+      });
+    });
+  }
+});
