@@ -13,6 +13,15 @@ import { cx } from "./internal";
 export { ToolCard, ToolCardList, ToolSection } from "./tool-card";
 export type { ToolCardStatus } from "./tool-card";
 
+// Markdown lives in its own module (`@protolabsai/ui/markdown`) so streamdown's
+// heavy engine (Shiki + Mermaid + KaTeX) only loads for consumers who render
+// markdown. Re-exported here for discoverability as part of the AI kit; this
+// re-export is tree-shakeable (the package is side-effect-free bar CSS), so plain
+// Message/Conversation consumers don't ship streamdown unless they use `Markdown`.
+// Prefer importing from `@protolabsai/ui/markdown` directly to make that explicit.
+export { Markdown } from "./markdown";
+export type { MarkdownProps, ControlsConfig, IconMap, ThemeInput } from "./markdown";
+
 // ── Conversation ─────────────────────────────────────────────────────────────
 
 /** Scrollable message thread — owns its own scroll. While `autoScroll` (default),
