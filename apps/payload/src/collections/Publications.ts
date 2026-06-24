@@ -15,6 +15,7 @@ import { corpusCaptureHook } from "../lib/corpus-capture";
 
 export const Publications: CollectionConfig = {
   slug: "publications",
+  versions: { maxPerDoc: 100 },
   labels: { singular: "Publication", plural: "Publications" },
   admin: {
     useAsTitle: "title",

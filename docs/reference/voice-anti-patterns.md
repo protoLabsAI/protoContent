@@ -41,6 +41,7 @@ Instruction-tuned models overuse a stable set of emotive/abstract words by 1–2
 ### Tonal
 - **Forced positivity / hype** `[strong]` — already covered by the lexicon (`revolutionary`, `unlock`, etc.). AI defaults to upbeat; the brand doesn't perform enthusiasm.
 - **Vague abstraction** `[strong]` — abstraction where a number, name, or example belongs. This is V1 restated; it's also the #1 AI defect.
+- **Pacing beats / dramatization** `[operator]` — prose that performs instead of informs. Clever reversals or withholding setups that make the reader work through a beat before the fact ("the cheapest one cost the most"); dramatization verbs and tension asides ("drew blood," "a held breath," "detonate"); atmospheric scene-setting in place of the concrete symptom ("the consumer went quiet"). The fact is the payoff, not the buildup. If a sentence exists for rhythm, not information, cut it — we respect the reader's time. (Encoded as style.json `no-pacing-beats`.)
 - **Sycophancy** `[folklore]` — agreeable filler, "great question," reflexive validation.
 - **Founder-hero / personal-flex framing** `[operator]` — "I quit coding, here are my numbers, so can you." De-centered, per P6. The piece is what we learned, not what the author achieved.
 

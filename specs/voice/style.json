@@ -75,5 +75,12 @@
     "kind": "pattern-ban",
     "rule": "Cut the machine signatures cataloged in voice-anti-patterns.md before shipping: fronted participial padding (\"Leveraging X, we…\"), reflexive rule-of-three, false \"it's not X — it's Y\" antithesis, signposting (\"it's worth noting,\" \"in conclusion,\" \"let's dive in\"), summary-restatement closers, listicle bias on what is really an argument, and the overused style-words in lexicon.json (category 'ai-tell'). Vary sentence length for meaning (burstiness), never as staccato. Optimize for good human prose, never for beating AI detectors.",
     "status": "locked"
+  },
+  {
+    "id": "no-pacing-beats",
+    "title": "No pacing beats — lead with the fact",
+    "kind": "pattern-ban",
+    "rule": "Cut writing that performs instead of informs: clever reversals or withholding setups that make the reader work through a beat before reaching the fact (\"the cheapest one cost the most, a full morning\"); dramatization verbs and tension-performing asides (\"drew blood,\" \"a held breath,\" \"it ate the morning all the same\"); and atmospheric scene-setting in place of the concrete symptom (\"the consumer went quiet\"). The fact is the payoff, not the buildup — state what happened and move on. If a sentence exists for rhythm rather than information, delete it. We respect the reader's time. V5 + V7 at the paragraph level; see voice-anti-patterns.md §1.",
+    "status": "locked"
   }
 ]
