@@ -10,19 +10,16 @@
  * published_date is fixed to 2026-06-18 — the day after the paper went up
  * (submitted 2026-06-17) — not the seed run date.
  *
+ * The body is authored in Markdown and converted to Lexical via
+ * markdownToLexical (see seed/lib/markdown). Write prose, not node trees.
  * Idempotent: skips any record whose title (or slug for the publication)
- * already exists. A published body is the source of truth in the DB; a
- * re-seed never overwrites it. Plain-text paragraphs only — no inline
- * linkify (the prose carries no issue/ADR refs).
+ * already exists; a published body is the source of truth and is never
+ * overwritten by a re-seed.
  */
-
-import { createHash } from "node:crypto";
 
 import type { Payload } from "payload";
 
-// The paper. The "arXiv 2606.19116" reference in the opening links here.
-const PAPER_URL = "https://arxiv.org/abs/2606.19116";
-const PAPER_REF = "arXiv 2606.19116";
+import { markdownToLexical } from "./lib/markdown";
 
 // Day after the paper (2026-06-17). Fixed so a re-seed doesn't drift the date.
 const PUBLISHED_AT = "2026-06-18T15:00:00.000Z";
@@ -33,70 +30,21 @@ const BLOG_SLUG = "agent-first-web-provenance";
 const EXCERPT =
   "Everyone's arguing about agent access. The fight that decides whether the agent-first web is worth reading is provenance, and it's the one part a principles paper can't ship.";
 
-const BODY_PARAGRAPHS: string[] = [
-  'Every post we publish carries a field for where it came from: written by a human, or drafted by a model and edited by one of us. It costs one column on a database row, because we own both ends of the loop — the model that writes and the model that trains on what it wrote. "Towards an Agent-First Web" (arXiv 2606.19116) wants that same tag on every page of the web, signed and checkable against a public key. That\'s the gap between a database field and a 30-year coordination problem.',
-  "The paper redesigns the web for agents across three layers: access, economics, and content. Ten principles. Nine are about who gets in and who pays. The tenth is provenance, the only one that decides whether an agent-first web is worth reading, and the only one nobody can force.",
-  "Provenance is there to stop what the paper calls epistemic recursion. A model trains on the web, agents write pages, the next model trains on those pages, and each pass drifts further from anything a human checked. Run it long enough and the web stops recording what people found out and starts recording what models said models said. A source, or a hall of mirrors that quotes itself. Provenance is what tells them apart: where a claim came from, not whether it reads as plausible.",
-  "The paper's fix is clean. Content carries provenance as a signed structural field; every transform (human edit, model synthesis, aggregation) extends the chain, verifiable against a public-key registry; a supervision tier from L0 (fully model-generated) to L3 (human-authored) rides along so an agent can weight its trust. A page would arrive knowing who made it, what touched it, and how much a human was in the loop.",
-  "We run the small version already. Our content corpus tags every entry with an origin: human-written, ai-draft, ai-draft-human-edited, or published. It keeps the model's draft beside the human's edit as a preference pair, and records which model wrote it. That's L0-to-L3 in miniature, and it works for one reason: our loop is closed. One publisher, one trainer, both of them us, no second party to convince. The web is the opposite. Millions of publishers, no shared trust, and every reason to lie about provenance the moment it gates money.",
-  "So the hard part is a coordination problem the paper treats as a design problem. Web-scale provenance needs a trusted key registry, every publisher signing, every agent verifying, and every transform recorded honestly, all at once. Miss one link and the chain is decorative. The web has lost this fight before. HTTPS took over a decade to become the default, and only got there when Let's Encrypt made certificates free and automatic in 2015, a forcing function rather than a principle. The closest live analog, C2PA, signs the origin of images with Adobe, Google, Microsoft, OpenAI, and Sony behind it, and adoption is still partial and media-only. Nothing like it exists for text.",
-  "The access layer, the nine principles everyone will argue about, has a forcing function. Cloudflare already rewrites robots.txt at its edge: search allowed, AI training disallowed, named crawlers blocked. We watched it this week, our app serving its own rules and Cloudflare stacking its block on top. One company in front of a large slice of the web changes the access rules in an afternoon. Provenance has no Cloudflare, because it needs every publisher and every agent to opt in together.",
-  "Read the paper for its vocabulary, not its roadmap. The access rules will standardize, because a gatekeeper benefits from standardizing them. Provenance, the layer that decides whether the agent-first web is a source or a mirror, will keep waiting on an agreement the web has never reached. We'll keep tagging our corpus, because we can. The web can't, and ten principles don't change who has to say yes.",
-];
+const BODY_MD = `Every post we publish carries a field for where it came from: written by a human, or drafted by a model and edited by one of us. It costs one column on a database row, because we own both ends of the loop — the model that writes and the model that trains on what it wrote. "Towards an Agent-First Web" ([arXiv 2606.19116](https://arxiv.org/abs/2606.19116)) wants that same tag on every page of the web, signed and checkable against a public key. That's the gap between a database field and a 30-year coordination problem.
 
-function textNode(text: string) {
-  return { type: "text", format: 0, style: "", mode: "normal", detail: 0, text, version: 1 };
-}
+The paper redesigns the web for agents across three layers: access, economics, and content. Ten principles. Nine are about who gets in and who pays. The tenth is provenance, the only one that decides whether an agent-first web is worth reading, and the only one nobody can force.
 
-// Payload Lexical LinkNode (custom URL, v3). `id` is a 24-char hex derived from
-// the URL so re-seeds stay deterministic.
-function linkNode(text: string, url: string) {
-  return {
-    type: "link",
-    fields: { linkType: "custom", url, newTab: true },
-    id: createHash("md5").update(url).digest("hex").slice(0, 24),
-    format: "",
-    indent: 0,
-    direction: "ltr",
-    version: 3,
-    children: [textNode(text)],
-  };
-}
+Provenance is there to stop what the paper calls epistemic recursion. A model trains on the web, agents write pages, the next model trains on those pages, and each pass drifts further from anything a human checked. Run it long enough and the web stops recording what people found out and starts recording what models said models said. A source, or a hall of mirrors that quotes itself. Provenance is what tells them apart: where a claim came from, not whether it reads as plausible.
 
-// Split a paragraph's inline children, linking the paper reference where it
-// appears. The reference is a fixed literal, so plain prose is untouched.
-function paragraphChildren(text: string): unknown[] {
-  const idx = text.indexOf(PAPER_REF);
-  if (idx === -1) return [textNode(text)];
-  const out: unknown[] = [];
-  if (idx > 0) out.push(textNode(text.slice(0, idx)));
-  out.push(linkNode(PAPER_REF, PAPER_URL));
-  const rest = text.slice(idx + PAPER_REF.length);
-  if (rest) out.push(textNode(rest));
-  return out;
-}
+The paper's fix is clean. Content carries provenance as a signed structural field; every transform (human edit, model synthesis, aggregation) extends the chain, verifiable against a public-key registry; a supervision tier from L0 (fully model-generated) to L3 (human-authored) rides along so an agent can weight its trust. A page would arrive knowing who made it, what touched it, and how much a human was in the loop.
 
-function richTextBody(paragraphs: string[]) {
-  return {
-    root: {
-      type: "root",
-      format: "",
-      indent: 0,
-      direction: "ltr",
-      version: 1,
-      children: paragraphs.map((p) => ({
-        type: "paragraph",
-        format: "",
-        indent: 0,
-        direction: "ltr",
-        textFormat: 0,
-        textStyle: "",
-        version: 1,
-        children: paragraphChildren(p),
-      })),
-    },
-  };
-}
+We run the small version already. Our content corpus tags every entry with an origin: human-written, ai-draft, ai-draft-human-edited, or published. It keeps the model's draft beside the human's edit as a preference pair, and records which model wrote it. That's L0-to-L3 in miniature, and it works for one reason: our loop is closed. One publisher, one trainer, both of them us, no second party to convince. The web is the opposite. Millions of publishers, no shared trust, and every reason to lie about provenance the moment it gates money.
+
+So the hard part is a coordination problem the paper treats as a design problem. Web-scale provenance needs a trusted key registry, every publisher signing, every agent verifying, and every transform recorded honestly, all at once. Miss one link and the chain is decorative. The web has lost this fight before. HTTPS took over a decade to become the default, and only got there when Let's Encrypt made certificates free and automatic in 2015, a forcing function rather than a principle. The closest live analog, C2PA, signs the origin of images with Adobe, Google, Microsoft, OpenAI, and Sony behind it, and adoption is still partial and media-only. Nothing like it exists for text.
+
+The access layer, the nine principles everyone will argue about, has a forcing function. Cloudflare already rewrites robots.txt at its edge: search allowed, AI training disallowed, named crawlers blocked. We watched it this week, our app serving its own rules and Cloudflare stacking its block on top. One company in front of a large slice of the web changes the access rules in an afternoon. Provenance has no Cloudflare, because it needs every publisher and every agent to opt in together.
+
+Read the paper for its vocabulary, not its roadmap. The access rules will standardize, because a gatekeeper benefits from standardizing them. Provenance, the layer that decides whether the agent-first web is a source or a mirror, will keep waiting on an agreement the web has never reached. We'll keep tagging our corpus, because we can. The web can't, and ten principles don't change who has to say yes.`;
 
 async function resolveSurfaceId(payload: Payload, slug: string): Promise<string | number | null> {
   const res = await payload.find({
@@ -116,6 +64,8 @@ export async function seedAgentFirstWeb(payload: Payload): Promise<void> {
     payload.logger.error("[seed-agent-first-web] blog-opening surface not found — run `pnpm seed` first");
     return;
   }
+
+  const body = await markdownToLexical(payload, BODY_MD);
 
   // ── Idea ──
   const ideaExisting = await payload.find({
@@ -206,7 +156,7 @@ export async function seedAgentFirstWeb(payload: Payload): Promise<void> {
         title: BLOG_TITLE,
         draft_status: "locked",
         outline: outlineId,
-        body: richTextBody(BODY_PARAGRAPHS),
+        body,
         voice_spec_revision: "v5.0",
         // Operator-directed revision (two tightening passes) + approval; not a
         // line-by-line human rewrite. ai-draft-human-edited is the honest tag.
@@ -263,7 +213,7 @@ export async function seedAgentFirstWeb(payload: Payload): Promise<void> {
         channel: "blog",
         slug: BLOG_SLUG,
         excerpt: EXCERPT,
-        body: richTextBody(BODY_PARAGRAPHS),
+        body,
         scheduled_date: PUBLISHED_AT,
         published_date: PUBLISHED_AT,
       } as never,
