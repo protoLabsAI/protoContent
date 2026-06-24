@@ -2,7 +2,9 @@ import React from "react";
 
 import { Nav } from "./_components/Nav";
 import { Footer } from "./_components/Footer";
+import { JsonLd } from "./_components/JsonLd";
 import { HERO_HEADLINE, HERO_LEDE } from "./_lib/marketing-copy";
+import { organizationSchema, websiteSchema } from "./_lib/structured-data";
 
 // Brand design system: tokens + base layer, then the component styles.
 // styles.css now only aliases the local var names to these and carries the
@@ -62,6 +64,10 @@ export default function FrontendLayout({ children }: { children: React.ReactNode
         />
       </head>
       <body>
+        {/* Site-wide structured data — Organization + WebSite, referenced by
+            @id from per-page schema (BlogPosting publisher, Service provider). */}
+        <JsonLd data={organizationSchema()} />
+        <JsonLd data={websiteSchema()} />
         <Nav />
         <main>{children}</main>
         <Footer />
