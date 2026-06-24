@@ -25,7 +25,15 @@ type PublicationDetail = {
   channel: string;
   pub_status: string;
   hero_image?:
-    | { url?: string | null; alt?: string | null; caption?: string | null }
+    | {
+        url?: string | null;
+        alt?: string | null;
+        caption?: string | null;
+        sizes?: {
+          og?: { url?: string | null } | null;
+          hero?: { url?: string | null } | null;
+        } | null;
+      }
     | string
     | number
     | null;
@@ -84,7 +92,9 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   // opengraph-image.tsx generates the per-post card. Setting `images` here
   // overrides the generated card.
   const hero = heroOf(post);
-  const images = hero ? [{ url: hero.url!, alt: hero.alt ?? post.title }] : undefined;
+  // Prefer the 1200×630 crop for the social card; fall back to the original.
+  const ogUrl = hero ? (hero.sizes?.og?.url ?? hero.url!) : undefined;
+  const images = ogUrl ? [{ url: ogUrl, alt: hero!.alt ?? post.title }] : undefined;
   return {
     title: post.title,
     description,
@@ -126,7 +136,7 @@ export default async function BlogPost({ params }: { params: Promise<{ slug: str
           <figure style={{ margin: "1.5rem 0 0" }}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
-              src={hero.url!}
+              src={hero.sizes?.hero?.url ?? hero.url!}
               alt={hero.alt ?? ""}
               style={{
                 width: "100%",
