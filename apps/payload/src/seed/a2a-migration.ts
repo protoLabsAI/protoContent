@@ -4,10 +4,85 @@
  * Creates the full pipeline chain: Idea -> Outline -> Draft -> Cuts -> Publications.
  * First published blog post for protoLabs.studio.
  *
- * Idempotent: skips any record whose title (or slug for publications) already exists.
+ * Idempotent: skips creating records that already exist (by title, or slug for
+ * publications), but refreshes the draft + publication body on every run so content
+ * fixes (e.g. linked references) land without deleting the record first.
  */
 
+import { createHash } from "node:crypto";
+
 import type { Payload } from "payload";
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Reference → link
+// ─────────────────────────────────────────────────────────────────────────────
+// The fleet repos are public, so inline references in the prose (ws#751,
+// protoAgent#476, ADR-0006 …) become real GitHub links. `ws` = protoWorkstacean.
+
+const REPO_BY_KEY: Record<string, string> = {
+  ws: "protoWorkstacean",
+  protoAgent: "protoAgent",
+  ORBIS: "ORBIS",
+  roxy: "roxy",
+  protoPen: "protoPen",
+};
+
+const ADR_URLS: Record<string, string> = {
+  "ADR-0006":
+    "https://github.com/protoLabsAI/protoWorkstacean/blob/main/docs/decisions/0006-a2a-1.0-canonical-sdks-and-protolabs-conventions-layer.md",
+  "ADR-0007":
+    "https://github.com/protoLabsAI/protoWorkstacean/blob/main/docs/decisions/0007-workstacean-as-fleet-a2a-gateway.md",
+};
+
+// ADR-0006 | ws#751 | protoAgent#476 | ORBIS#354 | roxy#17 | protoPen#143
+const REF_RE = /(ADR-\d{4}|(?:ws|protoAgent|ORBIS|roxy|protoPen)#\d+)/g;
+
+function refUrl(ref: string): string | null {
+  if (ref.startsWith("ADR-")) {
+    return ADR_URLS[ref] ?? "https://github.com/protoLabsAI/protoWorkstacean/tree/main/docs/decisions";
+  }
+  const [key, num] = ref.split("#");
+  const repo = REPO_BY_KEY[key];
+  // /issues/N redirects to /pull/N when the number is a PR, so it works for both.
+  return repo ? `https://github.com/protoLabsAI/${repo}/issues/${num}` : null;
+}
+
+function textNode(text: string) {
+  return { type: "text", format: 0, style: "", mode: "normal", detail: 0, text, version: 1 };
+}
+
+// Payload Lexical LinkNode (custom URL, v3). `id` is a 24-char hex, derived from the
+// URL so re-seeds are deterministic.
+function linkNode(text: string, url: string) {
+  return {
+    type: "link",
+    fields: { linkType: "custom", url, newTab: true },
+    id: createHash("md5").update(url).digest("hex").slice(0, 24),
+    format: "",
+    indent: 0,
+    direction: "ltr",
+    version: 3,
+    children: [textNode(text)],
+  };
+}
+
+// Split a paragraph into inline children, turning any known reference into a link.
+// REF_RE only matches the specific ref shapes, so plain prose (e.g. bare "ORBIS")
+// is untouched.
+function inlineChildren(text: string): unknown[] {
+  const out: unknown[] = [];
+  let last = 0;
+  for (const m of text.matchAll(REF_RE)) {
+    const ref = m[0];
+    const url = refUrl(ref);
+    if (url == null || m.index == null) continue;
+    if (m.index > last) out.push(textNode(text.slice(last, m.index)));
+    out.push(linkNode(ref, url));
+    last = m.index + ref.length;
+  }
+  if (last < text.length) out.push(textNode(text.slice(last)));
+  return out.length > 0 ? out : [textNode(text)];
+}
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Helpers
@@ -29,17 +104,7 @@ function richTextParagraphs(...texts: string[]) {
         textFormat: 0,
         textStyle: "",
         version: 1,
-        children: [
-          {
-            type: "text",
-            format: 0,
-            style: "",
-            mode: "normal",
-            detail: 0,
-            text: p,
-            version: 1,
-          },
-        ],
+        children: inlineChildren(p),
       })),
     },
   };
@@ -78,17 +143,7 @@ function richTextBody(sections: { heading?: string; paragraphs: string[] }[]) {
         textFormat: 0,
         textStyle: "",
         version: 1,
-        children: [
-          {
-            type: "text",
-            format: 0,
-            style: "",
-            mode: "normal",
-            detail: 0,
-            text: p,
-            version: 1,
-          },
-        ],
+        children: inlineChildren(p),
       });
     }
   }
@@ -303,7 +358,13 @@ export async function seedA2AMigration(payload: Payload): Promise<void> {
   let draftId: string | number;
   if (draftExisting.docs.length > 0) {
     draftId = draftExisting.docs[0].id;
-    payload.logger.info(`[seed-a2a-migration] draft exists: ${draftId}`);
+    // Refresh the body so a re-seed picks up content fixes (e.g. linked references).
+    await payload.update({
+      collection: "drafts",
+      id: draftId,
+      data: { body: richTextBody(BLOG_BODY_SECTIONS) } as never,
+    });
+    payload.logger.info(`[seed-a2a-migration] draft exists — body refreshed: ${draftId}`);
   } else {
     const draftBody = richTextBody(BLOG_BODY_SECTIONS);
     const draft = await payload.create({
@@ -381,7 +442,15 @@ export async function seedA2AMigration(payload: Payload): Promise<void> {
     limit: 1,
   });
   if (blogPubExisting.docs.length > 0) {
-    payload.logger.info(`[seed-a2a-migration] blog publication exists: ${blogPubExisting.docs[0].id}`);
+    // Refresh the published body so a re-seed pushes content fixes (e.g. linked refs).
+    await payload.update({
+      collection: "publications",
+      id: blogPubExisting.docs[0].id,
+      data: { body: richTextBody(BLOG_BODY_SECTIONS) } as never,
+    });
+    payload.logger.info(
+      `[seed-a2a-migration] blog publication exists — body refreshed: ${blogPubExisting.docs[0].id}`,
+    );
   } else {
     const now = new Date().toISOString();
     const draftBody = richTextBody(BLOG_BODY_SECTIONS);
