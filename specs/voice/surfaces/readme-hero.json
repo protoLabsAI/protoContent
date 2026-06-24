@@ -22,7 +22,7 @@
     "off_voice": [
       {
         "text": "# release-tools 🚀\n\nThe ultimate, next-generation release-notes solution for modern development teams! Built with cutting-edge AI, this revolutionary tool will transform your release workflow forever. Save hours of manual work and unlock unprecedented productivity!",
-        "diagnosis": "'Ultimate / next-generation / cutting-edge / revolutionary / transform / unlock / unprecedented' — six banned words in 30 words of copy. Says what the writer wants the reader to feel ('save hours, transform workflow') instead of what the tool actually does. A developer would close the tab."
+        "diagnosis": "Five banned words (next-gen, cutting-edge, revolutionary, transform, unlock) plus empty superlatives (ultimate, unprecedented, forever) — a hype pileup in ~35 words. Says what the writer wants the reader to feel ('save hours, transform workflow') instead of what the tool actually does. A developer would close the tab."
       }
     ]
   }

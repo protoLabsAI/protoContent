@@ -51,21 +51,20 @@ async function recentBlogPosts(): Promise<PublicationSummary[]> {
   }
 }
 
-// The spine, top to bottom: orchestrate → execute → runtime → fleet, then
-// the tools that fall out of running it.
+// The engine first, then the runtime. protoWorkstacean (orchestration) is winding
+// down, so it sits last.
 const TOOLS = [
-  { layer: "Orchestration", name: "protoWorkstacean", desc: "Event orchestrator and fleet switchboard. Routes work across the portfolio.", href: "https://github.com/protoLabsAI/protoWorkstacean" },
-  { layer: "Execution", name: "protoMaker", desc: "The dark factory. Board → features → worktrees → PRs. 159 MCP tools.", href: "https://github.com/protoLabsAI/protoMaker" },
+  { layer: "Engine", name: "protoAgent", desc: "The adaptable engine. Lean A2A core on LangGraph; grows by git-URL plugins, on-demand skills, and delegated agents — not forks.", href: "https://github.com/protoLabsAI/protoAgent" },
   { layer: "Runtime", name: "protoCLI", desc: "An AI agent that lives in your terminal; ships @protolabsai/sdk.", href: "https://github.com/protoLabsAI/protoCLI" },
-  { layer: "Fleet", name: "protoAgent", desc: "Distributed A2A fleet-agent substrate on LangGraph.", href: "https://github.com/protoLabsAI/protoAgent" },
-  { layer: "Images", name: "protoBanana", desc: "Chat-native image generation + editing, open-source.", href: "https://github.com/protoLabsAI/protoBanana" },
+  { layer: "Orchestration", name: "protoWorkstacean", desc: "Event orchestrator and fleet switchboard. Routes work across the portfolio.", href: "https://github.com/protoLabsAI/protoWorkstacean" },
 ];
 
 const EXPERIMENTS = [
   { name: "ORBIS", blurb: "Voice-first AI companion. An orb that talks, remembers you, and routes the heavy lifting to your agents. Live.", href: "https://orbis.protolabs.studio" },
-  { name: "protoVoice", blurb: "Full-duplex voice agent. Whisper + Kokoro + vLLM, adaptive barge-in.", href: "https://github.com/protoLabsAI/protoVoice" },
+  { name: "mythxengine-rpg", blurb: "A TTRPG world-and-story generator on the mythxengine SDK. Generate a world, then play it.", href: "https://mythxengine.com" },
+  { name: "mythxengine-sdk", blurb: "Deterministic multi-agent worlds in Rust. Genre-agnostic; games plug in as packs.", href: "https://github.com/protoLabsAI/mythxengine-sdk" },
+  { name: "protoBanana", blurb: "Chat-native image generation + editing — an OpenAI-compatible provider over ComfyUI.", href: "https://github.com/protoLabsAI/protoBanana" },
   { name: "rabbit-hole", blurb: "Multi-source research agent. A topic + a budget; out comes a knowledge graph.", href: "https://github.com/protoLabsAI/rabbit-hole.io" },
-  { name: "mythxengine-sdk", blurb: "Deterministic multi-agent worlds in Rust. Games are packs.", href: "https://github.com/protoLabsAI/mythxengine" },
 ];
 
 export default async function HomePage() {

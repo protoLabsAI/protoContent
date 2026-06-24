@@ -1,0 +1,31 @@
+{
+  "id": "youtube-script",
+  "name": "YouTube — script body",
+  "channel": "youtube",
+  "audience": "free-practitioner",
+  "role": "The narration between the 30-second intro (youtube-intro) and the close (youtube-outro): the actual walkthrough of what we built and what broke. YouTube is the #1 hero channel — this is its main content. Free practitioner surface: a breakdown for a peer, narrated over a real demo, not a beginner tutorial.",
+  "tone_register": "Curious, concrete. Talking through the work the way you'd narrate a screen-share to a colleague — thinking out loud, not lecturing.",
+  "length": "Whatever the build needs; most breakdowns run 6–15 minutes spoken. Cut to the parts that earned the runtime.",
+  "status": "draft",
+  "rules": [
+    "Free practitioner surface (v5 §3): peer register. Explanation here is a function of the LINEAR medium — you can't hyperlink a definition mid-video — not a license to hand-hold. Explain what's NOVEL about what you built; assume what's foundational. Never 'for those unfamiliar' or a token primer.",
+    "Narrate over the demo, don't read slides. Every claim is on screen: the command runs, the output shows, the PR opens. Say what's happening as it happens — the footage is the proof (P1).",
+    "Talk like a screen-share, not a script read. Contractions, the asides you'd actually say, one idea at a time. Written-prose polish reads stiff out loud; spoken burstiness (V11) is involuntary and good.",
+    "Show where it breaks on camera (P2). Run the case that fails, let the error show, then say what you do about it. A breakdown that only shows the happy path is a demo, not a breakdown.",
+    "No engagement bait. No 'smash subscribe', no 'before we get started', no 'as you can see' filler, no mid-roll 'but first'. The outro (youtube-outro) carries any ask; the body earns attention by being interesting.",
+    "Ground every step (V1/V8): the real number, the real path, the real latency, over the real thing on screen. 'It dropped from 14 minutes to 9' against the actual timer, not 'it got way faster'.",
+    "Hand off to the outro on the turn, not a recap. End the body where the demo lands; let youtube-outro carry the link and the close. No 'so in today's video we learned' summary."
+  ],
+  "skeleton": "[intro — owned by youtube-intro: what you built + the one interesting thing, ~30s]\n\n[the setup: what you're about to show and why it's worth watching — a sentence or two, then go]\n\n[the walkthrough: real commands / real output / real PRs on screen, narrated one step at a time; explain what's novel as it appears]\n\n[the break: run the failing case on camera, show the error, say the fix]\n\n[the turn: what changed / what to take away — hand to youtube-outro]",
+  "examples": {
+    "on_voice": [
+      "Okay, here's the loop running. I'm kicking off one feature — watch the board. It moves to in-progress, the agent spins up a worktree… and there's the PR, ninety seconds later. That's the happy path, and honestly it's most of them.\n\nNow watch what happens when two features touch the same file. I'll queue both. First one merges clean. Second one… there's the conflict, and the agent just gives up — opens the PR anyway, against a branch that no longer applies. That's the bug I mentioned in the intro. It doesn't rebase; it assumes the base is current. I'll show you the one-line guard we added, and then the case it still doesn't catch."
+    ],
+    "off_voice": [
+      {
+        "text": "Hey guys, welcome back to the channel! Before we get started, smash that like button. So in today's video we're going to explore the intricate world of AI agents. For those who don't know, an agent is basically a really smart AI. As you can see on my screen, it's super powerful stuff. You won't believe what happens next!",
+        "diagnosis": "YouTube cosplay end to end: 'Hey guys, welcome back', subscribe-begging, 'before we get started', a curiosity-gap tease ('you won't believe'), an explainer preface + primer on a peer surface ('for those who don't know'), an AI tell ('explore the intricate world'), filler ('as you can see'), and hype ('super powerful') with zero on-screen proof. It performs a video instead of showing the work."
+      }
+    ]
+  }
+}

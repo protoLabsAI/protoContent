@@ -65,6 +65,7 @@ type SurfaceTemplate = {
     off_voice?: { text: string; diagnosis: string }[];
   };
   status?: "draft" | "stable" | "locked";
+  audience?: "free-practitioner" | "paid-learner";
 };
 
 async function readJson<T>(filename: string): Promise<T> {
@@ -195,6 +196,7 @@ export async function seedSurfaces(payload: Payload): Promise<void> {
         diagnosis: ov.diagnosis,
       })),
       status: s.status ?? "locked",
+      audience: s.audience ?? "free-practitioner",
     };
     const result = await upsertByField(payload, "surface-templates", "surface_id", s.id, data);
     result === "created" ? created++ : updated++;

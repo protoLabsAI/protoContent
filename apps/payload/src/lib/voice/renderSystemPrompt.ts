@@ -40,6 +40,7 @@ type LexiconDoc = {
   term: string;
   replacement?: string;
   rationale?: string;
+  category?: string;
 };
 
 type StyleDoc = {
@@ -52,6 +53,7 @@ type SurfaceDoc = {
   surface_id: string;
   name: string;
   role: string;
+  audience?: "free-practitioner" | "paid-learner";
   rules?: { rule: string }[];
   skeleton?: string;
   examples_on_voice?: { text: string }[];
@@ -103,7 +105,12 @@ export async function renderSystemPrompt(
   }
   parts.push("");
 
-  const avoid = lexiconDocs.filter((e) => e.rule === "avoid");
+  // Paid learner surfaces (course-lesson, sales-page) teach newcomers, so the
+  // explainer-preface bans lift there (v5 §3, V9). Everywhere else they apply.
+  const isPaidLearner = surfaceDoc?.audience === "paid-learner";
+  const avoid = lexiconDocs.filter(
+    (e) => e.rule === "avoid" && !(isPaidLearner && e.category === "explainer-preface"),
+  );
   if (avoid.length > 0) {
     parts.push("## Banned words and phrases");
     parts.push(
@@ -149,6 +156,15 @@ export async function renderSystemPrompt(
   if (surfaceDoc) {
     parts.push(`## Surface: ${surfaceDoc.name}`);
     parts.push(`_Role:_ ${surfaceDoc.role}`);
+    if (surfaceDoc.audience === "paid-learner") {
+      parts.push(
+        "_Audience:_ paid learner — teaching-voice. V9 (assume competence) does NOT apply here: defining terms and explaining the basics is the product. Explainer prefaces are allowed. Everything else in the voice still holds.",
+      );
+    } else {
+      parts.push(
+        "_Audience:_ free practitioner — peer-voice. V9 applies: don't explain what the reader already operates, and the explainer-preface phrasings stay banned.",
+      );
+    }
     parts.push("");
 
     if (surfaceDoc.rules && surfaceDoc.rules.length > 0) {
