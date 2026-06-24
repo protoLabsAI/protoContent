@@ -4807,3 +4807,268 @@ a.pl-changelog__version:hover {
   width: 13px;
   height: 13px;
 }
+
+/* ── ui component: markdown.css ────────────────────────────────────────────── */
+/* @protolabsai/ui — Markdown renderer (the <Markdown> component over streamdown).
+   Themes BOTH the rendered prose AND streamdown's interactive chrome (code / table /
+   mermaid action buttons) to the brand. All --pl-* driven; no hardcoded colors and
+   no Tailwind reliance — streamdown tags every element with a stable
+   [data-streamdown="…"] attribute, which is what we target. (protoContent #298/#297)
+
+   streamdown ships only a tiny animation stylesheet; all prose + chrome styling is
+   owned here. Math (KaTeX) and the streaming token-fade are opt-in stylesheets the
+   consumer imports separately — see the <Markdown> docstring. */
+
+/* ── Container ─────────────────────────────────────────────────────────────── */
+/* Reset the chat content container's pre-wrap (assistant prose reflows normally)
+   and collapse the outer margins so the bubble owns its padding. */
+.pl-markdown {
+  white-space: normal;
+  color: var(--pl-color-fg);
+  font-size: 0.9rem;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+.pl-markdown > :first-child { margin-top: 0; }
+.pl-markdown > :last-child { margin-bottom: 0; }
+
+/* ── Block flow ────────────────────────────────────────────────────────────── */
+.pl-markdown p { margin: 0 0 0.6em; }
+
+.pl-markdown [data-streamdown="heading-1"],
+.pl-markdown [data-streamdown="heading-2"],
+.pl-markdown [data-streamdown="heading-3"],
+.pl-markdown [data-streamdown="heading-4"],
+.pl-markdown [data-streamdown="heading-5"],
+.pl-markdown [data-streamdown="heading-6"] {
+  margin: 0.9em 0 0.4em;
+  line-height: 1.25;
+  font-weight: var(--pl-font-weight-semibold, 600);
+  color: var(--pl-color-fg);
+}
+.pl-markdown [data-streamdown="heading-1"] { font-size: 1.3em; }
+.pl-markdown [data-streamdown="heading-2"] { font-size: 1.18em; }
+.pl-markdown [data-streamdown="heading-3"] { font-size: 1.06em; }
+.pl-markdown [data-streamdown="heading-4"],
+.pl-markdown [data-streamdown="heading-5"],
+.pl-markdown [data-streamdown="heading-6"] { font-size: 1em; }
+
+.pl-markdown [data-streamdown="unordered-list"],
+.pl-markdown [data-streamdown="ordered-list"] {
+  margin: 0 0 0.6em;
+  padding-left: 1.4em;
+}
+.pl-markdown [data-streamdown="list-item"] { margin: 0.15em 0; }
+
+/* GFM task lists — the leading checkbox. Render it inert + on-brand. */
+.pl-markdown [data-streamdown="list-item"] input[type="checkbox"] {
+  margin: 0 0.4em 0 0;
+  accent-color: var(--pl-color-accent);
+  vertical-align: middle;
+}
+
+.pl-markdown [data-streamdown="blockquote"] {
+  margin: 0 0 0.6em;
+  padding: 0.1em 0 0.1em 0.9em;
+  border-left: 2px solid var(--pl-color-border);
+  color: var(--pl-color-fg-muted);
+}
+
+.pl-markdown [data-streamdown="horizontal-rule"] {
+  border: 0;
+  border-top: var(--pl-border-width) solid var(--pl-color-border);
+  margin: 0.9em 0;
+}
+
+/* ── Inline ────────────────────────────────────────────────────────────────── */
+.pl-markdown [data-streamdown="strong"] { font-weight: var(--pl-font-weight-semibold, 600); }
+
+.pl-markdown [data-streamdown="link"] {
+  color: var(--pl-color-accent);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.pl-markdown [data-streamdown="link"]:hover { text-decoration-thickness: 2px; }
+
+.pl-markdown [data-streamdown="inline-code"] {
+  font-family: var(--pl-font-mono);
+  font-size: 0.85em;
+  padding: 0.12em 0.36em;
+  border-radius: calc(var(--pl-radius) - 1px);
+  background: var(--pl-color-bg-subtle);
+  border: var(--pl-border-width) solid var(--pl-color-border);
+}
+
+/* ── Images ────────────────────────────────────────────────────────────────── */
+.pl-markdown [data-streamdown="image"] {
+  max-width: 100%;
+  height: auto;
+  border-radius: var(--pl-radius);
+  border: var(--pl-border-width) solid var(--pl-color-border);
+}
+.pl-markdown [data-streamdown="image-fallback"] {
+  color: var(--pl-color-fg-subtle);
+  font-size: 0.85em;
+}
+
+/* ── Footnotes (GFM) ───────────────────────────────────────────────────────── */
+.pl-markdown [data-streamdown="superscript"] a,
+.pl-markdown .footnotes a { color: var(--pl-color-accent); }
+.pl-markdown .footnotes {
+  margin-top: 1.2em;
+  padding-top: 0.6em;
+  border-top: var(--pl-border-width) solid var(--pl-color-border);
+  font-size: 0.85em;
+  color: var(--pl-color-fg-muted);
+}
+
+/* ── Tables ────────────────────────────────────────────────────────────────── */
+/* The wrapper owns horizontal scroll on overflow so a wide table never blows out
+   the chat column. */
+.pl-markdown [data-streamdown="table-wrapper"] {
+  position: relative;
+  margin: 0 0 0.6em;
+  overflow-x: auto;
+  border: var(--pl-border-width) solid var(--pl-color-border);
+  border-radius: var(--pl-radius);
+}
+.pl-markdown [data-streamdown="table"] {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.85em;
+}
+.pl-markdown [data-streamdown="table-header-cell"],
+.pl-markdown [data-streamdown="table-cell"] {
+  padding: 5px 10px;
+  text-align: left;
+  border-bottom: var(--pl-border-width) solid var(--pl-color-border);
+}
+.pl-markdown [data-streamdown="table-header-cell"] {
+  background: var(--pl-color-bg-raised);
+  font-weight: var(--pl-font-weight-semibold, 600);
+  color: var(--pl-color-fg);
+}
+.pl-markdown [data-streamdown="table-row"]:last-child [data-streamdown="table-cell"] {
+  border-bottom: 0;
+}
+
+/* ── Code blocks ───────────────────────────────────────────────────────────── */
+/* Code wells stay a dark surface in both themes (deliberate — see <Markdown>). */
+.pl-markdown [data-streamdown="code-block"] {
+  margin: 0.6em 0;
+  border: var(--pl-border-width) solid var(--pl-color-border);
+  border-radius: var(--pl-radius);
+  overflow: hidden;
+  background: var(--pl-color-bg-inset);
+}
+.pl-markdown [data-streamdown="code-block-header"] {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 5px 8px 5px 10px;
+  border-bottom: var(--pl-border-width) solid var(--pl-color-border);
+  background: var(--pl-color-bg-raised);
+  font-family: var(--pl-font-mono);
+  font-size: 0.72rem;
+  color: var(--pl-color-fg-subtle);
+  letter-spacing: 0.02em;
+}
+.pl-markdown [data-streamdown="code-block-body"] {
+  margin: 0;
+  padding: 12px 14px;
+  overflow-x: auto;
+  background: transparent;
+  font-family: var(--pl-font-mono);
+  font-size: 0.8rem;
+  line-height: 1.6;
+}
+
+/* Shiki dual-theme: streamdown inlines the light palette and exposes the dark one
+   as --shiki-dark. We force the dark tokens so code reads correctly on the dark
+   well in both DS themes; the well (above) owns the background. Override `shikiTheme`
+   + drop this rule for light code wells. */
+.pl-markdown [data-streamdown="code-block"] .shiki,
+.pl-markdown [data-streamdown="code-block"] .shiki span {
+  color: var(--shiki-dark, inherit) !important;
+  background-color: transparent !important;
+  font-style: normal;
+}
+
+/* ── Interactive chrome (#297) ─────────────────────────────────────────────── */
+/* streamdown's per-block action buttons (copy / download / fullscreen) ship with
+   inert Tailwind utility classes. Restyle them as the DS's quiet icon button
+   (à la .pl-iconbtn / MessageAction) so they read as branded controls, not bare
+   floating boxes. Targeted by stable [data-streamdown] hooks + the action groups. */
+.pl-markdown [data-streamdown="code-block-copy-button"],
+.pl-markdown [data-streamdown="code-block-download-button"],
+.pl-markdown [data-streamdown="code-block-actions"] button,
+.pl-markdown [data-streamdown="table-wrapper"] button,
+.pl-markdown [data-streamdown="table-fullscreen"],
+.pl-markdown [data-streamdown="mermaid-block-actions"] button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 3px 6px;
+  color: var(--pl-color-fg-muted);
+  background: none;
+  border: none;
+  border-radius: calc(var(--pl-radius) - 1px);
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.72rem;
+  transition:
+    color var(--pl-motion-fast) var(--pl-motion-ease),
+    background var(--pl-motion-fast) var(--pl-motion-ease);
+}
+.pl-markdown [data-streamdown="code-block-copy-button"]:hover,
+.pl-markdown [data-streamdown="code-block-download-button"]:hover,
+.pl-markdown [data-streamdown="code-block-actions"] button:hover,
+.pl-markdown [data-streamdown="table-wrapper"] button:hover,
+.pl-markdown [data-streamdown="table-fullscreen"]:hover,
+.pl-markdown [data-streamdown="mermaid-block-actions"] button:hover {
+  color: var(--pl-color-fg);
+  background: var(--pl-color-bg-hover);
+}
+.pl-markdown [data-streamdown="code-block-copy-button"] svg,
+.pl-markdown [data-streamdown="code-block-download-button"] svg,
+.pl-markdown [data-streamdown="code-block-actions"] button svg,
+.pl-markdown [data-streamdown="table-wrapper"] button svg,
+.pl-markdown [data-streamdown="table-fullscreen"] svg,
+.pl-markdown [data-streamdown="mermaid-block-actions"] button svg {
+  width: 13px;
+  height: 13px;
+}
+
+/* Table / mermaid action groups float over the top-right corner — give them a
+   quiet raised surface so the cluster reads as one control, not loose boxes. */
+.pl-markdown [data-streamdown="mermaid-block-actions"] {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px;
+  border: var(--pl-border-width) solid var(--pl-color-border);
+  border-radius: var(--pl-radius);
+  background: var(--pl-color-bg-raised);
+}
+
+/* ── Mermaid ───────────────────────────────────────────────────────────────── */
+.pl-markdown [data-streamdown="mermaid-block"] {
+  position: relative;
+  margin: 0.6em 0;
+  padding: 12px;
+  border: var(--pl-border-width) solid var(--pl-color-border);
+  border-radius: var(--pl-radius);
+  background: var(--pl-color-bg-subtle);
+  overflow-x: auto;
+}
+
+/* ── Math (KaTeX) ──────────────────────────────────────────────────────────── */
+/* Glyph styling comes from katex.min.css (opt-in). We just center display math and
+   keep long expressions from blowing out the column. */
+.pl-markdown .katex-display {
+  margin: 0.6em 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
