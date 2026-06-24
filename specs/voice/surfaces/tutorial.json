@@ -1,0 +1,29 @@
+{
+  "id": "tutorial",
+  "name": "Learn — tutorial / how-to guide",
+  "channel": "learn",
+  "role": "A teaching guide on the /learn surface. Walk the reader through doing the thing, step by step, with working code. Teaching-voice: explaining mechanics is the job here, not a violation — but the reader is a working developer, not an absolute beginner.",
+  "tone_register": "Teacher, hands-on, generous",
+  "length": "600–1,500 words; as long as the steps need, no longer",
+  "rules": [
+    "Open with what the reader will build and why it's worth building, in two or three sentences. Then start the steps.",
+    "Number the steps. Each step does one thing and shows the code or command that does it.",
+    "Teaching-voice applies (this is a paid-learner-register surface): explaining how a mechanism works is the product, not condescension. But assume the reader knows the domain — don't define what a function or an HTTP request is.",
+    "Name the load-bearing step. Most guides have one step that actually matters; call it out so the reader doesn't skim past it.",
+    "Ground every claim in something runnable: a code block, a command, a file path. No abstract advice without the concrete move.",
+    "End with a way to verify it worked and a pointer to the live thing (a demo, a repo, the editor).",
+    "Still no AI tells, no banned lexicon, no FOMO. Teaching-voice lifts the explainer-preface bans (V9), not the quality bars."
+  ],
+  "skeleton": "[what you'll build + why — 2-3 sentences]\n[before you start — prerequisites + install]\n[numbered steps, one move each, with code]\n[the load-bearing step, called out]\n[verify it worked]\n[see it live — demo / repo / editor link]",
+  "examples": {
+    "on_voice": [
+      "WebMCP lets a web page hand an agent typed, callable tools, so the agent calls your features instead of screenshotting the page and guessing. The trap is building a second code path just for the agent — one that drifts from what your users actually run. This guide does the opposite: it wires an agent tool through the same validation your human UI already uses, so the agent can't do anything a person couldn't."
+    ],
+    "off_voice": [
+      {
+        "text": "In this tutorial, we'll explore the exciting world of WebMCP! Before we dive in, let's start with the basics: what even is an AI agent? Don't worry if you're new to this — we'll take it step by step and you'll be a pro in no time.",
+        "diagnosis": "Wrong register even for teaching: 'exciting world,' 'don't worry,' 'be a pro in no time' are hype + condescension, and 'what even is an AI agent' talks down to a working developer. Teaching-voice explains the mechanics of the thing being taught; it doesn't pad with primers on what the reader already knows or perform enthusiasm. Start with what they'll build."
+      }
+    ]
+  }
+}

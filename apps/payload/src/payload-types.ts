@@ -78,6 +78,7 @@ export interface Config {
     drafts: Draft;
     cuts: Cut;
     publications: Publication;
+    tutorials: Tutorial;
     media: Media;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
@@ -97,6 +98,7 @@ export interface Config {
     drafts: DraftsSelect<false> | DraftsSelect<true>;
     cuts: CutsSelect<false> | CutsSelect<true>;
     publications: PublicationsSelect<false> | PublicationsSelect<true>;
+    tutorials: TutorialsSelect<false> | TutorialsSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
@@ -791,6 +793,74 @@ export interface Media {
   };
 }
 /**
+ * The /learn surface — teaching-voice guides. Free at launch; the access flag is built in for paid courses later.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "tutorials".
+ */
+export interface Tutorial {
+  id: number;
+  title: string;
+  pub_status: 'draft' | 'published';
+  /**
+   * URL slug — the guide lives at /learn/<slug>.
+   */
+  slug?: string | null;
+  /**
+   * Short preview shown in the /learn index + as the social card description.
+   */
+  excerpt?: string | null;
+  /**
+   * Open-core posture (P8). Everything is free for now; enforcement is deferred.
+   */
+  access: 'free' | 'paid';
+  difficulty?: ('beginner' | 'intermediate' | 'advanced') | null;
+  /**
+   * Estimated time, e.g. '12 min'.
+   */
+  est_time?: string | null;
+  /**
+   * Optional path/series this guide belongs to. The /learn index groups by series.
+   */
+  series?: string | null;
+  /**
+   * Sort order within a series (and the index). Lower first.
+   */
+  order?: number | null;
+  /**
+   * What the reader should already know or have, one per line. Optional.
+   */
+  prerequisites?: string | null;
+  /**
+   * Optional hero image — rendered above the guide and used as og:image when set, else a generated card.
+   */
+  hero_image?: (number | null) | Media;
+  /**
+   * The guide body. Authored in Markdown and converted via markdownToLexical at seed time.
+   */
+  body?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  /**
+   * When it went live.
+   */
+  published_date?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv".
  */
@@ -857,6 +927,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'publications';
         value: number | Publication;
+      } | null)
+    | ({
+        relationTo: 'tutorials';
+        value: number | Tutorial;
       } | null)
     | ({
         relationTo: 'media';
@@ -1163,6 +1237,27 @@ export interface PublicationsSelect<T extends boolean = true> {
   external_url?: T;
   engagement?: T;
   notes?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "tutorials_select".
+ */
+export interface TutorialsSelect<T extends boolean = true> {
+  title?: T;
+  pub_status?: T;
+  slug?: T;
+  excerpt?: T;
+  access?: T;
+  difficulty?: T;
+  est_time?: T;
+  series?: T;
+  order?: T;
+  prerequisites?: T;
+  hero_image?: T;
+  body?: T;
+  published_date?: T;
   updatedAt?: T;
   createdAt?: T;
 }
