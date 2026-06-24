@@ -326,6 +326,10 @@ a:hover {
 }
 
 .pl-eyebrow {
+  /* Owns the gap to whatever it labels (heading, intro, or table). Following
+     blocks (.pl-hero h1, .pl-section-intro, .pl-lead) all set margin-top: 0,
+     so this is the single source of that spacing — no doubling. */
+  margin: 0 0 var(--pl-space-3);
   font-family: var(--pl-font-mono);
   font-size: 11px;
   font-weight: var(--pl-font-weight-medium);
@@ -649,7 +653,9 @@ a:hover {
 
 @media (min-width: 640px) {
   .pl-stats {
-    grid-template-columns: repeat(4, 1fr);
+    /* One column per child — the Stats component sets --pl-stats-cols from its
+       child count, so 3 stats render a clean 3-up. Falls back to 4. */
+    grid-template-columns: repeat(var(--pl-stats-cols, 4), 1fr);
   }
 }
 

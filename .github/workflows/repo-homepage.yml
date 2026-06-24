@@ -1,0 +1,31 @@
+name: Enforce Repo Homepage
+
+# Verifies the GitHub repo homepage is set to https://protolabs.studio.
+# Runs on every push to main — reads the current setting and corrects
+# it if it has drifted or was never set.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  administration: write
+
+jobs:
+  homepage:
+    runs-on: namespace-profile-protolabs-linux
+    steps:
+      - name: Verify and set homepage
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          CURRENT=$(gh repo view --json homepageUrl --jq '.homepageUrl')
+          EXPECTED="https://protolabs.studio"
+          if [ "${CURRENT}" != "${EXPECTED}" ]; then
+            echo "Homepage mismatch: '${CURRENT}' → setting to '${EXPECTED}'"
+            gh repo edit --homepage "${EXPECTED}"
+            echo "Done."
+          else
+            echo "Homepage already correct: ${CURRENT}"
+          fi

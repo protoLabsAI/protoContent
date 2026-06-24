@@ -80,10 +80,11 @@ corpus/drafts/
 .automaker/knowledge.db
 # (.automaker/settings.json stays tracked — it's the committed workspace config)
 
-# .proto/ — local content workspace (drafts, PRDs, staged edits, agent keys).
-# Working artifacts + secrets; never committed. Drafts live in the Payload
-# pipeline, not here.
-.proto/
+# .proto/ session scratch — per-session working artifacts; never committed.
+# evolve/ holds versioned skills and IS committed.
+.proto/memory/
+.proto/session-notes.md
+.proto/repo-map-cache.json
 
 # Storybook static build
 storybook-static/
