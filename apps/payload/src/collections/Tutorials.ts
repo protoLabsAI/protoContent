@@ -103,7 +103,15 @@ export const Tutorials: CollectionConfig = {
     {
       name: "body",
       type: "richText",
-      admin: { description: "The guide body. Authored in Markdown and converted via markdownToLexical at seed time." },
+      admin: { description: "Lexical body — the admin editor surface and the render fallback. The Markdown source (below) is what renders." },
+    },
+    {
+      name: "body_markdown",
+      type: "textarea",
+      admin: {
+        description:
+          "Markdown source. When set, this renders via the DS Markdown renderer (code highlighting, etc.) instead of the Lexical body.",
+      },
     },
     {
       name: "published_date",

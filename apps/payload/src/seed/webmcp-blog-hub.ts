@@ -179,7 +179,13 @@ export async function seedWebmcpBlogHub(payload: Payload): Promise<void> {
     limit: 1,
   });
   if (pubExisting.docs.length > 0) {
-    payload.logger.info(`[seed-webmcp-blog-hub] publication exists, skipping: ${pubExisting.docs[0].id}`);
+    const doc = pubExisting.docs[0] as { id: string | number; body_markdown?: string | null };
+    if (!doc.body_markdown) {
+      await payload.update({ collection: "publications", id: doc.id, data: { body_markdown: BODY_MD } as never });
+      payload.logger.info(`[seed-webmcp-blog-hub] backfilled body_markdown: ${doc.id}`);
+    } else {
+      payload.logger.info(`[seed-webmcp-blog-hub] publication exists, skipping: ${doc.id}`);
+    }
   } else {
     await payload.create({
       collection: "publications",
@@ -191,6 +197,7 @@ export async function seedWebmcpBlogHub(payload: Payload): Promise<void> {
         slug: BLOG_SLUG,
         excerpt: EXCERPT,
         body,
+        body_markdown: BODY_MD,
         scheduled_date: PUBLISHED_AT,
         published_date: PUBLISHED_AT,
       } as never,
