@@ -6,25 +6,25 @@ import { Check, Checks, Deliverable, Deliverables, Heading, Hero, HeroActions, L
 export const metadata = {
   title: "Consulting",
   description:
-    "We install agent-first pipelines, voice-as-code systems, data + model infra, and self-hosted AI stacks. Pattern transfer, not retainer work.",
+    "We set up automated dev pipelines, AI infrastructure you own, and custom agents tuned to your codebase. Pattern transfer, not retainer work.",
 };
 
 const DELIVERABLES = [
   {
-    title: "Agent-first dev pipeline",
-    body: "Orchestration for your codebase. Worktree isolation, named agents, antagonistic review, model routing, CI integration. Same shape as our dark factory, tuned to your code.",
+    title: "Automated dev pipeline",
+    body: "Your codebase ships features through agents instead of by hand. Agents own a feature end to end; you keep the review and CI gates. The same loop we run to merge thousands of PRs a year, tuned to your code.",
   },
   {
-    title: "Voice + content infrastructure",
-    body: "JSON Schema → JSON specs → composed system prompts, drafting endpoints, corpus capture. Your team's voice becomes data.",
+    title: "AI infrastructure you own",
+    body: "Inference, evals, and observability on a stack you control, instead of metering every call through someone else's API. Owned where it pays off, routed to hosted models where it doesn't.",
   },
   {
-    title: "Data + model pipeline",
-    body: "Eval suites, LiteLLM gateway, Langfuse observability, vLLM where it makes sense, fine-tuning prep. Owned-stack inference where you want it; smart routing where you don't.",
+    title: "Custom agents for your real work",
+    body: "Agents built for what's eating your team's hours: drafting, research, review, triage. Tuned to your data and workflow, not a generic wrapper.",
   },
   {
     title: "Self-hosted AI stack",
-    body: "IaC for the homelab tier. Proxmox + Terraform + Ansible + Docker Compose + Caddy + Tailscale + Infisical. Same pattern we run on.",
+    body: "The whole stack runs on your own infrastructure when you want it: homelab, cloud, or hybrid. We stand it up the way we run ours, and document it so your team can change it without us.",
   },
 ];
 
@@ -50,9 +50,9 @@ export default function ConsultingPage() {
           <Eyebrow>Consulting</Eyebrow>
           <h1>We install the patterns. You ship the work.</h1>
           <Lead>
-            The hard part isn&apos;t the tool. It&apos;s learning to think in terms of
-            orchestration instead of implementation, data instead of intuition, owned stacks
-            instead of rented ones. That&apos;s what we transfer.
+            We set up the systems that do the work: automated dev pipelines, AI infrastructure
+            you own, and agents tuned to your codebase. Then we hand them to your team. Scoped
+            engagement, no retainer, no lock-in. You run it from there.
           </Lead>
           <HeroActions>
             <a href="mailto:hello@protolabs.consulting?subject=Consulting%20inquiry" className="pl-btn pl-btn--primary">
@@ -67,8 +67,7 @@ export default function ConsultingPage() {
             <Stats>
               <Stat value="9,400+" label="PRs merged" />
               <Stat value="14,000+" label="contributions, past year" />
-              <Stat value="119" label="repos · 56 public" />
-              <Stat value="$8.56" label="avg agent cost / feature" />
+              <Stat value="$8.56" label="avg to ship a feature" />
             </Stats>
           </div>
         </Container>
