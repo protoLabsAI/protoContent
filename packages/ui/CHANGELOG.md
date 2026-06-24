@@ -1,5 +1,12 @@
 # @protolabsai/ui
 
+## 0.48.2
+
+### Patch Changes
+
+- 6f2b7b0: Eyebrow now owns its bottom spacing. Section labels (`Tools`, `Experiments`, `Recent`, hero kickers) were sitting flush against the heading, intro, or table directly below them — the gap was accidental, supplied by whatever followed, and absent wherever content sat right under the eyebrow (e.g. the marketing homepage sections). `.pl-eyebrow` now carries a `margin-bottom`; every element that follows it already sets `margin-top: 0`, so there's no doubling.
+- f5fb533: Stats derives its desktop column count from the number of Stat children, so a 3-stat row renders a clean 3-up instead of leaving a trailing gap in the fixed 4-column grid. Falls back to 4 columns when the count is unavailable. No call-site changes needed.
+
 ## 0.48.1
 
 ### Patch Changes
