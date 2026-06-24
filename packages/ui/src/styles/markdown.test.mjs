@@ -18,11 +18,13 @@ const SELECTORS = [
   '.pl-markdown', // container
   '[data-streamdown="heading-1"]', // typography
   '[data-streamdown="inline-code"]',
+  '[data-streamdown="link"]', // link-button reset
   '[data-streamdown="table-header-cell"]', // tables
   '[data-streamdown="code-block"]', // code well
-  '[data-streamdown="code-block-copy-button"]', // chrome (#297)
-  '[data-streamdown="table-fullscreen"]', // chrome (#297)
+  '[data-streamdown="code-block-actions"]', // chrome positioning (#297)
+  '[data-streamdown="image-wrapper"]', // image download chrome (#297)
   '[data-streamdown="mermaid-block-actions"]', // chrome (#297)
+  'button:not([data-streamdown="link"])', // shared chrome-button treatment (#297)
 ];
 
 describe("markdown.css — brand-themed renderer", () => {
