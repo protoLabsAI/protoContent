@@ -649,7 +649,9 @@ a:hover {
 
 @media (min-width: 640px) {
   .pl-stats {
-    grid-template-columns: repeat(4, 1fr);
+    /* One column per child — the Stats component sets --pl-stats-cols from its
+       child count, so 3 stats render a clean 3-up. Falls back to 4. */
+    grid-template-columns: repeat(var(--pl-stats-cols, 4), 1fr);
   }
 }
 
