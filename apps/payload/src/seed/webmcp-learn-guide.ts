@@ -116,7 +116,9 @@ export async function seedWebmcpLearnGuide(payload: Payload): Promise<void> {
     data: {
       title: TITLE,
       slug: SLUG,
-      pub_status: "published",
+      // Held as draft — not public yet (operator decision). Flip to "published"
+      // when ready (admin, or here + re-seed).
+      pub_status: "draft",
       access: "free",
       difficulty: "intermediate",
       est_time: "12 min",

@@ -31,6 +31,7 @@
     "@payloadcms/ui": "^3.0.0",
     "@protolabsai/design": "workspace:*",
     "@protolabsai/ui": "workspace:*",
+    "@shikijs/rehype": "^1.24.0",
     "graphql": "^16.9.0",
     "libsql": "^0.5.29",
     "next": "~15.4.11",
@@ -38,8 +39,14 @@
     "payload": "^3.0.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
+    "rehype-external-links": "^3.0.0",
+    "rehype-stringify": "^10.0.1",
+    "remark-gfm": "^4.0.0",
+    "remark-parse": "^11.0.0",
+    "remark-rehype": "^11.1.1",
     "sharp": "^0.33.5",
-    "streamdown": "^2.5.0"
+    "shiki": "^1.24.0",
+    "unified": "^11.0.5"
   },
   "devDependencies": {
     "@types/node": "^22.0.0",

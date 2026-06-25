@@ -191,7 +191,9 @@ export async function seedWebmcpBlogHub(payload: Payload): Promise<void> {
       collection: "publications",
       data: {
         title: BLOG_TITLE,
-        pub_status: "published",
+        // Held back — not public yet (operator decision). Flip to "published"
+        // when ready (admin, or here + re-seed).
+        pub_status: "scheduled",
         cut: blogCutId,
         channel: "blog",
         slug: BLOG_SLUG,
