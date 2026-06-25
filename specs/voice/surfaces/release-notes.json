@@ -16,8 +16,8 @@
   "skeleton": "## [version] — [YYYY-MM-DD]\n\n### Added\n- [What was added] — [measurable impact if any]\n\n### Changed\n- [What changed] — [number-led impact if any]\n\n### Fixed\n- [What was broken] — [scope]\n\n### Known issues\n- [What still breaks] — [tracked in #issue]",
   "examples": {
     "on_voice": [
-      "## protoMaker 0.7 — 2026-05-19\n\n### Changed\n- Orchestrator now batches agent handoffs. Median feature-to-merge time dropped from 14m to 9m on the reference repo.\n\n### Fixed\n- Agents no longer open PRs against deleted branches.\n- QA agent stops claiming success when the test suite never ran (was passing on empty result set).\n\n### Known issues\n- Monorepos with submodules still fail on first `init`. Tracked in #142.",
-      "## release-tools 1.2 — 2026-05-12\n\n### Added\n- Discord embed includes the changelog snippet inline (was just a link before).\n\n### Fixed\n- Versions starting with `v` are now stripped consistently. Closes #18.\n\n### Known issues\n- Conventional-commit footers (`Closes #X`) aren't yet deduplicated when a commit appears in multiple branches."
+      "## protoMaker 0.7—2026-05-19\n\n### Changed\n- Orchestrator now batches agent handoffs. Median feature-to-merge time dropped from 14m to 9m on the reference repo.\n\n### Fixed\n- Agents no longer open PRs against deleted branches.\n- QA agent stops claiming success when the test suite never ran (was passing on empty result set).\n\n### Known issues\n- Monorepos with submodules still fail on first `init`. Tracked in #142.",
+      "## release-tools 1.2—2026-05-12\n\n### Added\n- Discord embed includes the changelog snippet inline (was just a link before).\n\n### Fixed\n- Versions starting with `v` are now stripped consistently. Closes #18.\n\n### Known issues\n- Conventional-commit footers (`Closes #X`) aren't yet deduplicated when a commit appears in multiple branches."
     ],
     "off_voice": [
       {

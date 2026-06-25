@@ -15,7 +15,7 @@
   "skeleton": "[a specific moment, observation, or claim — one paragraph, 2-4 sentences]\n[the thesis or the question the post answers — one sentence]",
   "examples": {
     "on_voice": [
-      "Six months ago we ran every feature through a single LLM agent that wrote the code and reviewed its own PR. The setup was fast — 14 minutes from feature ticket to merged code — and the failure mode was invisible. Roughly a third of merged PRs had defects the same agent had been asked to catch, because the writer and the reviewer shared the same blind spots.\n\nThis post is about what happened when we stopped asking one agent to do both jobs.",
+      "Six months ago we ran every feature through a single LLM agent that wrote the code and reviewed its own PR. The setup was fast—14 minutes from feature ticket to merged code—and the failure mode was invisible. Roughly a third of merged PRs had defects the same agent had been asked to catch, because the writer and the reviewer shared the same blind spots.\n\nThis post is about what happened when we stopped asking one agent to do both jobs.",
       "protoLabs.studio runs a fleet of agents that merges production code with no human in the loop. Getting there meant deciding, feature by feature, where a human still has to sign off and where the fleet ships on its own. Here's where we drew that line, and the two places we drew it wrong first."
     ],
     "off_voice": [

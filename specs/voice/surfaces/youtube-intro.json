@@ -16,8 +16,8 @@
   "skeleton": "[I/we built] [name] — [one specific thing about it that's interesting].\n[Here's how it works. Here's where it breaks. / Specific thing you'll learn.]\n[10-15 seconds of demo footage rolls in parallel.]",
   "examples": {
     "on_voice": [
-      "I built PilotProtocol — mechs fighting on a hex grid, but the moves are made by LLM agents reasoning in real time. Six matches in, I realized the matches were too fast to actually follow what the models were doing. So I built a click-through replay viewer. Here's how it works, and here's the bug I shipped on purpose.",
-      "MythXEngine generates an entire TTRPG world from a prompt — map, factions, NPCs, hooks. It works. The interesting part isn't that — the interesting part is what it *gets wrong*, and what that tells us about model attention over long structured outputs."
+      "I built PilotProtocol—mechs fighting on a hex grid, but the moves are made by LLM agents reasoning in real time. Six matches in, I realized the matches were too fast to actually follow what the models were doing. So I built a click-through replay viewer. Here's how it works, and here's the bug I shipped on purpose.",
+      "MythXEngine generates an entire TTRPG world from a prompt—map, factions, NPCs, hooks. It works. The interesting part isn't that—the interesting part is what it *gets wrong*, and what that tells us about model attention over long structured outputs."
     ],
     "off_voice": [
       {
