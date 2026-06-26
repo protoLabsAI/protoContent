@@ -22,11 +22,39 @@ export const IS_PLUGIN = Boolean(import.meta.env.VITE_PLUGIN);
 // "/api/…" paths so e.g. `…/payload/api/ideas` → proxy → Payload `/api/ideas`.
 const PLUGIN_BASE = "/api/plugins/content/payload";
 
-/** Fetch that, in plugin mode, routes through plugin-kit's `apiFetch` (console
- *  bearer auto-attached + slug-aware base); standalone keeps a plain same-origin
- *  fetch with the operator-key headers. */
-function req(url: string, init?: RequestInit): Promise<Response> {
-  return IS_PLUGIN ? pluginApiFetch(url, init) : fetch(url, init);
+// Plugin mode receives the console bearer asynchronously, via plugin-kit's
+// postMessage handshake (main.tsx → initPluginView, resolved here through
+// markPluginTokenReady). A view that fetches on mount can race ahead of that
+// token landing: its first request would go out with no Authorization header,
+// 401, and leave the board/inbox empty with no retry — the inbox panel, which
+// is native to the console and already authed, loads fine, which is exactly the
+// asymmetry operators saw. Gate plugin-mode requests on the token arriving, with
+// a bounded fallback so a genuinely missing token degrades to a normal 401
+// instead of hanging the UI.
+let resolveToken: (() => void) | null = null;
+const tokenReady: Promise<void> = IS_PLUGIN
+  ? Promise.race([
+      new Promise<void>((res) => {
+        resolveToken = res;
+      }),
+      new Promise<void>((res) => setTimeout(res, 5000)),
+    ])
+  : Promise.resolve();
+
+/** Signal (from the plugin-kit handshake in main.tsx) that the console bearer
+ *  has arrived, releasing any data load that's waiting on auth. Idempotent. */
+export function markPluginTokenReady(): void {
+  resolveToken?.();
+  resolveToken = null;
+}
+
+/** Fetch that, in plugin mode, waits for the console bearer then routes through
+ *  plugin-kit's `apiFetch` (bearer auto-attached + slug-aware base); standalone
+ *  keeps a plain same-origin fetch with the operator-key headers. */
+async function req(url: string, init?: RequestInit): Promise<Response> {
+  if (!IS_PLUGIN) return fetch(url, init);
+  await tokenReady;
+  return pluginApiFetch(url, init);
 }
 
 // ── minimal doc shapes (just what the cockpit reads/writes) ──────────────────
