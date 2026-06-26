@@ -7,5 +7,5 @@
   "access": "public",
   "baseBranch": "main",
   "updateInternalDependencies": "patch",
-  "ignore": ["@protolabsai/payload", "@protolabsai/mcp-server"]
+  "ignore": ["@protolabsai/payload", "@protolabsai/mcp-server", "@protolabsai/cockpit"]
 }
