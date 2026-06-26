@@ -6,6 +6,9 @@ import { RichText } from "@payloadcms/richtext-lexical/react";
 import { Eyebrow } from "@protolabsai/ui/primitives";
 import { Section } from "@protolabsai/ui/layout";
 import { Lead, Prose } from "@protolabsai/ui/marketing";
+import { JsonLd } from "../../_components/JsonLd";
+import { MarkdownBody } from "../../_components/MarkdownBody";
+import { blogPostingSchema } from "../../_lib/structured-data";
 
 // DB-driven post body — opt out of static prerender (same as the homepage / index) so
 // a re-seed (e.g. updated content, new links) shows without an image rebuild, and a
@@ -18,14 +21,24 @@ type PublicationDetail = {
   slug?: string | null;
   excerpt?: string | null;
   body?: unknown;
+  body_markdown?: string | null;
   scheduled_date?: string | null;
   published_date?: string | null;
   original_written_date?: string | null;
   is_backdated?: boolean | null;
+  updatedAt?: string | null;
   channel: string;
   pub_status: string;
   hero_image?:
-    | { url?: string | null; alt?: string | null; caption?: string | null }
+    | {
+        url?: string | null;
+        alt?: string | null;
+        caption?: string | null;
+        sizes?: {
+          og?: { url?: string | null } | null;
+          hero?: { url?: string | null } | null;
+        } | null;
+      }
     | string
     | number
     | null;
@@ -84,7 +97,9 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   // opengraph-image.tsx generates the per-post card. Setting `images` here
   // overrides the generated card.
   const hero = heroOf(post);
-  const images = hero ? [{ url: hero.url!, alt: hero.alt ?? post.title }] : undefined;
+  // Prefer the 1200×630 crop for the social card; fall back to the original.
+  const ogUrl = hero ? (hero.sizes?.og?.url ?? hero.url!) : undefined;
+  const images = ogUrl ? [{ url: ogUrl, alt: hero!.alt ?? post.title }] : undefined;
   return {
     title: post.title,
     description,
@@ -115,9 +130,22 @@ export default async function BlogPost({ params }: { params: Promise<{ slug: str
 
   const date = post.published_date ?? post.scheduled_date;
   const hero = heroOf(post);
+  const heroImage = hero?.sizes?.og?.url ?? hero?.url ?? undefined;
 
   return (
-    <Section>
+    <>
+      <JsonLd
+        data={blogPostingSchema({
+          title: post.title,
+          slugOrId: post.slug ?? String(post.id),
+          excerpt: post.excerpt,
+          published_date: post.published_date,
+          scheduled_date: post.scheduled_date,
+          updatedAt: post.updatedAt,
+          image: heroImage,
+        })}
+      />
+      <Section>
       <article className="pl-container">
         <Link href="/blog" className="pl-link" style={{ fontSize: 12, fontFamily: "var(--pl-font-mono)" }}>
           ← Blog
@@ -126,7 +154,7 @@ export default async function BlogPost({ params }: { params: Promise<{ slug: str
           <figure style={{ margin: "1.5rem 0 0" }}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
-              src={hero.url!}
+              src={hero.sizes?.hero?.url ?? hero.url!}
               alt={hero.alt ?? ""}
               style={{
                 width: "100%",
@@ -153,15 +181,20 @@ export default async function BlogPost({ params }: { params: Promise<{ slug: str
           )}
         </Eyebrow>
         {post.excerpt && <Lead style={{ marginTop: "1rem" }}>{post.excerpt}</Lead>}
-        <Prose>
-          {post.body ? (
-            // eslint-disable-next-line @typescript-eslint/no-explicit-any
-            <RichText data={normalizeLexical(structuredClone(post.body)) as any} />
-          ) : (
-            <p style={{ color: "var(--pl-color-fg-muted)" }}>No body content yet.</p>
-          )}
-        </Prose>
+        {post.body_markdown ? (
+          <MarkdownBody>{post.body_markdown}</MarkdownBody>
+        ) : (
+          <Prose>
+            {post.body ? (
+              // eslint-disable-next-line @typescript-eslint/no-explicit-any
+              <RichText data={normalizeLexical(structuredClone(post.body)) as any} />
+            ) : (
+              <p style={{ color: "var(--pl-color-fg-muted)" }}>No body content yet.</p>
+            )}
+          </Prose>
+        )}
       </article>
-    </Section>
+      </Section>
+    </>
   );
 }

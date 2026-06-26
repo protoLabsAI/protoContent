@@ -78,6 +78,7 @@ export interface Config {
     drafts: Draft;
     cuts: Cut;
     publications: Publication;
+    tutorials: Tutorial;
     media: Media;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
@@ -97,6 +98,7 @@ export interface Config {
     drafts: DraftsSelect<false> | DraftsSelect<true>;
     cuts: CutsSelect<false> | CutsSelect<true>;
     publications: PublicationsSelect<false> | PublicationsSelect<true>;
+    tutorials: TutorialsSelect<false> | TutorialsSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
@@ -668,7 +670,7 @@ export interface Publication {
    */
   hero_image?: (number | null) | Media;
   /**
-   * The rendered content. For pipeline-produced posts this can be copied from cut.draft.body during the publish step; for retroactively-imported content it's filled in directly.
+   * Lexical body — the admin editor surface and the render fallback. For Markdown-authored posts the Markdown source (below) is what renders.
    */
   body?: {
     root: {
@@ -685,6 +687,10 @@ export interface Publication {
     };
     [k: string]: unknown;
   } | null;
+  /**
+   * Markdown source. When set, this renders via the DS Markdown renderer (code highlighting, etc.) instead of the Lexical body. Authored Markdown lives here verbatim.
+   */
+  body_markdown?: string | null;
   /**
    * When it's planned to publish. For backdated content, this is when it ENTERS the timeline.
    */
@@ -755,6 +761,112 @@ export interface Media {
   height?: number | null;
   focalX?: number | null;
   focalY?: number | null;
+  sizes?: {
+    thumbnail?: {
+      url?: string | null;
+      width?: number | null;
+      height?: number | null;
+      mimeType?: string | null;
+      filesize?: number | null;
+      filename?: string | null;
+    };
+    card?: {
+      url?: string | null;
+      width?: number | null;
+      height?: number | null;
+      mimeType?: string | null;
+      filesize?: number | null;
+      filename?: string | null;
+    };
+    hero?: {
+      url?: string | null;
+      width?: number | null;
+      height?: number | null;
+      mimeType?: string | null;
+      filesize?: number | null;
+      filename?: string | null;
+    };
+    og?: {
+      url?: string | null;
+      width?: number | null;
+      height?: number | null;
+      mimeType?: string | null;
+      filesize?: number | null;
+      filename?: string | null;
+    };
+  };
+}
+/**
+ * The /learn surface — teaching-voice guides. Free at launch; the access flag is built in for paid courses later.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "tutorials".
+ */
+export interface Tutorial {
+  id: number;
+  title: string;
+  pub_status: 'draft' | 'published';
+  /**
+   * URL slug — the guide lives at /learn/<slug>.
+   */
+  slug?: string | null;
+  /**
+   * Short preview shown in the /learn index + as the social card description.
+   */
+  excerpt?: string | null;
+  /**
+   * Open-core posture (P8). Everything is free for now; enforcement is deferred.
+   */
+  access: 'free' | 'paid';
+  difficulty?: ('beginner' | 'intermediate' | 'advanced') | null;
+  /**
+   * Estimated time, e.g. '12 min'.
+   */
+  est_time?: string | null;
+  /**
+   * Optional path/series this guide belongs to. The /learn index groups by series.
+   */
+  series?: string | null;
+  /**
+   * Sort order within a series (and the index). Lower first.
+   */
+  order?: number | null;
+  /**
+   * What the reader should already know or have, one per line. Optional.
+   */
+  prerequisites?: string | null;
+  /**
+   * Optional hero image — rendered above the guide and used as og:image when set, else a generated card.
+   */
+  hero_image?: (number | null) | Media;
+  /**
+   * Lexical body — the admin editor surface and the render fallback. The Markdown source (below) is what renders.
+   */
+  body?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  /**
+   * Markdown source. When set, this renders via the DS Markdown renderer (code highlighting, etc.) instead of the Lexical body.
+   */
+  body_markdown?: string | null;
+  /**
+   * When it went live.
+   */
+  published_date?: string | null;
+  updatedAt: string;
+  createdAt: string;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -823,6 +935,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'publications';
         value: number | Publication;
+      } | null)
+    | ({
+        relationTo: 'tutorials';
+        value: number | Tutorial;
       } | null)
     | ({
         relationTo: 'media';
@@ -1121,6 +1237,7 @@ export interface PublicationsSelect<T extends boolean = true> {
   excerpt?: T;
   hero_image?: T;
   body?: T;
+  body_markdown?: T;
   scheduled_date?: T;
   published_date?: T;
   is_backdated?: T;
@@ -1129,6 +1246,28 @@ export interface PublicationsSelect<T extends boolean = true> {
   external_url?: T;
   engagement?: T;
   notes?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "tutorials_select".
+ */
+export interface TutorialsSelect<T extends boolean = true> {
+  title?: T;
+  pub_status?: T;
+  slug?: T;
+  excerpt?: T;
+  access?: T;
+  difficulty?: T;
+  est_time?: T;
+  series?: T;
+  order?: T;
+  prerequisites?: T;
+  hero_image?: T;
+  body?: T;
+  body_markdown?: T;
+  published_date?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -1150,6 +1289,50 @@ export interface MediaSelect<T extends boolean = true> {
   height?: T;
   focalX?: T;
   focalY?: T;
+  sizes?:
+    | T
+    | {
+        thumbnail?:
+          | T
+          | {
+              url?: T;
+              width?: T;
+              height?: T;
+              mimeType?: T;
+              filesize?: T;
+              filename?: T;
+            };
+        card?:
+          | T
+          | {
+              url?: T;
+              width?: T;
+              height?: T;
+              mimeType?: T;
+              filesize?: T;
+              filename?: T;
+            };
+        hero?:
+          | T
+          | {
+              url?: T;
+              width?: T;
+              height?: T;
+              mimeType?: T;
+              filesize?: T;
+              filename?: T;
+            };
+        og?:
+          | T
+          | {
+              url?: T;
+              width?: T;
+              height?: T;
+              mimeType?: T;
+              filesize?: T;
+              filename?: T;
+            };
+      };
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

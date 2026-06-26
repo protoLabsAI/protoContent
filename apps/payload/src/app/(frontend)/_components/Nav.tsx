@@ -7,6 +7,7 @@ import { usePathname } from "next/navigation";
 const LINKS: { href: string; label: string; external?: boolean }[] = [
   { href: "/work", label: "Work" },
   { href: "/blog", label: "Blog" },
+  { href: "/learn", label: "Learn" },
   { href: "/consulting", label: "Consulting" },
   { href: "https://github.com/protoLabsAI", label: "GitHub", external: true },
 ];
