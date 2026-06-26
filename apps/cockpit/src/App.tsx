@@ -6,7 +6,7 @@ import { Drawer } from "./components/Drawer";
 import { Inbox } from "./components/Inbox";
 import { OfflineBar } from "./components/OfflineBar";
 import { Workspace } from "./components/Workspace";
-import { getConfig, setConfig } from "./lib";
+import { getConfig, IS_PLUGIN, setConfig } from "./lib";
 import { useCockpit } from "./store";
 
 function ConnectBar() {
@@ -42,7 +42,9 @@ export function App() {
   const view = useCockpit((s) => s.view);
 
   useEffect(() => {
-    if (getConfig().key) {
+    // Plugin mode: auth + base come from the console (bearer + proxy), so bootstrap
+    // immediately. Standalone: only once an operator key has been entered.
+    if (IS_PLUGIN || getConfig().key) {
       void loadIdeas();
       void loadInbox();
       void loadBoard();
@@ -54,7 +56,7 @@ export function App() {
       <Drawer />
       <div className="main">
         <OfflineBar />
-        <ConnectBar />
+        {IS_PLUGIN ? null : <ConnectBar />}
         {view === "board" ? <Dashboard /> : view === "inbox" ? <Inbox /> : <Workspace />}
       </div>
     </div>

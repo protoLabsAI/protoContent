@@ -1,10 +1,33 @@
 /**
  * Cockpit lib — the thin Payload client + the stage/gate model.
  *
- * The cockpit is a local-first operator tool: it talks to the Payload REST API
- * with the operator's key (held in localStorage on the operator's machine). A
- * server proxy is the path to a shared/hosted deploy (see content-cockpit.md).
+ * The cockpit runs in two modes:
+ *  - Standalone (default): a local-first operator tool that talks to the Payload
+ *    REST API with the operator's key (held in localStorage on the operator's
+ *    machine).
+ *  - Plugin (VITE_PLUGIN, served as a protoAgent console view): every Payload/AI
+ *    call is routed through the content-plugin proxy — `/api/plugins/content/
+ *    payload/<path>` → Payload `/<path>` with the Payload key applied server-side
+ *    — and authed by the console bearer that plugin-kit's `apiFetch` attaches.
+ *    No operator key lives in the browser in this mode.
  */
+import { apiFetch as pluginApiFetch } from "@protolabsai/ui/plugin-kit.js";
+
+/** True when built/served as a protoAgent plugin view (Vite `--mode plugin` /
+ *  `VITE_PLUGIN=1`). Env value is statically inlined, so the standalone branch
+ *  tree-shakes the plugin path out entirely. */
+export const IS_PLUGIN = Boolean(import.meta.env.VITE_PLUGIN);
+
+// The content-plugin proxy base, prefixed in front of the cockpit's existing
+// "/api/…" paths so e.g. `…/payload/api/ideas` → proxy → Payload `/api/ideas`.
+const PLUGIN_BASE = "/api/plugins/content/payload";
+
+/** Fetch that, in plugin mode, routes through plugin-kit's `apiFetch` (console
+ *  bearer auto-attached + slug-aware base); standalone keeps a plain same-origin
+ *  fetch with the operator-key headers. */
+function req(url: string, init?: RequestInit): Promise<Response> {
+  return IS_PLUGIN ? pluginApiFetch(url, init) : fetch(url, init);
+}
 
 // ── minimal doc shapes (just what the cockpit reads/writes) ──────────────────
 export interface Idea {
@@ -53,6 +76,9 @@ export interface Chain {
 
 // ── config (base URL + operator key in localStorage) ─────────────────────────
 export function getConfig() {
+  // Plugin mode: base is the proxy prefix, no operator key (the console bearer
+  // travels on apiFetch instead).
+  if (IS_PLUGIN) return { base: PLUGIN_BASE, key: "" };
   return {
     base: (localStorage.getItem("cockpit.base") || window.location.origin).replace(/\/+$/, ""),
     key: localStorage.getItem("cockpit.key") || "",
@@ -64,8 +90,10 @@ export function setConfig(base: string, key: string) {
 }
 
 function headers(): Record<string, string> {
-  const { key } = getConfig();
   const h: Record<string, string> = { "content-type": "application/json" };
+  // Plugin mode: drop the operator key — apiFetch attaches the console bearer.
+  if (IS_PLUGIN) return h;
+  const { key } = getConfig();
   if (key) h.Authorization = `users API-Key ${key}`;
   return h;
 }
@@ -73,7 +101,7 @@ function headers(): Record<string, string> {
 // ── REST helpers ─────────────────────────────────────────────────────────────
 export async function list<T>(collection: string, query = ""): Promise<T[]> {
   const { base } = getConfig();
-  const res = await fetch(`${base}/api/${collection}?${query}`, { headers: headers() });
+  const res = await req(`${base}/api/${collection}?${query}`, { headers: headers() });
   if (!res.ok) throw new Error(`${collection}: HTTP ${res.status}`);
   const json = (await res.json()) as { docs?: T[] };
   return json.docs ?? [];
@@ -81,7 +109,7 @@ export async function list<T>(collection: string, query = ""): Promise<T[]> {
 
 export async function patch<T>(collection: string, id: string | number, data: Record<string, unknown>): Promise<T> {
   const { base } = getConfig();
-  const res = await fetch(`${base}/api/${collection}/${id}`, {
+  const res = await req(`${base}/api/${collection}/${id}`, {
     method: "PATCH",
     headers: headers(),
     body: JSON.stringify(data),
@@ -93,7 +121,7 @@ export async function patch<T>(collection: string, id: string | number, data: Re
 
 export async function createIdea(title: string, idea_status = "raw", extra: Record<string, unknown> = {}): Promise<Idea> {
   const { base } = getConfig();
-  const res = await fetch(`${base}/api/ideas`, {
+  const res = await req(`${base}/api/ideas`, {
     method: "POST",
     headers: headers(),
     body: JSON.stringify({ title, idea_status, ...extra }),
@@ -194,7 +222,7 @@ export function textToLexical(text: string): unknown {
  */
 export async function aiRewrite(text: string, instruction: string, surface?: string): Promise<string> {
   const { base } = getConfig();
-  const res = await fetch(`${base}/api/ai/rewrite`, {
+  const res = await req(`${base}/api/ai/rewrite`, {
     method: "POST",
     headers: headers(),
     body: JSON.stringify({ text, instruction, surface }),
@@ -212,7 +240,7 @@ export async function aiRewrite(text: string, instruction: string, surface?: str
 export async function aiComplete(context: string, currentLine: string, surface?: string): Promise<string> {
   const { base } = getConfig();
   try {
-    const res = await fetch(`${base}/api/ai/complete`, {
+    const res = await req(`${base}/api/ai/complete`, {
       method: "POST",
       headers: headers(),
       body: JSON.stringify({ context, current_line: currentLine, surface }),
@@ -232,7 +260,7 @@ export async function aiComplete(context: string, currentLine: string, surface?:
  */
 export async function aiGenerate(command: string, context: string, surface?: string): Promise<string> {
   const { base } = getConfig();
-  const res = await fetch(`${base}/api/ai/generate`, {
+  const res = await req(`${base}/api/ai/generate`, {
     method: "POST",
     headers: headers(),
     body: JSON.stringify({ command, context, surface }),
