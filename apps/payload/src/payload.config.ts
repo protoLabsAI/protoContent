@@ -65,6 +65,10 @@ const db = isPostgres
       push: pushSchema,
     });
 
+// NOTE: when this plugin is active it injects S3ClientUploadHandler into the
+// admin importMap. The `generate:importmap` script forces S3_* env on so the
+// handler is always baked in — otherwise a build without S3 env (e.g. CI's
+// prebuild hook) regenerates importMap.js without it and /admin renders blank.
 const useS3 = Boolean(process.env.S3_ENDPOINT && process.env.S3_BUCKET);
 
 const plugins = useS3
