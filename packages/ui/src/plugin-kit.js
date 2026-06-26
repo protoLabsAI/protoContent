@@ -77,6 +77,20 @@ function onMessage(e) {
 export function initPluginView(onInit) {
   if (typeof onInit === "function") listeners.add(onInit);
   window.addEventListener("message", onMessage);
+  // Announce readiness to the console. It posts `protoagent:init` (bearer + theme) on
+  // our iframe's `load` event, but a page registers THIS listener asynchronously (it
+  // dynamic-import()s the kit, then calls us), so that post can land before we're
+  // listening and be dropped — the view then renders with the kit's default theme until
+  // a manual theme switch. The console re-sends `protoagent:init` on this ping, closing
+  // the race. Best-effort: a top-level / detached context simply skips it (the console's
+  // load-time post + retry still cover those).
+  try {
+    if (window.parent && window.parent !== window) {
+      window.parent.postMessage({ type: "protoagent:ready" }, "*");
+    }
+  } catch (_) {
+    /* cross-origin / detached parent — ignore */
+  }
   return { getToken };
 }
 
