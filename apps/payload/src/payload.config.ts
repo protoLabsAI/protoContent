@@ -21,6 +21,7 @@ import { postgresAdapter } from "@payloadcms/db-postgres";
 import { sqliteAdapter } from "@payloadcms/db-sqlite";
 import { lexicalEditor } from "@payloadcms/richtext-lexical";
 import { s3Storage } from "@payloadcms/storage-s3";
+import sharp from "sharp";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { buildConfig } from "payload";
@@ -36,6 +37,7 @@ import { Outlines } from "./collections/Outlines";
 import { Drafts } from "./collections/Drafts";
 import { Cuts } from "./collections/Cuts";
 import { Publications } from "./collections/Publications";
+import { Tutorials } from "./collections/Tutorials";
 import { Media } from "./collections/Media";
 import { voiceEndpoints } from "./endpoints/voice";
 import { aiEndpoints } from "./endpoints/ai";
@@ -63,6 +65,10 @@ const db = isPostgres
       push: pushSchema,
     });
 
+// NOTE: when this plugin is active it injects S3ClientUploadHandler into the
+// admin importMap. The `generate:importmap` script forces S3_* env on so the
+// handler is always baked in — otherwise a build without S3 env (e.g. CI's
+// prebuild hook) regenerates importMap.js without it and /admin renders blank.
 const useS3 = Boolean(process.env.S3_ENDPOINT && process.env.S3_BUCKET);
 
 const plugins = useS3
@@ -95,6 +101,8 @@ export default buildConfig({
     },
   },
   editor: lexicalEditor(),
+  // sharp powers image resizing — the Media collection's imageSizes + OG crop.
+  sharp,
   db,
   plugins,
   // GraphQL stays access-controlled (unauth reads return 403) with introspection
@@ -119,6 +127,8 @@ export default buildConfig({
     Drafts,
     Cuts,
     Publications,
+    // Teaching surface — /learn tutorials (ADR 0008), separate from the blog.
+    Tutorials,
     // Uploads — hero cards + in-body graphics (→ MinIO/S3 via s3Storage).
     Media,
   ],

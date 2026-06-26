@@ -14,7 +14,7 @@ permissions:
 
 jobs:
   homepage:
-    runs-on: namespace-profile-protolabs-linux
+    runs-on: ${{ vars.NSC_RUNNER || 'namespace-profile-protolabs-linux' }}
     steps:
       - name: Verify and set homepage
         env:

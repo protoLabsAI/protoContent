@@ -88,7 +88,15 @@ export const Publications: CollectionConfig = {
       type: "richText",
       admin: {
         description:
-          "The rendered content. For pipeline-produced posts this can be copied from cut.draft.body during the publish step; for retroactively-imported content it's filled in directly.",
+          "Lexical body — the admin editor surface and the render fallback. For Markdown-authored posts the Markdown source (below) is what renders.",
+      },
+    },
+    {
+      name: "body_markdown",
+      type: "textarea",
+      admin: {
+        description:
+          "Markdown source. When set, this renders via the DS Markdown renderer (code highlighting, etc.) instead of the Lexical body. Authored Markdown lives here verbatim.",
       },
     },
     {

@@ -8,6 +8,9 @@ import * as migration_20260604_120000_ideas_series_fields from './20260604_12000
 import * as migration_20260623_233000_surface_audience from './20260623_233000_surface_audience';
 import * as migration_20260624_055424_content_versions from './20260624_055424_content_versions';
 import * as migration_20260624_063609_media_hero_image from './20260624_063609_media_hero_image';
+import * as migration_20260624_071820_media_image_sizes from './20260624_071820_media_image_sizes';
+import * as migration_20260624_233000_tutorials from './20260624_233000_tutorials';
+import * as migration_20260624_234500_body_markdown from './20260624_234500_body_markdown';
 
 export const migrations = [
   {
@@ -58,6 +61,21 @@ export const migrations = [
   {
     up: migration_20260624_063609_media_hero_image.up,
     down: migration_20260624_063609_media_hero_image.down,
-    name: '20260624_063609_media_hero_image'
+    name: '20260624_063609_media_hero_image',
+  },
+  {
+    up: migration_20260624_071820_media_image_sizes.up,
+    down: migration_20260624_071820_media_image_sizes.down,
+    name: '20260624_071820_media_image_sizes'
+  },
+  {
+    up: migration_20260624_233000_tutorials.up,
+    down: migration_20260624_233000_tutorials.down,
+    name: '20260624_233000_tutorials',
+  },
+  {
+    up: migration_20260624_234500_body_markdown.up,
+    down: migration_20260624_234500_body_markdown.down,
+    name: '20260624_234500_body_markdown',
   },
 ];
