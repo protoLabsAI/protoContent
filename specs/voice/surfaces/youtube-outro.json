@@ -14,7 +14,7 @@
   "skeleton": "[the one thing to remember from this video]\n[where to go next — repo / docs / next video / Discord]",
   "examples": {
     "on_voice": [
-      "So: antagonistic review costs about 30% more agent time per feature but cuts silent failures by 4x. If you're running any kind of self-review agent loop, splitting the roles is probably worth trying. Code's in the repo, link in the description. If you build something with it, drop it in our Discord — also in the description."
+      "So: antagonistic review costs about 30% more agent time per feature but cuts silent failures by 4x. If you're running any kind of self-review agent loop, splitting the roles is probably worth trying. Code's in the repo, link in the description. If you build something with it, drop it in our Discord—also in the description."
     ],
     "off_voice": [
       {

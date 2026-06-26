@@ -15,7 +15,7 @@
   "skeleton": "[what shipped / happened] — [one specific thing about it].\n[link]",
   "examples": {
     "on_voice": [
-      "Shipped PilotProtocol 0.3 — the replay viewer steps through reasoning + action per turn now, click-through instead of auto-play. Took two weekends, mostly because the animation system fought me. https://github.com/protoLabsAI/pilotprotocol/releases/tag/v0.3",
+      "Shipped PilotProtocol 0.3—the replay viewer steps through reasoning + action per turn now, click-through instead of auto-play. Took two weekends, mostly because the animation system fought me. https://github.com/protoLabsAI/pilotprotocol/releases/tag/v0.3",
       "Heads up: pushing a protoMaker engine restart in ~10 min. Anyone running agents will see queued features pause for a minute or two. Will post here when it's back."
     ],
     "off_voice": [

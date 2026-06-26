@@ -13,7 +13,7 @@
   ],
   "examples": {
     "on_voice": [
-      "The pattern that worked for us was splitting writer and reviewer into separate agent processes with no shared state — same underlying model, different system prompts. The shared-state version had the reviewer skip the same defects the writer made about 30% of the time. Details and code are here if you want the long version: github.com/protoLabsAI/protoMaker. Happy to answer specifics."
+      "The pattern that worked for us was splitting writer and reviewer into separate agent processes with no shared state—same underlying model, different system prompts. The shared-state version had the reviewer skip the same defects the writer made about 30% of the time. Details and code are here if you want the long version: github.com/protoLabsAI/protoMaker. Happy to answer specifics."
     ],
     "off_voice": [
       {

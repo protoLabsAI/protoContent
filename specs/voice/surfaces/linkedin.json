@@ -13,7 +13,7 @@
   ],
   "examples": {
     "on_voice": [
-      "protoLabs.studio released PilotProtocol's new replay viewer this week. The interesting design problem wasn't the UI — it was deciding which parts of the agent's reasoning to surface and which to summarize, given that some thoughts run 800 tokens and some run 12.\n\nWrote up how we landed on a tiered disclosure approach: github.com/protoLabsAI/pilotprotocol"
+      "protoLabs.studio released PilotProtocol's new replay viewer this week. The interesting design problem wasn't the UI—it was deciding which parts of the agent's reasoning to surface and which to summarize, given that some thoughts run 800 tokens and some run 12.\n\nWrote up how we landed on a tiered disclosure approach: github.com/protoLabsAI/pilotprotocol"
     ],
     "off_voice": [
       {
