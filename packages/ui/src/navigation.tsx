@@ -1,4 +1,4 @@
-import type { ButtonHTMLAttributes, CSSProperties, HTMLAttributes, ReactNode } from "react";
+import type { ButtonHTMLAttributes, CSSProperties, HTMLAttributes, MouseEvent as ReactMouseEvent, ReactNode } from "react";
 import { useId, useState } from "react";
 import {
   DndContext,
@@ -273,6 +273,7 @@ export function TabBar({
   onRename,
   onAdd,
   onReorder,
+  onTabContextMenu,
   addLabel = "New tab",
   responsive = false,
   ariaLabel,
@@ -280,11 +281,16 @@ export function TabBar({
   items: TabBarItem[];
   activeId: string;
   onSelect: (id: string) => void;
-  onClose?: (id: string) => void;
+  /** Per-tab ✕. The 2nd arg is the originating mouse event, so a consumer can branch
+   *  on modifiers (e.g. Shift+click = quick-delete without a confirm dialog). */
+  onClose?: (id: string, e: ReactMouseEvent) => void;
   onRename?: (id: string, label: string) => void;
   onAdd?: () => void;
   /** Enable drag-to-reorder; called with the reordered items on drop. */
   onReorder?: (next: TabBarItem[]) => void;
+  /** Right-click a tab — the integration point for a DS `Menu` (rename / close / move…).
+   *  Fires with the tab id + event; absent → native context menu. */
+  onTabContextMenu?: (id: string, e: ReactMouseEvent) => void;
   addLabel?: string;
   /** Collapse the strip to a `<select>` (+ the add "+") when the TabBar's *container*
    *  is narrow (a CSS container query — its own width, not the viewport, so it works
@@ -330,6 +336,7 @@ export function TabBar({
       )}
       style={drag?.style}
       onClick={() => editingId !== t.id && onSelect(t.id)}
+      onContextMenu={onTabContextMenu ? (e) => onTabContextMenu(t.id, e) : undefined}
       onDoubleClick={() => onRename && setEditingId(t.id)}
       onKeyDown={(e) => {
         if (editingId === t.id) return;
@@ -368,7 +375,7 @@ export function TabBar({
           onPointerDown={(e) => e.stopPropagation()}
           onClick={(e) => {
             e.stopPropagation();
-            onClose(t.id);
+            onClose(t.id, e);
           }}
         >
           <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round">

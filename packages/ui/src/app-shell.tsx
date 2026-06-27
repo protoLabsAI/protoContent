@@ -68,7 +68,9 @@ type RailButtonProps = {
 
 /** Vertical icon rail — both the left and right rails render through this.
  *  `onContextMenu` is the integration point for the DS `Menu` (right-click →
- *  host calls menuRef.open({x,y})); the menu's registry/keying stays app-side. */
+ *  host calls menuRef.open({x,y})); the menu's registry/keying stays app-side.
+ *  Fires with the item id on a button, or `""` when the rail BACKGROUND itself is
+ *  right-clicked (so a host can offer rail-level actions, e.g. "restore a hidden view"). */
 export function SurfaceRail({
   side,
   ariaLabel,
@@ -85,7 +87,13 @@ export function SurfaceRail({
   onContextMenu?: (e: ReactMouseEvent, id: string) => void;
 }) {
   return (
-    <aside className={cx("pl-rail", side === "right" && "pl-rail--right", side === "bottom" && "pl-rail--bottom")} aria-label={ariaLabel}>
+    <aside
+      className={cx("pl-rail", side === "right" && "pl-rail--right", side === "bottom" && "pl-rail--bottom")}
+      aria-label={ariaLabel}
+      // Background right-click (not on a button) → id "". Guard on target===currentTarget so a
+      // button's own onContextMenu isn't shadowed by this bubbling handler.
+      onContextMenu={onContextMenu ? (e) => { if (e.target === e.currentTarget) onContextMenu(e, ""); } : undefined}
+    >
       {items.map((it) => (
         <button
           key={it.id}
@@ -155,6 +163,8 @@ function SortableRail({
         isOver && "pl-rail--over",
       )}
       aria-label={ariaLabel}
+      // Background right-click (not on a button) → id "" (see SurfaceRail).
+      onContextMenu={onContextMenu ? (e) => { if (e.target === e.currentTarget) onContextMenu(e, ""); } : undefined}
     >
       <SortableContext items={items.map((i) => i.id)} strategy={side === "bottom" ? horizontalListSortingStrategy : verticalListSortingStrategy}>
         {items.map((it) => (
@@ -273,7 +283,9 @@ export type AppShellProps = {
   activeLeft: string;
   activeRight: string;
   onSelect: (side: "left" | "right" | "bottom", id: string) => void;
-  /** Right-click on a rail icon — wire to a DS `Menu` for move/reorder etc. */
+  /** Right-click on a rail — wire to a DS `Menu` for move/reorder etc. `id` is the rail
+   *  item's id, or `""` when the empty rail BACKGROUND itself is right-clicked (so the host
+   *  can offer rail-level actions, e.g. restoring a hidden surface). */
   onRailContextMenu?: (side: "left" | "right" | "bottom", e: ReactMouseEvent, id: string) => void;
   /** Provide to make the rails drag-to-reorder + cross-rail draggable (dnd-kit).
    *  Controlled: the host receives the new id order per side and persists it.
