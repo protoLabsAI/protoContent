@@ -222,8 +222,27 @@ type ToastItem = Required<Pick<ToastOptions, "tone" | "message" | "duration">> &
 
 const ToastContext = createContext<((opts: ToastOptions) => string) | null>(null);
 
+/** Corner the toast stack anchors to. The newest toast always appears nearest the anchored
+ *  edge (top-anchored stacks grow downward; bottom-anchored grow upward). */
+export type ToastPosition =
+  | "top-left"
+  | "top-center"
+  | "top-right"
+  | "bottom-left"
+  | "bottom-center"
+  | "bottom-right";
+
 /** Wrap the app once. Exposes `useToast()` to push transient notifications. */
-export function ToastProvider({ children, max = 4 }: { children: ReactNode; max?: number }) {
+export function ToastProvider({
+  children,
+  max = 4,
+  position = "bottom-right",
+}: {
+  children: ReactNode;
+  max?: number;
+  /** Where the toast stack anchors on screen. Default `"bottom-right"`. */
+  position?: ToastPosition;
+}) {
   const [toasts, setToasts] = useState<ToastItem[]>([]);
   const seq = useRef(0);
   const dismiss = useCallback((id: string) => setToasts((ts) => ts.filter((t) => t.id !== id)), []);
@@ -245,7 +264,7 @@ export function ToastProvider({ children, max = 4 }: { children: ReactNode; max?
   return (
     <ToastContext.Provider value={toast}>
       {children}
-      <div className="pl-toast-stack" role="region" aria-label="Notifications">
+      <div className="pl-toast-stack" data-position={position} role="region" aria-label="Notifications">
         {toasts.map((t) => (
           <ToastView key={t.id} toast={t} onDismiss={dismiss} />
         ))}
