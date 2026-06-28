@@ -151,13 +151,46 @@
 /* ── Toast ───────────────────────────────────────────────────────────────────── */
 .pl-toast-stack {
   position: fixed;
-  bottom: var(--pl-space-4);
-  right: var(--pl-space-4);
   z-index: 1100;
   display: flex;
   flex-direction: column;
   gap: var(--pl-space-2);
   max-width: min(360px, calc(100vw - 2 * var(--pl-space-4)));
+}
+
+/* Anchor by `position` (ToastProvider prop → data-position). The newest toast is appended
+   last, so bottom-anchored stacks keep `column` (newest nearest the bottom edge) while
+   top-anchored use `column-reverse` (newest nearest the top edge). Default: bottom-right. */
+.pl-toast-stack[data-position="bottom-right"] {
+  bottom: var(--pl-space-4);
+  right: var(--pl-space-4);
+}
+.pl-toast-stack[data-position="bottom-left"] {
+  bottom: var(--pl-space-4);
+  left: var(--pl-space-4);
+}
+.pl-toast-stack[data-position="bottom-center"] {
+  bottom: var(--pl-space-4);
+  left: 50%;
+  transform: translateX(-50%);
+  align-items: center;
+}
+.pl-toast-stack[data-position="top-right"] {
+  top: var(--pl-space-4);
+  right: var(--pl-space-4);
+  flex-direction: column-reverse;
+}
+.pl-toast-stack[data-position="top-left"] {
+  top: var(--pl-space-4);
+  left: var(--pl-space-4);
+  flex-direction: column-reverse;
+}
+.pl-toast-stack[data-position="top-center"] {
+  top: var(--pl-space-4);
+  left: 50%;
+  transform: translateX(-50%);
+  align-items: center;
+  flex-direction: column-reverse;
 }
 
 .pl-toast {
