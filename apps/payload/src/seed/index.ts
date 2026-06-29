@@ -23,6 +23,7 @@ async function main() {
   const { seedAgenticHistorySeries } = await import("./series");
   const { seedA2AMigration } = await import("./a2a-migration");
   const { seedAgentFirstWeb } = await import("./agent-first-web");
+  const { seedFusionGateway } = await import("./fusion-gateway");
   const { seedWebmcpBlogHub } = await import("./webmcp-blog-hub");
   const { seedWebmcpLearnGuide } = await import("./webmcp-learn-guide");
 
@@ -32,6 +33,7 @@ async function main() {
   await seedAgenticHistorySeries(payload);
   await seedA2AMigration(payload);
   await seedAgentFirstWeb(payload);
+  await seedFusionGateway(payload);
   await seedWebmcpBlogHub(payload);
   await seedWebmcpLearnGuide(payload);
   process.exit(0);
