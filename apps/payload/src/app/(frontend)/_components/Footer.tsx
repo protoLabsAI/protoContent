@@ -21,6 +21,7 @@ export function Footer() {
           <Link href="/blog">Blog</Link>
           <Link href="/consulting">Consulting</Link>
           <a href="https://github.com/protoLabsAI" target="_blank" rel="noreferrer noopener">GitHub</a>
+          <a href="https://huggingface.co/protoLabsAI" target="_blank" rel="noreferrer noopener">Hugging Face</a>
         </div>
       </div>
     </footer>
