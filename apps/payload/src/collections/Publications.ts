@@ -57,7 +57,7 @@ export const Publications: CollectionConfig = {
       required: true,
       admin: {
         description:
-          "Channel slug — 'twitter', 'youtube', 'github', 'discord', 'reddit', 'linkedin', 'blog'. Should match the cut's surface.channel.",
+          "Channel slug — 'twitter', 'youtube', 'github', 'discord', 'reddit', 'linkedin', 'huggingface', 'blog'. Should match the cut's surface.channel.",
       },
     },
     {

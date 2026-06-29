@@ -76,7 +76,7 @@ Full rules live in `specs/voice/principles.json` + `specs/voice/lexicon.json`. T
 
 ### Available surfaces
 
-`specs/voice/surfaces/*.json`. Free: `twitter-single`, `twitter-thread`, `youtube-intro`, `youtube-outro`, `blog-opening`, `release-notes`, `readme-hero`, `discord-announcement`, `reddit-comment`, `reddit-submission`, `linkedin`, `substack`. Paid: `course-lesson`, `sales-page`.
+`specs/voice/surfaces/*.json`. Free: `twitter-single`, `twitter-thread`, `youtube-intro`, `youtube-outro`, `blog-opening`, `release-notes`, `readme-hero`, `discord-announcement`, `reddit-comment`, `reddit-submission`, `linkedin`, `substack`, `huggingface-post`. Paid: `course-lesson`, `sales-page`.
 
 ### Adding a spec
 
