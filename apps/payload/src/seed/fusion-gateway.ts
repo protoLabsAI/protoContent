@@ -46,6 +46,19 @@ const TWITTER_SLUG = `${BLOG_SLUG}-twitter`;
 const TEASER = `OpenRouter's Fusion fans your prompt out to a panel of models and has a judge synthesize one answer. The research says the gain is the synthesis over diverse samples, not the model zoo — and mixing weaker models often hurts. So we built the cheap version on our own gateway and benchmarked it:
 https://protolabs.studio/blog/fusion-on-your-own-litellm-gateway`;
 
+// Hugging Face spoke — the practitioner beachhead. Local-inference angle + the arXiv ref the HF crowd checks.
+const HF_SLUG = `${BLOG_SLUG}-huggingface`;
+const HF_POST = `Built OpenRouter's Fusion on our own LiteLLM gateway, then benchmarked whether it earned its cost.
+
+The detail that decides the design: in OpenRouter's own numbers, fusing a model with itself still gained ~6.7 points. So the engine is the judge synthesizing over diverse samples, not the mix of models. Self-MoA ("Rethinking Mixture-of-Agents", arXiv 2502.00674) backs it — aggregating samples from one strong model beats mixing in weaker ones, which usually dilutes quality.
+
+That maps cleanly onto local inference. A multi-model panel means holding N models resident, a non-starter on one shared card. Judged self-consistency needs only one, and ours already runs as two load-balanced replicas, so the samples spread across both GPUs for free.
+
+~360-line CustomLLM provider, every sub-call looped back through the gateway so it keeps routing, fallbacks, and cost tracking, and a 29-prompt blind-ranked benchmark with an explicit ship rule. All MIT.
+
+Breakdown: https://protolabs.studio/blog/fusion-on-your-own-litellm-gateway
+Code: https://github.com/protoLabsAI/fusion-gateway`;
+
 async function resolveSurfaceId(payload: Payload, slug: string): Promise<string | number | null> {
   const res = await payload.find({
     collection: "surface-templates",
@@ -66,6 +79,7 @@ export async function seedFusionGateway(payload: Payload): Promise<void> {
   }
 
   const twitterSurfaceId = await resolveSurfaceId(payload, "twitter-single");
+  const huggingfaceSurfaceId = await resolveSurfaceId(payload, "huggingface-post");
 
   const BODY_MD = await readFile(path.join(here, "fusion-gateway.body.md"), "utf-8");
   const body = await markdownToLexical(payload, BODY_MD);
@@ -282,6 +296,60 @@ export async function seedFusionGateway(payload: Payload): Promise<void> {
         } as never,
       });
       payload.logger.info(`[seed-fusion-gateway] created teaser publication: slug=${TWITTER_SLUG}`);
+    }
+  }
+
+  // ── Hugging Face spoke: Cut + Publication (the practitioner beachhead) ──
+  // pub_status stays "scheduled" — HF isn't a Postiz provider, so the operator
+  // posts it by hand on the org and flips it to "published". Copy lives on the Cut.
+  if (huggingfaceSurfaceId) {
+    const hfCutTitle = `${BLOG_TITLE} — hugging face`;
+    const hfCutExisting = await payload.find({
+      collection: "cuts",
+      where: { title: { equals: hfCutTitle } },
+      limit: 1,
+    });
+    let hfCutId: string | number;
+    if (hfCutExisting.docs.length > 0) {
+      hfCutId = hfCutExisting.docs[0].id;
+      payload.logger.info(`[seed-fusion-gateway] hugging face cut exists: ${hfCutId}`);
+    } else {
+      const hfCut = await payload.create({
+        collection: "cuts",
+        data: {
+          title: hfCutTitle,
+          cut_status: "approved",
+          draft: draftId,
+          surface: huggingfaceSurfaceId,
+          content: HF_POST,
+        } as never,
+      });
+      hfCutId = hfCut.id;
+      payload.logger.info(`[seed-fusion-gateway] created hugging face cut: ${hfCutId}`);
+    }
+
+    const hfPubExisting = await payload.find({
+      collection: "publications",
+      where: { slug: { equals: HF_SLUG } },
+      limit: 1,
+    });
+    if (hfPubExisting.docs.length > 0) {
+      payload.logger.info(
+        `[seed-fusion-gateway] hugging face publication exists, skipping: ${hfPubExisting.docs[0].id}`,
+      );
+    } else {
+      await payload.create({
+        collection: "publications",
+        data: {
+          title: `${BLOG_TITLE} — hugging face`,
+          pub_status: "scheduled",
+          cut: hfCutId,
+          channel: "huggingface",
+          slug: HF_SLUG,
+          scheduled_date: PUBLISHED_AT,
+        } as never,
+      });
+      payload.logger.info(`[seed-fusion-gateway] created hugging face publication: slug=${HF_SLUG}`);
     }
   }
 
