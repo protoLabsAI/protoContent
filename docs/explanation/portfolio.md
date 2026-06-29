@@ -73,7 +73,7 @@ Patterns people can follow, not products. What we build with the tools.
 | [`PilotProtocol3d`](https://github.com/protoLabsAI/PilotProtocol3d) | private | Mech-vs-mech agent battling on a hex grid. LLM agents reason in real time; click-through replay viewer. |
 | [`escape-from-qud`](https://github.com/protoLabsAI/escape-from-qud) | private | Agent experiment. |
 
-**protoLab findings worth surfacing:** CUDA graphs on Blackwell deliver 37–470% speedup. INT4 on dense models has no quality loss vs BF16; INT4 corrupts MoE expert routing (keep MoE at BF16). Inference draws 300–340 W per GPU regardless of power limit.
+**protoLab findings worth surfacing:** CUDA graphs on Blackwell deliver 37–470% speedup. INT4 on dense models has no quality loss vs BF16; INT4 corrupts MoE expert routing (keep MoE at BF16). Inference draws 300–340 W per GPU regardless of power limit. The quantized weights ship on [Hugging Face](https://huggingface.co/protoLabsAI) — FP8 quants plus the `Ornith-1.0-9B-MTP` speculative-decode head (lossless +49–57%).
 
 Other public experiments not on the canonical diagram but live: `protoVoice` (full-duplex voice agent on Pipecat), `rabbit-hole.io` (multi-source research agent), `claw-eval`, `compound-rlm`.
 
@@ -86,6 +86,7 @@ Funnels + marketing surfaces. WIP.
 - **marketing** — `protolabs.studio` (this repo's Next frontend)
 - **blog** — `protolabs.studio/blog` (Payload-backed)
 - **mythxengine** — game site (planned)
+- [huggingface.co/protoLabsAI](https://huggingface.co/protoLabsAI) — open model weights (FP8 quants, MTP heads)
 - [x.com/protoLabsAI](https://x.com/protoLabsAI)
 - [substack.com/@protolabsai](https://substack.com/@protolabsai)
 - [twitch.tv/protoLabsTV](https://www.twitch.tv/protoLabsTV)

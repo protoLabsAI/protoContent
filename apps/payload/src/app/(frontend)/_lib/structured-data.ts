@@ -30,7 +30,12 @@ export function organizationSchema() {
     logo: `${BASE}/protolabs-icon-outline.svg`,
     description: ORG_DESCRIPTION,
     slogan: "We build systems that build themselves.",
-    sameAs: ["https://github.com/protoLabsAI", "https://twitter.com/protoLabsAI"],
+    sameAs: [
+      "https://github.com/protoLabsAI",
+      "https://huggingface.co/protoLabsAI",
+      "https://twitter.com/protoLabsAI",
+      "https://substack.com/@protolabsai",
+    ],
   };
 }
 
