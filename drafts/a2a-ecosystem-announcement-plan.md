@@ -1,7 +1,13 @@
 # A2A ecosystem contribution — announcement plan
 
-**Status:** planning. Angle locked, prerequisites identified, copy not yet drafted.
+**Status:** drafted, held for publish. Angle locked, prerequisites identified, full kit drafted.
 **Decided 2026-06-29 (Josh):** *contribution-first* angle, *make-it-true-first* sequencing.
+
+**Artifacts (this branch):**
+- `a2a-cost-v1-extension-proposal.md` — the upstream keystone, fileable in `a2aproject/A2A`
+- `a2a-blog-fleet-telemetry-on-the-wire.md` — canonical blog (held)
+- `a2a-announcement-channel-kit.md` — GitHub / HF / X / Reddit / Show HN / Discord / LinkedIn / Substack cuts (held)
+- `a2a-phase0-execution-checklist.md` — the cross-repo runbook (license, PyPI, upstream issue, metadata alignment)
 
 This is **not** the A2A migration war-story (that's the live `a2a-fleet-migration-03-to-10`
 digest — a different, already-published piece). This is a new piece announcing that protoLabs
