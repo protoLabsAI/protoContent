@@ -87,7 +87,7 @@ Repo: github.com/protoLabsAI/protolabs-a2a
 **Body:**
 A2A 1.0 moves tasks between agents but is deliberately silent on what a task cost. We put that on the wire instead of a side channel: four self-describing extensions (cost, confidence, worldstate-delta, tool-call) declared in the agent card and carried in the task metadata. The producing agent already knows its token counts and price at the terminal state, so emitting them is free; the orchestrator then reads the cost of a delegated task without reconciling billing exports.
 
-It runs in production across our fleet — protoAgent (A2A server on LangGraph) emits cost and confidence on every terminal task. The conventions layer is a thin MIT wrapper over the canonical a2a-sdk (and a TS twin over @a2a-js/sdk), not a reimplementation. We've opened a proposal to standardize cost-v1 through A2A's extension-governance process and would take feedback on the schema and on whether the payload belongs on TaskStatus or the final status message.
+It runs in production across our fleet — protoAgent (A2A server on LangGraph) emits cost and confidence on every terminal task. The conventions layer is a thin MIT wrapper over the canonical a2a-sdk (and a TS twin over @a2a-js/sdk), not a reimplementation. We've opened a proposal to standardize cost-v1 through A2A's extension-governance process (answering an existing thread, #1155) and would take feedback on the schema and on whether the payload belongs on Task.metadata or Artifact.metadata.
 
 Repo: github.com/protoLabsAI/protolabs-a2a · Proposal: [a2aproject/A2A issue link]
 

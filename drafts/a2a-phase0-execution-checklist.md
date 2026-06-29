@@ -68,6 +68,12 @@ This is the keystone — the one thing that makes "contributing to the ecosystem
 there are zero org PRs/issues against `a2aproject`). Body is fully drafted at
 `drafts/a2a-cost-v1-extension-proposal.md`.
 
+**Engage [#1155](https://github.com/a2aproject/A2A/issues/1155), don't duplicate it.** An open thread
+already asks for exactly this (token-usage visibility). Decide with maintainers whether to (i) post
+`cost-v1` as a concrete proposal comment on #1155, or (ii) open a linked proposal issue that
+references #1155. Either way the proposal must cite #1155 (it already does). Filing a blind duplicate
+reads as not having checked.
+
 1. **Do the wire-format alignment first** (see 0e) so the proposal's "production reference
    implementation" claim is true against the spec it proposes.
 2. File it. The proposal body is ready; strip the internal-note block at the top before posting.
@@ -94,12 +100,14 @@ announcement regardless — never the headline, never claimed as "partnership."
 
 Surfaced while grounding the proposal: our prod `cost-v1` rides a custom
 `application/vnd.protolabs.cost-v1+json` DataPart, but A2A's sanctioned extension mechanism is the
-`metadata` map keyed by the extension URI. Before we can honestly say "production reference
-implementation" *of the proposed spec*, the emitter has to write into `TaskStatus.metadata`.
+`metadata` map keyed by the extension URI. Note A2A 1.0 puts `metadata` on `Task`, `Message`, and
+`Artifact`, but NOT on `TaskStatus` — so the target is `Task.metadata`, populated on the terminal
+state. Before we can honestly say "production reference implementation" *of the proposed spec*, the
+emitter has to write into `Task.metadata`.
 
-- Update `protolabs-a2a` + `@protolabs/a2a` to emit the payload into the terminal `TaskStatus.metadata`
-  under the key `https://proto-labs.ai/a2a/ext/cost-v1` (keep the DataPart during a transition if
-  anything reads it, then drop it).
+- Update `protolabs-a2a` + `@protolabs/a2a` to emit the payload into `Task.metadata`
+  under the key `https://proto-labs.ai/a2a/ext/cost-v1` when the task reaches a terminal state (keep
+  the DataPart during a transition if anything reads it, then drop it).
 - Mirror in protoAgent's emission site (`a2a_impl/executor.py`).
 - This is the one Phase-0 item that's actual code, not packaging — scope it before promising a date.
 

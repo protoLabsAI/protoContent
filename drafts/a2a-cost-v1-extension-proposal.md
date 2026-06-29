@@ -44,6 +44,11 @@ A2A's `AgentExtension` mechanism is the sanctioned home for exactly this: option
 declared in the AgentCard, carried in `metadata`. `cost-v1` proposes one interoperable shape for a
 thing every metered agent already computes.
 
+**Prior discussion.** This isn't a new ask. [a2aproject/A2A #1155](https://github.com/a2aproject/A2A/issues/1155)
+(Oct 2025) already raises "how does an A2A client know how many tokens an A2A server consumed?" and
+floats the same placements — `Task.metadata`, `Artifact.metadata`, or a `usage` extension. This
+proposal answers that thread with a concrete, production-tested extension rather than a fresh idea.
+
 ## Technical approach (draft spec)
 
 ### Extension URI
@@ -83,8 +88,9 @@ unconditionally (the payload is inert to non-aware clients).
 
 ### Data on the wire
 
-The payload is placed in the `metadata` map of the **terminal `TaskStatus`** (the `metadata` field
-present on core objects), keyed by the extension URI:
+The payload is placed in the **`Task.metadata`** map (the `metadata` field on the `Task` object;
+note A2A 1.0 puts `metadata` on `Task`, `Message`, and `Artifact`, but not on `TaskStatus`), keyed
+by the extension URI, and populated when the task reaches a terminal state:
 
 ```json
 "metadata": {
@@ -100,8 +106,8 @@ present on core objects), keyed by the extension URI:
 }
 ```
 
-It is emitted once, when the task reaches a terminal state (`completed`, `failed`, `canceled`),
-because that is when the totals are final.
+It is written once the task reaches a terminal state (`completed`, `failed`, `canceled`), because
+that is when the totals are final.
 
 ### Payload schema
 
@@ -121,7 +127,7 @@ the whole task, including any internal sub-steps the agent ran.
 
 ### Dependencies
 
-None. `cost-v1` depends only on core A2A 1.0 (`metadata` on `TaskStatus`). It composes with, but
+None. `cost-v1` depends only on core A2A 1.0 (`metadata` on `Task`). It composes with, but
 does not require, the sibling telemetry extensions we also run (`confidence-v1`, `worldstate-delta-v1`,
 `tool-call-v1`); those would be separate proposals if there's interest.
 
@@ -142,9 +148,9 @@ and the public write-up.
 Looking for **maintainer sponsorship** to move `cost-v1` into an `experimental-ext-cost` repo per the
 governance lifecycle, and for discussion on two open points:
 
-1. **Placement** — terminal `TaskStatus.metadata` (proposed) vs. `Message.metadata` on the final
-   status-update message. We chose `TaskStatus` so the cost is attached to the task record, not a
-   transient message; open to the maintainers' preference.
+1. **Placement** — `Task.metadata` (proposed) vs. `Artifact.metadata`, the two placements raised in
+   #1155. We chose `Task.metadata` so the cost is attached to the task record, not to a single
+   output artifact; open to the maintainers' preference.
 2. **Scope of v1** — cost alone (proposed), or a small telemetry family in one extension. We lean
    toward shipping `cost-v1` narrow and proposing the others separately.
 
