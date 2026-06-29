@@ -35,7 +35,7 @@ const PUBLISHED_AT = "2026-06-29T09:00:00.000Z";
 
 // Sentence case per the voice rule; product names (OpenRouter, Fusion, LiteLLM) keep their casing.
 const BLOG_TITLE =
-  "We built OpenRouter's Fusion on our own LiteLLM gateway — here's the due-diligence first";
+  "We built OpenRouter's Fusion on our own LiteLLM gateway — here's the due diligence first";
 const BLOG_SLUG = "fusion-on-your-own-litellm-gateway";
 
 const EXCERPT =
