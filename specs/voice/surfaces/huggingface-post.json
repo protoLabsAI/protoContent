@@ -1,0 +1,30 @@
+{
+  "id": "huggingface-post",
+  "name": "Hugging Face — post",
+  "channel": "huggingface",
+  "role": "A community post on the protoLabsAI Hugging Face org — one of our distribution beachheads. The audience is ML practitioners: they run local inference, read arXiv, and pull weights. Lead with the technical result and link the model, the repo, and the deep-dive. Where work ships weights, the post rides the model card's release.",
+  "tone_register": "Operator, dry — practitioner-dense",
+  "length": "One to four short paragraphs. Longer than a tweet, shorter than the blog.",
+  "audience": "free-practitioner",
+  "status": "stable",
+  "rules": [
+    "Lead with the specific result or the design decision, not the announcement. The HF reader skips press releases.",
+    "Link out — the model or dataset, the repo, the breakdown. A post here that doesn't point at something runnable is wasted.",
+    "Cite papers by arXiv id when a claim leans on one (e.g. arXiv 2502.00674). This audience checks.",
+    "Earned jargon is the register, not a tax — FP8, MoE routing, speculative decode, KV cache. Don't define what they operate.",
+    "Markdown renders. No emoji as decoration, no hype superlatives, no 'we're excited to announce.'"
+  ],
+  "skeleton": "[the result or the design decision — a number, a model, a method]\n[why it works / where it breaks — one or two grounded sentences]\n[link: model / repo / breakdown]",
+  "examples": {
+    "on_voice": [
+      "Grafted a multi-token-prediction head onto Ornith-1.0-9B, which shipped without one. Trained the head with KL-divergence against the target distribution to ~76% token acceptance — a lossless +49–57% single-stream decode (75 → 121 tok/s). GGUF for llama.cpp/Ollama is up; the raw head and the recipe are MIT.\n\nWeights: huggingface.co/protoLabsAI/Ornith-1.0-9B-MTP-GGUF\nWrite-up: protolabs.studio/blog/...",
+      "Built OpenRouter's Fusion on our own LiteLLM gateway, then benchmarked whether it earned its cost. The tell in OpenRouter's numbers: fusing a model with itself still gained ~6.7 points, so the engine is the judge over diverse samples, not the model zoo (Self-MoA, arXiv 2502.00674). Judged self-consistency on one local model captures most of it for a fraction of the VRAM. ~360-line provider, all MIT.\n\nCode: github.com/protoLabsAI/fusion-gateway\nBreakdown: protolabs.studio/blog/fusion-on-your-own-litellm-gateway"
+    ],
+    "off_voice": [
+      {
+        "text": "🚀 Excited to drop our latest model on the Hub! We've been working SO hard on this and we think it's going to be a game-changer for the community. Give it a like and let us know what you think! 🔥🙏",
+        "diagnosis": "Pure announcement, zero result. No number, no method, no base model, no link to anything runnable. 'Game-changer' is a banned claim with no specific behind it, and the emoji-and-ask close treats the HF feed like a growth funnel. The model itself — what it is, what it does, where it breaks — is the post."
+      }
+    ]
+  }
+}

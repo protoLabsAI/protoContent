@@ -387,9 +387,31 @@ Each surface gets: skeleton with `[slots]`, two worked on-voice examples, one of
 
 ---
 
-> **Register shift — the next two surfaces are PAID LEARNER surfaces (v5 §3).** Everything above (3.1–3.10) is a *free practitioner* surface: peer-voice, assume competence, V9 applies, no hand-holding. The two below are where v5 opened the gates. On `course-lesson` and `sales-page` the audience is the newcomer who's paying to be walked through the build, so **V9 and the explainer-preface lexicon bans lift** — explaining is the product. What does NOT lift: V1 (ground every claim), V2 (verbs), the hype/AI-tell bans, P6 (de-center the founder), and — on `sales-page` especially — the absolute ban on compulsion mechanics. Teaching-voice is *patient*, never *soft*, never *hyped*.
+### 3.11 Hugging Face — post
 
-### 3.11 Course lesson — paid build-your-own-system
+**Role:** a community post on the protoLabsAI Hugging Face org — a distribution beachhead aimed at ML practitioners who run local inference, read arXiv, and pull weights. When work ships weights, the post rides the model card's release.
+
+**Rules**
+- Lead with the result or the design decision, not the announcement. This reader skips press releases.
+- Link out — the model or dataset, the repo, the breakdown. A post that points at nothing runnable is wasted.
+- Cite papers by arXiv id when a claim leans on one. This audience checks.
+- Earned jargon is the register, not a tax — FP8, MoE routing, speculative decode. Don't define what they operate.
+
+**On-voice**
+> Built OpenRouter's Fusion on our own LiteLLM gateway, then benchmarked whether it earned its cost. The tell in OpenRouter's numbers: fusing a model with itself still gained ~6.7 points, so the engine is the judge over diverse samples, not the model zoo (Self-MoA, arXiv 2502.00674). Judged self-consistency on one local model captures most of it for a fraction of the VRAM.
+>
+> Code: [link] · Breakdown: [link]
+
+**Off-voice**
+> 🚀 Excited to drop our latest model on the Hub! We've been working SO hard and we think it's a game-changer for the community. Give it a like! 🔥
+
+**Diagnosis:** pure announcement, zero result — no number, no method, no base model, no link to anything runnable. The model itself, what it does and where it breaks, is the post.
+
+---
+
+> **Register shift — the next two surfaces are PAID LEARNER surfaces (v5 §3).** Everything above (3.1–3.11) is a *free practitioner* surface: peer-voice, assume competence, V9 applies, no hand-holding. The two below are where v5 opened the gates. On `course-lesson` and `sales-page` the audience is the newcomer who's paying to be walked through the build, so **V9 and the explainer-preface lexicon bans lift** — explaining is the product. What does NOT lift: V1 (ground every claim), V2 (verbs), the hype/AI-tell bans, P6 (de-center the founder), and — on `sales-page` especially — the absolute ban on compulsion mechanics. Teaching-voice is *patient*, never *soft*, never *hyped*.
+
+### 3.12 Course lesson — paid build-your-own-system
 
 **Role:** one lesson in a paid course. Teaching-voice. Walk a newcomer through building one piece of the system; end with something runnable. This is the surface where explaining context, tokens, and the basics is the *product*, not a violation.
 
@@ -429,7 +451,7 @@ Each surface gets: skeleton with `[slots]`, two worked on-voice examples, one of
 
 **Diagnosis:** wrong even for a paid surface — hype ("SECRET", "supercharge", "99%"), emoji decoration, manufactured exclusivity/FOMO ("unlock", "exclusive", "never know"), an engineered no-skip-ahead upsell hook (compulsion, banned P3/P8), zero runnable substance. Teaching-voice lets you explain the basics; it does not license hype, scarcity theater, or hand-waving. (And the inverse failure: *"obviously you already know what a token is, so I won't explain the contract"* — that's practitioner-gatekeeping leaking onto a learner surface, killing the thing they paid for.)
 
-### 3.12 Sales page — paid offer (course / hosted / premium)
+### 3.13 Sales page — paid offer (course / hosted / premium)
 
 **Role:** the page that sells a paid offer. Operator-voice, not marketer-voice. Sells by showing what the buyer can *do* and what it costs — never by manufacturing urgency. Always states that the open core is free to fork.
 
