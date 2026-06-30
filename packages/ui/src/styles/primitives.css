@@ -39,6 +39,19 @@
   cursor: not-allowed;
 }
 
+/* The `loading` prop. A loading button is `disabled` (so it dims via the rule
+   above), and its spinner reuses .pl-spinner's ring + spin animation — but the
+   moving arc tracks the button's text color so it reads on every variant,
+   including primary:hover where the fill inverts. The `progress` cursor signals
+   "working" rather than "blocked". */
+.pl-btn--loading {
+  cursor: progress;
+}
+.pl-btn__spinner {
+  border-top-color: currentColor;
+  flex: none;
+}
+
 .pl-badge {
   display: inline-flex;
   align-items: center;

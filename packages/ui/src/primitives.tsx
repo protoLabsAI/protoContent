@@ -12,8 +12,13 @@ export type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
   size?: "sm" | "md";
   /** Icon-only: square, centered glyph. Pass `aria-label` for a11y. */
   icon?: boolean;
+  /** In-progress: shows a spinner, disables the button, and sets `aria-busy`.
+   *  An icon button's glyph is replaced by the spinner; a text button keeps its
+   *  label with the spinner leading it. Saves consumers hand-rolling a
+   *  `busy ? <Spinner/> : <Icon/>` swap and their own spin keyframe. */
+  loading?: boolean;
 };
-export function Button({ variant = "default", size = "md", icon, className, ...rest }: ButtonProps) {
+export function Button({ variant = "default", size = "md", icon, loading, className, disabled, children, ...rest }: ButtonProps) {
   return (
     <button
       className={cx(
@@ -21,10 +26,22 @@ export function Button({ variant = "default", size = "md", icon, className, ...r
         variant !== "default" && `pl-btn--${variant}`,
         size === "sm" && "pl-btn--sm",
         icon && "pl-btn--icon",
+        loading && "pl-btn--loading",
         className,
       )}
+      disabled={disabled || loading}
+      aria-busy={loading || undefined}
       {...rest}
-    />
+    >
+      {loading ? (
+        <span
+          className="pl-spinner pl-btn__spinner"
+          style={{ width: size === "sm" ? 13 : 14, height: size === "sm" ? 13 : 14 }}
+          aria-hidden
+        />
+      ) : null}
+      {icon && loading ? null : children}
+    </button>
   );
 }
 
