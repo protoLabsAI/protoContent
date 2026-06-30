@@ -1,0 +1,17 @@
+{
+  "id": "ornith-1-0-9b-bf16--claw-eval",
+  "model": "ornith-1-0-9b-bf16",
+  "suite": "claw-eval",
+  "metric": "score",
+  "value": 0.78,
+  "unit": "ratio",
+  "n_trials": 1,
+  "conditions": {
+    "thinking": true,
+    "judge": "local",
+    "single_trial": true
+  },
+  "run_url": "https://github.com/protoLabsAI/lab/actions/runs/8021",
+  "command": "lab eval claw --model ornith-1.0-9b-bf16 --judge local",
+  "measured_at": "2026-06-22T00:00:00Z"
+}

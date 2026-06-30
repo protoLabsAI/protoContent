@@ -79,6 +79,10 @@ export interface Config {
     cuts: Cut;
     publications: Publication;
     tutorials: Tutorial;
+    'model-cards': ModelCard;
+    suites: Suite;
+    'benchmark-results': BenchmarkResult;
+    experiments: Experiment;
     media: Media;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
@@ -99,6 +103,10 @@ export interface Config {
     cuts: CutsSelect<false> | CutsSelect<true>;
     publications: PublicationsSelect<false> | PublicationsSelect<true>;
     tutorials: TutorialsSelect<false> | TutorialsSelect<true>;
+    'model-cards': ModelCardsSelect<false> | ModelCardsSelect<true>;
+    suites: SuitesSelect<false> | SuitesSelect<true>;
+    'benchmark-results': BenchmarkResultsSelect<false> | BenchmarkResultsSelect<true>;
+    experiments: ExperimentsSelect<false> | ExperimentsSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
@@ -654,7 +662,7 @@ export interface Publication {
    */
   cut: number | Cut;
   /**
-   * Channel slug — 'twitter', 'youtube', 'github', 'discord', 'reddit', 'linkedin', 'blog'. Should match the cut's surface.channel.
+   * Channel slug — 'twitter', 'youtube', 'github', 'discord', 'reddit', 'linkedin', 'huggingface', 'blog'. Should match the cut's surface.channel.
    */
   channel: string;
   /**
@@ -869,6 +877,183 @@ export interface Tutorial {
   createdAt: string;
 }
 /**
+ * A model variant the lab serves/evaluates on the rig. Source: schemas/lab/model-card.schema.json.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "model-cards".
+ */
+export interface ModelCard {
+  id: number;
+  slug: string;
+  name: string;
+  tier: 'daily-driver' | 'candidate' | 'parked';
+  base: string;
+  /**
+   * bf16, FP8, IQ2_XXS, …
+   */
+  quant?: string | null;
+  /**
+   * Measured VRAM footprint (GB) — the chart x-axis.
+   */
+  vram_gb?: number | null;
+  /**
+   * Throughput, tokens/sec, on the rig.
+   */
+  tok_s?: number | null;
+  /**
+   * vLLM 0.22.1, llama.cpp, …
+   */
+  served_via?: string | null;
+  /**
+   * Where the weights live.
+   */
+  provenance_url?: string | null;
+  /**
+   * Short badge tags — 'our quant', 'best tool-caller', '[ava]'.
+   */
+  flags?:
+    | {
+        flag?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * One-line editorial note for the board's right column.
+   */
+  notes?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * A benchmark suite. Source: schemas/lab/suite.schema.json.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "suites".
+ */
+export interface Suite {
+  id: number;
+  slug: string;
+  name: string;
+  /**
+   * Default metric label — 'score', 'pass-rate'.
+   */
+  metric: string;
+  direction?: ('higher-better' | 'lower-better') | null;
+  task_type?: ('agentic' | 'function-calling' | 'code' | 'safety' | 'knowledge' | 'other') | null;
+  /**
+   * What the suite measures — the ⓘ method text.
+   */
+  description?: string | null;
+  /**
+   * Link to the eval harness/repo.
+   */
+  harness_url?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * One measured cell. Source: schemas/lab/benchmark-result.schema.json.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "benchmark-results".
+ */
+export interface BenchmarkResult {
+  id: number;
+  /**
+   * Stable id — '<model-slug>--<suite-slug>'. Schema field: id.
+   */
+  result_id: string;
+  model: number | ModelCard;
+  suite: number | Suite;
+  /**
+   * Metric label for this number — 'score', 'FC %'.
+   */
+  metric: string;
+  value: number;
+  unit?: ('ratio' | 'percent' | 'count' | 'seconds' | 'tokens-per-second' | 'other') | null;
+  /**
+   * Trials averaged. 1 = single-trial.
+   */
+  n_trials?: number | null;
+  /**
+   * What makes this number reproducible + comparable.
+   */
+  conditions?: {
+    /**
+     * Extended thinking on?
+     */
+    thinking?: boolean | null;
+    /**
+     * local, claude, human, exact-match.
+     */
+    judge?: string | null;
+    single_trial?: boolean | null;
+    temperature?: number | null;
+    notes?: string | null;
+  };
+  /**
+   * Link to the run/logs that produced this number.
+   */
+  run_url?: string | null;
+  /**
+   * Exact command to reproduce on the rig.
+   */
+  command?: string | null;
+  /**
+   * When the measurement was taken.
+   */
+  measured_at?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * One lab experiment. Source: schemas/lab/experiment.schema.json.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "experiments".
+ */
+export interface Experiment {
+  id: number;
+  slug: string;
+  title: string;
+  status: 'running' | 'done' | 'parked' | 'inconclusive';
+  question: string;
+  method: string;
+  result_summary: string;
+  /**
+   * The signature honesty field — expected on any 'done' experiment.
+   */
+  what_didnt_work?: string | null;
+  /**
+   * Command(s) to reproduce on the rig.
+   */
+  reproduce_cmd?: string | null;
+  /**
+   * Link to the experiment's code/data in protoLabsAI/lab.
+   */
+  repo_url?: string | null;
+  /**
+   * The blog publication that writes this experiment up.
+   */
+  related_publication?: (number | null) | Publication;
+  /**
+   * The one number that headlines the page.
+   */
+  hero_metric?: {
+    label?: string | null;
+    /**
+     * Displayed value (string — carries units/symbols).
+     */
+    value?: string | null;
+    /**
+     * Ties the headline back to a traceable cell.
+     */
+    benchmark_result?: (number | null) | BenchmarkResult;
+  };
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv".
  */
@@ -939,6 +1124,22 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'tutorials';
         value: number | Tutorial;
+      } | null)
+    | ({
+        relationTo: 'model-cards';
+        value: number | ModelCard;
+      } | null)
+    | ({
+        relationTo: 'suites';
+        value: number | Suite;
+      } | null)
+    | ({
+        relationTo: 'benchmark-results';
+        value: number | BenchmarkResult;
+      } | null)
+    | ({
+        relationTo: 'experiments';
+        value: number | Experiment;
       } | null)
     | ({
         relationTo: 'media';
@@ -1268,6 +1469,97 @@ export interface TutorialsSelect<T extends boolean = true> {
   body?: T;
   body_markdown?: T;
   published_date?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "model-cards_select".
+ */
+export interface ModelCardsSelect<T extends boolean = true> {
+  slug?: T;
+  name?: T;
+  tier?: T;
+  base?: T;
+  quant?: T;
+  vram_gb?: T;
+  tok_s?: T;
+  served_via?: T;
+  provenance_url?: T;
+  flags?:
+    | T
+    | {
+        flag?: T;
+        id?: T;
+      };
+  notes?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "suites_select".
+ */
+export interface SuitesSelect<T extends boolean = true> {
+  slug?: T;
+  name?: T;
+  metric?: T;
+  direction?: T;
+  task_type?: T;
+  description?: T;
+  harness_url?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "benchmark-results_select".
+ */
+export interface BenchmarkResultsSelect<T extends boolean = true> {
+  result_id?: T;
+  model?: T;
+  suite?: T;
+  metric?: T;
+  value?: T;
+  unit?: T;
+  n_trials?: T;
+  conditions?:
+    | T
+    | {
+        thinking?: T;
+        judge?: T;
+        single_trial?: T;
+        temperature?: T;
+        notes?: T;
+      };
+  run_url?: T;
+  command?: T;
+  measured_at?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "experiments_select".
+ */
+export interface ExperimentsSelect<T extends boolean = true> {
+  slug?: T;
+  title?: T;
+  status?: T;
+  question?: T;
+  method?: T;
+  result_summary?: T;
+  what_didnt_work?: T;
+  reproduce_cmd?: T;
+  repo_url?: T;
+  related_publication?: T;
+  hero_metric?:
+    | T
+    | {
+        label?: T;
+        value?: T;
+        benchmark_result?: T;
+      };
   updatedAt?: T;
   createdAt?: T;
 }

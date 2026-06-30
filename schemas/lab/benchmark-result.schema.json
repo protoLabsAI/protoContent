@@ -1,0 +1,87 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://github.com/protoLabsAI/studio-brand/schemas/lab/benchmark-result.schema.json",
+  "title": "BenchmarkResult",
+  "description": "A single measured number — one (model, suite) cell on the standing board. Every cell is traceable to the run that produced it and the command that reproduces it; run_url + command are the lab's honesty/reproducibility contract. Powers both the leaderboard table and the quality-vs-VRAM chart.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "model", "suite", "metric", "value", "measured_at"],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]{0,62}[a-z0-9]$",
+      "description": "Stable kebab-case identifier — the seed upserts by this. Convention: '<model-slug>--<suite-slug>', e.g. 'ornith-1-0-35b-fp8--claw-eval'. Re-measuring updates the same row."
+    },
+    "model": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]{0,62}[a-z0-9]$",
+      "description": "Reference to a model-card by its slug (Payload relationship → model-cards)."
+    },
+    "suite": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]{0,62}[a-z0-9]$",
+      "description": "Reference to a suite by its slug (Payload relationship → suites)."
+    },
+    "metric": {
+      "type": "string",
+      "description": "Metric label for this number — 'score', 'FC %', 'pass-rate'. Usually matches the suite's metric; overridable when a suite reports more than one number."
+    },
+    "value": {
+      "type": "number",
+      "description": "The measured number. Unit is implied by metric (a 0..1 score, a percentage, etc.) — keep a suite's values on one scale so the chart axis is honest."
+    },
+    "unit": {
+      "type": "string",
+      "enum": ["ratio", "percent", "count", "seconds", "tokens-per-second", "other"],
+      "description": "How to read value — 'ratio' (0..1), 'percent' (0..100), etc. Lets the renderer format cells correctly. Optional, defaults to 'ratio'.",
+      "default": "ratio"
+    },
+    "n_trials": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Number of trials averaged. 1 = single-trial (state it honestly rather than implying more). Optional."
+    },
+    "conditions": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "The measurement conditions — what makes this number reproducible and comparable. Surfaced as the board's method note.",
+      "properties": {
+        "thinking": {
+          "type": "boolean",
+          "description": "Whether extended thinking / reasoning was on."
+        },
+        "judge": {
+          "type": "string",
+          "description": "Grading judge — 'local', 'claude', 'human', 'exact-match'. Part of the comparability claim."
+        },
+        "single_trial": {
+          "type": "boolean",
+          "description": "Explicit single-trial flag (redundant with n_trials=1; kept for the board's honesty annotation)."
+        },
+        "temperature": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Sampling temperature, if it matters for the result."
+        },
+        "notes": {
+          "type": "string",
+          "description": "Any other condition that affects comparability."
+        }
+      }
+    },
+    "run_url": {
+      "type": "string",
+      "format": "uri",
+      "description": "Link to the run / logs / artifact that produced this number. Every charted cell should have one — it's how the board lets readers click a cell to its evidence."
+    },
+    "command": {
+      "type": "string",
+      "description": "The exact command that reproduces this number on the rig. The other half of the cell→evidence link."
+    },
+    "measured_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When the measurement was taken (ISO 8601). Lets the board flag stale numbers and order re-measurements."
+    }
+  }
+}

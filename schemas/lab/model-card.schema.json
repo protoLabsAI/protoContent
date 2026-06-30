@@ -1,0 +1,64 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://github.com/protoLabsAI/studio-brand/schemas/lab/model-card.schema.json",
+  "title": "ModelCard",
+  "description": "A model the lab serves or evaluates on its own rig (substrate #2 — 2x Blackwell, vLLM). One row per (model, quant) variant — the IQ2 quant of a model is a different card than its FP8 quant, because they have different VRAM + quality. Feeds the standing leaderboard and the quality-vs-VRAM chart on /lab. Data owned by protoLabsAI/lab; rendering + copy owned by protoContent.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["slug", "name", "tier", "base"],
+  "properties": {
+    "slug": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]{0,62}[a-z0-9]$",
+      "description": "Stable kebab-case identifier — the seed upserts by this. Encode the variant, e.g. 'ornith-1-0-35b-fp8', 'ornith-35b-iq2', 'qwythos-9b-ablit'."
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80,
+      "description": "Display name as it appears on the board — 'Ornith-1.0-35B-FP8', 'Qwythos-9B (ablit)'."
+    },
+    "tier": {
+      "type": "string",
+      "enum": ["daily-driver", "candidate", "parked"],
+      "description": "Operational tier. 'daily-driver' = in active service; 'candidate' = under evaluation; 'parked' = measured but retired/not in rotation. Drives the ●/◆/△ glyph treatment on the chart."
+    },
+    "base": {
+      "type": "string",
+      "description": "Base model lineage — 'Ornith-1.0-9B', 'Qwen3-...', 'gemma-4-12B'. The pre-quant model this card derives from."
+    },
+    "quant": {
+      "type": "string",
+      "description": "Quantization / precision — 'bf16', 'FP8', 'IQ2_XXS', 'Q4_K_M'. Omit or use 'bf16' for full-precision. Optional."
+    },
+    "vram_gb": {
+      "type": "number",
+      "minimum": 0,
+      "description": "Measured VRAM footprint in GB when served on the rig. The x-axis of the quality-vs-VRAM chart. Optional but expected for charted cards."
+    },
+    "tok_s": {
+      "type": "number",
+      "minimum": 0,
+      "description": "Throughput in tokens/sec on the rig under the standard serving config. Optional."
+    },
+    "served_via": {
+      "type": "string",
+      "description": "How it's served — 'vLLM 0.22.1', 'llama.cpp', 'TGI'. Free text; the rig + version is part of the reproducibility claim. Optional."
+    },
+    "provenance_url": {
+      "type": "string",
+      "format": "uri",
+      "description": "Where the weights live — HuggingFace repo, GGUF release, our quant. Optional."
+    },
+    "flags": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "Short callout tags rendered as badges — 'our quant', 'best tool-caller', 'low-bit-MoE', 'uncensored', '[ava]' (served from the secondary box). Optional.",
+      "default": []
+    },
+    "notes": {
+      "type": "string",
+      "description": "One-line editorial note for the board's rightmost column — 'daily driver (our quant)', 'best tool-caller'. Optional."
+    }
+  }
+}

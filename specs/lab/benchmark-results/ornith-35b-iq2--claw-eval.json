@@ -1,0 +1,17 @@
+{
+  "id": "ornith-35b-iq2--claw-eval",
+  "model": "ornith-35b-iq2",
+  "suite": "claw-eval",
+  "metric": "score",
+  "value": 0.76,
+  "unit": "ratio",
+  "n_trials": 1,
+  "conditions": {
+    "thinking": true,
+    "judge": "local",
+    "single_trial": true
+  },
+  "run_url": "https://github.com/protoLabsAI/lab/actions/runs/8031",
+  "command": "lab eval claw --model ornith-35b-iq2 --served-via llama.cpp --judge local",
+  "measured_at": "2026-06-22T00:00:00Z"
+}

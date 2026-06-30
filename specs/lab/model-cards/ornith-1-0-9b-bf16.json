@@ -1,0 +1,13 @@
+{
+  "slug": "ornith-1-0-9b-bf16",
+  "name": "Ornith-1.0-9B bf16",
+  "tier": "daily-driver",
+  "base": "Ornith-1.0-9B",
+  "quant": "bf16",
+  "vram_gb": 19,
+  "tok_s": 121,
+  "served_via": "vLLM 0.22.1",
+  "provenance_url": "https://huggingface.co/protoLabsAI/Ornith-1.0-9B",
+  "flags": ["best tool-caller"],
+  "notes": "Best tool-caller."
+}

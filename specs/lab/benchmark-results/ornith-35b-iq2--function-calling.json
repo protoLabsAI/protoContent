@@ -1,0 +1,17 @@
+{
+  "id": "ornith-35b-iq2--function-calling",
+  "model": "ornith-35b-iq2",
+  "suite": "function-calling",
+  "metric": "FC %",
+  "value": 94,
+  "unit": "percent",
+  "n_trials": 1,
+  "conditions": {
+    "thinking": true,
+    "judge": "local",
+    "single_trial": true
+  },
+  "run_url": "https://github.com/protoLabsAI/lab/actions/runs/8032",
+  "command": "lab eval fc --model ornith-35b-iq2 --served-via llama.cpp",
+  "measured_at": "2026-06-22T00:00:00Z"
+}
