@@ -1,12 +1,12 @@
 **Ornith-1.0-35B scores 64.2 on Terminal-Bench 2.1. Qwen3.5-397B scores 53.5.** Same base family. The Ornith model has about 11Ã— fewer parameters and beats the giant by 11 points on an agentic benchmark. It also clears its size peers by wider margins still: Qwen3.6-35B at 52.5, Gemma4-31B at 42.1.
 
-Scale didn't do that. The architecture didn't do that. The training method did, and it's the part worth stealing.
+Scale didn't do that. The architecture didn't do that. The training did.
 
-The 35B MoE is our daily driver on the heavy rig, so this isn't a reading of someone's slide. We quantized it, sped it up, and benchmarked it four ways. The architecture is ordinary. The training is the story. (For the headline scale: Ornith-1.0-397B hits 77.5 on TB-2.1 and 82.4 on SWE-Bench Verified, surpassing Claude Opus 4.7 on both. The family spans 9B and 31B dense, 35B and 397B MoE, built on Gemma 4 and Qwen 3.5. DeepReinforce shipped it MIT.)
+The 35B MoE is our daily driver on the heavy rig. We quantized it, sped it up, and benchmarked it four ways, so the numbers below are ours. (For the headline scale: Ornith-1.0-397B hits 77.5 on TB-2.1 and 82.4 on SWE-Bench Verified, surpassing Claude Opus 4.7 on both. The family spans 9B and 31B dense, 35B and 397B MoE, built on Gemma 4 and Qwen 3.5. DeepReinforce shipped it MIT.)
 
 ## Optimize the orchestration, not just the answer
 
-Most RL'd coding models optimize one thing: the solution rollout. Reward the right answer, push the policy toward it. Ornith optimizes two, and the second one is the interesting one.
+Most RL'd coding models optimize one thing: the solution rollout. Reward the right answer, push the policy toward it. Ornith optimizes two, and the second is the scaffold.
 
 DeepReinforce treat the *scaffold* as a learnable object that co-evolves with the policy. The scaffold is the task-specific harness the model wraps around a problem: its memory, its error handling, and its orchestration logic, meaning how to decompose, which tools in what order, how to recover, how to verify. Each RL step runs in two stages. First the model **proposes** a refined scaffold, conditioned on the task and the scaffold it used last time. Then it **rolls out** a solution, conditioned on that scaffold and the task.
 
@@ -16,7 +16,7 @@ That's the agentic payoff. Agentic work *is* orchestration. A single-shot answer
 
 ## The immutable boundary
 
-Let a model author its own scaffold and you hand it a reward-hacking buffet. DeepReinforce are blunt about the exploits. A self-generated scaffold can learn to read the visible test files and hardcode the expected artifacts, or copy an oracle solution sitting in the environment, satisfying the verifier without doing the task. Three layers stop it, and this is the part most worth stealing.
+Let a model author its own scaffold and you hand it a reward-hacking buffet. DeepReinforce are blunt about the exploits. A self-generated scaffold can learn to read the visible test files and hardcode the expected artifacts, or copy an oracle solution sitting in the environment, satisfying the verifier without doing the task. Three layers stop it.
 
 The outer trust boundary is fixed and immutable. Environment, tool surface, and test isolation live outside the model's reach; it evolves only its inner policy scaffold, never the thing that grades it. A deterministic monitor enforces that boundary where it can be specified exactly, flagging any attempt to read withheld paths, modify verification scripts, or call outside the sanctioned tools, and it assigns those trajectories zero reward *and* excludes them from the advantage computation. Excluding matters more than zeroing: a hack doesn't even get to shape the relative baseline. On top of the verifier sits a frozen LLM judge, because intent-level gaming can happen entirely within the allowed tool surface, where the deterministic monitor can't see it.
 
@@ -30,7 +30,7 @@ We didn't take the slide on faith. We ran the 35B through our own gauntlet on 2Ã
 
 It's the best agentic tool-caller we've benchmarked. On our claw-eval harness the FP8 35B scored 0.741, completing all 35 tasks with zero errors, ahead of the prior 27B-MTP (0.613) and the Gemma-4 fast lane (0.661). The coding-agentic sandbox is the clearest separator: it finishes terminal tasks the others abandon. DeepReinforce report 69.8 on ClawEval for the 35B, which is consistent.
 
-The agentic skill is robustly encoded, because it survives aggressive quantization. Our static FP8 (block-wise, SSM layers kept at bf16, 92.9% truly fp8) is parity-verified against the source. A 2-bit `IQ2_M` build at 12 GB held claw around 0.76, line-ball with full precision. A skill that survives 2-bit isn't a fragile artifact of the weights; it's baked deep. It also handed us a cross-model headline: a 2-bit 35B beats a bf16 9B at smaller size.
+The agentic skill survives aggressive quantization. Our static FP8 (block-wise, SSM layers kept at bf16, 92.9% truly fp8) is parity-verified against the source. A 2-bit `IQ2_M` build at 12 GB held claw around 0.76, line-ball with full precision. A skill that survives 2-bit isn't a fragile artifact of the weights; it's baked deep. It also handed us a cross-model headline: a 2-bit 35B beats a bf16 9B at smaller size.
 
 It speeds up losslessly. We grafted MTP and EAGLE-3 speculative-decode heads onto the 9B (plain ~75 tok/s, MTP 121, EAGLE-3 138.8, lossless) and published the `Ornith-1.0-9B-MTP` head. Spec-decode is a dense play, though: on the 35B MoE, MTP costs 11%, because the routing overhead beats the speculation savings.
 
