@@ -1,4 +1,4 @@
-> **TL;DR** — OpenRouter shipped *Fusion*: a panel of models deliberate, a judge synthesizes one answer. The gains are real, but the research says they come from the synthesis over diverse samples, not from mixing different models; mixing *weaker* models often hurts. So instead of paying a vendor 4–5× per query, we built a ~360-line `CustomLLM` provider on our own LiteLLM gateway that does judged self-consistency on one strong local model, plus a benchmark to decide whether a diverse panel was ever worth the extra cost.
+> **TL;DR** — OpenRouter shipped *Fusion*: a panel of models deliberate, a judge synthesizes one answer. The gains are real, but the research says they come from the synthesis over diverse samples, not from mixing different models; mixing *weaker* models often hurts. So instead of paying a vendor 4–5× per query, we built a ~360-line `CustomLLM` provider on our own LiteLLM gateway that does judged self-consistency on one strong local model, plus a benchmark to decide whether a diverse panel was ever worth the extra cost. On that benchmark, self-MoA nearly doubled the solo win-rate (44.8% vs 24.1%) while the diverse panel underperformed it — diversity was a tax, exactly as the research predicted.
 
 ## The pitch, and the reflex
 
@@ -60,6 +60,30 @@ The decision rule is explicit:
 > Ship `self-moa` if it beats solo. Ship `diverse` **only** if it beats `self-moa` by more than its extra cost is worth.
 
 That keeps us honest. If the diverse panel doesn't earn its tokens on our prompts (which the literature predicts it often won't), we don't ship it, no matter how good "multi-model deliberation" sounds on a slide.
+
+## The verdict
+
+We ran it end to end against the live gateway: 29 hard prompts, each through solo, self-MoA, and diverse, with the judge blind-ranking the anonymized, position-debiased answers.
+
+| System | Approach | Blind-rank wins | Win-rate |
+|---|---|---|---|
+| solo | one strong model, single pass | 7 / 29 | 24.1% |
+| **self-MoA** | **judged self-consistency, one model** | **13 / 29** | **44.8%** |
+| diverse | multi-model panel | 9 / 29 | 31.0% |
+
+Self-MoA nearly doubled the solo win-rate on hard prompts. That's decisive, so it ships. The diverse panel beat solo but lost to self-MoA at equal-or-higher cost, so by our own rule it stays off. The result the literature predicted, reproduced on our own gateway with our own models: adding a second model *hurt* relative to one model judged against itself. Diversity was a tax.
+
+The cost makes the gate non-negotiable. Self-MoA runs about 3× the tokens and ~1.6× the wall-clock, since the parallel fan-out hides most of the latency. That's +20.7 points of win-rate for roughly 3× the cost: worth it on a genuinely hard query you invoked on purpose, wasteful on default traffic.
+
+## Where it does nothing
+
+Two edges close the cost story, both found by pushing fusion at our own eval suite.
+
+It can't drive agents. The judge synthesizes prose, so the fusion alias strips tool calls — it returns no `tool_calls` and can't run a multi-turn tool-calling task at all. A tool-call-aware self-MoA, where the judge votes on actions instead of text, is a real feature build, not a config flag.
+
+It also recovers nothing the base model already solves. On a single-shot code-gen suite the 35B already ceilings, self-MoA scored 0.955 against solo's 0.950 — noise. With no headroom, there's nothing for synthesis to find. That's "Self-Consistency Is Losing Its Edge" again, reproduced on our own suite.
+
+So the complete picture: +20.7 points where the problem is genuinely hard, roughly zero where the base model already solves it, and ~3× tokens every time. That's the empirical case for the design — gate it behind an explicit alias, reserve it for hard queries, and never run it on default traffic or as an agent layer.
 
 ## What we'd tell you to copy
 
