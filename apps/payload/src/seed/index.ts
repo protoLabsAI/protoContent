@@ -28,6 +28,7 @@ async function main() {
   const { seedWebmcpBlogHub } = await import("./webmcp-blog-hub");
   const { seedWebmcpLearnGuide } = await import("./webmcp-learn-guide");
   const { seedLab } = await import("./lab");
+  const { seedLabIq2Card } = await import("./lab-iq2-card");
 
   const payload = await getPayload({ config });
   await seedVoice(payload);
@@ -39,6 +40,9 @@ async function main() {
   await seedOrnithScaffolding(payload);
   await seedWebmcpBlogHub(payload);
   await seedWebmcpLearnGuide(payload);
+  // The lab blog write-up — seeds the publication before seedLab so the
+  // experiment's related_publication resolves to it.
+  await seedLabIq2Card(payload);
   // Lab data surface (issue #368) — independent of the content-pipeline seeds.
   await seedLab(payload);
   process.exit(0);
