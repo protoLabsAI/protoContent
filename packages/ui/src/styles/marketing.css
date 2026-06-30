@@ -219,26 +219,47 @@
   margin: 0.3rem 0;
 }
 
+.pl-prose a {
+  color: var(--pl-color-accent);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  text-decoration-thickness: 1px;
+  text-decoration-color: var(--pl-color-accent);
+  transition: color var(--pl-motion-fast) var(--pl-motion-ease);
+}
+
+.pl-prose a:hover {
+  color: var(--pl-color-accent-hover);
+  text-decoration-color: var(--pl-color-accent-hover);
+}
+
+/* Inline code — bordered chip so snippets stand out from prose. */
 .pl-prose code {
   background: var(--pl-color-bg-raised);
+  border: var(--pl-border-width) solid var(--pl-color-border);
   padding: 0.1rem 0.35rem;
   border-radius: var(--pl-radius);
   color: var(--pl-color-fg);
   font-size: 0.88em;
 }
 
+/* Code blocks — defined border + soft lift so the well pops off the page.
+   (Shiki sets the dark token background inline; this frames it.) */
 .pl-prose pre {
   background: var(--pl-color-bg-raised);
-  border: var(--pl-border-width) solid var(--pl-color-border);
+  border: var(--pl-border-width) solid var(--pl-color-border-strong);
   padding: 1rem;
   border-radius: var(--pl-radius);
   overflow-x: auto;
-  margin: 1rem 0;
+  margin: 1.25rem 0;
+  box-shadow: 0 2px 10px rgb(0 0 0 / 0.14);
 }
 
 .pl-prose pre code {
   background: transparent;
+  border: none;
   padding: 0;
+  font-size: 0.875em;
 }
 
 .pl-prose blockquote {
@@ -246,6 +267,26 @@
   padding-left: 1rem;
   margin: 1.5rem 0;
   color: var(--pl-color-fg-muted);
+}
+
+/* Tables — bordered, padded, with a raised header row. */
+.pl-prose table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1.25rem 0;
+  font-size: 0.95em;
+}
+
+.pl-prose th,
+.pl-prose td {
+  border: var(--pl-border-width) solid var(--pl-color-border);
+  padding: 0.5rem 0.75rem;
+  text-align: left;
+}
+
+.pl-prose thead th {
+  background: var(--pl-color-bg-raised);
+  font-weight: 600;
 }
 
 /* ── Changelog (release timeline) ─────────────────────────────────────────────── */
