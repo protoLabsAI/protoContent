@@ -1,0 +1,9 @@
+{
+  "slug": "code",
+  "name": "Code",
+  "metric": "pass-rate",
+  "direction": "higher-better",
+  "task_type": "code",
+  "description": "Code-generation pass-rate on the lab's task set, graded by execution.",
+  "harness_url": "https://github.com/protoLabsAI/lab/tree/main/evals/code"
+}

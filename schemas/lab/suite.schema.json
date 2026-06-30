@@ -1,0 +1,46 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://github.com/protoLabsAI/studio-brand/schemas/lab/suite.schema.json",
+  "title": "Suite",
+  "description": "A benchmark suite the lab measures models against — 'claw-eval' (agentic), function-calling, code. Defines the metric and its direction so the leaderboard knows which way is better. New schema rather than an extension of the root benchmarks/ dir: that dir holds voice-quality artifacts (a different axis), so the two stay decoupled (issue #368 open question — resolved this way).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["slug", "name", "metric"],
+  "properties": {
+    "slug": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]{0,62}[a-z0-9]$",
+      "description": "Stable kebab-case identifier — 'claw-eval', 'function-calling', 'code'. The seed upserts by this; benchmark-result.suite references it."
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80,
+      "description": "Display name — 'claw-eval (agentic)', 'Function calling', 'Code'."
+    },
+    "metric": {
+      "type": "string",
+      "description": "Default metric name for this suite — 'score', 'pass-rate', 'accuracy'. A benchmark-result can override its own metric label, but this is the suite's headline."
+    },
+    "direction": {
+      "type": "string",
+      "enum": ["higher-better", "lower-better"],
+      "default": "higher-better",
+      "description": "Which way is better — sorts the leaderboard and orients the chart axis. Optional, defaults to higher-better."
+    },
+    "task_type": {
+      "type": "string",
+      "enum": ["agentic", "function-calling", "code", "safety", "knowledge", "other"],
+      "description": "Coarse category for grouping columns on the board. Optional."
+    },
+    "description": {
+      "type": "string",
+      "description": "What the suite measures and what a number means. The hover/ⓘ method text on the board. Markdown OK. Optional."
+    },
+    "harness_url": {
+      "type": "string",
+      "format": "uri",
+      "description": "Link to the eval harness / repo that produces these numbers. Optional but expected — part of the reproducibility claim."
+    }
+  }
+}

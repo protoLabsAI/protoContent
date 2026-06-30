@@ -1,0 +1,9 @@
+{
+  "slug": "claw-eval",
+  "name": "claw-eval (agentic)",
+  "metric": "score",
+  "direction": "higher-better",
+  "task_type": "agentic",
+  "description": "In-house agentic eval — multi-step tool-use tasks graded 0..1 by a local judge. The headline number on the board; the y-axis of the quality-vs-VRAM chart.",
+  "harness_url": "https://github.com/protoLabsAI/lab/tree/main/evals/claw-eval"
+}

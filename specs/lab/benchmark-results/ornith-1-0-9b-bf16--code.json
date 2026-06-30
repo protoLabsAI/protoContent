@@ -1,0 +1,17 @@
+{
+  "id": "ornith-1-0-9b-bf16--code",
+  "model": "ornith-1-0-9b-bf16",
+  "suite": "code",
+  "metric": "pass-rate",
+  "value": 0.7,
+  "unit": "ratio",
+  "n_trials": 1,
+  "conditions": {
+    "thinking": true,
+    "judge": "local",
+    "single_trial": true
+  },
+  "run_url": "https://github.com/protoLabsAI/lab/actions/runs/8023",
+  "command": "lab eval code --model ornith-1.0-9b-bf16",
+  "measured_at": "2026-06-22T00:00:00Z"
+}

@@ -1,0 +1,17 @@
+{
+  "id": "ornith-35b-iq2--code",
+  "model": "ornith-35b-iq2",
+  "suite": "code",
+  "metric": "pass-rate",
+  "value": 0.85,
+  "unit": "ratio",
+  "n_trials": 1,
+  "conditions": {
+    "thinking": true,
+    "judge": "local",
+    "single_trial": true
+  },
+  "run_url": "https://github.com/protoLabsAI/lab/actions/runs/8033",
+  "command": "lab eval code --model ornith-35b-iq2 --served-via llama.cpp",
+  "measured_at": "2026-06-22T00:00:00Z"
+}

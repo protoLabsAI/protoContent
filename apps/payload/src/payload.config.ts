@@ -38,6 +38,10 @@ import { Drafts } from "./collections/Drafts";
 import { Cuts } from "./collections/Cuts";
 import { Publications } from "./collections/Publications";
 import { Tutorials } from "./collections/Tutorials";
+import { ModelCards } from "./collections/ModelCards";
+import { Suites } from "./collections/Suites";
+import { BenchmarkResults } from "./collections/BenchmarkResults";
+import { Experiments } from "./collections/Experiments";
 import { Media } from "./collections/Media";
 import { voiceEndpoints } from "./endpoints/voice";
 import { aiEndpoints } from "./endpoints/ai";
@@ -129,6 +133,11 @@ export default buildConfig({
     Publications,
     // Teaching surface — /learn tutorials (ADR 0008), separate from the blog.
     Tutorials,
+    // Lab — public data surface for protoLab (issue #368). Mirrors schemas/lab/.
+    ModelCards,
+    Suites,
+    BenchmarkResults,
+    Experiments,
     // Uploads — hero cards + in-body graphics (→ MinIO/S3 via s3Storage).
     Media,
   ],
