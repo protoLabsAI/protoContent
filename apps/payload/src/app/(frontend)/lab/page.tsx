@@ -21,6 +21,7 @@ export const metadata = {
 type ModelCard = {
   slug: string;
   name: string;
+  node: "ava" | "protolab";
   tier: "daily-driver" | "candidate" | "parked";
   vram_gb?: number | null;
   notes?: string | null;
@@ -63,6 +64,21 @@ const TIER_LABEL: Record<ModelCard["tier"], string> = {
   parked: "parked",
 };
 
+const NODE_LABEL: Record<ModelCard["node"], string> = {
+  ava: "ava · A6000",
+  protolab: "protoLab · Blackwell",
+};
+
+// protoLab (the heavy rig) first, then ava; within a node, daily drivers first, then by VRAM.
+const TIER_RANK: Record<ModelCard["tier"], number> = { "daily-driver": 0, candidate: 1, parked: 2 };
+function orderModels(models: ModelCard[]): ModelCard[] {
+  return [...models].sort((a, b) => {
+    if (a.node !== b.node) return a.node === "protolab" ? -1 : 1;
+    if (a.tier !== b.tier) return TIER_RANK[a.tier] - TIER_RANK[b.tier];
+    return (a.vram_gb ?? 0) - (b.vram_gb ?? 0);
+  });
+}
+
 export default async function LabIndex() {
   let models: ModelCard[] = [];
   let suites: Suite[] = [];
@@ -87,11 +103,13 @@ export default async function LabIndex() {
 
   const cols = orderSuites(suites);
 
-  const chartPoints: ChartPoint[] = models
+  const orderedModels = orderModels(models);
+
+  const chartPoints: ChartPoint[] = orderedModels
     .map((mdl) => {
       const claw = cell.get(`${mdl.slug}::claw-eval`);
       return claw && typeof mdl.vram_gb === "number"
-        ? { slug: mdl.slug, name: mdl.name, vram_gb: mdl.vram_gb, score: claw.value, tier: mdl.tier }
+        ? { slug: mdl.slug, name: mdl.name, vram_gb: mdl.vram_gb, score: claw.value, tier: mdl.tier, node: mdl.node }
         : null;
     })
     .filter((p): p is ChartPoint => p !== null);
@@ -102,9 +120,10 @@ export default async function LabIndex() {
         <Eyebrow>Lab</Eyebrow>
         <h1>What we run, measured</h1>
         <Lead style={{ marginTop: "1rem" }}>
-          Models we serve on our own rig — 2× Blackwell, vLLM 0.22.1. Single-trial, thinking on,
-          graded by a local judge. Every cell links to the run that produced it and the command that
-          reproduces it.
+          Models we serve on our own hardware — two nodes: <strong>protoLab</strong> (2× Blackwell,
+          vLLM/FP8) and <strong>ava</strong> (one A6000, llama.cpp/GGUF). Every cell links to the run
+          that produced it and the command that reproduces it. Numbers are comparable within a node,
+          not across — different engines, quants, and judges.
         </Lead>
 
         {models.length === 0 ? (
@@ -115,8 +134,9 @@ export default async function LabIndex() {
               <div style={{ marginTop: "2.5rem" }}>
                 <h2>Quality vs VRAM</h2>
                 <p style={{ color: "var(--pl-color-fg-muted)" }}>
-                  claw-eval score against measured VRAM. A big model at a low bit-rate can sit above a
-                  small model at full precision — size is not destiny.
+                  claw-eval score against measured VRAM. On ava, the IQ2_M 35B-A3B holds its quality
+                  in 13 GB — a 2-bit quant of a big MoE beats a smaller model at higher precision per
+                  gigabyte. Size is not destiny; bit-rate buys a bigger base for the same card.
                 </p>
                 <QualityVramChart points={chartPoints} />
               </div>
@@ -128,6 +148,7 @@ export default async function LabIndex() {
                 <THead>
                   <Tr>
                     <Th>Model</Th>
+                    <Th>Node</Th>
                     {cols.map((s) => (
                       <Th key={s.slug}>{s.name}</Th>
                     ))}
@@ -136,7 +157,7 @@ export default async function LabIndex() {
                   </Tr>
                 </THead>
                 <TBody>
-                  {models.map((mdl) => (
+                  {orderedModels.map((mdl) => (
                     <Tr key={mdl.slug}>
                       <Td>
                         <strong>{mdl.name}</strong>
@@ -144,6 +165,7 @@ export default async function LabIndex() {
                           <div style={{ color: "var(--pl-color-fg-muted)", fontSize: 13 }}>{mdl.notes}</div>
                         )}
                       </Td>
+                      <Td style={{ whiteSpace: "nowrap", color: "var(--pl-color-fg-muted)" }}>{NODE_LABEL[mdl.node]}</Td>
                       {cols.map((s) => {
                         const res = cell.get(`${mdl.slug}::${s.slug}`);
                         if (!res) return <Td key={s.slug} style={{ color: "var(--pl-color-fg-subtle)" }}>—</Td>;
@@ -169,7 +191,7 @@ export default async function LabIndex() {
                 </TBody>
               </Table>
               <p style={{ color: "var(--pl-color-fg-muted)", fontSize: 13, marginTop: "0.75rem" }}>
-                Every cell → the run and the command. <Link href="/lab/experiments/low-bit-big-vs-full-precision-small">Read the experiment behind the chart →</Link>
+                Every cell → the run and the command. <Link href="/lab/experiments/iq2-quant-holds-on-a6000">Read the experiment behind the chart →</Link>
               </p>
             </div>
           </>

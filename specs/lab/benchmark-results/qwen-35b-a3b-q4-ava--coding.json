@@ -1,0 +1,18 @@
+{
+  "id": "qwen-35b-a3b-q4-ava--coding",
+  "model": "qwen-35b-a3b-q4-ava",
+  "suite": "coding",
+  "metric": "pass-rate",
+  "value": 0.9,
+  "unit": "ratio",
+  "n_trials": 1,
+  "conditions": {
+    "thinking": false,
+    "judge": "local",
+    "single_trial": true,
+    "notes": "single-trial, llama.cpp on the A6000"
+  },
+  "run_url": "https://github.com/protoLabsAI/avaLab/blob/main/experiments/gguf-vs-fp8/RESULTS.md",
+  "command": "bash scripts/smoke-profile.sh  # 9/10",
+  "measured_at": "2026-06-27T00:00:00Z"
+}

@@ -25,6 +25,7 @@ const SPECS = path.join(REPO_ROOT, "specs/lab");
 type ModelCard = {
   slug: string;
   name: string;
+  node: "ava" | "protolab";
   tier: "daily-driver" | "candidate" | "parked";
   base: string;
   quant?: string;
@@ -130,6 +131,7 @@ export async function seedLab(payload: Payload): Promise<void> {
     const data = {
       slug: m.slug,
       name: m.name,
+      node: m.node,
       tier: m.tier,
       base: m.base,
       quant: m.quant,

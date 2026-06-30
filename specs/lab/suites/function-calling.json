@@ -4,6 +4,6 @@
   "metric": "pass-rate",
   "direction": "higher-better",
   "task_type": "function-calling",
-  "description": "Structured tool-call correctness — does the model emit a valid call with the right arguments. Reported as a percentage.",
-  "harness_url": "https://github.com/protoLabsAI/lab/tree/main/evals/function-calling"
+  "description": "Tool-call correctness. protoLab: 54-case suite at temp 0. ava: same suite via llama.cpp. Reported as a percentage.",
+  "harness_url": "https://github.com/protoLabsAI/protoLab/blob/main/evals/function_call"
 }

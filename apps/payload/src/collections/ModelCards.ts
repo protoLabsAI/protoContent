@@ -15,14 +15,24 @@ export const ModelCards: CollectionConfig = {
   labels: { singular: "Model card", plural: "Model cards" },
   admin: {
     useAsTitle: "name",
-    defaultColumns: ["name", "tier", "vram_gb", "quant", "served_via"],
+    defaultColumns: ["name", "node", "tier", "vram_gb", "quant", "served_via"],
     description:
-      "A model variant the lab serves/evaluates on the rig. Source: schemas/lab/model-card.schema.json.",
+      "A model variant the lab serves/evaluates on one of the two nodes. Source: schemas/lab/model-card.schema.json.",
   },
   access: { read: voiceRead, create: voiceWrite, update: voiceWrite, delete: voiceWrite },
   fields: [
     { name: "slug", type: "text", required: true, unique: true },
     { name: "name", type: "text", required: true, maxLength: 80 },
+    {
+      name: "node",
+      type: "select",
+      required: true,
+      options: [
+        { label: "ava (A6000, llama.cpp/GGUF)", value: "ava" },
+        { label: "protoLab (Blackwell, vLLM/FP8)", value: "protolab" },
+      ],
+      admin: { description: "Which physical node serves this variant. Cross-node numbers are not directly comparable." },
+    },
     {
       name: "tier",
       type: "select",

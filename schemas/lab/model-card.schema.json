@@ -5,12 +5,17 @@
   "description": "A model the lab serves or evaluates on its own rig (substrate #2 — 2x Blackwell, vLLM). One row per (model, quant) variant — the IQ2 quant of a model is a different card than its FP8 quant, because they have different VRAM + quality. Feeds the standing leaderboard and the quality-vs-VRAM chart on /lab. Data owned by protoLabsAI/lab; rendering + copy owned by protoContent.",
   "type": "object",
   "additionalProperties": false,
-  "required": ["slug", "name", "tier", "base"],
+  "required": ["slug", "name", "tier", "base", "node"],
   "properties": {
     "slug": {
       "type": "string",
       "pattern": "^[a-z0-9][a-z0-9-]{0,62}[a-z0-9]$",
-      "description": "Stable kebab-case identifier — the seed upserts by this. Encode the variant, e.g. 'ornith-1-0-35b-fp8', 'ornith-35b-iq2', 'qwythos-9b-ablit'."
+      "description": "Stable kebab-case identifier — the seed upserts by this. Encode the variant, e.g. 'ornith-1-0-35b-fp8', 'qwen-35b-a3b-iq2-ava'."
+    },
+    "node": {
+      "type": "string",
+      "enum": ["ava", "protolab"],
+      "description": "Which physical inference node serves this variant. 'ava' = the single A6000 (48 GB), llama.cpp / GGUF quants. 'protolab' = the 2x RTX PRO 6000 Blackwell rig, vLLM / FP8. Both are daily-driver substrates; numbers across nodes are NOT directly comparable (different engine, quant, judge, trials) — read within a node."
     },
     "name": {
       "type": "string",

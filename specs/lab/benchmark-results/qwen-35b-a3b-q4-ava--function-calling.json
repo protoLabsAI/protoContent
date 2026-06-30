@@ -1,0 +1,18 @@
+{
+  "id": "qwen-35b-a3b-q4-ava--function-calling",
+  "model": "qwen-35b-a3b-q4-ava",
+  "suite": "function-calling",
+  "metric": "FC %",
+  "value": 93,
+  "unit": "percent",
+  "n_trials": 1,
+  "conditions": {
+    "thinking": false,
+    "judge": "local",
+    "single_trial": true,
+    "notes": "single-trial, llama.cpp on the A6000"
+  },
+  "run_url": "https://github.com/protoLabsAI/avaLab/blob/main/experiments/gguf-vs-fp8/RESULTS.md",
+  "command": "bash scripts/quality-probe.sh  # 50/54",
+  "measured_at": "2026-06-27T00:00:00Z"
+}

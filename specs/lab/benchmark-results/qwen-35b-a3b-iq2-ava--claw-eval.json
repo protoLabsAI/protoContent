@@ -1,0 +1,18 @@
+{
+  "id": "qwen-35b-a3b-iq2-ava--claw-eval",
+  "model": "qwen-35b-a3b-iq2-ava",
+  "suite": "claw-eval",
+  "metric": "score",
+  "value": 0.9,
+  "unit": "ratio",
+  "n_trials": 1,
+  "conditions": {
+    "thinking": false,
+    "judge": "local",
+    "single_trial": true,
+    "notes": "agentic intact vs Q4; single-trial"
+  },
+  "run_url": "https://github.com/protoLabsAI/avaLab/blob/main/experiments/gguf-vs-fp8/QUALITY-PROBE.md",
+  "command": "MODEL_LABEL=iq2_m bash scripts/quality-probe.sh",
+  "measured_at": "2026-06-27T00:00:00Z"
+}
