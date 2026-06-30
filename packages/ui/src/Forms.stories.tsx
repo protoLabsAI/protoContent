@@ -10,6 +10,7 @@ const Glyph = ({ d }: { d: string }) => (
 );
 const cpuIcon = "M9 9h6v6H9zM4 9h2M4 15h2M18 9h2M18 15h2M9 4v2M15 4v2M9 18v2M15 18v2";
 const botIcon = "M12 8V4M8 8h8a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2v-6a2 2 0 0 1 2-2zM9 13h.01M15 13h.01";
+const searchIcon = "M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-3.6-3.6";
 
 const meta: Meta = { title: "Components/Forms" };
 export default meta;
@@ -30,6 +31,8 @@ export const Inputs: Story = {
       <FormField label="Textarea (FormField)" hint="A hint sits below the control.">
         <Textarea placeholder="System prompt…" />
       </FormField>
+      {/* Leading-icon affix (the `icon` prop) — a search field. */}
+      <Input icon={<Glyph d={searchIcon} />} type="search" placeholder="Search…" aria-label="Search" />
       <Input placeholder="disabled" disabled />
     </div>
   ),
