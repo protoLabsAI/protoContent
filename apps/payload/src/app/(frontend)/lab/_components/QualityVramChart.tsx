@@ -11,6 +11,7 @@ export type ChartPoint = {
   vram_gb: number;
   score: number;
   tier: "daily-driver" | "candidate" | "parked";
+  node: "ava" | "protolab";
 };
 
 const W = 760;
@@ -30,21 +31,23 @@ const Y_TICKS = [0.65, 0.7, 0.75, 0.8, 0.85];
 const sx = (v: number) => M.left + ((v - X_MIN) / (X_MAX - X_MIN)) * PLOT_W;
 const sy = (v: number) => M.top + (1 - (v - Y_MIN) / (Y_MAX - Y_MIN)) * PLOT_H;
 
-function Glyph({ tier, x, y }: { tier: ChartPoint["tier"]; x: number; y: number }) {
-  const fill = tier === "parked" ? "var(--pl-color-bg)" : "var(--pl-color-accent)";
-  const stroke = "var(--pl-color-accent)";
+// Color encodes node (which rig); glyph encodes tier. Cross-node y-values are
+// not head-to-head (different judge/trials) — the caption says so.
+const nodeColor = (node: ChartPoint["node"]) =>
+  node === "ava" ? "var(--pl-color-accent)" : "var(--pl-color-status-success)";
+
+function Glyph({ tier, node, x, y }: { tier: ChartPoint["tier"]; node: ChartPoint["node"]; x: number; y: number }) {
+  const color = nodeColor(node);
+  const fill = tier === "parked" ? "var(--pl-color-bg)" : color;
   if (tier === "candidate") {
-    // diamond
     const r = 6;
-    return <path d={`M${x} ${y - r}L${x + r} ${y}L${x} ${y + r}L${x - r} ${y}Z`} fill={fill} stroke={stroke} strokeWidth={1.5} />;
+    return <path d={`M${x} ${y - r}L${x + r} ${y}L${x} ${y + r}L${x - r} ${y}Z`} fill={fill} stroke={color} strokeWidth={1.5} />;
   }
   if (tier === "parked") {
-    // triangle, hollow
     const r = 6.5;
-    return <path d={`M${x} ${y - r}L${x + r} ${y + r}L${x - r} ${y + r}Z`} fill={fill} stroke={stroke} strokeWidth={1.5} />;
+    return <path d={`M${x} ${y - r}L${x + r} ${y + r}L${x - r} ${y + r}Z`} fill={fill} stroke={color} strokeWidth={1.5} />;
   }
-  // daily-driver: filled circle
-  return <circle cx={x} cy={y} r={5.5} fill={fill} stroke={stroke} strokeWidth={1.5} />;
+  return <circle cx={x} cy={y} r={5.5} fill={fill} stroke={color} strokeWidth={1.5} />;
 }
 
 export function QualityVramChart({ points }: { points: ChartPoint[] }) {
@@ -88,7 +91,7 @@ export function QualityVramChart({ points }: { points: ChartPoint[] }) {
           const labelRight = x < W - M.right - 120;
           return (
             <g key={p.slug}>
-              <Glyph tier={p.tier} x={x} y={y} />
+              <Glyph tier={p.tier} node={p.node} x={x} y={y} />
               <text
                 x={labelRight ? x + 10 : x - 10}
                 y={y - 8}
@@ -102,7 +105,10 @@ export function QualityVramChart({ points }: { points: ChartPoint[] }) {
         })}
       </svg>
       <figcaption style={{ color: "var(--pl-color-fg-muted)", fontSize: 13, marginTop: "0.5rem" }}>
-        ● daily driver · ◆ candidate · △ parked. Higher and to the left is more quality per gigabyte.
+        Color = node (<span style={{ color: "var(--pl-color-accent)" }}>ava / A6000</span>,{" "}
+        <span style={{ color: "var(--pl-color-status-success)" }}>protoLab / Blackwell</span>);
+        glyph = ● daily driver · ◆ candidate · △ parked. Higher-left is more quality per gigabyte.
+        Read <em>within</em> a node — cross-node scores use different judges and trial counts, so they are directional, not head-to-head.
       </figcaption>
     </figure>
   );

@@ -1,0 +1,16 @@
+{
+  "slug": "qwen-35b-a3b-iq2-ava",
+  "name": "Qwen3.6-35B-A3B IQ2_M",
+  "node": "ava",
+  "tier": "candidate",
+  "base": "Qwen3.6-35B-A3B",
+  "quant": "IQ2_M",
+  "vram_gb": 13,
+  "tok_s": 142,
+  "served_via": "llama.cpp, A6000",
+  "flags": [
+    "16 GB-card alt",
+    "2-bit"
+  ],
+  "notes": "The 16 GB-deployable quant — quality-probe even with Q4_K_M, agentic intact. 131K ctx in 15.4 GB."
+}

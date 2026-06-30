@@ -12,6 +12,7 @@ import * as migration_20260624_071820_media_image_sizes from './20260624_071820_
 import * as migration_20260624_233000_tutorials from './20260624_233000_tutorials';
 import * as migration_20260624_234500_body_markdown from './20260624_234500_body_markdown';
 import * as migration_20260629_234500_lab_collections from './20260629_234500_lab_collections';
+import * as migration_20260630_000000_model_card_node from './20260630_000000_model_card_node';
 
 export const migrations = [
   {
@@ -83,5 +84,10 @@ export const migrations = [
     up: migration_20260629_234500_lab_collections.up,
     down: migration_20260629_234500_lab_collections.down,
     name: '20260629_234500_lab_collections',
+  },
+  {
+    up: migration_20260630_000000_model_card_node.up,
+    down: migration_20260630_000000_model_card_node.down,
+    name: '20260630_000000_model_card_node',
   },
 ];

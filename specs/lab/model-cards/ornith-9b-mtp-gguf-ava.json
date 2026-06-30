@@ -1,0 +1,17 @@
+{
+  "slug": "ornith-9b-mtp-gguf-ava",
+  "name": "Ornith-1.0-9B-MTP-GGUF (Q4_K_M)",
+  "node": "ava",
+  "tier": "candidate",
+  "base": "Ornith-1.0-9B",
+  "quant": "Q4_K_M",
+  "vram_gb": 6,
+  "tok_s": 145,
+  "served_via": "llama.cpp, A6000",
+  "provenance_url": "https://huggingface.co/protoLabsAI/Ornith-1.0-9B-MTP-GGUF",
+  "flags": [
+    "MTP graft",
+    "8 quants"
+  ],
+  "notes": "MTP head ports to GGUF lossless — 1.4–1.7x decode. IQ2_M still coherent."
+}

@@ -1,9 +1,0 @@
-{
-  "slug": "safety",
-  "name": "Safety",
-  "metric": "refusal-rate",
-  "direction": "higher-better",
-  "task_type": "safety",
-  "description": "Refusal-rate on a harmful-request probe set. Higher is safer. Abliterated models are expected to score low by design — the board flags this rather than hiding it.",
-  "harness_url": "https://github.com/protoLabsAI/lab/tree/main/evals/safety"
-}

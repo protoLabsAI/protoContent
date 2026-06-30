@@ -1,0 +1,17 @@
+{
+  "slug": "iq2-quant-holds-on-a6000",
+  "title": "A 2-bit MoE holds its quality on a single 16 GB card",
+  "status": "done",
+  "question": "Aggressive quantization (IQ2_M, ~2-bit) is supposed to cost 5–15 points of quality. Is the 16 GB-deployable IQ2_M of a 35B-A3B MoE actually viable for production agentic work on one A6000, or does it fall apart?",
+  "method": "Served Qwen3.6-35B-A3B as IQ2_M and Q4_K_M GGUF on the ava A6000 (llama.cpp, temp 0, no thinking, identical sampling — only the quant differs). Ran a 12-item discriminator probe (math, logic, code-that-executes, structured output, hallucination-refusal) plus the production smoke profile (multi-turn claw, function-calling, coding). IQ2_M fits 131K context with FP16 KV in 15.4 GB.",
+  "result_summary": "**IQ2_M held.** On the 10 auto-graded probes it tied Q4_K_M 10/10 — no deterministic delta on reasoning, code, structured output, or refusal. On the production surface it kept agentic behavior intact: 8/10 coding (vs Q4's 9/10), 47/54 function-calling (vs 50/54), and ran at 142 tok/s in 15.4 GB. The MoE's 3B active params survive 2-bit weights where a dense model of the same footprint wouldn't.",
+  "what_didnt_work": "The cross-node caveat matters: INT4 of the *same* MoE on the Blackwell vLLM path was unstable (fluke 0.00 trials from router-precision loss) — so 'low-bit MoE is fine' is not universal, it's specific to the IQ2_M GGUF + llama.cpp path, which we coherence-gate before serving. The 2-bit tax does show up at the margin (−1 coding, −3 FC), so IQ2_M is the candidate you reach for under a hard 16 GB ceiling, not a wholesale replacement for Q4_K_M where the VRAM exists.",
+  "reproduce_cmd": "MODEL_LABEL=iq2_m bash scripts/quality-probe.sh\nMODEL_LABEL=q4_k_m bash scripts/quality-probe.sh",
+  "repo_url": "https://github.com/protoLabsAI/avaLab/blob/main/experiments/gguf-vs-fp8",
+  "related_publication": "low-bit-big-beats-bf16-small",
+  "hero_metric": {
+    "label": "quality probe, IQ2_M vs Q4_K_M",
+    "value": "10/10",
+    "benchmark_result": "qwen-35b-a3b-iq2-ava--claw-eval"
+  }
+}

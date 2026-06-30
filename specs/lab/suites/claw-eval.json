@@ -4,6 +4,6 @@
   "metric": "score",
   "direction": "higher-better",
   "task_type": "agentic",
-  "description": "In-house agentic eval — multi-step tool-use tasks graded 0..1 by a local judge. The headline number on the board; the y-axis of the quality-vs-VRAM chart.",
-  "harness_url": "https://github.com/protoLabsAI/lab/tree/main/evals/claw-eval"
+  "description": "In-house agentic eval, graded 0..1. protoLab: 3-trial mean ± band, judge protolabs/reasoning. ava: multi-turn claw, single-trial. Cross-node numbers are directional, not head-to-head.",
+  "harness_url": "https://github.com/protoLabsAI/claw-eval"
 }

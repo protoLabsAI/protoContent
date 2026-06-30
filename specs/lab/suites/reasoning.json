@@ -1,0 +1,9 @@
+{
+  "slug": "reasoning",
+  "name": "Reasoning",
+  "metric": "score",
+  "direction": "higher-better",
+  "task_type": "knowledge",
+  "description": "Reasoning suite, judged 0..1 (protoLab 3-trial band). ava small models report a 12-item quality probe instead.",
+  "harness_url": "https://github.com/protoLabsAI/protoLab/blob/main/evals"
+}
