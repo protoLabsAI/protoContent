@@ -58,3 +58,22 @@ export const IconOnly: Story = {
     </div>
   ),
 };
+
+// `loading`: a spinner + disabled + aria-busy. The icon button's glyph is replaced
+// by the spinner; the text button keeps its label with the spinner leading it.
+export const Loading: Story = {
+  render: () => (
+    <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
+      <Button loading>Saving</Button>
+      <Button loading variant="primary">
+        Saving
+      </Button>
+      <Button loading icon aria-label="Refresh">
+        <Sq />
+      </Button>
+      <Button loading size="sm" variant="ghost">
+        Connecting
+      </Button>
+    </div>
+  ),
+};
