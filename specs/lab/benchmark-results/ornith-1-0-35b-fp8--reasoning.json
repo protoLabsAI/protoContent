@@ -1,0 +1,18 @@
+{
+  "id": "ornith-1-0-35b-fp8--reasoning",
+  "model": "ornith-1-0-35b-fp8",
+  "suite": "reasoning",
+  "metric": "score",
+  "value": 0.933,
+  "unit": "ratio",
+  "n_trials": 3,
+  "conditions": {
+    "thinking": true,
+    "judge": "protolabs/reasoning",
+    "single_trial": false,
+    "notes": "3-trial mean ± band (protoLab standing baseline)"
+  },
+  "run_url": "https://github.com/protoLabsAI/protoLab/blob/main/evals/baselines/README.md",
+  "command": "./run.sh --local custom --suite reasoning --model local --trials 3",
+  "measured_at": "2026-06-27T00:00:00Z"
+}

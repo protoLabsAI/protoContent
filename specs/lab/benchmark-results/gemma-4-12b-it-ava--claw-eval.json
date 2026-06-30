@@ -1,0 +1,18 @@
+{
+  "id": "gemma-4-12b-it-ava--claw-eval",
+  "model": "gemma-4-12b-it-ava",
+  "suite": "claw-eval",
+  "metric": "score",
+  "value": 0.609,
+  "unit": "ratio",
+  "n_trials": 3,
+  "conditions": {
+    "thinking": true,
+    "judge": "protolabs/reasoning",
+    "single_trial": false,
+    "notes": "3-trial mean ± band (protoLab standing baseline)"
+  },
+  "run_url": "https://github.com/protoLabsAI/protoLab/blob/main/evals/baselines/README.md",
+  "command": "./run.sh --local claw --model protolabs/gemma4-12b --trials 3",
+  "measured_at": "2026-06-27T00:00:00Z"
+}

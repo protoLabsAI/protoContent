@@ -1,0 +1,15 @@
+{
+  "slug": "qwen-35b-a3b-q4-ava",
+  "name": "Qwen3.6-35B-A3B Q4_K_M",
+  "node": "ava",
+  "tier": "daily-driver",
+  "base": "Qwen3.6-35B-A3B",
+  "quant": "Q4_K_M",
+  "vram_gb": 22,
+  "tok_s": 146,
+  "served_via": "llama.cpp, A6000",
+  "flags": [
+    "ava daily driver"
+  ],
+  "notes": "Shipped ava production driver — MoE is the right shape for one card."
+}

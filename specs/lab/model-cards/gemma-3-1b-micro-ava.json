@@ -1,0 +1,16 @@
+{
+  "slug": "gemma-3-1b-micro-ava",
+  "name": "gemma-3-1B Q4 (micro)",
+  "node": "ava",
+  "tier": "daily-driver",
+  "base": "gemma-3-1B-it",
+  "quant": "Q4_K_M",
+  "vram_gb": 1.6,
+  "tok_s": 335,
+  "served_via": "llama.cpp, A6000",
+  "flags": [
+    "micro tier",
+    "acks only"
+  ],
+  "notes": "Deployed micro alias (protolabs/micro) — acks/fillers/summarize. Can't tool-route by design."
+}

@@ -1,0 +1,9 @@
+{
+  "slug": "coding",
+  "name": "Coding",
+  "metric": "pass-rate",
+  "direction": "higher-better",
+  "task_type": "code",
+  "description": "Code-generation pass-rate, execution-graded. protoLab: custom-10 mean. ava: custom-10 X/10.",
+  "harness_url": "https://github.com/protoLabsAI/protoLab/blob/main/evals"
+}

@@ -1,0 +1,14 @@
+{
+  "slug": "gemma-4-12b-it-ava",
+  "name": "gemma-4-12B-it (Q6)",
+  "node": "ava",
+  "tier": "candidate",
+  "base": "gemma-4-12B-it",
+  "quant": "GGUF-Q6",
+  "vram_gb": 12,
+  "served_via": "llama.cpp, A6000",
+  "flags": [
+    "generalist"
+  ],
+  "notes": "Strongest generalist of the small set — reasoning, structured, routing."
+}

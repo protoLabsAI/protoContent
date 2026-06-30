@@ -1,0 +1,18 @@
+{
+  "id": "gemma-3-1b-micro-ava--function-calling",
+  "model": "gemma-3-1b-micro-ava",
+  "suite": "function-calling",
+  "metric": "FC %",
+  "value": 20,
+  "unit": "percent",
+  "n_trials": 1,
+  "conditions": {
+    "thinking": false,
+    "judge": "local",
+    "single_trial": true,
+    "notes": "single-trial, llama.cpp on the A6000"
+  },
+  "run_url": "https://github.com/protoLabsAI/avaLab/blob/main/experiments/orbis-micro-tier/RESULTS.md",
+  "command": "python run.py --suite agentic --model protolabs/micro  # 19% tool_correct",
+  "measured_at": "2026-06-27T00:00:00Z"
+}

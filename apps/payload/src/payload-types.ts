@@ -877,7 +877,7 @@ export interface Tutorial {
   createdAt: string;
 }
 /**
- * A model variant the lab serves/evaluates on the rig. Source: schemas/lab/model-card.schema.json.
+ * A model variant the lab serves/evaluates on one of the two nodes. Source: schemas/lab/model-card.schema.json.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "model-cards".
@@ -886,6 +886,10 @@ export interface ModelCard {
   id: number;
   slug: string;
   name: string;
+  /**
+   * Which physical node serves this variant. Cross-node numbers are not directly comparable.
+   */
+  node: 'ava' | 'protolab';
   tier: 'daily-driver' | 'candidate' | 'parked';
   base: string;
   /**
@@ -1479,6 +1483,7 @@ export interface TutorialsSelect<T extends boolean = true> {
 export interface ModelCardsSelect<T extends boolean = true> {
   slug?: T;
   name?: T;
+  node?: T;
   tier?: T;
   base?: T;
   quant?: T;
