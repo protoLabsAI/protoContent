@@ -59,8 +59,25 @@ export function FormField({
   );
 }
 
-export function Input({ className, ...rest }: InputHTMLAttributes<HTMLInputElement>) {
-  return <input className={cx("pl-input", className)} {...rest} />;
+export function Input({
+  className,
+  icon,
+  ...rest
+}: InputHTMLAttributes<HTMLInputElement> & {
+  /** Optional leading glyph (e.g. a search icon) shown inside the field's left
+   *  padding. The input reserves room for it; the wrapper carries `className`
+   *  (width/flex) so it lays out like a plain input. */
+  icon?: ReactNode;
+}) {
+  if (!icon) return <input className={cx("pl-input", className)} {...rest} />;
+  return (
+    <span className={cx("pl-input-affix", className)}>
+      <span className="pl-input-affix__icon" aria-hidden>
+        {icon}
+      </span>
+      <input className="pl-input pl-input--with-icon" {...rest} />
+    </span>
+  );
 }
 export function Textarea({ className, ...rest }: TextareaHTMLAttributes<HTMLTextAreaElement>) {
   return <textarea className={cx("pl-input", "pl-textarea", className)} {...rest} />;

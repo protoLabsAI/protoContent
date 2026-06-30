@@ -1812,6 +1812,26 @@ a.pl-changelog__version:hover {
   cursor: not-allowed;
 }
 
+/* Leading-icon affix (the `icon` prop). The glyph sits inside the field's left
+   padding (no pointer events); the input reserves room via .pl-input--with-icon.
+   The wrap fills its container and carries the consumer className (width/flex). */
+.pl-input-affix {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+.pl-input-affix__icon {
+  position: absolute;
+  left: 11px;
+  display: inline-flex;
+  align-items: center;
+  color: var(--pl-color-fg-muted);
+  pointer-events: none;
+}
+.pl-input--with-icon {
+  padding-left: 32px;
+}
+
 .pl-textarea {
   resize: vertical;
   min-height: 72px;
