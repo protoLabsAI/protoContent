@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react";
 import { useState } from "react";
-import { Checkbox, Combobox, DropdownSelect, Field, FormField, Input, Radio, RadioCard, RadioCardGroup, RadioGroup, Select, Switch, Textarea } from "./forms";
+import { Checkbox, Combobox, DropdownSelect, Field, FormField, Input, Radio, RadioCard, RadioCardGroup, RadioGroup, SecretInput, Select, Switch, Textarea } from "./forms";
 
 // Inline demo glyph — the DS is icon-agnostic, so stories don't pull an icon lib.
 const Glyph = ({ d }: { d: string }) => (
@@ -33,6 +33,8 @@ export const Inputs: Story = {
       </FormField>
       {/* Leading-icon affix (the `icon` prop) — a search field. */}
       <Input icon={<Glyph d={searchIcon} />} type="search" placeholder="Search…" aria-label="Search" />
+      {/* SecretInput — password + reveal toggle (click the eye). */}
+      <SecretInput defaultValue="sk-live-9f2a…" placeholder="API key" aria-label="API key" />
       <Input placeholder="disabled" disabled />
     </div>
   ),
