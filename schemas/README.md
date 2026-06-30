@@ -29,6 +29,17 @@ The drafting surface — work-in-progress content paired with voice surfaces. Ad
 | [`notes/tab.schema.json`](notes/tab.schema.json) | One tab inside the workspace JSON | `notes-server` |
 | [`notes/workspace.schema.json`](notes/workspace.schema.json) | `corpus/drafts/workspace.json` (git-ignored) | `notes-server` |
 
+## Lab
+
+The public data surface for protoLab (substrate #2 — the heavy rig). The lab is a pure data feed; protoContent owns rendering, copy, and the `/lab` site. See [`lab/README.md`](lab/README.md) and [issue #368](https://github.com/protoLabsAI/protoContent/issues/368).
+
+| Schema | Concrete instances live at | Owner of writes |
+| --- | --- | --- |
+| [`lab/model-card.schema.json`](lab/model-card.schema.json) | `specs/lab/model-cards/<slug>.json` | protoLabsAI/lab (data only) |
+| [`lab/suite.schema.json`](lab/suite.schema.json) | `specs/lab/suites/<slug>.json` | protoLabsAI/lab (data only) |
+| [`lab/benchmark-result.schema.json`](lab/benchmark-result.schema.json) | `specs/lab/benchmark-results/<id>.json` | protoLabsAI/lab (data only) |
+| [`lab/experiment.schema.json`](lab/experiment.schema.json) | `specs/lab/experiments/<slug>.json` | protoLabsAI/lab (data only) |
+
 ## Conventions
 
 - **Draft-07.** Studio-wide convention. Don't mix drafts within a project.

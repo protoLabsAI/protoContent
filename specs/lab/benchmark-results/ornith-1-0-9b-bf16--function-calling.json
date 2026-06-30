@@ -1,0 +1,17 @@
+{
+  "id": "ornith-1-0-9b-bf16--function-calling",
+  "model": "ornith-1-0-9b-bf16",
+  "suite": "function-calling",
+  "metric": "FC %",
+  "value": 93,
+  "unit": "percent",
+  "n_trials": 1,
+  "conditions": {
+    "thinking": true,
+    "judge": "local",
+    "single_trial": true
+  },
+  "run_url": "https://github.com/protoLabsAI/lab/actions/runs/8022",
+  "command": "lab eval fc --model ornith-1.0-9b-bf16",
+  "measured_at": "2026-06-22T00:00:00Z"
+}

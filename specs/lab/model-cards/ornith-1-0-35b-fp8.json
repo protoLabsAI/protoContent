@@ -1,0 +1,13 @@
+{
+  "slug": "ornith-1-0-35b-fp8",
+  "name": "Ornith-1.0-35B-FP8",
+  "tier": "daily-driver",
+  "base": "Ornith-1.0-35B",
+  "quant": "FP8",
+  "vram_gb": 35,
+  "tok_s": 78,
+  "served_via": "vLLM 0.22.1",
+  "provenance_url": "https://huggingface.co/protoLabsAI/Ornith-1.0-35B-FP8",
+  "flags": ["our quant", "daily driver"],
+  "notes": "Daily driver (our quant)."
+}

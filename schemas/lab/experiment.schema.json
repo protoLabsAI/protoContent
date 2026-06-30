@@ -1,0 +1,80 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://github.com/protoLabsAI/studio-brand/schemas/lab/experiment.schema.json",
+  "title": "Experiment",
+  "description": "One lab experiment in its honest form — question, method, what the result was, and (non-negotiable) what didn't work — plus the command to reproduce it. Mirrors the experiments/*/RESULTS.md the lab keeps today. Renders at /lab/experiments/[slug]. The prose half (the blog write-up) flows through the editorial pipeline and is linked via related_publication.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["slug", "title", "status", "question", "method", "result_summary"],
+  "properties": {
+    "slug": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]{0,62}[a-z0-9]$",
+      "description": "Stable kebab-case identifier — the URL at /lab/experiments/<slug> and the seed upsert key."
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120,
+      "description": "Display title."
+    },
+    "status": {
+      "type": "string",
+      "enum": ["running", "done", "parked", "inconclusive"],
+      "description": "Where the experiment stands. 'inconclusive' is a first-class outcome — the honesty contract means we publish those too."
+    },
+    "question": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The question the experiment set out to answer, in one or two sentences."
+    },
+    "method": {
+      "type": "string",
+      "minLength": 1,
+      "description": "How it was measured — rig, models, suite, conditions. Markdown OK."
+    },
+    "result_summary": {
+      "type": "string",
+      "minLength": 1,
+      "description": "What we found. Lead with the fact (V1/V7). Markdown OK."
+    },
+    "what_didnt_work": {
+      "type": "string",
+      "description": "What failed, what was a dead end, what we'd skip next time. The signature honesty field — expected, not optional, for any 'done' experiment. Markdown OK."
+    },
+    "reproduce_cmd": {
+      "type": "string",
+      "description": "The command(s) to reproduce the result on the rig. Optional only for 'running'/'parked'."
+    },
+    "repo_url": {
+      "type": "string",
+      "format": "uri",
+      "description": "Link to the experiment's code/data in protoLabsAI/lab. Optional."
+    },
+    "related_publication": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]{0,62}[a-z0-9]$",
+      "description": "Slug of the blog publication that writes this experiment up (Payload relationship → publications). The structured experiment and its editorial prose link both ways. Optional."
+    },
+    "hero_metric": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "The one number that headlines the experiment — rendered big at the top of the page. Optional.",
+      "properties": {
+        "label": {
+          "type": "string",
+          "description": "What the number is — '1.9x speedup', 'claw-eval 0.741'."
+        },
+        "value": {
+          "type": "string",
+          "description": "The value as displayed (string so it can carry units/symbols)."
+        },
+        "benchmark_result": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9-]{0,62}[a-z0-9]$",
+          "description": "Optional id of the benchmark-result this metric comes from — ties the headline back to a traceable cell."
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "slug": "function-calling",
+  "name": "Function calling",
+  "metric": "pass-rate",
+  "direction": "higher-better",
+  "task_type": "function-calling",
+  "description": "Structured tool-call correctness — does the model emit a valid call with the right arguments. Reported as a percentage.",
+  "harness_url": "https://github.com/protoLabsAI/lab/tree/main/evals/function-calling"
+}
