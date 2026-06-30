@@ -1832,6 +1832,32 @@ a.pl-changelog__version:hover {
   padding-left: 32px;
 }
 
+/* Trailing-button affix (SecretInput's reveal toggle). The button sits over the
+   field's right padding; the input reserves room via .pl-input--with-trailing. */
+.pl-input--with-trailing {
+  padding-right: 36px;
+}
+.pl-input-affix__btn {
+  position: absolute;
+  right: 4px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px;
+  border: 0;
+  background: transparent;
+  color: var(--pl-color-fg-muted);
+  cursor: pointer;
+  border-radius: var(--pl-radius);
+}
+.pl-input-affix__btn:hover {
+  color: var(--pl-color-fg);
+}
+.pl-input-affix__btn:focus-visible {
+  outline: 2px solid var(--pl-color-border-strong);
+  outline-offset: -1px;
+}
+
 .pl-textarea {
   resize: vertical;
   min-height: 72px;
