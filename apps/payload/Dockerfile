@@ -67,7 +67,10 @@ WORKDIR /app/apps/payload
 HEALTHCHECK --interval=30s --timeout=10s --start-period=60s --retries=3 \
   CMD curl -fsS http://localhost:3000/api/health/live || exit 1
 
-# tini → migrate → next start. tini reaps the migrate child cleanly; if
-# migrate exits non-zero, tini propagates and the container fails fast.
+# tini → migrate → lab seed → next start. tini reaps children cleanly; if
+# migrate exits non-zero, tini propagates and the container fails fast (the
+# schema is the hard gate). The lab seed (seed:deploy) populates the /lab board
+# + its blog write-up — it's idempotent and self-non-fatal (exits 0 even on
+# error), so a bad spec can't block startup; the app serves everything else.
 ENTRYPOINT ["/usr/bin/tini", "--"]
-CMD ["sh", "-c", "pnpm payload migrate && pnpm start"]
+CMD ["sh", "-c", "pnpm payload migrate && pnpm seed:deploy && pnpm start"]
