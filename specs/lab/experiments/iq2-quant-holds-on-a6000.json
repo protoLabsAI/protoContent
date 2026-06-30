@@ -8,7 +8,7 @@
   "what_didnt_work": "The cross-node caveat matters: INT4 of the *same* MoE on the Blackwell vLLM path was unstable (fluke 0.00 trials from router-precision loss) — so 'low-bit MoE is fine' is not universal, it's specific to the IQ2_M GGUF + llama.cpp path, which we coherence-gate before serving. The 2-bit tax does show up at the margin (−1 coding, −3 FC), so IQ2_M is the candidate you reach for under a hard 16 GB ceiling, not a wholesale replacement for Q4_K_M where the VRAM exists.",
   "reproduce_cmd": "MODEL_LABEL=iq2_m bash scripts/quality-probe.sh\nMODEL_LABEL=q4_k_m bash scripts/quality-probe.sh",
   "repo_url": "https://github.com/protoLabsAI/avaLab/blob/main/experiments/gguf-vs-fp8",
-  "related_publication": "low-bit-big-beats-bf16-small",
+  "related_publication": "low-bit-moe-16gb-card",
   "hero_metric": {
     "label": "quality probe, IQ2_M vs Q4_K_M",
     "value": "10/10",
