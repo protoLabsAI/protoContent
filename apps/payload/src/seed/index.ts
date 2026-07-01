@@ -24,6 +24,7 @@ async function main() {
   const { seedA2AMigration } = await import("./a2a-migration");
   const { seedAgentFirstWeb } = await import("./agent-first-web");
   const { seedFusionGateway } = await import("./fusion-gateway");
+  const { seedLitellmGateway } = await import("./litellm-gateway");
   const { seedOrnithScaffolding } = await import("./ornith-scaffolding");
   const { seedWebmcpBlogHub } = await import("./webmcp-blog-hub");
   const { seedWebmcpLearnGuide } = await import("./webmcp-learn-guide");
@@ -37,6 +38,7 @@ async function main() {
   await seedA2AMigration(payload);
   await seedAgentFirstWeb(payload);
   await seedFusionGateway(payload);
+  await seedLitellmGateway(payload);
   await seedOrnithScaffolding(payload);
   await seedWebmcpBlogHub(payload);
   await seedWebmcpLearnGuide(payload);
