@@ -77,3 +77,5 @@ That key is budget-capped (cloud spend auto-disables at the limit), model-restri
 5. **Hand out scoped virtual keys, guard the master key.** Budget, model, and rate limits per key turn "share access" into a safe, revocable default.
 
 The gateway is the least glamorous layer in the studio and the one every other repo leans on. One endpoint, one key format, cost and traces for free. That's the whole return.
+
+Want to stand one up yourself? The step-by-step is in [Set up your own LLM gateway](/learn/set-up-your-own-llm-gateway) on `/learn`—config to first call to scoped keys in about twenty minutes.
