@@ -112,6 +112,13 @@ export type MarkdownProps = Omit<ComponentProps<typeof Streamdown>, "children"> 
  * All `Streamdown` props pass through (`controls`, `icons`, `mermaid`, `linkSafety`,
  * `components`, `lineNumbers`, …).
  *
+ * **Line numbers default OFF.** streamdown defaults `lineNumbers` to `true` and
+ * renders the gutter purely via `before:` Tailwind utilities (no `data-streamdown`
+ * hook), so the DS can theme neither it nor the classes (consumers don't scan
+ * `node_modules/streamdown` into Tailwind) — the gutter renders unstyled and shoves
+ * code sideways. Until there's a themable hook the DS overrides the default to
+ * `false`; pass `lineNumbers` explicitly to opt back in.
+ *
  * @example
  * <Markdown shikiTheme={["github-light", "github-dark"]}>{assistantText}</Markdown>
  */
@@ -120,6 +127,7 @@ export function Markdown({
   shikiTheme = DEFAULT_SHIKI_THEME,
   controls = DEFAULT_CONTROLS,
   linkSafety = DEFAULT_LINK_SAFETY,
+  lineNumbers = false,
   renderMermaid = false,
   remarkPlugins,
   rehypePlugins,
@@ -131,6 +139,7 @@ export function Markdown({
         shikiTheme={shikiTheme}
         controls={controls}
         linkSafety={linkSafety}
+        lineNumbers={lineNumbers}
         // Defaults (GFM + math) first, then the mermaid→code guard (unless opted in),
         // then consumer plugins.
         remarkPlugins={[
