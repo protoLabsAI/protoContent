@@ -1,5 +1,31 @@
 # @protolabsai/ui
 
+## 0.53.1
+
+### Patch Changes
+
+- 6b0cf78: `Markdown`: make tables container-responsive and own the code-block axis.
+  - **Tables** are now mobile-first and query their **container** (`table-wrapper` gets `container-type: inline-size`), so a table adapts to the width of the _column_ it renders in — compact in a narrow chat panel, roomier in a wide doc viewer — rather than the viewport. Font/padding step up at 30rem and 48rem; the inner scroller still keeps wide tables scrolling, never clipped.
+  - **Code blocks** now set `display: flex; flex-direction: column` themselves. streamdown emits `flex flex-col`, but a consumer's Tailwind build may only generate `flex` — without `flex-col` the block fell back to flex-row (header beside the code, overflowing narrow panels). The DS no longer depends on the consumer generating `flex-col`.
+
+  Lets protoAgent drop its interim console-side overrides (protoLabsAI/protoAgent#1616, #1618) once it bumps. Closes #382.
+
+## 0.53.0
+
+### Minor Changes
+
+- 607fc50: `AppShell` + `TabBar`: expose context-menu hooks for the surrounding chrome, not just items.
+  - **`AppShell.onRailBackgroundContextMenu(side, e)`** — fires on a right-click of _empty_ rail space (e.g. a "restore hidden views" menu). Only fires when the click misses a `.pl-rail__btn`, so it never overlaps the per-item `onRailContextMenu`. Wired on both the static and sortable rails.
+  - **`TabBar.onTabContextMenu(id, e)`** — a per-tab right-click callback, id-addressed so consumers don't have to sniff DOM order to recover which tab was clicked.
+
+  Both are additive/optional — no change for current consumers. Lets the protoAgent operator console (ADR 0036) drop its `pl-*`-classname event-delegation + sibling-index workaround. Closes #340.
+
+## 0.52.1
+
+### Patch Changes
+
+- f90944e: `Markdown`: default `lineNumbers` to `false`. streamdown 2.5 defaults it to `true` and renders the line-number gutter purely via `before:` Tailwind utilities with no `data-streamdown` hook — so the DS can theme neither the gutter nor the classes (consumers deliberately don't scan `node_modules/streamdown` into Tailwind), and every code block rendered with an unstyled gutter that shoved the code sideways. The DS now overrides the default off; pass `lineNumbers` explicitly to opt back in. Closes #376.
+
 ## 0.52.0
 
 ### Minor Changes

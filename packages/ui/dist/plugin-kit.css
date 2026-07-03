@@ -481,6 +481,90 @@ a:hover {
   border-left-color: var(--pl-color-status-info);
 }
 
+/* ── banner: prominent, actionable status strip ── */
+.pl-banner {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.6rem 0.75rem;
+  background: var(--pl-color-bg-raised);
+  border: var(--pl-border-width) solid var(--pl-color-border);
+  border-radius: var(--pl-radius);
+  font-size: 14px;
+}
+
+.pl-banner__icon {
+  display: flex;
+  flex: none;
+  color: var(--pl-color-fg-muted);
+}
+
+.pl-banner__content {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.pl-banner__title {
+  font-family: var(--pl-font-mono);
+  font-size: 12px;
+  text-transform: lowercase;
+  letter-spacing: 0.02em;
+  color: var(--pl-color-fg);
+}
+
+.pl-banner__body {
+  line-height: 1.5;
+  color: var(--pl-color-fg-muted);
+}
+
+.pl-banner__title + .pl-banner__body {
+  margin-top: 0.15rem;
+}
+
+.pl-banner__action {
+  flex: none;
+}
+
+.pl-banner__dismiss {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  padding: 0;
+  color: var(--pl-color-fg-muted);
+  background: transparent;
+  border: 0;
+  border-radius: var(--pl-radius);
+  cursor: pointer;
+}
+
+.pl-banner__dismiss:hover {
+  color: var(--pl-color-fg);
+  background: color-mix(in oklch, var(--pl-color-fg) 8%, transparent);
+}
+
+.pl-banner--info {
+  border-color: color-mix(in oklch, var(--pl-color-status-info) 35%, transparent);
+  background: color-mix(in oklch, var(--pl-color-status-info) 8%, var(--pl-color-bg-raised));
+}
+
+.pl-banner--success {
+  border-color: color-mix(in oklch, var(--pl-color-status-success) 35%, transparent);
+  background: color-mix(in oklch, var(--pl-color-status-success) 8%, var(--pl-color-bg-raised));
+}
+
+.pl-banner--warning {
+  border-color: color-mix(in oklch, var(--pl-color-status-warning) 35%, transparent);
+  background: color-mix(in oklch, var(--pl-color-status-warning) 8%, var(--pl-color-bg-raised));
+}
+
+.pl-banner--error {
+  border-color: color-mix(in oklch, var(--pl-color-status-error) 35%, transparent);
+  background: color-mix(in oklch, var(--pl-color-status-error) 8%, var(--pl-color-bg-raised));
+}
+
 /* ── kbd / inline token ── */
 .pl-kbd {
   font-family: var(--pl-font-mono);
@@ -5112,12 +5196,18 @@ a.pl-changelog__version:hover {
 }
 
 /* ── Tables ────────────────────────────────────────────────────────────────── */
+/* Container-responsive: the wrapper is the query container, so a table adapts to
+   the width of the *column* it renders in (narrow chat panel vs wide doc viewer),
+   not the viewport. Sizing below is mobile-first — compact by default, roomier as
+   the column widens; the inner scroller keeps wide tables scrolling, never clipped. */
 .pl-markdown [data-streamdown="table-wrapper"] {
   position: relative;
   margin: 0.6em 0;
   border: var(--pl-border-width) solid var(--pl-color-border);
   border-radius: var(--pl-radius);
   overflow: hidden;
+  container-type: inline-size;
+  container-name: pl-mdtable;
 }
 /* The action cluster is an unlabeled first-child div holding the copy / download /
    fullscreen buttons. streamdown floats it with Tailwind (inert here) — pin it to the
@@ -5148,11 +5238,12 @@ a.pl-changelog__version:hover {
 .pl-markdown [data-streamdown="table"] {
   width: 100%;
   border-collapse: collapse;
-  font-size: 0.85em;
+  font-size: 0.8em;
 }
 .pl-markdown [data-streamdown="table-header-cell"],
 .pl-markdown [data-streamdown="table-cell"] {
-  padding: 5px 10px;
+  padding: 4px 8px;
+  line-height: 1.35;
   text-align: left;
   border-bottom: var(--pl-border-width) solid var(--pl-color-border);
 }
@@ -5164,12 +5255,28 @@ a.pl-changelog__version:hover {
 .pl-markdown [data-streamdown="table-row"]:last-child [data-streamdown="table-cell"] {
   border-bottom: 0;
 }
+/* Roomier as the column widens (breakpoints track the DS's own scale). */
+@container pl-mdtable (min-width: 30rem) {
+  .pl-markdown [data-streamdown="table"] { font-size: 0.85em; }
+  .pl-markdown [data-streamdown="table-header-cell"],
+  .pl-markdown [data-streamdown="table-cell"] { padding: 5px 10px; }
+}
+@container pl-mdtable (min-width: 48rem) {
+  .pl-markdown [data-streamdown="table-header-cell"],
+  .pl-markdown [data-streamdown="table-cell"] { padding: 7px 12px; }
+}
 
 /* ── Code blocks ───────────────────────────────────────────────────────────── */
 /* Code wells stay a dark surface in both themes (deliberate — see <Markdown>). */
 .pl-markdown [data-streamdown="code-block"] {
   position: relative;
   margin: 0.6em 0;
+  /* streamdown emits `flex flex-col`, but a consumer's Tailwind build may only
+     generate `flex` — without `flex-col` the block falls back to flex-ROW (header
+     beside the code, overflowing narrow panels). Own the axis here so the DS never
+     depends on the consumer generating `flex-col`. */
+  display: flex;
+  flex-direction: column;
   border: var(--pl-border-width) solid var(--pl-color-border);
   border-radius: var(--pl-radius);
   overflow: hidden;

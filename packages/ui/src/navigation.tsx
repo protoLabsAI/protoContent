@@ -1,4 +1,4 @@
-import type { ButtonHTMLAttributes, CSSProperties, HTMLAttributes, ReactNode } from "react";
+import type { ButtonHTMLAttributes, CSSProperties, HTMLAttributes, MouseEvent as ReactMouseEvent, ReactNode } from "react";
 import { useId, useState } from "react";
 import {
   DndContext,
@@ -259,7 +259,8 @@ function SortableTab({
  *  Every interaction callback is optional — absence hides its affordance, so with
  *  just `items`/`activeId`/`onSelect` it degrades to a plain tab strip. Pass
  *  `onClose` for per-tab ✕, `onRename` to enable double-click-to-edit, `onAdd` for
- *  the trailing "+", `onReorder` to enable drag-to-reorder.
+ *  the trailing "+", `onReorder` to enable drag-to-reorder, `onTabContextMenu` for a
+ *  per-tab right-click menu (id-addressed).
  *
  *  `onReorder` opt-in: when set, tabs become draggable (pointer drag; reorder
  *  fires `onReorder(next)` with the new item order). Drag is suppressed on the
@@ -273,6 +274,7 @@ export function TabBar({
   onRename,
   onAdd,
   onReorder,
+  onTabContextMenu,
   addLabel = "New tab",
   responsive = false,
   ariaLabel,
@@ -285,6 +287,9 @@ export function TabBar({
   onAdd?: () => void;
   /** Enable drag-to-reorder; called with the reordered items on drop. */
   onReorder?: (next: TabBarItem[]) => void;
+  /** Right-click on a tab — wire to a DS `Menu` (New / Rename / Close / Close-others).
+   *  id-addressed, so no DOM sniffing to recover which tab was clicked. Additive. */
+  onTabContextMenu?: (id: string, e: ReactMouseEvent) => void;
   addLabel?: string;
   /** Collapse the strip to a `<select>` (+ the add "+") when the TabBar's *container*
    *  is narrow (a CSS container query — its own width, not the viewport, so it works
@@ -331,6 +336,7 @@ export function TabBar({
       style={drag?.style}
       onClick={() => editingId !== t.id && onSelect(t.id)}
       onDoubleClick={() => onRename && setEditingId(t.id)}
+      onContextMenu={onTabContextMenu ? (e) => onTabContextMenu(t.id, e) : undefined}
       onKeyDown={(e) => {
         if (editingId === t.id) return;
         if (e.key === "Enter" || e.key === " ") {
