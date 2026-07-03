@@ -1,5 +1,15 @@
 # @protolabsai/ui
 
+## 0.54.0
+
+### Minor Changes
+
+- 3845043: Add `Banner` — a prominent, app-level status strip. A louder cousin of `Callout`:
+  full-width, tinted to the `Status` tone, with an optional `action` slot (a call-to-action
+  button) and an optional `onDismiss` (renders a ✕). Built for transient app state at the
+  top of a surface — e.g. "agent stopped — [Start]" — where `Callout` is for inline notes.
+  Exported from `@protolabsai/ui/primitives`; styled via `.pl-banner` in the primitives CSS.
+
 ## 0.53.1
 
 ### Patch Changes
