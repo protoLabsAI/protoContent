@@ -1,6 +1,7 @@
-import type { ComponentProps } from "react";
+import { useMemo, type ComponentProps } from "react";
 import { Streamdown, defaultRehypePlugins, defaultRemarkPlugins } from "streamdown";
-import type { ControlsConfig, IconMap, ThemeInput } from "streamdown";
+import type { ControlsConfig, IconMap, PluginConfig, ThemeInput } from "streamdown";
+import { createCodePlugin } from "@streamdown/code";
 import rehypeKatex from "rehype-katex";
 import remarkMath from "remark-math";
 import { cx } from "./internal";
@@ -84,8 +85,12 @@ export type MarkdownProps = Omit<ComponentProps<typeof Streamdown>, "children"> 
  * import "@protolabsai/ui/styles.css";    // component styles (incl. .pl-markdown)
  * ```
  *
- * **`streamdown` is an optional peer** — install it where you use this:
- * `npm i streamdown` (brings Shiki + Mermaid + KaTeX; the heaviest dep in the tree).
+ * **`streamdown` + `@streamdown/code` are optional peers** — install both where you
+ * use this: `npm i streamdown @streamdown/code`. streamdown 2.5 no longer bundles a
+ * highlighter; `@streamdown/code` supplies the Shiki plugin (`<Markdown>` wires it in)
+ * and pulls Shiki, which lazy-loads one grammar chunk per language on demand — so the
+ * highlighter never lands in your initial bundle. (Mermaid stays off by default; live
+ * diagrams via `renderMermaid` additionally need the `@streamdown/mermaid` plugin.)
  *
  * **Opt-in stylesheets** (kept out of `styles.css` so non-markdown consumers don't
  * pay for them):
@@ -131,12 +136,30 @@ export function Markdown({
   renderMermaid = false,
   remarkPlugins,
   rehypePlugins,
+  plugins,
   ...rest
 }: MarkdownProps) {
+  // streamdown 2.5 ships no built-in highlighter — the Shiki plugin moved to the
+  // separate `@streamdown/code` package the host wires in (without it, code renders as
+  // raw, uncoloured spans). Build it from `shikiTheme`: streamdown reads the plugin's
+  // getThemes() in preference to the `shikiTheme` prop, so the themes must flow through
+  // here for a consumer's override to take. Memoised so it isn't rebuilt each render.
+  //
+  // The assertion bridges a version skew: `@streamdown/code` pins shiki@3 while
+  // streamdown's own bundled types resolve shiki to a different major, so their
+  // structurally-identical `CodeHighlighterPlugin`s differ only in shiki's
+  // `BundledLanguage` string union — inert at runtime; the plugin satisfies streamdown.
+  const code = useMemo(
+    () => createCodePlugin({ themes: shikiTheme }) as NonNullable<PluginConfig["code"]>,
+    [shikiTheme],
+  );
   return (
     <div className={cx("pl-markdown", className)}>
       <Streamdown
         shikiTheme={shikiTheme}
+        // `code` first so it's the default highlighter, then any consumer plugins
+        // (mermaid / math / cjk / a custom `code`) win on merge.
+        plugins={{ code, ...plugins }}
         controls={controls}
         linkSafety={linkSafety}
         lineNumbers={lineNumbers}
