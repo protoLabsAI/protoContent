@@ -481,6 +481,90 @@ a:hover {
   border-left-color: var(--pl-color-status-info);
 }
 
+/* ── banner: prominent, actionable status strip ── */
+.pl-banner {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.6rem 0.75rem;
+  background: var(--pl-color-bg-raised);
+  border: var(--pl-border-width) solid var(--pl-color-border);
+  border-radius: var(--pl-radius);
+  font-size: 14px;
+}
+
+.pl-banner__icon {
+  display: flex;
+  flex: none;
+  color: var(--pl-color-fg-muted);
+}
+
+.pl-banner__content {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.pl-banner__title {
+  font-family: var(--pl-font-mono);
+  font-size: 12px;
+  text-transform: lowercase;
+  letter-spacing: 0.02em;
+  color: var(--pl-color-fg);
+}
+
+.pl-banner__body {
+  line-height: 1.5;
+  color: var(--pl-color-fg-muted);
+}
+
+.pl-banner__title + .pl-banner__body {
+  margin-top: 0.15rem;
+}
+
+.pl-banner__action {
+  flex: none;
+}
+
+.pl-banner__dismiss {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  padding: 0;
+  color: var(--pl-color-fg-muted);
+  background: transparent;
+  border: 0;
+  border-radius: var(--pl-radius);
+  cursor: pointer;
+}
+
+.pl-banner__dismiss:hover {
+  color: var(--pl-color-fg);
+  background: color-mix(in oklch, var(--pl-color-fg) 8%, transparent);
+}
+
+.pl-banner--info {
+  border-color: color-mix(in oklch, var(--pl-color-status-info) 35%, transparent);
+  background: color-mix(in oklch, var(--pl-color-status-info) 8%, var(--pl-color-bg-raised));
+}
+
+.pl-banner--success {
+  border-color: color-mix(in oklch, var(--pl-color-status-success) 35%, transparent);
+  background: color-mix(in oklch, var(--pl-color-status-success) 8%, var(--pl-color-bg-raised));
+}
+
+.pl-banner--warning {
+  border-color: color-mix(in oklch, var(--pl-color-status-warning) 35%, transparent);
+  background: color-mix(in oklch, var(--pl-color-status-warning) 8%, var(--pl-color-bg-raised));
+}
+
+.pl-banner--error {
+  border-color: color-mix(in oklch, var(--pl-color-status-error) 35%, transparent);
+  background: color-mix(in oklch, var(--pl-color-status-error) 8%, var(--pl-color-bg-raised));
+}
+
 /* ── kbd / inline token ── */
 .pl-kbd {
   font-family: var(--pl-font-mono);
