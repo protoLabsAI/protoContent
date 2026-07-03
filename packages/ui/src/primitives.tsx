@@ -113,6 +113,54 @@ export function Callout({
   );
 }
 
+/** Prominent app-level status strip — a louder cousin of {@link Callout}:
+ *  full-width, tinted to the status tone, and built to carry a call-to-action
+ *  and/or a dismiss. Use it for transient app state at the top of a surface
+ *  (e.g. "agent stopped — [Start]"); use Callout for an inline static note. */
+export function Banner({
+  tone = "info",
+  title,
+  icon,
+  action,
+  onDismiss,
+  className,
+  children,
+}: {
+  tone?: Status;
+  /** Short mono label, rendered lowercase (matches Callout/Badge). */
+  title?: ReactNode;
+  /** Leading glyph; decorative only (aria-hidden). */
+  icon?: ReactNode;
+  /** Trailing call-to-action — typically a `<Button size="sm">`. */
+  action?: ReactNode;
+  /** When set, renders a ✕ that calls this; omit for a non-dismissible banner. */
+  onDismiss?: () => void;
+  className?: string;
+  children?: ReactNode;
+}) {
+  return (
+    <div className={cx("pl-banner", tone !== "neutral" && `pl-banner--${tone}`, className)} role="status">
+      {icon != null && (
+        <span className="pl-banner__icon" aria-hidden>
+          {icon}
+        </span>
+      )}
+      <div className="pl-banner__content">
+        {title != null && <div className="pl-banner__title">{title}</div>}
+        {children != null && <div className="pl-banner__body">{children}</div>}
+      </div>
+      {action != null && <div className="pl-banner__action">{action}</div>}
+      {onDismiss != null && (
+        <button type="button" className="pl-banner__dismiss" onClick={onDismiss} aria-label="Dismiss">
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden>
+            <path d="M3.5 3.5l7 7m0-7l-7 7" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+          </svg>
+        </button>
+      )}
+    </div>
+  );
+}
+
 /** Keyboard / inline-token chip. */
 export function Kbd({ children }: { children: ReactNode }) {
   return <kbd className="pl-kbd">{children}</kbd>;

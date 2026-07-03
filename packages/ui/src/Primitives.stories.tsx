@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react";
 import { useState } from "react";
-import { Avatar, AvatarGroup, Callout, Divider, Kbd, Tag, TextLink } from "./primitives";
+import { Avatar, AvatarGroup, Banner, Button, Callout, Divider, Kbd, Tag, TextLink } from "./primitives";
 
 const meta: Meta = { title: "Components/Primitives/Atoms" };
 export default meta;
@@ -51,6 +51,43 @@ export const Callouts: Story = {
       <Callout tone="info" title="context">Voice lives in JSON Schema and composes into the system prompt.</Callout>
     </div>
   ),
+};
+
+export const Banners: Story = {
+  render: () => {
+    function Demo() {
+      const [dismissed, setDismissed] = useState(false);
+      return (
+        <div style={{ display: "grid", gap: 16, maxWidth: 640 }}>
+          {/* The motivating case: a stopped agent, recoverable in one click. */}
+          <Banner
+            tone="warning"
+            title="agent stopped"
+            action={
+              <Button size="sm" variant="primary">
+                Start
+              </Button>
+            }
+          >
+            Roxy isn’t running — start her to load this view.
+          </Banner>
+          <Banner tone="info" title="update ready" action={<Button size="sm">Reload</Button>}>
+            A new desktop build (v0.87.0) is available.
+          </Banner>
+          <Banner tone="success" title="connected">Fleet supervisor is live; 2 members reachable.</Banner>
+          <Banner tone="error" title="gateway down" action={<Button size="sm">Retry</Button>}>
+            The model gateway returned 503 — recall degraded to keyword-only.
+          </Banner>
+          {!dismissed && (
+            <Banner tone="neutral" onDismiss={() => setDismissed(true)}>
+              A plain, dismissible banner — no tone, no title, just a message and a ✕.
+            </Banner>
+          )}
+        </div>
+      );
+    }
+    return <Demo />;
+  },
 };
 
 export const Rule: Story = {
