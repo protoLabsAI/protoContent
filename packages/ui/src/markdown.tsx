@@ -1,6 +1,6 @@
 import { useMemo, type ComponentProps } from "react";
 import { Streamdown, defaultRehypePlugins, defaultRemarkPlugins } from "streamdown";
-import type { ControlsConfig, IconMap, ThemeInput } from "streamdown";
+import type { ControlsConfig, IconMap, PluginConfig, ThemeInput } from "streamdown";
 import { createCodePlugin } from "@streamdown/code";
 import rehypeKatex from "rehype-katex";
 import remarkMath from "remark-math";
@@ -144,7 +144,15 @@ export function Markdown({
   // raw, uncoloured spans). Build it from `shikiTheme`: streamdown reads the plugin's
   // getThemes() in preference to the `shikiTheme` prop, so the themes must flow through
   // here for a consumer's override to take. Memoised so it isn't rebuilt each render.
-  const code = useMemo(() => createCodePlugin({ themes: shikiTheme }), [shikiTheme]);
+  //
+  // The assertion bridges a version skew: `@streamdown/code` pins shiki@3 while
+  // streamdown's own bundled types resolve shiki to a different major, so their
+  // structurally-identical `CodeHighlighterPlugin`s differ only in shiki's
+  // `BundledLanguage` string union — inert at runtime; the plugin satisfies streamdown.
+  const code = useMemo(
+    () => createCodePlugin({ themes: shikiTheme }) as NonNullable<PluginConfig["code"]>,
+    [shikiTheme],
+  );
   return (
     <div className={cx("pl-markdown", className)}>
       <Streamdown
