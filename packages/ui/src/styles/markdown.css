@@ -282,15 +282,30 @@
   line-height: 1.6;
 }
 
-/* Shiki dual-theme: streamdown inlines the light palette and exposes the dark one as
-   --shiki-dark. We force the dark tokens so code reads on the dark well in both DS
-   themes; the well (above) owns the background. Override `shikiTheme` + drop this for
-   light code wells. */
-.pl-markdown [data-streamdown="code-block"] .shiki,
-.pl-markdown [data-streamdown="code-block"] .shiki span {
-  color: var(--shiki-dark, inherit) !important;
-  background-color: transparent !important;
+/* Shiki dual-theme token colours. streamdown 2.5 dropped its bundled highlighter and
+   the old `.shiki` wrapper; `<Markdown>` now wires the `@streamdown/code` plugin, and
+   each token span carries its LIGHT colour inline as `--sdm-c` and its DARK colour as
+   `--shiki-dark`. streamdown reads those through Tailwind `text-[var(--sdm-c)]` /
+   `dark:text-[var(--shiki-dark)]` classes — inert without Tailwind — so we apply the
+   colours here instead.
+
+   Theme-aware, because the code well tracks `--pl-color-bg-inset` (dark #060608 /
+   light #eef0f4), not a fixed dark surface: tokens must follow it or they'd paint the
+   near-white dark palette onto the light well. Dark-first to match the DS; the light
+   overrides below mirror tokens.css (OS preference unless dark is pinned, or an
+   explicit [data-theme="light"]). Override `shikiTheme` to change the palettes. */
+.pl-markdown [data-streamdown="code-block"] code span {
+  color: var(--shiki-dark, var(--sdm-c, inherit));
+  background-color: var(--sdm-tbg, transparent);
   font-style: normal;
+}
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) .pl-markdown [data-streamdown="code-block"] code span {
+    color: var(--sdm-c, inherit);
+  }
+}
+:root[data-theme="light"] .pl-markdown [data-streamdown="code-block"] code span {
+  color: var(--sdm-c, inherit);
 }
 
 /* ── Interactive chrome (#297) ─────────────────────────────────────────────── */
