@@ -1,0 +1,150 @@
+"use client";
+
+import { useState, useEffect, useCallback } from "react";
+import { Checkbox } from "@protolabsai/ui/forms";
+import { Badge } from "@protolabsai/ui/primitives";
+import { Table, THead, TBody, Tr, Th, Td, StatusDot } from "@protolabsai/ui/data";
+import type { LabModel, LabSuite, LabResult } from "@/lib/lab/feed";
+
+// ---------------------------------------------------------------------------
+// Helpers (rendering-only — ordering is done server-side in page.tsx)
+// ---------------------------------------------------------------------------
+
+function formatValue(value: number, unit?: string | null): string {
+  if (unit === "percent") return `${value}%`;
+  // Preserve the measured precision (the lab's whole pitch) — show up to 3
+  // decimals, trimming trailing zeros: 0.741 → "0.741", 0.93 → "0.93", 1 → "1".
+  return String(parseFloat(value.toFixed(3)));
+}
+
+const TIER_LABEL: Record<LabModel["tier"], string> = {
+  "daily-driver": "daily driver",
+  candidate: "candidate",
+  parked: "parked",
+};
+
+const NODE_LABEL: Record<LabModel["node"], string> = {
+  ava: "ava · A6000",
+  protolab: "protoLab · Blackwell",
+};
+
+// ---------------------------------------------------------------------------
+// Props
+// ---------------------------------------------------------------------------
+
+type LabBoardProps = {
+  models: LabModel[];
+  suites: LabSuite[];
+  /** Serialized cell map: "modelSlug::suiteSlug" → LabResult (JSON-serializable) */
+  cellEntries: [string, LabResult][];
+  onSelectionChange?: (selected: string[]) => void;
+};
+
+// ---------------------------------------------------------------------------
+// Component
+// ---------------------------------------------------------------------------
+
+export function LabBoard({ models, suites, cellEntries, onSelectionChange }: LabBoardProps) {
+  const cell = new Map<string, LabResult>(cellEntries);
+  const [selectedOrder, setSelectedOrder] = useState<string[]>([]);
+
+  useEffect(() => {
+    onSelectionChange?.(selectedOrder);
+  }, [selectedOrder, onSelectionChange]);
+
+  const handleToggle = useCallback(
+    (slug: string) => (checked: boolean) => {
+      if (checked) {
+        setSelectedOrder((prev) => [...prev, slug]);
+      } else {
+        setSelectedOrder((prev) => prev.filter((s) => s !== slug));
+      }
+    },
+    [],
+  );
+
+  return (
+    <Table>
+      <THead>
+        <Tr>
+          <Th style={{ width: 1, whiteSpace: "nowrap" }}>
+            {selectedOrder.length > 0 && (
+              <button
+                onClick={() => setSelectedOrder([])}
+                style={{
+                  fontSize: 12,
+                  color: "var(--pl-color-fg-muted)",
+                  background: "none",
+                  border: "none",
+                  cursor: "pointer",
+                  padding: 0,
+                }}
+                type="button"
+              >
+                Clear
+              </button>
+            )}
+          </Th>
+          <Th>Model</Th>
+          <Th>Node</Th>
+          {suites.map((s) => (
+            <Th key={s.slug}>{s.name}</Th>
+          ))}
+          <Th>VRAM</Th>
+          <Th>Tier</Th>
+        </Tr>
+      </THead>
+      <TBody>
+        {models.map((mdl) => {
+          const isSelected = selectedOrder.includes(mdl.slug);
+          const atMax = selectedOrder.length >= 3;
+
+          return (
+            <Tr key={mdl.slug}>
+              <Td style={{ width: 1, whiteSpace: "nowrap" }}>
+                <Checkbox
+                  checked={isSelected}
+                  disabled={!isSelected && atMax}
+                  onCheckedChange={handleToggle(mdl.slug)}
+                  title={!isSelected && atMax ? "Maximum 3 models to compare" : undefined}
+                />
+              </Td>
+              <Td>
+                <strong>{mdl.name}</strong>
+                {selectedOrder.length > 0 && selectedOrder[0] === mdl.slug && (
+                  <span style={{ marginLeft: 8 }}>
+                    <Badge status="info">baseline</Badge>
+                  </span>
+                )}
+                {mdl.notes && (
+                  <div style={{ color: "var(--pl-color-fg-muted)", fontSize: 13 }}>{mdl.notes}</div>
+                )}
+              </Td>
+              <Td style={{ whiteSpace: "nowrap", color: "var(--pl-color-fg-muted)" }}>{NODE_LABEL[mdl.node]}</Td>
+              {suites.map((s) => {
+                const res = cell.get(`${mdl.slug}::${s.slug}`);
+                if (!res) return <Td key={s.slug} style={{ color: "var(--pl-color-fg-subtle)" }}>—</Td>;
+                const warn = s.slug === "safety" && res.value < 0.5;
+                const text = formatValue(res.value, res.unit);
+                return (
+                  <Td key={s.slug}>
+                    {res.run_url ? (
+                      <a href={res.run_url} title={res.command ?? undefined} target="_blank" rel="noreferrer noopener">
+                        {text}
+                      </a>
+                    ) : (
+                      <span title={res.command ?? undefined}>{text}</span>
+                    )}
+                    {warn && <StatusDot status="warning" label="" />}
+                  </Td>
+                );
+              })}
+              <Td>{typeof mdl.vram_gb === "number" ? `${mdl.vram_gb} GB` : "—"}</Td>
+              <Td style={{ color: "var(--pl-color-fg-muted)" }}>{TIER_LABEL[mdl.tier]}</Td>
+            </Tr>
+          );
+        })}
+      </TBody>
+    </Table>
+  );
+}
