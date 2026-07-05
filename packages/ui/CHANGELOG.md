@@ -1,5 +1,11 @@
 # @protolabsai/ui
 
+## 0.54.4
+
+### Patch Changes
+
+- 31d4fee: Fix AppShell sortable rail click mis-targeting: dnd-kit's residual identity transform (`translate3d(0,0,0)`) no longer creates a stacking context on idle rail buttons, so clicking a mid-rail item activates that item instead of the one above it. Drag/keyboard reorder unaffected.
+
 ## 0.54.3
 
 ### Patch Changes
