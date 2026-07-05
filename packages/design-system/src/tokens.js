@@ -63,8 +63,12 @@ export const tokens = {
   },
   gradient: {
     // The one gradient — hero text fills + large brand moments only. Not UI chrome.
-    brand: "linear-gradient(135deg, #9b87f2 0%, #818cf8 50%, #6366f1 100%)",
-    brandLight: "linear-gradient(135deg, #7355e8 0%, #6366f1 50%, #4f46e5 100%)",
+    // Built from `var(--pl-*)` (not literal hex) so it responds to theme/white-label
+    // overrides: the lead stop is `--pl-color-accent` (the white-label swap point, = brand
+    // lavender by default → default look unchanged), the mid/end stay brand-anchored so it
+    // stays on-brand. This is what makes the Splash wordmark actually follow the theme.
+    brand: "linear-gradient(135deg, var(--pl-color-accent) 0%, var(--pl-color-brand-indigo-bright) 50%, var(--pl-color-brand-indigo) 100%)",
+    brandLight: "linear-gradient(135deg, var(--pl-color-accent) 0%, var(--pl-color-brand-indigo) 50%, var(--pl-color-brand-indigo-deep) 100%)",
   },
   shadow: {
     glow: "0 0 80px rgba(155, 135, 242, 0.08)", // subtle lavender halo; brand moments only
