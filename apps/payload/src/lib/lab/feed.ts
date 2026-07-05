@@ -310,7 +310,7 @@ export async function getLabData(): Promise<LabData> {
       metric: row.metric,
       value,
       unit: deriveUnit(row.metric, value),
-      run_url: null,
+      run_url: row.artifact ?? null,
       command: row.harness ?? null,
     });
   }
