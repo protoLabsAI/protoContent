@@ -132,7 +132,11 @@ function SortableRailButton({ item, active, onSelect, onContextMenu }: RailButto
     <button
       ref={setNodeRef}
       type="button"
-      style={{ transform: CSS.Translate.toString(transform), transition }}
+      style={
+        transform !== null && (transform.x !== 0 || transform.y !== 0)
+          ? { transform: CSS.Translate.toString(transform), transition }
+          : undefined
+      }
       className={cx("pl-rail__btn", active && "pl-rail__btn--active", isDragging && "pl-rail__btn--dragging")}
       title={item.label}
       aria-label={item.label}
