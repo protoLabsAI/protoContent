@@ -1,12 +1,18 @@
 name: protoPatch review
 
-# Advisory AI code review on every PR, using protoPatch (the studio's
-# clawpatch fork) with the `gateway` provider → our LiteLLM gateway.
-# Reviews only what the branch changed (`--since origin/main`), writes a
-# Markdown report, posts it as a PR comment, and appends a summary to the
-# run. Non-blocking: findings inform, they don't gate the merge (the
-# required gate is `check` in ci.yml). `|| true` keeps a provider hiccup
-# from failing the PR.
+# AI code review on every PR, using protoPatch (the studio's clawpatch fork)
+# with the `gateway` provider → our LiteLLM gateway. Reviews only what the
+# branch changed (`--since origin/main`), writes a Markdown report, posts it as
+# a PR comment, and appends a summary to the run.
+#
+# BLOCKING on HIGH/MEDIUM (review-gate policy): the report is always posted, but
+# the job then FAILS if protoPatch raised any high- or medium-severity finding —
+# so the merge is held until it's fixed or the finding is explicitly waived. This
+# closes the gap where an autonomous reviewer auto-approved on green while its own
+# HIGH findings (e.g. a data-correctness bug) shipped unaddressed. Add this job's
+# `review` context to branch protection's required checks to enforce it. The
+# provider-hiccup path still fails open (no report → no block) so an outage of the
+# reviewer doesn't wedge every PR; only actual HIGH/MEDIUM findings block.
 
 on:
   pull_request:
@@ -65,3 +71,26 @@ jobs:
           else
             echo "protoPatch: no findings on the changed files." >> "$GITHUB_STEP_SUMMARY"
           fi
+
+      - name: Gate on HIGH/MEDIUM findings
+        if: always()
+        run: |
+          # Fail open on no report (reviewer outage / clean run) — don't wedge PRs.
+          if [ ! -s clawpatch-report.md ]; then
+            echo "protoPatch: no report — not blocking." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          # Block on any high/medium (or critical) finding. protoPatch headers each
+          # finding as e.g. "## high: <title>"; also catch "severity: high" phrasings.
+          if grep -qiE '^[[:space:]]*#{1,4}[[:space:]]*(critical|high|medium)[[:space:]]*:|severity[[:space:]]*[:=][[:space:]]*(critical|high|medium)\b' clawpatch-report.md; then
+            {
+              echo "### ❌ protoPatch gate: HIGH/MEDIUM findings block this merge"
+              echo "Resolve them, or explicitly waive (edit the finding out with a justification), then re-run."
+              echo '```'
+              grep -iE '^[[:space:]]*#{1,4}[[:space:]]*(critical|high|medium)[[:space:]]*:|severity[[:space:]]*[:=][[:space:]]*(critical|high|medium)\b' clawpatch-report.md | head -20
+              echo '```'
+            } >> "$GITHUB_STEP_SUMMARY"
+            echo "::error::protoPatch found HIGH/MEDIUM issues — fix or waive before merge (see the PR comment)."
+            exit 1
+          fi
+          echo "protoPatch: no HIGH/MEDIUM findings — gate passes." >> "$GITHUB_STEP_SUMMARY"
