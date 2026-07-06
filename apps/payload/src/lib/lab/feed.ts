@@ -77,6 +77,17 @@ export type LabData = {
   results: LabResult[];
 };
 
+export type SpeedRow = {
+  model: string;
+  quant?: string;
+  ttft_p50_ms?: number;
+  tpot_p50_ms?: number;
+  goodput?: number;
+  concurrency?: number;
+  hardware?: string;
+  engine?: string;
+};
+
 // ---------------------------------------------------------------------------
 // Constants
 // ---------------------------------------------------------------------------
@@ -192,33 +203,29 @@ function deriveUnit(metric: string, value: number): string | null {
 }
 
 // ---------------------------------------------------------------------------
-// Main export
+// Shared fetch helper
 // ---------------------------------------------------------------------------
 
 /**
- * Fetch, parse, and type the protoLabsAI/lab-benchmarks HF dataset.
+ * Discover and fetch all rows from the protoLabsAI/lab-benchmarks HF dataset.
  *
- * Discovers JSONL files dynamically, fetches each with a 15-minute
- * `stale-while-revalidate` cache, and returns typed {@link LabData}.
- *
- * Every external call is wrapped — if HF is unreachable or every file fails,
- * the function returns `{ models: [], suites: [], results: [] }` rather than
- * throwing, so the /lab page degrades gracefully.
+ * Returns the raw {@link LabRow} array from every JSONL file in the repo.
+ * Returns `[]` if HF is unreachable or every file fails.
  */
-export async function getLabData(): Promise<LabData> {
+export async function fetchAllRows(): Promise<LabRow[]> {
   // ---- discovery ----------------------------------------------------------
   let siblings: Array<{ rfilename: string }> = [];
   try {
     const res = await fetch(HF_API, { next: { revalidate: REVALIDATE } });
     if (!res.ok) {
       console.warn("lab/feed: HF API returned", res.status);
-      return { models: [], suites: [], results: [] };
+      return [];
     }
     const data = (await res.json()) as { siblings?: typeof siblings };
     siblings = data?.siblings ?? [];
   } catch (e) {
     console.warn("lab/feed: failed to fetch HF dataset listing", e);
-    return { models: [], suites: [], results: [] };
+    return [];
   }
 
   const jsonlFiles = siblings
@@ -227,12 +234,11 @@ export async function getLabData(): Promise<LabData> {
 
   if (jsonlFiles.length === 0) {
     console.warn("lab/feed: no JSONL files found in dataset");
-    return { models: [], suites: [], results: [] };
+    return [];
   }
 
   // ---- fetch & parse each JSONL -------------------------------------------
   const allRows: LabRow[] = [];
-  let anySucceeded = false;
 
   for (const filename of jsonlFiles) {
     try {
@@ -251,13 +257,32 @@ export async function getLabData(): Promise<LabData> {
           // skip malformed lines
         }
       }
-      anySucceeded = true;
     } catch (e) {
       console.warn("lab/feed: error fetching/parsing", filename, e);
     }
   }
 
-  if (!anySucceeded) {
+  return allRows;
+}
+
+// ---------------------------------------------------------------------------
+// Main exports
+// ---------------------------------------------------------------------------
+
+/**
+ * Fetch, parse, and type the protoLabsAI/lab-benchmarks HF dataset.
+ *
+ * Discovers JSONL files dynamically, fetches each with a 15-minute
+ * `stale-while-revalidate` cache, and returns typed {@link LabData}.
+ *
+ * Every external call is wrapped — if HF is unreachable or every file fails,
+ * the function returns `{ models: [], suites: [], results: [] }` rather than
+ * throwing, so the /lab page degrades gracefully.
+ */
+export async function getLabData(): Promise<LabData> {
+  const allRows = await fetchAllRows();
+
+  if (allRows.length === 0) {
     return { models: [], suites: [], results: [] };
   }
 
@@ -317,4 +342,32 @@ export async function getLabData(): Promise<LabData> {
   const results = [...resultMap.values()];
 
   return { models, suites, results };
+}
+
+/**
+ * Fetch speed benchmark rows from the lab-benchmarks dataset.
+ *
+ * Filters to rows where `kind === "speed"` and deduplicates by model+quant,
+ * keeping the latest row (later files win).
+ */
+export async function getSpeedData(): Promise<SpeedRow[]> {
+  const allRows = await fetchAllRows();
+
+  const speedMap = new Map<string, SpeedRow>();
+  for (const row of allRows) {
+    if (row.kind !== "speed") continue;
+    const key = `${row.model}::${row.quant ?? ""}`;
+    speedMap.set(key, {
+      model: row.model,
+      quant: row.quant,
+      ttft_p50_ms: row.ttft_p50_ms,
+      tpot_p50_ms: row.tpot_p50_ms,
+      goodput: row.goodput,
+      concurrency: row.concurrency,
+      hardware: row.hardware,
+      engine: row.engine,
+    });
+  }
+
+  return [...speedMap.values()];
 }
