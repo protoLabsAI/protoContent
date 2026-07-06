@@ -212,6 +212,20 @@ export function CompareModal({
   // Cell lookup: "model::suite" → LabResult
   const cellMap = useMemo(() => new Map(cellEntries), [cellEntries]);
 
+  // Collect harness/judge context for each selected model
+  const contextBySlug = useMemo(() => {
+    const map = new Map<string, { harness?: string | null; judge?: string | null }>();
+    for (const slug of selected) {
+      for (const [, res] of cellEntries) {
+        if (res.model === slug) {
+          map.set(slug, { harness: res.harness, judge: res.judge });
+          break; // first result per model is enough
+        }
+      }
+    }
+    return map;
+  }, [selected, cellEntries]);
+
   // Build metric rows grouped by section
   const sections = useMemo(() => {
     const rowMap = new Map<string, MetricRow>();
@@ -332,6 +346,33 @@ export function CompareModal({
           fontSize: 14,
         }}
       >
+        {selected.length >= 2 && (
+          <div
+            style={{
+              marginBottom: "var(--pl-space-3)",
+              padding: "var(--pl-space-2) var(--pl-space-3)",
+              backgroundColor: "var(--pl-color-bg-subtle)",
+              borderRadius: "var(--pl-radius-sm)",
+              fontSize: 12,
+              color: "var(--pl-color-fg-muted)",
+            }}
+          >
+            <span style={{ fontWeight: 600 }}>Measurement context</span>
+            <div style={{ marginTop: "var(--pl-space-1)", display: "flex", flexWrap: "wrap", gap: "var(--pl-space-3)" }}>
+              {selected.map((slug) => {
+                const ctx = contextBySlug.get(slug);
+                const name = modelBySlug.get(slug)?.name ?? slug;
+                return (
+                  <span key={slug}>
+                    <strong>{name}</strong>:{" "}
+                    {ctx?.harness ? `Harness: ${ctx.harness}` : "Harness: —"}{" · "}
+                    {ctx?.judge ? `Judge: ${ctx.judge}` : "Judge: —"}
+                  </span>
+                );
+              })}
+            </div>
+          </div>
+        )}
         <Table>
           <THead>
             <Tr>
