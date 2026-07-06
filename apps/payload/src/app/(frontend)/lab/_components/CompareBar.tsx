@@ -12,7 +12,7 @@ type CompareBarProps = {
   selected: string[];
   /** slug → display name */
   modelNames: Map<string, string>;
-  onCompare: (selected: string[]) => void;
+  onOpenCompare: () => void;
   onClear: () => void;
 };
 
@@ -20,7 +20,7 @@ type CompareBarProps = {
 // Component
 // ---------------------------------------------------------------------------
 
-export function CompareBar({ selected, modelNames, onCompare, onClear }: CompareBarProps) {
+export function CompareBar({ selected, modelNames, onOpenCompare, onClear }: CompareBarProps) {
   const [appeared, setAppeared] = useState(false);
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
 
@@ -75,7 +75,7 @@ export function CompareBar({ selected, modelNames, onCompare, onClear }: Compare
     >
       <span style={{ color: "var(--pl-color-fg)" }}>{label}</span>
       <span style={{ display: "flex", gap: "var(--pl-space-2)" }}>
-        <Button variant="primary" onClick={() => onCompare(selected)}>
+        <Button variant="primary" onClick={onOpenCompare}>
           Compare
         </Button>
         <Button variant="ghost" onClick={onClear}>
