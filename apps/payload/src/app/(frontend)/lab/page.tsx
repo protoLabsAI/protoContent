@@ -4,7 +4,7 @@ import { Container, Section } from "@protolabsai/ui/layout";
 import { Lead } from "@protolabsai/ui/marketing";
 import { Empty } from "@protolabsai/ui/primitives";
 import { getLabData, type LabModel, type LabSuite, type LabResult } from "@/lib/lab/feed";
-import { LabBoard } from "./_components/LabBoard";
+import { LabBoardWithCompare } from "./_components/LabBoardWithCompare";
 
 // HF-feed-driven board — opt out of static prerender so a re-seed shows without
 // an image rebuild.
@@ -83,10 +83,11 @@ export default async function LabIndex() {
 
             <div style={{ marginTop: "2.5rem", overflowX: "auto" }}>
               <h2>Standing board</h2>
-              <LabBoard
+              <LabBoardWithCompare
                 models={orderedModels}
                 suites={orderedSuites}
                 cellEntries={Array.from(cell.entries())}
+                modelNames={new Map(orderedModels.map((m) => [m.slug, m.name]))}
               />
               <p style={{ color: "var(--pl-color-fg-muted)", fontSize: 13, marginTop: "0.75rem" }}>
                 Every cell → the run and the command. <Link href="/lab/experiments/iq2-quant-holds-on-a6000">Read the experiment behind the chart →</Link>
