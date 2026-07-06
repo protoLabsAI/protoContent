@@ -390,8 +390,13 @@ export async function getSpeedData(): Promise<SpeedRow[]> {
   const speedMap = new Map<string, SpeedRow>();
   for (const row of allRows) {
     if ((row.kind as string).toLowerCase() !== "speed") continue;
-    const key = `${row.model}::${row.quant ?? ""}`;
-    // Later rows overwrite earlier ones (later date/file wins).
+    // Derive the model key the same way getLabData does (deriveSlug) so a model's
+    // identity is consistent across the board and the speed table, and warn on a
+    // genuine duplicate instead of silently overwriting (mirrors the result map above).
+    const key = deriveSlug(row.model, row.quant);
+    if (speedMap.has(key)) {
+      console.warn(`[lab/feed] duplicate speed row '${key}' — later row overwrites earlier`);
+    }
     speedMap.set(key, {
       model: row.model,
       modelName: deriveName(row.model, row.quant),
