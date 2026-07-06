@@ -1,8 +1,9 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useMemo } from "react";
 import { Checkbox } from "@protolabsai/ui/forms";
 import { Badge } from "@protolabsai/ui/primitives";
+import { Tooltip } from "@protolabsai/ui/overlays";
 import { Table, THead, TBody, Tr, Th, Td, StatusDot } from "@protolabsai/ui/data";
 import type { LabModel, LabSuite, LabResult } from "@/lib/lab/feed";
 
@@ -71,6 +72,31 @@ export function LabBoard({ models, suites, cellEntries, onSelectionChange }: Lab
       .map((s) => s.slug),
   );
 
+  // Comparable models: only rows sharing harness+judge with the first selected model
+  const comparableSlugs = useMemo(() => {
+    if (selectedOrder.length === 0) return null; // no selection yet
+
+    const refSlug = selectedOrder[0];
+    // Collect all (harness, judge) pairs for the reference model
+    const refPairs = new Set<string>();
+    for (const [, res] of cellEntries) {
+      if (res.model === refSlug && res.harness && res.judge) {
+        refPairs.add(`${res.harness}::${res.judge}`);
+      }
+    }
+    if (refPairs.size === 0) return null; // no harness/judge data — allow all
+
+    // For each model, check if it shares at least one pair with the reference
+    const comparable = new Set<string>();
+    comparable.add(refSlug); // reference is always comparable to itself
+    for (const [, res] of cellEntries) {
+      if (res.harness && res.judge && refPairs.has(`${res.harness}::${res.judge}`)) {
+        comparable.add(res.model);
+      }
+    }
+    return comparable;
+  }, [selectedOrder, cellEntries]);
+
   return (
     <Table>
       <THead>
@@ -114,17 +140,30 @@ export function LabBoard({ models, suites, cellEntries, onSelectionChange }: Lab
         {models.map((mdl) => {
           const isSelected = selectedOrder.includes(mdl.slug);
           const atMax = selectedOrder.length >= 3;
+          const isComparable = comparableSlugs ? comparableSlugs.has(mdl.slug) : true;
 
           return (
-            <Tr key={mdl.slug}>
+            <Tr key={mdl.slug} style={isComparable ? undefined : { opacity: 0.5 }}>
               <Td style={{ width: 1, whiteSpace: "nowrap" }}>
-                <Checkbox
-                  checked={isSelected}
-                  disabled={!isSelected && atMax}
-                  onCheckedChange={handleToggle(mdl.slug)}
-                  title={!isSelected && atMax ? "Maximum 3 models to compare" : undefined}
-                  aria-label={`Select ${mdl.name}`}
-                />
+                {isComparable ? (
+                  <Checkbox
+                    checked={isSelected}
+                    disabled={!isSelected && atMax}
+                    onCheckedChange={handleToggle(mdl.slug)}
+                    title={!isSelected && atMax ? "Maximum 3 models to compare" : undefined}
+                    aria-label={`Select ${mdl.name}`}
+                  />
+                ) : (
+                  <Tooltip label="Different harness/judge — not comparable">
+                    <span>
+                      <Checkbox
+                        checked={false}
+                        disabled={true}
+                        aria-label={`Select ${mdl.name}`}
+                      />
+                    </span>
+                  </Tooltip>
+                )}
               </Td>
               <Td>
                 <strong>{mdl.name}</strong>

@@ -69,6 +69,8 @@ export type LabResult = {
   unit?: string | null;
   run_url?: string | null;
   command?: string | null;
+  harness?: string | null;
+  judge?: string | null;
   baseline_bf16?: number | null;
   baseline_fp8_prod?: number | null;
   baseline_fp8_official?: number | null;
@@ -293,6 +295,8 @@ export async function getLabData(): Promise<LabData> {
       unit: deriveUnit(row.metric, value),
       run_url: row.artifact != null && (row.artifact.startsWith("http://") || row.artifact.startsWith("https://")) ? row.artifact : null,
       command: row.harness ?? null,
+      harness: row.harness ?? null,
+      judge: row.judge ?? null,
       baseline_bf16: typeof row.baseline_bf16 === "number" ? row.baseline_bf16 : null,
       baseline_fp8_prod: typeof row.baseline_fp8_prod === "number" ? row.baseline_fp8_prod : null,
       baseline_fp8_official: typeof row.baseline_fp8_official === "number" ? row.baseline_fp8_official : null,
