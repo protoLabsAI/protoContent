@@ -116,3 +116,4 @@ The workspace root picks it up via `pnpm-workspace.yaml`. Convention is `@protol
 
 - **v0.2 (2026-05-20)** — pivoted to Payload + TypeScript. Python moved to `legacy/`. This is the active state.
 - **v0.1 (2026-05-19 → 2026-05-20)** — Python implementation: uv workspace, FastAPI servers, Pydantic models, FastMCP. 61 tests passing at retirement. See [`legacy/README.md`](legacy/README.md).
+<!-- roxy managed-git smoke test -->
