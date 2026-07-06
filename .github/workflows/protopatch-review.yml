@@ -74,11 +74,19 @@ jobs:
 
       - name: Gate on blocking findings (correctness/security, in the diff)
         if: always()
+        env:
+          # The PR body — the gate scans it for `protopatch-waive: <fid> — <reason>`
+          # lines (protoAgent#1874's audited escape hatch; waives are logged loudly).
+          PROTOPATCH_WAIVERS: ${{ github.event.pull_request.body }}
         run: |
-          # The changed files on this PR — the gate scopes findings to the actual diff
-          # (protoPatch sometimes surfaces context-adjacent findings in untouched files).
+          # The changed files + unified diff on this PR — the gate scopes findings to
+          # the actual diff at FILE and LINE granularity (protoAgent#1874: findings on
+          # untouched lines of a touched file are pre-existing debt, inform-only).
           git fetch -q origin "${{ github.base_ref }}" 2>/dev/null || true
           git diff --name-only "origin/${{ github.base_ref }}...HEAD" > changed-files.txt 2>/dev/null || true
-          # Category-aware, diff-scoped gate: blocks HIGH/MEDIUM correctness/security in the
-          # diff; test-gap / maintainability / style / docs / out-of-diff findings inform only.
-          python3 .github/scripts/protopatch-gate.py clawpatch-report.md changed-files.txt
+          git diff "origin/${{ github.base_ref }}...HEAD" > pr.diff 2>/dev/null || true
+          # Category-aware, diff-scoped gate: blocks HIGH/MEDIUM correctness/security on
+          # changed lines; test-gap / maintainability / style / docs / out-of-diff /
+          # untouched-line / waived findings inform only. Canonical copy + tests live in
+          # protoPatch's ci/ — sync from there, don't fork the semantics.
+          python3 .github/scripts/protopatch-gate.py clawpatch-report.md changed-files.txt pr.diff
