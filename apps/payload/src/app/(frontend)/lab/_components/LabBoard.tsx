@@ -69,20 +69,27 @@ export function LabBoard({ models, suites, cellEntries, onSelectionChange }: Lab
         <Tr>
           <Th style={{ width: 1, whiteSpace: "nowrap" }}>
             {selectedOrder.length > 0 && (
-              <button
-                onClick={() => setSelectedOrder([])}
-                style={{
-                  fontSize: 12,
-                  color: "var(--pl-color-fg-muted)",
-                  background: "none",
-                  border: "none",
-                  cursor: "pointer",
-                  padding: 0,
-                }}
-                type="button"
-              >
-                Clear
-              </button>
+              <>
+                <button
+                  onClick={() => setSelectedOrder([])}
+                  style={{
+                    fontSize: 12,
+                    color: "var(--pl-color-fg-muted)",
+                    background: "none",
+                    border: "none",
+                    cursor: "pointer",
+                    padding: 0,
+                  }}
+                  type="button"
+                >
+                  Clear
+                </button>
+                {selectedOrder.length === 3 && (
+                  <span style={{ fontSize: 11, color: "var(--pl-color-fg-subtle)", display: "block", marginTop: 2 }}>
+                    3 of 3 selected
+                  </span>
+                )}
+              </>
             )}
           </Th>
           <Th>Model</Th>
@@ -107,12 +114,13 @@ export function LabBoard({ models, suites, cellEntries, onSelectionChange }: Lab
                   disabled={!isSelected && atMax}
                   onCheckedChange={handleToggle(mdl.slug)}
                   title={!isSelected && atMax ? "Maximum 3 models to compare" : undefined}
+                  aria-label={`Select ${mdl.name}`}
                 />
               </Td>
               <Td>
                 <strong>{mdl.name}</strong>
                 {selectedOrder.length > 0 && selectedOrder[0] === mdl.slug && (
-                  <span style={{ marginLeft: 8 }}>
+                  <span style={{ marginLeft: "var(--pl-space-2)" }}>
                     <Badge status="info">baseline</Badge>
                   </span>
                 )}
