@@ -3,6 +3,7 @@
 import { useState, useCallback } from "react";
 import { LabBoard } from "./LabBoard";
 import { CompareBar } from "./CompareBar";
+import { CompareModal } from "./CompareModal";
 import type { LabModel, LabSuite, LabResult } from "@/lib/lab/feed";
 
 // ---------------------------------------------------------------------------
@@ -14,7 +15,6 @@ type LabBoardWithCompareProps = {
   suites: LabSuite[];
   cellEntries: [string, LabResult][];
   modelNames: Map<string, string>;
-  onCompare?: (selected: string[]) => void;
 };
 
 // ---------------------------------------------------------------------------
@@ -26,10 +26,10 @@ export function LabBoardWithCompare({
   suites,
   cellEntries,
   modelNames,
-  onCompare,
 }: LabBoardWithCompareProps) {
   const [selected, setSelected] = useState<string[]>([]);
   const [boardKey, setBoardKey] = useState(0);
+  const [compareOpen, setCompareOpen] = useState(false);
 
   const handleClear = useCallback(() => {
     setSelected([]);
@@ -48,8 +48,17 @@ export function LabBoardWithCompare({
       <CompareBar
         selected={selected}
         modelNames={modelNames}
-        onCompare={onCompare ?? (() => {})}
+        onCompare={() => setCompareOpen(true)}
         onClear={handleClear}
+      />
+      <CompareModal
+        open={compareOpen}
+        onClose={() => setCompareOpen(false)}
+        selected={selected}
+        models={models}
+        suites={suites}
+        cellEntries={cellEntries}
+        modelNames={modelNames}
       />
     </>
   );
