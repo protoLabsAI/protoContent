@@ -324,3 +324,126 @@ export async function getLabData(): Promise<LabData> {
 
   return { models, suites, results };
 }
+
+// ---------------------------------------------------------------------------
+// Speed data
+// ---------------------------------------------------------------------------
+
+export type SpeedRow = {
+  model: string;
+  quant?: string;
+  hardware: string;
+  engine?: string;
+  method?: string;
+  concurrency?: number;
+  ttft_p50_ms?: number;
+  tpot_p50_ms?: number;
+  goodput?: number;
+  tokens_per_second?: number;
+};
+
+export type SpeedEntry = {
+  model_slug: string;
+  model_name: string;
+  hardware: string;
+  engine?: string;
+  concurrency?: number;
+  ttft_p50_ms?: number | null;
+  tpot_p50_ms?: number | null;
+  goodput?: number | null;
+  tokens_per_second?: number | null;
+};
+
+export type SpeedTableData = Map<string, SpeedEntry[]>;
+
+export async function getSpeedData(): Promise<SpeedTableData> {
+  // ---- discovery (same pattern as getLabData) ---------------------------
+  let siblings: Array<{ rfilename: string }> = [];
+  try {
+    const res = await fetch(HF_API, { next: { revalidate: REVALIDATE } });
+    if (!res.ok) {
+      console.warn("lab/feed(Speed): HF API returned", res.status);
+      return new Map();
+    }
+    const data = (await res.json()) as { siblings?: typeof siblings };
+    siblings = data?.siblings ?? [];
+  } catch (e) {
+    console.warn("lab/feed(Speed): failed to fetch HF dataset listing", e);
+    return new Map();
+  }
+
+  const jsonlFiles = siblings
+    .map((s) => s.rfilename)
+    .filter((f: string) => f.endsWith(".jsonl"));
+
+  if (jsonlFiles.length === 0) {
+    console.warn("lab/feed(Speed): no JSONL files found");
+    return new Map();
+  }
+
+  // ---- fetch & parse each JSONL, collecting only speed rows ------------
+  const speedRows: LabRow[] = [];
+  let anySucceeded = false;
+
+  for (const filename of jsonlFiles) {
+    try {
+      const url = `${HF_RESOLVE}/${filename}`;
+      const res = await fetch(url, { next: { revalidate: REVALIDATE } });
+      if (!res.ok) {
+        console.warn("lab/feed(Speed): failed to fetch", filename, res.status);
+        continue;
+      }
+      const text = await res.text();
+      const lines = text.split("\n").filter((l) => l.trim() !== "");
+      for (const line of lines) {
+        try {
+          const row = JSON.parse(line) as LabRow;
+          if (row.kind === "speed") {
+            speedRows.push(row);
+          }
+        } catch {
+          // skip malformed lines
+        }
+      }
+      anySucceeded = true;
+    } catch (e) {
+      console.warn("lab/feed(Speed): error fetching/parsing", filename, e);
+    }
+  }
+
+  if (!anySucceeded) {
+    return new Map();
+  }
+
+  // ---- group by hardware ------------------------------------------------
+  const hardwareMap = new Map<string, SpeedEntry[]>();
+
+  for (const row of speedRows) {
+    const hw = row.hardware || "unknown";
+    const slug = deriveSlug(row.model, row.quant);
+    const name = deriveName(row.model, row.quant);
+    const goodput = typeof row.goodput === "number" && Number.isFinite(row.goodput) ? row.goodput : null;
+    const tokensPerSecond = goodput; // goodput IS tokens/sec in this dataset
+
+    const entry: SpeedEntry = {
+      model_slug: slug,
+      model_name: name,
+      hardware: hw,
+      engine: row.engine,
+      concurrency: row.concurrency,
+      ttft_p50_ms: typeof row.ttft_p50_ms === "number" ? row.ttft_p50_ms : null,
+      tpot_p50_ms: typeof row.tpot_p50_ms === "number" ? row.tpot_p50_ms : null,
+      goodput,
+      tokens_per_second: tokensPerSecond,
+    };
+
+    const existing = hardwareMap.get(hw);
+    if (existing) {
+      existing.push(entry);
+    } else {
+      hardwareMap.set(hw, [entry]);
+    }
+  }
+
+  return hardwareMap;
+}

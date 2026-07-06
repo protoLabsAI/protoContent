@@ -3,8 +3,9 @@ import { Eyebrow } from "@protolabsai/ui/primitives";
 import { Container, Section } from "@protolabsai/ui/layout";
 import { Lead } from "@protolabsai/ui/marketing";
 import { Empty } from "@protolabsai/ui/primitives";
-import { getLabData, type LabModel, type LabSuite, type LabResult } from "@/lib/lab/feed";
+import { getLabData, getSpeedData, type LabModel, type LabSuite, type LabResult } from "@/lib/lab/feed";
 import { LabBoardWithCompare } from "./_components/LabBoardWithCompare";
+import { SpeedTable } from "./_components/SpeedTable";
 
 // HF-feed-driven board — opt out of static prerender so a re-seed shows without
 // an image rebuild.
@@ -38,6 +39,7 @@ function orderModels(models: LabModel[]): LabModel[] {
 
 export default async function LabIndex() {
   const { models, suites, results } = await getLabData();
+  const speedData = await getSpeedData();
 
   // (modelSlug, suiteSlug) → result, for O(1) cell lookup.
   // LabResult.model and LabResult.suite are plain strings (not Payload
@@ -93,6 +95,13 @@ export default async function LabIndex() {
                 Every cell → the run and the command. <Link href="/lab/experiments/iq2-quant-holds-on-a6000">Read the experiment behind the chart →</Link>
               </p>
             </div>
+
+            {speedData.size > 0 && (
+              <div style={{ marginTop: "3rem", overflowX: "auto" }}>
+                <h2>Speed</h2>
+                <SpeedTable speedData={Array.from(speedData.entries())} />
+              </div>
+            )}
           </>
         )}
       </Container>
