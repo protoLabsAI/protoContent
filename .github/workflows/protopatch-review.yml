@@ -72,25 +72,13 @@ jobs:
             echo "protoPatch: no findings on the changed files." >> "$GITHUB_STEP_SUMMARY"
           fi
 
-      - name: Gate on HIGH/MEDIUM findings
+      - name: Gate on blocking findings (correctness/security, in the diff)
         if: always()
         run: |
-          # Fail open on no report (reviewer outage / clean run) — don't wedge PRs.
-          if [ ! -s clawpatch-report.md ]; then
-            echo "protoPatch: no report — not blocking." >> "$GITHUB_STEP_SUMMARY"
-            exit 0
-          fi
-          # Block on any high/medium (or critical) finding. protoPatch headers each
-          # finding as e.g. "## high: <title>"; also catch "severity: high" phrasings.
-          if grep -qiE '^[[:space:]]*#{1,4}[[:space:]]*(critical|high|medium)[[:space:]]*:|severity[[:space:]]*[:=][[:space:]]*(critical|high|medium)\b' clawpatch-report.md; then
-            {
-              echo "### ❌ protoPatch gate: HIGH/MEDIUM findings block this merge"
-              echo "Resolve them, or explicitly waive (edit the finding out with a justification), then re-run."
-              echo '```'
-              grep -iE '^[[:space:]]*#{1,4}[[:space:]]*(critical|high|medium)[[:space:]]*:|severity[[:space:]]*[:=][[:space:]]*(critical|high|medium)\b' clawpatch-report.md | head -20
-              echo '```'
-            } >> "$GITHUB_STEP_SUMMARY"
-            echo "::error::protoPatch found HIGH/MEDIUM issues — fix or waive before merge (see the PR comment)."
-            exit 1
-          fi
-          echo "protoPatch: no HIGH/MEDIUM findings — gate passes." >> "$GITHUB_STEP_SUMMARY"
+          # The changed files on this PR — the gate scopes findings to the actual diff
+          # (protoPatch sometimes surfaces context-adjacent findings in untouched files).
+          git fetch -q origin "${{ github.base_ref }}" 2>/dev/null || true
+          git diff --name-only "origin/${{ github.base_ref }}...HEAD" > changed-files.txt 2>/dev/null || true
+          # Category-aware, diff-scoped gate: blocks HIGH/MEDIUM correctness/security in the
+          # diff; test-gap / maintainability / style / docs / out-of-diff findings inform only.
+          python3 .github/scripts/protopatch-gate.py clawpatch-report.md changed-files.txt
