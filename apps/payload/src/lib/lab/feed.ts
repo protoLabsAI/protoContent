@@ -82,6 +82,20 @@ export type LabData = {
   results: LabResult[];
 };
 
+export type SpeedRow = {
+  model: string;
+  modelName: string;
+  quant?: string;
+  ttft_p50_ms?: number;
+  tpot_p50_ms?: number;
+  goodput?: number;
+  concurrency?: number;
+  hardware?: string;
+  engine?: string;
+  method?: string;
+  note?: string;
+};
+
 // ---------------------------------------------------------------------------
 // Constants
 // ---------------------------------------------------------------------------
@@ -305,4 +319,89 @@ export async function getLabData(): Promise<LabData> {
   const results = [...resultMap.values()];
 
   return { models, suites, results };
+}
+
+/**
+ * Fetch speed benchmark rows from the lab-benchmarks dataset.
+ *
+ * Uses the same HF dataset discovery + JSONL parse loop as
+ * {@link getLabData}, filters to rows where `kind === "speed"`,
+ * and returns typed {@link SpeedRow}[] sorted by model name.
+ *
+ * Gracefully returns `[]` if HF is unreachable or no speed rows exist.
+ */
+export async function getSpeedData(): Promise<SpeedRow[]> {
+  // ---- discovery ----------------------------------------------------------
+  let siblings: Array<{ rfilename: string }> = [];
+  try {
+    const res = await fetch(HF_API, { next: { revalidate: REVALIDATE } });
+    if (!res.ok) {
+      console.warn("lab/feed(speed): HF API returned", res.status);
+      return [];
+    }
+    const data = (await res.json()) as { siblings?: typeof siblings };
+    siblings = data?.siblings ?? [];
+  } catch (e) {
+    console.warn("lab/feed(speed): failed to fetch HF dataset listing", e);
+    return [];
+  }
+
+  const jsonlFiles = siblings
+    .map((s) => s.rfilename)
+    .filter((f: string) => f.endsWith(".jsonl"));
+
+  if (jsonlFiles.length === 0) {
+    console.warn("lab/feed(speed): no JSONL files found in dataset");
+    return [];
+  }
+
+  // ---- fetch & parse each JSONL -------------------------------------------
+  const allRows: LabRow[] = [];
+
+  for (const filename of jsonlFiles) {
+    try {
+      const url = `${HF_RESOLVE}/${filename}`;
+      const res = await fetch(url, { next: { revalidate: REVALIDATE } });
+      if (!res.ok) {
+        console.warn("lab/feed(speed): failed to fetch", filename, res.status);
+        continue;
+      }
+      const text = await res.text();
+      const lines = text.split("\n").filter((l) => l.trim() !== "");
+      for (const line of lines) {
+        try {
+          allRows.push(JSON.parse(line) as LabRow);
+        } catch {
+          // skip malformed lines
+        }
+      }
+    } catch (e) {
+      console.warn("lab/feed(speed): error fetching/parsing", filename, e);
+    }
+  }
+
+  // ---- filter, map, deduplicate, sort -------------------------------------
+  const speedMap = new Map<string, SpeedRow>();
+  for (const row of allRows) {
+    if ((row.kind as string).toLowerCase() !== "speed") continue;
+    const key = `${row.model}::${row.quant ?? ""}`;
+    // Later rows overwrite earlier ones (later date/file wins).
+    speedMap.set(key, {
+      model: row.model,
+      modelName: deriveName(row.model, row.quant),
+      quant: row.quant,
+      ttft_p50_ms: row.ttft_p50_ms,
+      tpot_p50_ms: row.tpot_p50_ms,
+      goodput: row.goodput,
+      concurrency: row.concurrency,
+      hardware: row.hardware,
+      engine: row.engine,
+      method: row.method,
+      note: row.note,
+    });
+  }
+
+  return [...speedMap.values()].sort((a, b) =>
+    a.modelName.localeCompare(b.modelName),
+  );
 }
