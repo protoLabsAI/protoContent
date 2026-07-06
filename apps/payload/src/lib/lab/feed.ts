@@ -297,9 +297,15 @@ export async function getLabData(): Promise<LabData> {
     const value = parseValue(row.value);
     if (value === null) continue;
 
-    const resultId = `${modelSlug}::${row.suite}::${row.metric}`;
-    // Later rows overwrite earlier ones for the same result_id (later
-    // date/file wins since we process files in discovery order).
+    // Key on the full variant identity — model::suite::metric PLUS judge + harness.
+    // Two rows that differ only by judge or harness are distinct measurements, not
+    // duplicates; keying on model::suite::metric alone silently dropped every variant
+    // but the last-seen (399.5b data-loss). A collision on this full key is a genuine
+    // duplicate (a re-run) — warn rather than drop it silently.
+    const resultId = `${modelSlug}::${row.suite}::${row.metric}::${row.judge ?? ""}::${row.harness ?? ""}`;
+    if (resultMap.has(resultId)) {
+      console.warn(`[lab/feed] duplicate result '${resultId}' — later row overwrites earlier`);
+    }
     resultMap.set(resultId, {
       result_id: resultId,
       model: modelSlug,
@@ -382,10 +388,28 @@ export async function getSpeedData(): Promise<SpeedRow[]> {
 
   // ---- filter, map, deduplicate, sort -------------------------------------
   const speedMap = new Map<string, SpeedRow>();
-  for (const row of allRows) {
-    if ((row.kind as string).toLowerCase() !== "speed") continue;
-    const key = `${row.model}::${row.quant ?? ""}`;
-    // Later rows overwrite earlier ones (later date/file wins).
+  // Process speed rows in a deterministic order — oldest `date` first, so the later
+  // (newest) measurement wins the dedup regardless of file-discovery order, which is
+  // NOT guaranteed to match date order (the old "later file wins" comment assumed it
+  // did). Stable tiebreak on hardware/engine/concurrency keeps same-date collisions
+  // deterministic too.
+  const speedRows = allRows
+    .filter((r) => (r.kind as string).toLowerCase() === "speed")
+    .sort(
+      (a, b) =>
+        (a.date ?? "").localeCompare(b.date ?? "") ||
+        `${a.hardware ?? ""}::${a.engine ?? ""}::${a.concurrency ?? ""}`.localeCompare(
+          `${b.hardware ?? ""}::${b.engine ?? ""}::${b.concurrency ?? ""}`,
+        ),
+    );
+  for (const row of speedRows) {
+    // Derive the model key the same way getLabData does (deriveSlug) so a model's
+    // identity is consistent across the board and the speed table, and warn on a
+    // genuine duplicate instead of silently overwriting (mirrors the result map above).
+    const key = deriveSlug(row.model, row.quant);
+    if (speedMap.has(key)) {
+      console.warn(`[lab/feed] duplicate speed row '${key}' — keeping the latest by date`);
+    }
     speedMap.set(key, {
       model: row.model,
       modelName: deriveName(row.model, row.quant),
