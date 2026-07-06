@@ -52,8 +52,37 @@ export default async function LabIndex() {
   // (modelSlug, suiteSlug) → result, for O(1) cell lookup.
   // LabResult.model and LabResult.suite are plain strings (not Payload
   // relations), so no slugOf helper is needed.
+  //
+  // A cell can legitimately hold more than one result — a different judge/harness,
+  // or a different metric when a suite emits more than one number. Group them all,
+  // then pick ONE to display by a DETERMINISTIC order (never seed/query order): grader
+  // authority first, then result_id (which already encodes metric::judge::harness) as a
+  // stable tiebreak. `console.warn` on any multi-variant cell so the collapse is never
+  // silent — this is the 399.5b data-loss fix. Surfacing every variant in the cell UI /
+  // CompareModal is the render-layer follow-up that belongs on PR #421.
+  const cellVariants = new Map<string, LabResult[]>();
+  for (const res of results) {
+    const key = `${res.model}::${res.suite}`;
+    const arr = cellVariants.get(key);
+    if (arr) arr.push(res);
+    else cellVariants.set(key, [res]);
+  }
+  const JUDGE_RANK: Record<string, number> = { human: 0, claude: 1, "exact-match": 2, local: 3 };
+  const rankJudge = (r: LabResult): number => JUDGE_RANK[(r.judge ?? "").toLowerCase()] ?? 99;
   const cell = new Map<string, LabResult>();
-  for (const res of results) cell.set(`${res.model}::${res.suite}`, res);
+  for (const [key, arr] of cellVariants) {
+    if (arr.length > 1) {
+      console.warn(
+        `[lab] cell '${key}' has ${arr.length} variants (${arr
+          .map((v) => v.judge ?? v.metric)
+          .join(", ")}) — displaying one deterministically`,
+      );
+    }
+    const canonical = [...arr].sort(
+      (a, b) => rankJudge(a) - rankJudge(b) || a.result_id.localeCompare(b.result_id),
+    )[0];
+    cell.set(key, canonical);
+  }
 
   const orderedSuites = orderSuites(suites);
 

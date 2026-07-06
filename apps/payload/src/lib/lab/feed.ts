@@ -297,9 +297,15 @@ export async function getLabData(): Promise<LabData> {
     const value = parseValue(row.value);
     if (value === null) continue;
 
-    const resultId = `${modelSlug}::${row.suite}::${row.metric}`;
-    // Later rows overwrite earlier ones for the same result_id (later
-    // date/file wins since we process files in discovery order).
+    // Key on the full variant identity — model::suite::metric PLUS judge + harness.
+    // Two rows that differ only by judge or harness are distinct measurements, not
+    // duplicates; keying on model::suite::metric alone silently dropped every variant
+    // but the last-seen (399.5b data-loss). A collision on this full key is a genuine
+    // duplicate (a re-run) — warn rather than drop it silently.
+    const resultId = `${modelSlug}::${row.suite}::${row.metric}::${row.judge ?? ""}::${row.harness ?? ""}`;
+    if (resultMap.has(resultId)) {
+      console.warn(`[lab/feed] duplicate result '${resultId}' — later row overwrites earlier`);
+    }
     resultMap.set(resultId, {
       result_id: resultId,
       model: modelSlug,
