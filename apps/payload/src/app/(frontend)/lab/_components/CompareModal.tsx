@@ -105,8 +105,12 @@ function getBaselineValue(res: LabResult | undefined): number | null {
 
 function isHigherBetter(suiteSlug: string): boolean {
   const lower = suiteSlug.toLowerCase();
+  // Footprint metrics: lower is better.
   if (lower.includes("vram") || lower.includes("size") || lower.includes("footprint")) return false;
-  if (lower.includes("speed") || lower.includes("throughput") || lower.includes("latency")) return false;
+  // Latency metrics: lower is better (ttft/tpot/latency). NOTE: speed/throughput/goodput
+  // (tok/s) are HIGHER-is-better — do NOT lump them in here, that inverts their verdict.
+  if (lower.includes("latency") || lower.includes("ttft") || lower.includes("tpot")) return false;
+  // Everything else — quality scores, speed, throughput, goodput — higher is better.
   return true;
 }
 
