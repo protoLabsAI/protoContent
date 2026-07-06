@@ -63,6 +63,14 @@ export function LabBoard({ models, suites, cellEntries, onSelectionChange }: Lab
     [],
   );
 
+  // Coherence suites are those whose slug signals a depth/coherence probe.
+  // The dataset uses "depth_probe" and "depth_coherence" for these rows.
+  const coherenceSuiteSlugs = new Set(
+    suites
+      .filter((s) => s.slug.includes("probe") || s.slug.includes("coherence"))
+      .map((s) => s.slug),
+  );
+
   return (
     <Table>
       <THead>
@@ -97,6 +105,7 @@ export function LabBoard({ models, suites, cellEntries, onSelectionChange }: Lab
           {suites.map((s) => (
             <Th key={s.slug}>{s.name}</Th>
           ))}
+          <Th>Coherence</Th>
           <Th>VRAM</Th>
           <Th>Tier</Th>
         </Tr>
@@ -147,6 +156,16 @@ export function LabBoard({ models, suites, cellEntries, onSelectionChange }: Lab
                   </Td>
                 );
               })}
+              {(() => {
+                for (const slug of coherenceSuiteSlugs) {
+                  const cres = cell.get(`${mdl.slug}::${slug}`);
+                  if (!cres) continue;
+                  if (cres.value >= 0.8) return <Td key="coherence"><Badge status="success">pass</Badge></Td>;
+                  if (cres.value >= 0.5) return <Td key="coherence"><Badge status="warning">mixed</Badge></Td>;
+                  return <Td key="coherence"><Badge status="error">fail</Badge></Td>;
+                }
+                return <Td key="coherence" style={{ color: "var(--pl-color-fg-subtle)" }}>—</Td>;
+              })()}
               <Td>{typeof mdl.vram_gb === "number" ? `${mdl.vram_gb} GB` : "—"}</Td>
               <Td style={{ color: "var(--pl-color-fg-muted)" }}>{TIER_LABEL[mdl.tier]}</Td>
             </Tr>
