@@ -195,33 +195,30 @@ function deriveUnit(metric: string, value: number): string | null {
 }
 
 // ---------------------------------------------------------------------------
-// Main export
+// Shared fetch helper
 // ---------------------------------------------------------------------------
 
 /**
- * Fetch, parse, and type the protoLabsAI/lab-benchmarks HF dataset.
+ * Discover JSONL files from the HF dataset, fetch and parse all rows.
  *
- * Discovers JSONL files dynamically, fetches each with a 15-minute
- * `stale-while-revalidate` cache, and returns typed {@link LabData}.
- *
- * Every external call is wrapped — if HF is unreachable or every file fails,
- * the function returns `{ models: [], suites: [], results: [] }` rather than
- * throwing, so the /lab page degrades gracefully.
+ * Handles discovery failures and per-file fetch/parse errors gracefully —
+ * returns whatever rows were successfully parsed. Returns an empty array
+ * only when discovery itself fails or no JSONL files are found.
  */
-export async function getLabData(): Promise<LabData> {
+async function fetchAllRows(): Promise<LabRow[]> {
   // ---- discovery ----------------------------------------------------------
   let siblings: Array<{ rfilename: string }> = [];
   try {
     const res = await fetch(HF_API, { next: { revalidate: REVALIDATE } });
     if (!res.ok) {
       console.warn("lab/feed: HF API returned", res.status);
-      return { models: [], suites: [], results: [] };
+      return [];
     }
     const data = (await res.json()) as { siblings?: typeof siblings };
     siblings = data?.siblings ?? [];
   } catch (e) {
     console.warn("lab/feed: failed to fetch HF dataset listing", e);
-    return { models: [], suites: [], results: [] };
+    return [];
   }
 
   const jsonlFiles = siblings
@@ -230,12 +227,11 @@ export async function getLabData(): Promise<LabData> {
 
   if (jsonlFiles.length === 0) {
     console.warn("lab/feed: no JSONL files found in dataset");
-    return { models: [], suites: [], results: [] };
+    return [];
   }
 
   // ---- fetch & parse each JSONL -------------------------------------------
   const allRows: LabRow[] = [];
-  let anySucceeded = false;
 
   for (const filename of jsonlFiles) {
     try {
@@ -254,13 +250,32 @@ export async function getLabData(): Promise<LabData> {
           // skip malformed lines
         }
       }
-      anySucceeded = true;
     } catch (e) {
       console.warn("lab/feed: error fetching/parsing", filename, e);
     }
   }
 
-  if (!anySucceeded) {
+  return allRows;
+}
+
+// ---------------------------------------------------------------------------
+// Main exports
+// ---------------------------------------------------------------------------
+
+/**
+ * Fetch, parse, and type the protoLabsAI/lab-benchmarks HF dataset.
+ *
+ * Discovers JSONL files dynamically, fetches each with a 15-minute
+ * `stale-while-revalidate` cache, and returns typed {@link LabData}.
+ *
+ * Every external call is wrapped — if HF is unreachable or every file fails,
+ * the function returns `{ models: [], suites: [], results: [] }` rather than
+ * throwing, so the /lab page degrades gracefully.
+ */
+export async function getLabData(): Promise<LabData> {
+  const allRows = await fetchAllRows();
+
+  if (allRows.length === 0) {
     return { models: [], suites: [], results: [] };
   }
 
@@ -323,4 +338,89 @@ export async function getLabData(): Promise<LabData> {
   const results = [...resultMap.values()];
 
   return { models, suites, results };
+}
+
+// ---------------------------------------------------------------------------
+// Speed data
+// ---------------------------------------------------------------------------
+
+export type SpeedData = {
+  /** One entry per unique (hardware, engine) pair found in speed rows. */
+  hardwareGroups: {
+    hardware: string;
+    engine: string | null;
+    models: {
+      slug: string;
+      name: string;
+      value: number;
+      metric: string;
+    }[];
+  }[];
+  /** All model slugs across all hardware groups, in discovery order. */
+  modelSlugs: string[];
+};
+
+/**
+ * Fetch speed benchmark rows from the HF dataset and group by hardware.
+ *
+ * Filters to `kind === "speed"` rows only. Groups by hardware → then
+ * collects per-model tok/s values. Reuses the same HF dataset discovery
+ * + fetch logic as `getLabData()`.
+ */
+export async function getSpeedData(): Promise<SpeedData> {
+  const allRows = await fetchAllRows();
+  const speedRows = allRows.filter((r) => r.kind === "speed");
+
+  if (speedRows.length === 0) {
+    return { hardwareGroups: [], modelSlugs: [] };
+  }
+
+  // Group by (hardware, engine)
+  const groupMap = new Map<
+    string,
+    {
+      hardware: string;
+      engine: string | null;
+      models: Map<string, { slug: string; name: string; value: number; metric: string }>;
+    }
+  >();
+
+  for (const row of speedRows) {
+    if (!row.hardware) continue;
+    const key = `${row.hardware}::${row.engine ?? "none"}`;
+    if (!groupMap.has(key)) {
+      groupMap.set(key, {
+        hardware: row.hardware,
+        engine: row.engine ?? null,
+        models: new Map(),
+      });
+    }
+    const group = groupMap.get(key)!;
+    const slug = deriveSlug(row.model, row.quant);
+    const value = parseValue(row.value);
+    if (value === null) continue;
+    group.models.set(slug, {
+      slug,
+      name: deriveName(row.model, row.quant),
+      value,
+      metric: row.metric,
+    });
+  }
+
+  const hardwareGroups = [...groupMap.values()].map((g) => ({
+    hardware: g.hardware,
+    engine: g.engine,
+    models: [...g.models.values()],
+  }));
+
+  // Build modelSlugs list from all unique slugs across all groups, in discovery order
+  const modelSlugsSet = new Set<string>();
+  for (const group of hardwareGroups) {
+    for (const model of group.models) {
+      modelSlugsSet.add(model.slug);
+    }
+  }
+  const modelSlugs = [...modelSlugsSet];
+
+  return { hardwareGroups, modelSlugs };
 }
