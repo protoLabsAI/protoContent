@@ -42,10 +42,15 @@ export default async function LabIndex() {
   let suites: LabSuite[] = [];
   let results: LabResult[] = [];
   let speedData: SpeedRow[] = [];
+  // Distinguish a fetch/parse FAILURE from a genuinely-empty dataset — otherwise a
+  // transient upstream error renders identically to "nothing seeded yet" and masks
+  // the outage.
+  let loadError = false;
   try {
     ({ models, suites, results } = await getLabData());
     speedData = await getSpeedData();
   } catch (e) {
+    loadError = true;
     console.error("lab/page: getLabData/getSpeedData threw", e);
   }
 
@@ -100,7 +105,9 @@ export default async function LabIndex() {
           not across — different engines, quants, and judges.
         </Lead>
 
-        {models.length === 0 ? (
+        {loadError ? (
+          <Empty>Couldn’t load lab data right now — please try again shortly.</Empty>
+        ) : models.length === 0 ? (
           <Empty>No results seeded yet.</Empty>
         ) : (
           <>
