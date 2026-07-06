@@ -69,6 +69,9 @@ export type LabResult = {
   unit?: string | null;
   run_url?: string | null;
   command?: string | null;
+  baseline_bf16?: number | null;
+  baseline_fp8_prod?: number | null;
+  baseline_fp8_official?: number | null;
 };
 
 export type LabData = {
@@ -312,6 +315,9 @@ export async function getLabData(): Promise<LabData> {
       unit: deriveUnit(row.metric, value),
       run_url: row.artifact ?? null,
       command: row.harness ?? null,
+      baseline_bf16: typeof row.baseline_bf16 === "number" ? row.baseline_bf16 : null,
+      baseline_fp8_prod: typeof row.baseline_fp8_prod === "number" ? row.baseline_fp8_prod : null,
+      baseline_fp8_official: typeof row.baseline_fp8_official === "number" ? row.baseline_fp8_official : null,
     });
   }
   const results = [...resultMap.values()];
