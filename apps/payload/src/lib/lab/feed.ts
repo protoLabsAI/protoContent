@@ -90,31 +90,9 @@ const HF_RESOLVE =
   "https://huggingface.co/datasets/protoLabsAI/lab-benchmarks/resolve/main";
 const REVALIDATE = 900;
 
-/** Known VRAM capacities (GB) keyed by case-insensitive GPU model substring. */
-const VRAM_MAP: Record<string, number> = {
-  a6000: 48,
-  rtx_a6000: 48,
-  a100: 40,
-  a100_40gb: 40,
-  a100_80gb: 80,
-  h100: 80,
-  h200: 141,
-  b100: 192,
-  b200: 192,
-};
-
 // ---------------------------------------------------------------------------
 // Pure helpers
 // ---------------------------------------------------------------------------
-
-function extractVram(hardware?: string): number | null {
-  if (!hardware) return null;
-  const lower = hardware.toLowerCase();
-  for (const [key, vram] of Object.entries(VRAM_MAP)) {
-    if (lower.includes(key)) return vram;
-  }
-  return null;
-}
 
 /**
  * Derive a model slug from the full model identifier and optional quant.
@@ -274,7 +252,7 @@ export async function getLabData(): Promise<LabData> {
       name: deriveName(row.model, row.quant),
       node: "protolab",
       tier: "candidate",
-      vram_gb: extractVram(row.hardware),
+      vram_gb: null,
       notes: null,
       flags: null,
     });
@@ -313,7 +291,7 @@ export async function getLabData(): Promise<LabData> {
       metric: row.metric,
       value,
       unit: deriveUnit(row.metric, value),
-      run_url: row.artifact ?? null,
+      run_url: row.artifact != null && (row.artifact.startsWith("http://") || row.artifact.startsWith("https://")) ? row.artifact : null,
       command: row.harness ?? null,
       baseline_bf16: typeof row.baseline_bf16 === "number" ? row.baseline_bf16 : null,
       baseline_fp8_prod: typeof row.baseline_fp8_prod === "number" ? row.baseline_fp8_prod : null,
