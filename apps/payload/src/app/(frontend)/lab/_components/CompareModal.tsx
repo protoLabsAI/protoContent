@@ -124,12 +124,12 @@ function getGateThreshold(suiteSlug: string, gates: GateThresholds): number {
       return val.pass_rate;
     }
   }
-  // Partial match
+  // Partial match — ONE direction only: the suite slug contains the gate key
+  // (e.g. "reasoning_v2" → "reasoning", "code_exec_v2" → "code"). The reverse
+  // (gate key contains the slug) is backwards and mis-assigns thresholds, which
+  // corrupts the gate-aware verdicts — so it's removed.
   for (const [key, val] of Object.entries(gates)) {
-    if (
-      (lower.includes(key.toLowerCase()) || key.toLowerCase().includes(lower)) &&
-      typeof val.pass_rate === "number"
-    ) {
+    if (lower.includes(key.toLowerCase()) && typeof val.pass_rate === "number") {
       return val.pass_rate;
     }
   }

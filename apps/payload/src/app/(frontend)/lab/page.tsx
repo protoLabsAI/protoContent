@@ -8,7 +8,7 @@ import { LabBoardWithCompare } from "./_components/LabBoardWithCompare";
 
 // HF-feed-driven board — opt out of static prerender so a re-seed shows without
 // an image rebuild.
-export const dynamic = "force-dynamic";
+export const revalidate = 900;
 
 export const metadata = {
   title: "Lab",
@@ -37,7 +37,14 @@ function orderModels(models: LabModel[]): LabModel[] {
 }
 
 export default async function LabIndex() {
-  const { models, suites, results } = await getLabData();
+  let models: LabModel[] = [];
+  let suites: LabSuite[] = [];
+  let results: LabResult[] = [];
+  try {
+    ({ models, suites, results } = await getLabData());
+  } catch (e) {
+    console.error("lab/page: getLabData threw", e);
+  }
 
   // (modelSlug, suiteSlug) → result, for O(1) cell lookup.
   // LabResult.model and LabResult.suite are plain strings (not Payload
