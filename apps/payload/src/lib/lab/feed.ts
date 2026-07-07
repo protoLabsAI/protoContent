@@ -14,6 +14,8 @@ export type LabRow = {
   model: string;
   quant?: string;
   artifact?: string;
+  /** Published weight-file size in GB (protoLabsAI/lab-benchmarks, added protoLab#14). Per-artifact, so constant across a model+quant slug. */
+  vram_gb?: number | null;
   date: string;
   harness?: string;
   judge?: string;
@@ -268,7 +270,10 @@ export async function getLabData(): Promise<LabData> {
       name: deriveName(row.model, row.quant),
       node: "protolab",
       tier: "candidate",
-      vram_gb: null,
+      // Weight-file size from the enriched dataset (protoLab#14). Constant per
+      // slug, so the first row's value is authoritative; null when a row predates
+      // the backfill (chart drops non-finite points).
+      vram_gb: row.vram_gb ?? null,
       notes: null,
       flags: null,
     });
@@ -288,11 +293,21 @@ export async function getLabData(): Promise<LabData> {
   }));
 
   // ---- build results ------------------------------------------------------
+  // Sort by date first (stable tiebreak on the full variant key) so a genuine
+  // duplicate resolves to the LATEST measurement deterministically, never by
+  // JSONL row order — mirrors the speed-row dedup below.
+  const gateRows = allRows
+    .filter((r) => (r.kind === "gate" || r.kind === "coherence") && r.suite)
+    .sort(
+      (a, b) =>
+        (a.date ?? "").localeCompare(b.date ?? "") ||
+        `${a.model}::${a.quant ?? ""}::${a.suite ?? ""}::${a.metric}::${a.judge ?? ""}::${a.harness ?? ""}`.localeCompare(
+          `${b.model}::${b.quant ?? ""}::${b.suite ?? ""}::${b.metric}::${b.judge ?? ""}::${b.harness ?? ""}`,
+        ),
+    );
   const resultMap = new Map<string, LabResult>();
-  for (const row of allRows) {
-    if (row.kind !== "gate" && row.kind !== "coherence") continue;
-    if (!row.suite) continue;
-
+  for (const row of gateRows) {
+    if (!row.suite) continue; // gateRows already filters this; the guard also narrows the type for TS.
     const modelSlug = deriveSlug(row.model, row.quant);
     const value = parseValue(row.value);
     if (value === null) continue;
@@ -301,10 +316,11 @@ export async function getLabData(): Promise<LabData> {
     // Two rows that differ only by judge or harness are distinct measurements, not
     // duplicates; keying on model::suite::metric alone silently dropped every variant
     // but the last-seen (399.5b data-loss). A collision on this full key is a genuine
-    // duplicate (a re-run) — warn rather than drop it silently.
+    // duplicate (a re-run) — the date sort above means the later set() keeps the most
+    // recent measurement; warn so the collapse is never silent.
     const resultId = `${modelSlug}::${row.suite}::${row.metric}::${row.judge ?? ""}::${row.harness ?? ""}`;
     if (resultMap.has(resultId)) {
-      console.warn(`[lab/feed] duplicate result '${resultId}' — later row overwrites earlier`);
+      console.warn(`[lab/feed] duplicate result '${resultId}' — keeping the latest by date`);
     }
     resultMap.set(resultId, {
       result_id: resultId,
