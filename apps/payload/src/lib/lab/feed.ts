@@ -307,6 +307,7 @@ export async function getLabData(): Promise<LabData> {
     );
   const resultMap = new Map<string, LabResult>();
   for (const row of gateRows) {
+    if (!row.suite) continue; // gateRows already filters this; the guard also narrows the type for TS.
     const modelSlug = deriveSlug(row.model, row.quant);
     const value = parseValue(row.value);
     if (value === null) continue;
