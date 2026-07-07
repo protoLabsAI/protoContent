@@ -96,6 +96,8 @@ export function statusForVerdict(verdict: DeltaVerdict): "success" | "neutral" |
 }
 
 export function formatValue(value: number, unit?: string | null): string {
-  if (unit === "percent") return `${value}%`;
-  return String(parseFloat(value.toFixed(3)));
+  // Trim float noise (0.1 + 0.2 → 0.30000000000000004) on BOTH branches, not
+  // just the default — otherwise percents render with long decimal tails.
+  const trimmed = parseFloat(value.toFixed(3));
+  return unit === "percent" ? `${trimmed}%` : String(trimmed);
 }

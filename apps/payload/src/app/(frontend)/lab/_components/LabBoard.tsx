@@ -218,7 +218,13 @@ export function LabBoard({ models, suites, cellEntries, onSelectionChange }: Lab
                         verdict === "within gate" ? "var(--pl-color-fg-muted)" :
                         "var(--pl-color-status-error)";
                       return (
-                        <span style={{ fontFamily: "var(--pl-font-mono)", fontSize: 11, marginLeft: "var(--pl-space-1)", color: deltaColor }}>
+                        // Verdict is color-coded; title + aria-label give a text
+                        // equivalent so it isn't conveyed by color alone.
+                        <span
+                          title={verdict}
+                          aria-label={`${formatDelta(delta)} vs baseline — ${verdict}`}
+                          style={{ fontFamily: "var(--pl-font-mono)", fontSize: 11, marginLeft: "var(--pl-space-1)", color: deltaColor }}
+                        >
                           {formatDelta(delta)}
                         </span>
                       );
