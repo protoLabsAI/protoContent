@@ -124,7 +124,7 @@ const REVALIDATE = 900;
  * @example ("InternScience/Agents-A1", "nvfp4-w4a4-calibrated") → "agents-a1-nvfp4"
  * @example ("InternScience/Agents-A1", "gguf-mixed")              → "agents-a1-gguf"
  */
-function deriveSlug(model: string, quant?: string): string {
+export function deriveSlug(model: string, quant?: string): string {
   const lastSegment = model.split("/").pop() ?? model;
   const base = lastSegment
     .toLowerCase()
@@ -150,7 +150,7 @@ function deriveSlug(model: string, quant?: string): string {
  *
  * @example ("deepreinforce-ai/Ornith-1.0-9B", "nvfp4-w4a4-calibrated") → "Ornith 9B NVFP4"
  */
-function deriveName(model: string, quant?: string): string {
+export function deriveName(model: string, quant?: string): string {
   const lastSegment = model.split("/").pop() ?? model;
   const parts = lastSegment
     .split("-")
@@ -175,7 +175,7 @@ function suiteNameFromSlug(slug: string): string {
     .join(" ");
 }
 
-function parseValue(value: number | string): number | null {
+export function parseValue(value: number | string): number | null {
   if (typeof value === "number") {
     return Number.isFinite(value) ? value : null;
   }
@@ -183,7 +183,7 @@ function parseValue(value: number | string): number | null {
   return Number.isFinite(parsed) ? parsed : null;
 }
 
-function deriveUnit(metric: string, value: number): string | null {
+export function deriveUnit(metric: string, value: number): string | null {
   if (metric === "pass_rate") return "percent";
   if (metric.toLowerCase().includes("score") && value >= 0 && value <= 1)
     return "percent";
