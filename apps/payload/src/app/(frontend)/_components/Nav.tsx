@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-export const LINKS: { href: string; label: string; external?: boolean }[] = [
+const LINKS: { href: string; label: string; external?: boolean }[] = [
   { href: "/work", label: "Work" },
   { href: "/blog", label: "Blog" },
   { href: "/learn", label: "Learn" },
