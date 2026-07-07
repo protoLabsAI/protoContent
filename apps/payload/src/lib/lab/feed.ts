@@ -14,6 +14,8 @@ export type LabRow = {
   model: string;
   quant?: string;
   artifact?: string;
+  /** Published weight-file size in GB (protoLabsAI/lab-benchmarks, added protoLab#14). Per-artifact, so constant across a model+quant slug. */
+  vram_gb?: number | null;
   date: string;
   harness?: string;
   judge?: string;
@@ -268,7 +270,10 @@ export async function getLabData(): Promise<LabData> {
       name: deriveName(row.model, row.quant),
       node: "protolab",
       tier: "candidate",
-      vram_gb: null,
+      // Weight-file size from the enriched dataset (protoLab#14). Constant per
+      // slug, so the first row's value is authoritative; null when a row predates
+      // the backfill (chart drops non-finite points).
+      vram_gb: row.vram_gb ?? null,
       notes: null,
       flags: null,
     });

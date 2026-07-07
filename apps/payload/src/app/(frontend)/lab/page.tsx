@@ -6,6 +6,7 @@ import { Empty } from "@protolabsai/ui/primitives";
 import { getLabData, getSpeedData, type LabModel, type LabSuite, type LabResult, type SpeedRow } from "@/lib/lab/feed";
 import { LabBoardWithCompare } from "./_components/LabBoardWithCompare";
 import { SpeedTable } from "./_components/SpeedTable";
+import { QualityVramChart, type ChartPoint } from "./_components/QualityVramChart";
 
 // HF-feed-driven board — opt out of static prerender so a re-seed shows without
 // an image rebuild.
@@ -93,6 +94,19 @@ export default async function LabIndex() {
 
   const orderedModels = orderModels(models);
 
+  // Quality-vs-VRAM scatter (#368): claw-eval score (Y) against the model's
+  // published weight-file size (X). vram_gb now rides the HF feed per row
+  // (protoLab#14); models still missing it (rows predating the backfill) drop
+  // out — the chart itself also filters non-finite points.
+  const chartPoints: ChartPoint[] = orderedModels
+    .map((mdl): ChartPoint | null => {
+      const claw = cell.get(`${mdl.slug}::claw-eval`);
+      return claw && typeof mdl.vram_gb === "number"
+        ? { slug: mdl.slug, name: mdl.name, vram_gb: mdl.vram_gb, score: claw.value, tier: mdl.tier, node: mdl.node }
+        : null;
+    })
+    .filter((p): p is ChartPoint => p !== null);
+
   return (
     <Section>
       <Container>
@@ -111,21 +125,16 @@ export default async function LabIndex() {
           <Empty>No results seeded yet.</Empty>
         ) : (
           <>
-            {/* TODO(#394.3 + protoLab#14): Re-enable QualityVramChart once the HF dataset
-                carries a reliable vram_gb field per row. */}
-            <div
-              style={{
-                marginTop: "2.5rem",
-                padding: "1.5rem",
-                borderRadius: "var(--pl-radius-sm)",
-                backgroundColor: "var(--pl-color-bg-subtle)",
-                color: "var(--pl-color-fg-subtle)",
-                fontSize: 14,
-                textAlign: "center",
-              }}
-            >
-              VRAM data pending — dataset enrichment in progress (protoLab#14)
-            </div>
+            {chartPoints.length > 0 && (
+              <figure style={{ marginTop: "2.5rem", margin: "2.5rem 0 0" }}>
+                <QualityVramChart points={chartPoints} />
+                <figcaption style={{ color: "var(--pl-color-fg-muted)", fontSize: 13, marginTop: "0.75rem" }}>
+                  claw-eval score against published weight-file size. Size is not destiny — a smaller
+                  quant can hold its quality. VRAM (X) is the download you load; comparable within a
+                  node, not across.
+                </figcaption>
+              </figure>
+            )}
 
             <div style={{ marginTop: "2.5rem", overflowX: "auto" }}>
               <h2>Standing board</h2>
