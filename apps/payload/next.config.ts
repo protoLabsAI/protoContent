@@ -6,6 +6,15 @@ import { fileURLToPath } from "node:url";
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 const nextConfig: NextConfig = {
+  async redirects() {
+    return [
+      {
+        source: "/lab",
+        destination: "/",
+        permanent: false,
+      },
+    ];
+  },
   reactStrictMode: true,
   // Don't advertise the stack (protopen #46 / F5).
   poweredByHeader: false,
