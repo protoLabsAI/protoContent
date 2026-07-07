@@ -9,6 +9,16 @@ const nextConfig: NextConfig = {
   reactStrictMode: true,
   // Don't advertise the stack (protopen #46 / F5).
   poweredByHeader: false,
+  // Temporary: hide /lab from navigation while the page is rebuilt.
+  async redirects() {
+    return [
+      {
+        source: "/lab",
+        destination: "/",
+        statusCode: 302,
+      },
+    ];
+  },
   // Baseline security headers on every response — the root app set none
   // (protopen #46 / F5). CSP is intentionally omitted: a strict policy breaks
   // the Payload admin's inline scripts/styles, so it needs a careful per-route
