@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 
-const PAYLOAD_APP = resolve(import.meta.dirname, "..", "..", "..", "..", "..");
+const PAYLOAD_APP = resolve(import.meta.dirname, "..", "..", "..", "..");
 
 function readPayload(filename: string): string {
   return readFileSync(resolve(PAYLOAD_APP, filename), "utf-8");
