@@ -23,7 +23,12 @@ protoPatch's raw report over-blocks in three ways, each filtered here:
   the PR body (passed via $PROTOPATCH_WAIVERS) may carry lines of the form
 
       protopatch-waive: <findingId> — <reason>
+      protopatch-waive: <category>  — <reason>   # e.g. build-release
 
+  <findingId> waives one finding; <category> waives every finding in that category.
+  Because protoPatch is non-deterministic (the id re-hashes each run / on a branch-
+  update), a CATEGORY waiver is the stable way to ack a class of pre-existing noise a
+  diff drags in by proximity — an id waiver alone can't survive the next re-run.
   Each waived finding drops to INFORM and is logged LOUDLY in the step summary —
   a waive is an audited decision, never a silent skip.
 
@@ -158,10 +163,18 @@ def main() -> int:
         if changed_ranges and refs and not touches_changed_lines(refs, changed_ranges):
             informed.append(label + "  [untouched lines]")
             continue
-        # Waive rail (#1874): an audited, per-PR acknowledgement.
-        if fid and fid in waivers:
-            reason = waivers[fid] or "(no reason given)"
-            waived.append(f"{label} — waived: {reason}")
+        # Waive rail (#1874): an audited, per-PR acknowledgement. Match by exact
+        # finding id OR by category. protoPatch is non-deterministic — the `id`
+        # re-hashes on every run, so an id-waiver can't survive a re-run (or a
+        # branch-update that shifts line context). A CATEGORY waiver
+        # (`protopatch-waive: build-release — <reason>`) is stable across re-hashing
+        # and is the right tool when a diff drags in a whole class of pre-existing
+        # noise by hunk proximity. Severity/category/scope gating still runs first;
+        # a waive is an explicit, LOUDLY-logged author decision, never a silent skip.
+        waive_key = fid if (fid and fid in waivers) else (cat if cat and cat in waivers else None)
+        if waive_key:
+            reason = waivers[waive_key] or "(no reason given)"
+            waived.append(f"{label} — waived[{waive_key}]: {reason}")
             continue
         offenders.append(label)
 
