@@ -27,8 +27,8 @@
   --pl-color-status-warning: oklch(0.78 0.12 75);
   --pl-color-status-error: oklch(0.64 0.16 25);
   --pl-color-status-info: oklch(0.68 0.12 230);
-  --pl-gradient-brand: linear-gradient(135deg, #9b87f2 0%, #818cf8 50%, #6366f1 100%);
-  --pl-gradient-brand-light: linear-gradient(135deg, #7355e8 0%, #6366f1 50%, #4f46e5 100%);
+  --pl-gradient-brand: linear-gradient(135deg, var(--pl-color-accent) 0%, var(--pl-color-brand-indigo-bright) 50%, var(--pl-color-brand-indigo) 100%);
+  --pl-gradient-brand-light: linear-gradient(135deg, var(--pl-color-accent) 0%, var(--pl-color-brand-indigo) 50%, var(--pl-color-brand-indigo-deep) 100%);
   --pl-shadow-glow: 0 0 80px rgba(155, 135, 242, 0.08);
   --pl-shadow-popover: 0 8px 28px rgba(0, 0, 0, 0.5);
   --pl-font-sans: "Geist", system-ui, -apple-system, sans-serif;
@@ -85,7 +85,7 @@
     --pl-color-status-warning: oklch(0.74 0.16 92);
     --pl-color-status-error: oklch(0.58 0.20 25);
     --pl-color-status-info: oklch(0.58 0.17 255);
-    --pl-gradient-brand: linear-gradient(135deg, #7355e8 0%, #6366f1 50%, #4f46e5 100%);
+    --pl-gradient-brand: linear-gradient(135deg, var(--pl-color-accent) 0%, var(--pl-color-brand-indigo) 50%, var(--pl-color-brand-indigo-deep) 100%);
     --pl-shadow-popover: 0 8px 24px rgba(0, 0, 0, 0.12);
   }
 }
@@ -113,7 +113,7 @@
   --pl-color-status-warning: oklch(0.74 0.16 92);
   --pl-color-status-error: oklch(0.58 0.20 25);
   --pl-color-status-info: oklch(0.58 0.17 255);
-  --pl-gradient-brand: linear-gradient(135deg, #7355e8 0%, #6366f1 50%, #4f46e5 100%);
+  --pl-gradient-brand: linear-gradient(135deg, var(--pl-color-accent) 0%, var(--pl-color-brand-indigo) 50%, var(--pl-color-brand-indigo-deep) 100%);
   --pl-shadow-popover: 0 8px 24px rgba(0, 0, 0, 0.12);
 }
 :root[data-theme="dark"] {
@@ -138,6 +138,6 @@
   --pl-color-status-warning: oklch(0.78 0.12 75);
   --pl-color-status-error: oklch(0.64 0.16 25);
   --pl-color-status-info: oklch(0.68 0.12 230);
-  --pl-gradient-brand: linear-gradient(135deg, #9b87f2 0%, #818cf8 50%, #6366f1 100%);
+  --pl-gradient-brand: linear-gradient(135deg, var(--pl-color-accent) 0%, var(--pl-color-brand-indigo-bright) 50%, var(--pl-color-brand-indigo) 100%);
   --pl-shadow-popover: 0 8px 28px rgba(0, 0, 0, 0.5);
 }
