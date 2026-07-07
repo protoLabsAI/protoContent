@@ -11,10 +11,8 @@ import {
   getVerdict,
   formatDelta,
   formatValue,
-  type GateThresholds,
-  FALLBACK_GATES,
-  GATES_URL,
 } from "./lab-gates";
+import { useGateThresholds } from "./useGateThresholds";
 
 // ---------------------------------------------------------------------------
 // Helpers (rendering-only — ordering is done server-side in page.tsx)
@@ -51,23 +49,11 @@ type LabBoardProps = {
 export function LabBoard({ models, suites, cellEntries, onSelectionChange }: LabBoardProps) {
   const cell = new Map<string, LabResult>(cellEntries);
   const [selectedOrder, setSelectedOrder] = useState<string[]>([]);
-  const [gates, setGates] = useState<GateThresholds>(FALLBACK_GATES);
+  const gates = useGateThresholds();
 
   useEffect(() => {
     onSelectionChange?.(selectedOrder);
   }, [selectedOrder, onSelectionChange]);
-
-  useEffect(() => {
-    fetch(GATES_URL)
-      .then((res) => {
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        return res.json() as Promise<GateThresholds>;
-      })
-      .then((data) => setGates(data))
-      .catch(() => {
-        // keep fallback
-      });
-  }, []);
 
   const handleToggle = useCallback(
     (slug: string) => (checked: boolean) => {
