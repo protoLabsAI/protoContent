@@ -6,10 +6,7 @@ import { Table, THead, TBody, Tr, Th, Td } from "@protolabsai/ui/data";
 import { Badge, Button } from "@protolabsai/ui/primitives";
 import type { LabModel, LabSuite, LabResult } from "@/lib/lab/feed";
 import {
-  type GateThresholds,
   type DeltaVerdict,
-  FALLBACK_GATES,
-  GATES_URL,
   getBaselineValue,
   isHigherBetter,
   formatDelta,
@@ -18,6 +15,7 @@ import {
   statusForVerdict,
   formatValue,
 } from "./lab-gates";
+import { useGateThresholds } from "./useGateThresholds";
 
 // ---------------------------------------------------------------------------
 // Types
@@ -96,21 +94,8 @@ export function CompareModal({
   suites,
   cellEntries,
 }: CompareModalProps) {
-  const [gates, setGates] = useState<GateThresholds>(FALLBACK_GATES);
+  const gates = useGateThresholds();
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
-
-  // Fetch gates on mount
-  useEffect(() => {
-    fetch(GATES_URL)
-      .then((res) => {
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        return res.json() as Promise<GateThresholds>;
-      })
-      .then((data) => setGates(data))
-      .catch(() => {
-        // keep fallback
-      });
-  }, []);
 
   // Reduced motion
   useEffect(() => {
