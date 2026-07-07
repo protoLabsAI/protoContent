@@ -15,7 +15,7 @@ const nextConfig: NextConfig = {
       {
         source: "/lab",
         destination: "/",
-        statusCode: 302,
+        permanent: false,
       },
     ];
   },
