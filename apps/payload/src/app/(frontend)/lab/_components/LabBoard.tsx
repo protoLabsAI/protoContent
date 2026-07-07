@@ -6,17 +6,20 @@ import { Badge } from "@protolabsai/ui/primitives";
 import { Tooltip } from "@protolabsai/ui/overlays";
 import { Table, THead, TBody, Tr, Th, Td, StatusDot } from "@protolabsai/ui/data";
 import type { LabModel, LabSuite, LabResult } from "@/lib/lab/feed";
+import {
+  getBaselineValue,
+  getVerdict,
+  formatDelta,
+  formatValue,
+  type GateThresholds,
+  FALLBACK_GATES,
+  GATES_URL,
+} from "./lab-gates";
 
 // ---------------------------------------------------------------------------
 // Helpers (rendering-only — ordering is done server-side in page.tsx)
 // ---------------------------------------------------------------------------
 
-function formatValue(value: number, unit?: string | null): string {
-  if (unit === "percent") return `${value}%`;
-  // Preserve the measured precision (the lab's whole pitch) — show up to 3
-  // decimals, trimming trailing zeros: 0.741 → "0.741", 0.93 → "0.93", 1 → "1".
-  return String(parseFloat(value.toFixed(3)));
-}
 
 const TIER_LABEL: Record<LabModel["tier"], string> = {
   "daily-driver": "daily driver",
@@ -48,10 +51,23 @@ type LabBoardProps = {
 export function LabBoard({ models, suites, cellEntries, onSelectionChange }: LabBoardProps) {
   const cell = new Map<string, LabResult>(cellEntries);
   const [selectedOrder, setSelectedOrder] = useState<string[]>([]);
+  const [gates, setGates] = useState<GateThresholds>(FALLBACK_GATES);
 
   useEffect(() => {
     onSelectionChange?.(selectedOrder);
   }, [selectedOrder, onSelectionChange]);
+
+  useEffect(() => {
+    fetch(GATES_URL)
+      .then((res) => {
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return res.json() as Promise<GateThresholds>;
+      })
+      .then((data) => setGates(data))
+      .catch(() => {
+        // keep fallback
+      });
+  }, []);
 
   const handleToggle = useCallback(
     (slug: string) => (checked: boolean) => {
@@ -192,6 +208,27 @@ export function LabBoard({ models, suites, cellEntries, onSelectionChange }: Lab
                       <span title={res.command ?? undefined}>{text}</span>
                     )}
                     {warn && <StatusDot status="warning" label="" />}
+                    {(() => {
+                      const baselineVal = getBaselineValue(res);
+                      if (baselineVal === null) return null;
+                      const delta = res.value - baselineVal;
+                      const verdict = getVerdict(delta, s.slug, gates);
+                      const deltaColor =
+                        verdict === "beats base" ? "var(--pl-color-status-success)" :
+                        verdict === "within gate" ? "var(--pl-color-fg-muted)" :
+                        "var(--pl-color-status-error)";
+                      return (
+                        // Verdict is color-coded; title + aria-label give a text
+                        // equivalent so it isn't conveyed by color alone.
+                        <span
+                          title={verdict}
+                          aria-label={`${formatDelta(delta)} vs baseline — ${verdict}`}
+                          style={{ fontFamily: "var(--pl-font-mono)", fontSize: 11, marginLeft: "var(--pl-space-1)", color: deltaColor }}
+                        >
+                          {formatDelta(delta)}
+                        </span>
+                      );
+                    })()}
                   </Td>
                 );
               })}
