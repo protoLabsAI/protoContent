@@ -60,6 +60,22 @@ export const tokens = {
       error: "oklch(0.64 0.16 25)",
       info: "oklch(0.68 0.12 230)",
     },
+    // ── Charts — 8 categorical series + semantic helpers ──
+    // Luminance >= 0.65 so every swatch reads against the dark ground (#0a0a0c).
+    // series1 anchors on brand lavender; the rest span distinguishable hues.
+    // Low-chroma OKLCH throughout — never neon.
+    chart: {
+      series1: "oklch(0.72 0.14 290)", // brand lavender anchor
+      series2: "oklch(0.70 0.12 250)", // sky
+      series3: "oklch(0.72 0.13 170)", // teal
+      series4: "oklch(0.74 0.14 135)", // emerald
+      series5: "oklch(0.78 0.12 80)",  // amber
+      series6: "oklch(0.70 0.14 30)",  // warm rose
+      series7: "oklch(0.68 0.12 210)", // steel
+      series8: "oklch(0.70 0.13 320)", // violet
+      grid: "rgba(255, 255, 255, 0.06)", // subtle axis lines, ~border opacity
+      axis: "#a1a1aa", // tick text — matches fgMuted
+    },
   },
   gradient: {
     // The one gradient — hero text fills + large brand moments only. Not UI chrome.
@@ -132,6 +148,19 @@ export const light = {
       warning: "oklch(0.74 0.16 92)",
       error: "oklch(0.58 0.20 25)",
       info: "oklch(0.58 0.17 255)",
+    },
+    // Light-ground chart — lower luminance so swatches read on white.
+    chart: {
+      series1: "oklch(0.52 0.16 290)", // brand lavender anchor
+      series2: "oklch(0.50 0.14 250)", // sky
+      series3: "oklch(0.52 0.15 170)", // teal
+      series4: "oklch(0.54 0.16 135)", // emerald
+      series5: "oklch(0.58 0.14 80)",  // amber
+      series6: "oklch(0.50 0.16 30)",  // warm rose
+      series7: "oklch(0.48 0.14 210)", // steel
+      series8: "oklch(0.50 0.15 320)", // violet
+      grid: "rgba(0, 0, 0, 0.06)", // subtle axis lines
+      axis: "#52525b", // tick text — matches light fgMuted
     },
   },
   gradient: { brand: tokens.gradient.brandLight },
