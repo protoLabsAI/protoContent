@@ -1,0 +1,28 @@
+# CODEOWNERS — protoContent domain ownership
+#
+# protoContent is shared by two protoLabs.studio domain Portfolio Managers who
+# deliver through different mechanisms (see homelab-iac docs/studio/fleet-org.md):
+#
+#   • matt  — design/brand PM. Owns the design system + marketing-site UI. His
+#             design team ships GIT PRs on packages/*.
+#   • jon   — content PM. Owns the Payload content pipeline + brand voice. His
+#             content lands as Payload documents (apps/payload), not code PRs.
+#
+# The fleet agents currently push under the operator's GitHub identity
+# (@mabry1985), so ownership routes to the operator as the human review + merge
+# gate; the per-path split below records which DOMAIN owns which tree. Swap in
+# @matt / @jon (or org teams) once agent machine-users exist.
+
+# Default: the operator reviews everything.
+*                                  @mabry1985
+
+# --- matt's domain: design system + marketing-site UI (delivered as git PRs) ---
+/packages/ui/                      @mabry1985
+/packages/design-system/           @mabry1985
+/packages/vitepress-theme/         @mabry1985
+/docs/reference/visual-identity.md @mabry1985
+
+# --- jon's domain: content pipeline + brand voice (delivered as Payload docs) ---
+/apps/payload/                     @mabry1985
+/apps/cockpit/                     @mabry1985
+/apps/mcp-server/                  @mabry1985
