@@ -94,9 +94,10 @@ export default function WorkPage() {
 
       <Section>
         <Container>
-          <Eyebrow>Install in your codebase</Eyebrow>
+          <Eyebrow>Work with us</Eyebrow>
           <SectionIntro>
-            That&apos;s what consulting is for — pattern transfer, not retainer work.
+            Consulting is pattern transfer, not retainer work. Take what&apos;s useful for free, or
+            bring us in to do it with you.
           </SectionIntro>
           <HeroActions>
             <Link href="/consulting" className="pl-btn pl-btn--primary">Consulting</Link>
