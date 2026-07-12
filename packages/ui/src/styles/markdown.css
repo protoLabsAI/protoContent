@@ -125,31 +125,35 @@
   color: var(--pl-color-fg-subtle);
   font-size: 0.85em;
 }
-/* The image hover-overlay (an inert Tailwind box without Tailwind) — keep it from
-   eating pointer events over the image. */
-.pl-markdown [data-streamdown="image-wrapper"] > div:not([data-streamdown]) {
-  pointer-events: none;
-}
-/* streamdown's "Download image" button floats bottom-right of the image with a
-   surface + hover-reveal — all via inert Tailwind, so re-create it. (Positioned +
-   surfaced here; the shared chrome-button rule below handles colour/sizing.) */
-.pl-markdown [data-streamdown="image-wrapper"] button:not([data-streamdown="link"]) {
+/* Image action cluster — download / fullscreen / open-in-new-tab. Rendered by the
+   DS's own MarkdownImage (which replaces streamdown's built-in image component and
+   its bottom-right download button), so the markup is ours: same surfaced-bar
+   treatment as the table action cluster, pinned top-right. Buttons inside pick up
+   the shared quiet-chrome-button rule below. Hover/focus reveal, and — like
+   .pl-msg-actions (ai.css) — always visible where hover doesn't exist (touch). */
+.pl-markdown .pl-md-img-actions {
   position: absolute;
+  top: 8px;
   right: 8px;
-  bottom: 8px;
-  width: 28px;
-  height: 28px;
-  background: var(--pl-color-bg-raised);
+  z-index: 5;
+  display: inline-flex;
+  align-items: center;
+  gap: 1px;
+  padding: 2px;
   border: var(--pl-border-width) solid var(--pl-color-border);
+  border-radius: var(--pl-radius);
+  background: var(--pl-color-bg-raised);
   opacity: 0;
-  transition:
-    opacity var(--pl-motion-fast) var(--pl-motion-ease),
-    color var(--pl-motion-fast) var(--pl-motion-ease),
-    background var(--pl-motion-fast) var(--pl-motion-ease);
+  transition: opacity var(--pl-motion-fast) var(--pl-motion-ease);
 }
-.pl-markdown [data-streamdown="image-wrapper"]:hover button,
-.pl-markdown [data-streamdown="image-wrapper"]:focus-within button {
+.pl-markdown [data-streamdown="image-wrapper"]:hover .pl-md-img-actions,
+.pl-markdown [data-streamdown="image-wrapper"]:focus-within .pl-md-img-actions {
   opacity: 1;
+}
+@media (hover: none) {
+  .pl-markdown .pl-md-img-actions {
+    opacity: 1;
+  }
 }
 
 /* ── Footnotes (GFM) ───────────────────────────────────────────────────────── */
