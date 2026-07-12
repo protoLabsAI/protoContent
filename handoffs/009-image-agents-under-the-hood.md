@@ -1,4 +1,4 @@
-# 008 — Lesson capture: image gen/edit agents under the hood (protoBanana × protoAgent)
+# 009 — Lesson capture: image gen/edit agents under the hood (protoBanana × protoAgent)
 
 **Date:** 2026-07-12. **Previous:** [007 — A2A blog live, WebMCP kit staged, cockpit-plugin planned](007-a2a-blog-live-webmcp-kit-cockpit-plugin.md).
 
