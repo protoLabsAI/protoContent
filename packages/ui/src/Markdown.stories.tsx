@@ -143,6 +143,37 @@ export const FullControls: Story = {
   ),
 };
 
+/** Image action cluster (upstream protoAgent#1960): every image gets top-right
+ *  download / fullscreen / open-in-new-tab chrome — hover or focus the image to
+ *  reveal it (always visible on touch). Fullscreen opens the DS `Lightbox` overlay.
+ *  `imageControls` gates each button per surface, mirroring `controls`. */
+export const ImageControls: Story = {
+  render: () => (
+    <div style={{ maxWidth: 760, padding: 24, display: "grid", gap: 8 }}>
+      <Markdown>
+        {`All three controls (the default) — hover the image:
+
+![protoLabs placeholder](https://placehold.co/640x220/1a1a1f/9b87f2?text=hover+for+actions)`}
+      </Markdown>
+      <Markdown imageControls={{ download: false, openInNewTab: false }}>
+        {`\`imageControls={{ download: false, openInNewTab: false }}\` — fullscreen only:
+
+![fullscreen only](https://placehold.co/640x160/1a1a1f/9b87f2?text=fullscreen+only)`}
+      </Markdown>
+      <Markdown imageControls={{ download: false, fullscreen: false, openInNewTab: false }}>
+        {`Everything off — a plain image, no chrome:
+
+![no controls](https://placehold.co/640x120/1a1a1f/9b87f2?text=no+controls)`}
+      </Markdown>
+      <Markdown>
+        {`A broken source renders the fallback text instead of dead chrome:
+
+![broken image](https://ds.invalid/missing.png)`}
+      </Markdown>
+    </div>
+  ),
+};
+
 /** Streaming hardening: the string grows token-by-token; an in-flight code fence
  *  / table never flashes broken (parseIncompleteMarkdown). Press replay. */
 export const Streaming: Story = {

@@ -20,7 +20,7 @@ export type { ToolCardStatus } from "./tool-card";
 // Message/Conversation consumers don't ship streamdown unless they use `Markdown`.
 // Prefer importing from `@protolabsai/ui/markdown` directly to make that explicit.
 export { Markdown } from "./markdown";
-export type { MarkdownProps, ControlsConfig, IconMap, ThemeInput } from "./markdown";
+export type { MarkdownProps, ControlsConfig, IconMap, ImageControlsConfig, ThemeInput } from "./markdown";
 
 // ── Conversation ─────────────────────────────────────────────────────────────
 

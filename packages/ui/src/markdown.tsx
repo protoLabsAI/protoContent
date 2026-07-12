@@ -5,10 +5,12 @@ import { createCodePlugin } from "@streamdown/code";
 import rehypeKatex from "rehype-katex";
 import remarkMath from "remark-math";
 import { cx } from "./internal";
+import { ImageControlsContext, MarkdownImage, type ImageControlsConfig } from "./markdown-image";
 
 // Surface streamdown's config types so consumers configure `Markdown` without
 // reaching into the peer dep directly (and so the `./ai` re-export carries them).
 export type { ControlsConfig, IconMap, ThemeInput };
+export type { ImageControlsConfig };
 
 /** Default Shiki theme pair `[light, dark]`. The DS renders the *dark* palette in
  *  both themes (see markdown.css) — code wells stay a dark surface, a deliberate,
@@ -42,8 +44,9 @@ function mermaidToCodeBlock() {
 /** Chat-sensible chrome default: keep **copy** (useful in an AI bubble), drop
  *  **download** + **fullscreen**. Fullscreen especially opens a portal *outside*
  *  `.pl-markdown` that the DS scope can't theme. Pass `controls={true}` for the full
- *  set, or your own `ControlsConfig` per surface. (Image download isn't part of
- *  `controls`; it stays, styled + hover-revealed.) */
+ *  set, or your own `ControlsConfig` per surface. (Image chrome is separate: the
+ *  DS-owned action cluster on every image, gated by the `imageControls` prop — its
+ *  fullscreen is safe because the DS `Lightbox` is styled by global `pl-*` rules.) */
 const DEFAULT_CONTROLS: ControlsConfig = {
   code: { copy: true, download: false },
   table: { copy: true, download: false, fullscreen: false },
@@ -66,6 +69,11 @@ export type MarkdownProps = Omit<ComponentProps<typeof Streamdown>, "children"> 
    *  that can lock up the tab on re-render or a failed render — so fences render as a
    *  themed code block. Set this to opt into live diagrams. */
   renderMermaid?: boolean;
+  /** Per-button switches for the image action cluster (download / fullscreen /
+   *  open-in-new-tab, top-right of every image, hover-revealed — always visible on
+   *  touch). All default **on**; set a flag to `false` to drop that button. Mirrors
+   *  the `controls` pattern for code/table/mermaid chrome. */
+  imageControls?: ImageControlsConfig;
 };
 
 /**
@@ -114,8 +122,18 @@ export type MarkdownProps = Omit<ComponentProps<typeof Streamdown>, "children"> 
  * <Markdown controls={true}>{text}</Markdown> // copy + download + fullscreen back on
  * ```
  *
+ * **Images** get a DS-owned action cluster (top-right, hover/focus-revealed, always
+ * visible on touch): **download**, **fullscreen** (the DS `Lightbox` overlay — safe
+ * where streamdown's table fullscreen isn't, because it's styled by globally-loaded
+ * `pl-*` rules, not the `.pl-markdown` scope), and **open in new tab**. All on by
+ * default; gate per-surface with `imageControls`:
+ * ```tsx
+ * <Markdown imageControls={{ download: false }}>{text}</Markdown>
+ * ```
+ *
  * All `Streamdown` props pass through (`controls`, `icons`, `mermaid`, `linkSafety`,
- * `components`, `lineNumbers`, …).
+ * `components`, `lineNumbers`, …). A consumer `components.img` still overrides the
+ * built-in image renderer.
  *
  * **Line numbers default OFF.** streamdown defaults `lineNumbers` to `true` and
  * renders the gutter purely via `before:` Tailwind utilities (no `data-streamdown`
@@ -134,6 +152,8 @@ export function Markdown({
   linkSafety = DEFAULT_LINK_SAFETY,
   lineNumbers = false,
   renderMermaid = false,
+  imageControls,
+  components,
   remarkPlugins,
   rehypePlugins,
   plugins,
@@ -153,26 +173,42 @@ export function Markdown({
     () => createCodePlugin({ themes: shikiTheme }) as NonNullable<PluginConfig["code"]>,
     [shikiTheme],
   );
+  // Flags flow to MarkdownImage via context (not an inline closure in `components`,
+  // which would be a new component type every render and remount every image on each
+  // streaming tick). Memoised on the primitive flags so a fresh `imageControls`
+  // object literal per render doesn't churn the provider value.
+  const imageControlsValue = useMemo<ImageControlsConfig>(
+    () => ({
+      download: imageControls?.download !== false,
+      fullscreen: imageControls?.fullscreen !== false,
+      openInNewTab: imageControls?.openInNewTab !== false,
+    }),
+    [imageControls?.download, imageControls?.fullscreen, imageControls?.openInNewTab],
+  );
   return (
     <div className={cx("pl-markdown", className)}>
-      <Streamdown
-        shikiTheme={shikiTheme}
-        // `code` first so it's the default highlighter, then any consumer plugins
-        // (mermaid / math / cjk / a custom `code`) win on merge.
-        plugins={{ code, ...plugins }}
-        controls={controls}
-        linkSafety={linkSafety}
-        lineNumbers={lineNumbers}
-        // Defaults (GFM + math) first, then the mermaid→code guard (unless opted in),
-        // then consumer plugins.
-        remarkPlugins={[
-          ...DEFAULT_REMARK_PLUGINS,
-          ...(renderMermaid ? [] : [mermaidToCodeBlock]),
-          ...(remarkPlugins ?? []),
-        ]}
-        rehypePlugins={[...DEFAULT_REHYPE_PLUGINS, ...(rehypePlugins ?? [])]}
-        {...rest}
-      />
+      <ImageControlsContext.Provider value={imageControlsValue}>
+        <Streamdown
+          shikiTheme={shikiTheme}
+          // `code` first so it's the default highlighter, then any consumer plugins
+          // (mermaid / math / cjk / a custom `code`) win on merge.
+          plugins={{ code, ...plugins }}
+          controls={controls}
+          linkSafety={linkSafety}
+          lineNumbers={lineNumbers}
+          // DS image renderer first (action cluster + Lightbox), consumer overrides win.
+          components={{ img: MarkdownImage, ...components }}
+          // Defaults (GFM + math) first, then the mermaid→code guard (unless opted in),
+          // then consumer plugins.
+          remarkPlugins={[
+            ...DEFAULT_REMARK_PLUGINS,
+            ...(renderMermaid ? [] : [mermaidToCodeBlock]),
+            ...(remarkPlugins ?? []),
+          ]}
+          rehypePlugins={[...DEFAULT_REHYPE_PLUGINS, ...(rehypePlugins ?? [])]}
+          {...rest}
+        />
+      </ImageControlsContext.Provider>
     </div>
   );
 }
