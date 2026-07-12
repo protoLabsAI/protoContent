@@ -22,7 +22,9 @@ const SELECTORS = [
   '[data-streamdown="table-header-cell"]', // tables
   '[data-streamdown="code-block"]', // code well
   '[data-streamdown="code-block-actions"]', // chrome positioning (#297)
-  '[data-streamdown="image-wrapper"]', // image download chrome (#297)
+  '[data-streamdown="image-wrapper"]', // image chrome anchor (#297)
+  '.pl-md-img-actions', // image action cluster (download/fullscreen/new-tab)
+  '@media (hover: none)', // cluster always visible on touch (.pl-msg-actions precedent)
   '[data-streamdown="mermaid-block-actions"]', // chrome (#297)
   'button:not([data-streamdown="link"])', // shared chrome-button treatment (#297)
 ];

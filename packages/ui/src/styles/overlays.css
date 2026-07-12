@@ -148,6 +148,46 @@
   border-top: var(--pl-border-width) solid var(--pl-color-border);
 }
 
+/* ── Lightbox (fullscreen image overlay) ─────────────────────────────────────── */
+/* Portals to <body> — outside any scoped surface (e.g. the markdown kit's scope), so
+   everything it needs must live in these globally-loaded rules. Edge-to-edge scrim:
+   the image's own 96vw/96vh cap provides the breathing room. */
+.pl-overlay--lightbox {
+  padding: 0;
+}
+
+.pl-lightbox {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.pl-lightbox:focus {
+  outline: none;
+}
+
+.pl-lightbox__img {
+  max-width: 96vw;
+  max-height: 96vh;
+  border-radius: var(--pl-radius);
+  box-shadow: var(--pl-shadow-popover);
+}
+
+/* extends the shared .pl-iconbtn (primitives.css) — delta only. Pinned to the
+   viewport corner (not the image) and surfaced so it reads over any image. */
+.pl-lightbox__close {
+  position: fixed;
+  top: var(--pl-space-4);
+  right: var(--pl-space-4);
+  width: 32px;
+  height: 32px;
+  font-size: 20px;
+  line-height: 1;
+  color: var(--pl-color-fg);
+  background: var(--pl-color-bg-raised);
+  border: var(--pl-border-width) solid var(--pl-color-border-strong);
+}
+
 /* ── Toast ───────────────────────────────────────────────────────────────────── */
 .pl-toast-stack {
   position: fixed;

@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react";
 import { useState } from "react";
 import { Button } from "./primitives";
 import { Field } from "./forms";
-import { ConfirmDialog, Dialog, Drawer, Popover, PopoverClose, Tooltip, ToastProvider, useToast } from "./overlays";
+import { ConfirmDialog, Dialog, Drawer, Lightbox, Popover, PopoverClose, Tooltip, ToastProvider, useToast } from "./overlays";
 
 const meta: Meta = { title: "Components/Overlays" };
 export default meta;
@@ -110,6 +110,31 @@ export const SidePanel: Story = {
             <p>Slides in from the {side}. Same dismiss + focus-trap behavior as Dialog.</p>
           </Drawer>
         </div>
+      );
+    }
+    return <Demo />;
+  },
+};
+
+export const LightboxStory: Story = {
+  name: "Lightbox",
+  render: () => {
+    function Demo() {
+      const [open, setOpen] = useState(false);
+      return (
+        <>
+          <Button onClick={() => setOpen(true)}>View image fullscreen</Button>
+          <Lightbox
+            open={open}
+            onClose={() => setOpen(false)}
+            src="https://placehold.co/1600x900/1a1a1f/9b87f2?text=protoLabs.studio"
+            alt="protoLabs placeholder"
+          />
+          <p style={{ marginTop: 12, fontSize: 13, color: "var(--pl-color-fg-muted)" }}>
+            Body-portaled fullscreen image overlay — up to 96vw × 96vh on the scrim. Esc, backdrop, or ×
+            closes. The markdown kit&apos;s image fullscreen control opens this.
+          </p>
+        </>
       );
     }
     return <Demo />;
