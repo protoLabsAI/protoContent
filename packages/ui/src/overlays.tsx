@@ -1,5 +1,6 @@
 import type { ReactNode, RefObject } from "react";
 import { createContext, useCallback, useContext, useEffect, useId, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import * as RPopover from "@radix-ui/react-popover";
 import * as RTooltip from "@radix-ui/react-tooltip";
 import { cx } from "./internal";
@@ -211,6 +212,60 @@ export function Drawer({
         {footer != null && <div className="pl-drawer__foot">{footer}</div>}
       </div>
     </div>
+  );
+}
+
+/** Lean fullscreen image overlay (lightbox) — the `.pl-overlay` scrim with the image
+ *  at up to 96vw × 96vh. Esc / backdrop / × close, focus trap, body scroll-lock (the
+ *  same plumbing as Dialog/Drawer). Controlled: render with `open`, handle `onClose`.
+ *
+ *  Portals to `<body>`: it's opened from inside scoped surfaces (e.g. the markdown
+ *  kit's image fullscreen), where an in-place `position: fixed` overlay can land under
+ *  a transformed ancestor (chat bubbles animate) and where scope-local styles couldn't
+ *  reach a portal anyway — so everything here is styled by globally-loaded `pl-*`
+ *  rules only (`.pl-overlay` / `.pl-lightbox`), never scoped selectors. */
+export function Lightbox({
+  open,
+  onClose,
+  src,
+  alt,
+  className,
+}: {
+  open: boolean;
+  onClose?: () => void;
+  /** Image source, shown at up to 96vw × 96vh. */
+  src: string;
+  alt?: string;
+  className?: string;
+}) {
+  const ref = useRef<HTMLDivElement>(null);
+  useOverlayDismiss(open, onClose);
+  useFocusTrap(ref, open);
+  if (!open || typeof document === "undefined") return null;
+  return createPortal(
+    <div
+      className="pl-overlay pl-overlay--lightbox"
+      onMouseDown={(e) => {
+        if (e.target === e.currentTarget) onClose?.();
+      }}
+    >
+      <div
+        ref={ref}
+        className={cx("pl-lightbox", className)}
+        role="dialog"
+        aria-modal="true"
+        aria-label={alt || "Image"}
+        tabIndex={-1}
+      >
+        <img className="pl-lightbox__img" src={src} alt={alt ?? ""} />
+        {onClose && (
+          <button type="button" className="pl-iconbtn pl-lightbox__close" aria-label="Close" onClick={onClose}>
+            ×
+          </button>
+        )}
+      </div>
+    </div>,
+    document.body,
   );
 }
 
