@@ -1,5 +1,11 @@
 # @protolabsai/design
 
+## 0.8.0
+
+### Minor Changes
+
+- e0158cd: Add `--pl-shadow-card`, a resting-card elevation shadow, alongside the existing lofted `--pl-shadow-popover` — turning "the one UI shadow" into a 2-step scale. Use `card` for an in-flow raised block that sits _in_ the document (report cards, system notes); `popover` stays for surfaces floating _over_ it (menus, dialogs, drawers, toasts). Themed for both light and dark. Closes #457.
+
 ## 0.7.2
 
 ### Patch Changes
