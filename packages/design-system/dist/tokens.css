@@ -27,9 +27,20 @@
   --pl-color-status-warning: oklch(0.78 0.12 75);
   --pl-color-status-error: oklch(0.64 0.16 25);
   --pl-color-status-info: oklch(0.68 0.12 230);
+  --pl-color-chart-series1: oklch(0.72 0.14 290);
+  --pl-color-chart-series2: oklch(0.70 0.12 250);
+  --pl-color-chart-series3: oklch(0.72 0.13 170);
+  --pl-color-chart-series4: oklch(0.74 0.14 135);
+  --pl-color-chart-series5: oklch(0.78 0.12 80);
+  --pl-color-chart-series6: oklch(0.70 0.14 30);
+  --pl-color-chart-series7: oklch(0.68 0.12 210);
+  --pl-color-chart-series8: oklch(0.70 0.13 320);
+  --pl-color-chart-grid: rgba(255, 255, 255, 0.06);
+  --pl-color-chart-axis: #a1a1aa;
   --pl-gradient-brand: linear-gradient(135deg, var(--pl-color-accent) 0%, var(--pl-color-brand-indigo-bright) 50%, var(--pl-color-brand-indigo) 100%);
   --pl-gradient-brand-light: linear-gradient(135deg, var(--pl-color-accent) 0%, var(--pl-color-brand-indigo) 50%, var(--pl-color-brand-indigo-deep) 100%);
   --pl-shadow-glow: 0 0 80px rgba(155, 135, 242, 0.08);
+  --pl-shadow-card: 0 1px 3px rgba(0, 0, 0, 0.35);
   --pl-shadow-popover: 0 8px 28px rgba(0, 0, 0, 0.5);
   --pl-font-sans: "Geist", system-ui, -apple-system, sans-serif;
   --pl-font-mono: "Geist Mono", ui-monospace, "SF Mono", monospace;
@@ -85,7 +96,18 @@
     --pl-color-status-warning: oklch(0.74 0.16 92);
     --pl-color-status-error: oklch(0.58 0.20 25);
     --pl-color-status-info: oklch(0.58 0.17 255);
+    --pl-color-chart-series1: oklch(0.52 0.16 290);
+    --pl-color-chart-series2: oklch(0.50 0.14 250);
+    --pl-color-chart-series3: oklch(0.52 0.15 170);
+    --pl-color-chart-series4: oklch(0.54 0.16 135);
+    --pl-color-chart-series5: oklch(0.58 0.14 80);
+    --pl-color-chart-series6: oklch(0.50 0.16 30);
+    --pl-color-chart-series7: oklch(0.48 0.14 210);
+    --pl-color-chart-series8: oklch(0.50 0.15 320);
+    --pl-color-chart-grid: rgba(0, 0, 0, 0.06);
+    --pl-color-chart-axis: #52525b;
     --pl-gradient-brand: linear-gradient(135deg, var(--pl-color-accent) 0%, var(--pl-color-brand-indigo) 50%, var(--pl-color-brand-indigo-deep) 100%);
+    --pl-shadow-card: 0 1px 3px rgba(0, 0, 0, 0.08);
     --pl-shadow-popover: 0 8px 24px rgba(0, 0, 0, 0.12);
   }
 }
@@ -113,7 +135,18 @@
   --pl-color-status-warning: oklch(0.74 0.16 92);
   --pl-color-status-error: oklch(0.58 0.20 25);
   --pl-color-status-info: oklch(0.58 0.17 255);
+  --pl-color-chart-series1: oklch(0.52 0.16 290);
+  --pl-color-chart-series2: oklch(0.50 0.14 250);
+  --pl-color-chart-series3: oklch(0.52 0.15 170);
+  --pl-color-chart-series4: oklch(0.54 0.16 135);
+  --pl-color-chart-series5: oklch(0.58 0.14 80);
+  --pl-color-chart-series6: oklch(0.50 0.16 30);
+  --pl-color-chart-series7: oklch(0.48 0.14 210);
+  --pl-color-chart-series8: oklch(0.50 0.15 320);
+  --pl-color-chart-grid: rgba(0, 0, 0, 0.06);
+  --pl-color-chart-axis: #52525b;
   --pl-gradient-brand: linear-gradient(135deg, var(--pl-color-accent) 0%, var(--pl-color-brand-indigo) 50%, var(--pl-color-brand-indigo-deep) 100%);
+  --pl-shadow-card: 0 1px 3px rgba(0, 0, 0, 0.08);
   --pl-shadow-popover: 0 8px 24px rgba(0, 0, 0, 0.12);
 }
 :root[data-theme="dark"] {
@@ -138,6 +171,17 @@
   --pl-color-status-warning: oklch(0.78 0.12 75);
   --pl-color-status-error: oklch(0.64 0.16 25);
   --pl-color-status-info: oklch(0.68 0.12 230);
+  --pl-color-chart-series1: oklch(0.72 0.14 290);
+  --pl-color-chart-series2: oklch(0.70 0.12 250);
+  --pl-color-chart-series3: oklch(0.72 0.13 170);
+  --pl-color-chart-series4: oklch(0.74 0.14 135);
+  --pl-color-chart-series5: oklch(0.78 0.12 80);
+  --pl-color-chart-series6: oklch(0.70 0.14 30);
+  --pl-color-chart-series7: oklch(0.68 0.12 210);
+  --pl-color-chart-series8: oklch(0.70 0.13 320);
+  --pl-color-chart-grid: rgba(255, 255, 255, 0.06);
+  --pl-color-chart-axis: #a1a1aa;
   --pl-gradient-brand: linear-gradient(135deg, var(--pl-color-accent) 0%, var(--pl-color-brand-indigo-bright) 50%, var(--pl-color-brand-indigo) 100%);
+  --pl-shadow-card: 0 1px 3px rgba(0, 0, 0, 0.35);
   --pl-shadow-popover: 0 8px 28px rgba(0, 0, 0, 0.5);
 }

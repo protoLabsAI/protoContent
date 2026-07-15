@@ -88,7 +88,11 @@ export const tokens = {
   },
   shadow: {
     glow: "0 0 80px rgba(155, 135, 242, 0.08)", // subtle lavender halo; brand moments only
-    // The one UI shadow family — popovers, command palette, dialogs, drawers, toasts.
+    // A tiny 2-step UI elevation scale:
+    //   card    — an in-flow raised card, resting IN the document (report cards, notes).
+    //   popover — a floating overlay OVER the document (popovers, palette, dialogs, drawers, toasts).
+    // Reach for `card` on a static raised block; the lofted `popover` reads as a halo on one.
+    card: "0 1px 3px rgba(0, 0, 0, 0.35)",
     popover: "0 8px 28px rgba(0, 0, 0, 0.5)",
   },
   font: {
@@ -164,7 +168,7 @@ export const light = {
     },
   },
   gradient: { brand: tokens.gradient.brandLight },
-  shadow: { popover: "0 8px 24px rgba(0, 0, 0, 0.12)" },
+  shadow: { card: "0 1px 3px rgba(0, 0, 0, 0.08)", popover: "0 8px 24px rgba(0, 0, 0, 0.12)" },
 };
 
 export default tokens;
