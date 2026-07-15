@@ -23,8 +23,21 @@ const DEFAULT_SHIKI_THEME: [ThemeInput, ThemeInput] = ["github-light", "github-d
 // we spread the defaults back in and append math — rehype-katex runs last (after
 // harden) so its output survives sanitization. Glyph layout needs `katex.min.css`
 // (opt-in; see the docstring); without it math renders as plain markup, not broken.
-const DEFAULT_REMARK_PLUGINS = [...Object.values(defaultRemarkPlugins), remarkMath];
+// remark-math itself is built per-render from the `math` prop (single-`$` toggle), so
+// only the GFM/harden defaults are hoisted here; math is appended in the component.
+const BASE_REMARK_PLUGINS = Object.values(defaultRemarkPlugins);
 const DEFAULT_REHYPE_PLUGINS = [...Object.values(defaultRehypePlugins), rehypeKatex];
+
+/** Backslash-escape a `$` that's immediately before a digit and not already escaped
+ *  (nor the second `$` of a `$$` display fence). With single-`$` inline math ON (the
+ *  default), remark-math otherwise parses the span between two currency amounts in a
+ *  paragraph as LaTeX — "$180M total raised … $600M" renders in KaTeX serif-italic. A
+ *  `$` before a digit is virtually always currency; escaping it leaves a literal `$`.
+ *  Genuine inline math opens on a non-digit (`$x^2$`) and `$$…$$` display math both
+ *  survive untouched. Mirrors protoAgent's `escapeCurrencyDollars` (protoAgent#1983). */
+function escapeCurrencyDollars(md: string): string {
+  return md.replace(/(?<![\\$])\$(?=\d)/g, "\\$");
+}
 
 /** remark plugin: rewrite ```mermaid fences to a plain code language so streamdown's
  *  mermaid engine never runs. mermaid is the heaviest dep and does async DOM work that
@@ -74,6 +87,15 @@ export type MarkdownProps = Omit<ComponentProps<typeof Streamdown>, "children"> 
    *  touch). All default **on**; set a flag to `false` to drop that button. Mirrors
    *  the `controls` pattern for code/table/mermaid chrome. */
   imageControls?: ImageControlsConfig;
+  /** Inline-math (`$…$`) handling. Defaults: single-`$` inline math stays **on** (models
+   *  emit `$x^2$`), and a **currency guard** treats a `$` before a digit as a literal
+   *  dollar — so two amounts in one paragraph ("$180M … $600M") no longer render the
+   *  span between them as LaTeX. Escape hatches:
+   *  - `math={{ singleDollar: false }}` — strict `$$…$$`-only math; no single-`$` at all
+   *    (the guard becomes a no-op, since there's nothing to mis-parse).
+   *  - `math={{ currencyGuard: false }}` — raw remark-math single-`$` behavior (opt back
+   *    into the currency-as-math parse; only do this if your surface never shows amounts). */
+  math?: { singleDollar?: boolean; currencyGuard?: boolean };
 };
 
 /**
@@ -104,7 +126,8 @@ export type MarkdownProps = Omit<ComponentProps<typeof Streamdown>, "children"> 
  * pay for them):
  * - **Math glyphs** — math (`$…$`, `$$…$$`) is parsed by default; add
  *   `import "katex/dist/katex.min.css"` to style the glyphs (without it, math renders
- *   as plain markup, not broken).
+ *   as plain markup, not broken). A `$` before a digit is treated as currency, not a
+ *   math opener (see the `math` prop) — so amounts in a paragraph don't turn into LaTeX.
  * - **Streaming token fade** — `import "streamdown/styles.css"` for the per-token
  *   fade-in keyframes.
  *
@@ -146,6 +169,7 @@ export type MarkdownProps = Omit<ComponentProps<typeof Streamdown>, "children"> 
  * <Markdown shikiTheme={["github-light", "github-dark"]}>{assistantText}</Markdown>
  */
 export function Markdown({
+  children,
   className,
   shikiTheme = DEFAULT_SHIKI_THEME,
   controls = DEFAULT_CONTROLS,
@@ -154,11 +178,34 @@ export function Markdown({
   renderMermaid = false,
   imageControls,
   components,
+  math,
   remarkPlugins,
   rehypePlugins,
   plugins,
   ...rest
 }: MarkdownProps) {
+  const singleDollar = math?.singleDollar ?? true;
+  const currencyGuard = math?.currencyGuard ?? true;
+
+  // Build math's remark plugin per-render so the `singleDollar` toggle flows into
+  // remark-math's options (the `remarkPlugins` prop only *appends*, so a consumer can't
+  // reconfigure our instance — the DS has to own it). GFM/harden defaults stay hoisted.
+  const defaultRemarkPluginsWithMath = useMemo(
+    () => [
+      ...BASE_REMARK_PLUGINS,
+      [remarkMath, { singleDollarTextMath: singleDollar }] as [typeof remarkMath, { singleDollarTextMath: boolean }],
+    ],
+    [singleDollar],
+  );
+
+  // Currency guard runs on the raw string: remark-math tokenizes at *parse* time, so a
+  // remark transform can't un-parse `$180M … $600M` — the only lever is escaping the
+  // `$` before it reaches the tokenizer. Moot when single-`$` math is off (nothing to
+  // mis-parse), so skip the pass entirely there.
+  const source = useMemo(
+    () => (singleDollar && currencyGuard ? escapeCurrencyDollars(children) : children),
+    [children, singleDollar, currencyGuard],
+  );
   // streamdown 2.5 ships no built-in highlighter — the Shiki plugin moved to the
   // separate `@streamdown/code` package the host wires in (without it, code renders as
   // raw, uncoloured spans). Build it from `shikiTheme`: streamdown reads the plugin's
@@ -201,13 +248,15 @@ export function Markdown({
           // Defaults (GFM + math) first, then the mermaid→code guard (unless opted in),
           // then consumer plugins.
           remarkPlugins={[
-            ...DEFAULT_REMARK_PLUGINS,
+            ...defaultRemarkPluginsWithMath,
             ...(renderMermaid ? [] : [mermaidToCodeBlock]),
             ...(remarkPlugins ?? []),
           ]}
           rehypePlugins={[...DEFAULT_REHYPE_PLUGINS, ...(rehypePlugins ?? [])]}
           {...rest}
-        />
+        >
+          {source}
+        </Streamdown>
       </ImageControlsContext.Provider>
     </div>
   );
