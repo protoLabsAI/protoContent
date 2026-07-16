@@ -29,6 +29,7 @@ async function main() {
   const { seedOrnithScaffolding } = await import("./ornith-scaffolding");
   const { seedWebmcpBlogHub } = await import("./webmcp-blog-hub");
   const { seedWebmcpLearnGuide } = await import("./webmcp-learn-guide");
+  const { seedSpeedTestSingleStream } = await import("./speed-test-single-stream");
   const { seedLab } = await import("./lab");
   const { seedLabIq2Card } = await import("./lab-iq2-card");
 
@@ -44,6 +45,7 @@ async function main() {
   await seedOrnithScaffolding(payload);
   await seedWebmcpBlogHub(payload);
   await seedWebmcpLearnGuide(payload);
+  await seedSpeedTestSingleStream(payload);
   // The lab blog write-up — seeds the publication before seedLab so the
   // experiment's related_publication resolves to it.
   await seedLabIq2Card(payload);
