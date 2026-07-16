@@ -27,6 +27,16 @@ const BLOG_SLUG = "speed-testing-inference-single-stream";
 const EXCERPT =
   "We shipped a 43% inference speedup and reverted it the same day. Single-stream is the one regime a serving box almost never sees — here's how we measure the regime we actually serve.";
 
+// Teaser — the spoke that drives to the deep dive. Fact first, then the link.
+const TWITTER_SLUG = `${BLOG_SLUG}-twitter`;
+const TEASER = `We shipped a 43% inference speedup and reverted it the same day.
+
++43% single-stream, lossless, tool-calling clean. Then we measured real traffic: parallel agents at 4–8 concurrent, where the "faster" config ran 3× slower.
+
+Single-stream is the one regime a serving box never sees.
+
+https://protolabs.studio/blog/speed-testing-inference-single-stream`;
+
 const BODY_MD = `On 2026-06-25 we shipped a 43% inference speedup and reverted it the same day. dFlash block-diffusion speculative decoding took single-stream generation on the smart lane from 74.6 to 106.9 tok/s, lossless, tool-calling clean — every number on the bench said ship it. The same afternoon, live Prometheus data and gateway traffic attribution showed what the lane actually does when it is busy, and at that load the faster config was 3× slower than the one it replaced.
 
 ## The speedup that wasn't
@@ -92,6 +102,8 @@ export async function seedSpeedTestSingleStream(payload: Payload): Promise<void>
     payload.logger.error("[seed-speed-test] blog-opening surface not found — run `pnpm seed` first");
     return;
   }
+
+  const twitterSurfaceId = await resolveSurfaceId(payload, "twitter-single");
 
   const body = await markdownToLexical(payload, BODY_MD);
 
@@ -248,6 +260,60 @@ export async function seedSpeedTestSingleStream(payload: Payload): Promise<void>
       } as never,
     });
     payload.logger.info(`[seed-speed-test] created blog publication: slug=${BLOG_SLUG}`);
+  }
+
+  // ── Teaser: twitter Cut + Publication (the spoke to the deep dive) ──
+  // pub_status stays "scheduled" — there's no auto-publish to X, so the operator
+  // posts it by hand and flips it to "published". Copy lives on the Cut.
+  if (twitterSurfaceId) {
+    const teaserCutTitle = `${BLOG_TITLE} — teaser`;
+    const teaserCutExisting = await payload.find({
+      collection: "cuts",
+      where: { title: { equals: teaserCutTitle } },
+      limit: 1,
+    });
+    let teaserCutId: string | number;
+    if (teaserCutExisting.docs.length > 0) {
+      teaserCutId = teaserCutExisting.docs[0].id;
+      payload.logger.info(`[seed-speed-test] teaser cut exists: ${teaserCutId}`);
+    } else {
+      const teaserCut = await payload.create({
+        collection: "cuts",
+        data: {
+          title: teaserCutTitle,
+          cut_status: "approved",
+          draft: draftId,
+          surface: twitterSurfaceId,
+          content: TEASER,
+        } as never,
+      });
+      teaserCutId = teaserCut.id;
+      payload.logger.info(`[seed-speed-test] created teaser cut: ${teaserCutId}`);
+    }
+
+    const teaserPubExisting = await payload.find({
+      collection: "publications",
+      where: { slug: { equals: TWITTER_SLUG } },
+      limit: 1,
+    });
+    if (teaserPubExisting.docs.length > 0) {
+      payload.logger.info(`[seed-speed-test] teaser publication exists, skipping: ${teaserPubExisting.docs[0].id}`);
+    } else {
+      await payload.create({
+        collection: "publications",
+        data: {
+          title: `${BLOG_TITLE} — teaser`,
+          pub_status: "scheduled",
+          cut: teaserCutId,
+          channel: "twitter",
+          slug: TWITTER_SLUG,
+          scheduled_date: PUBLISHED_AT,
+        } as never,
+      });
+      payload.logger.info(`[seed-speed-test] created teaser publication: slug=${TWITTER_SLUG}`);
+    }
+  } else {
+    payload.logger.warn("[seed-speed-test] twitter-single surface not found — skipping teaser");
   }
 
   payload.logger.info("[seed-speed-test] done");
