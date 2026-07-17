@@ -24,6 +24,20 @@ function useOverlayDismiss(open: boolean, onClose?: () => void) {
   }, [open, onClose]);
 }
 
+/** Render `node` into `<body>`, or `null` when closed / server-side.
+ *
+ *  Every modal overlay here portals, for two reasons. An in-place `position: fixed`
+ *  overlay lands under a transformed ancestor (a containing block is created by any
+ *  ancestor `transform`/`filter`/`will-change`, and consumers animate things like chat
+ *  bubbles). And an overlay opened from inside a scoped surface is a DOM *descendant*
+ *  of it, so that surface's scope-local `pl-*` rules silently apply to it — a portal
+ *  puts it out of reach. Consequence: overlays are styled by globally-loaded `pl-*`
+ *  rules only, never scoped selectors. */
+function overlayPortal(open: boolean, node: ReactNode) {
+  if (!open || typeof document === "undefined") return null;
+  return createPortal(node, document.body);
+}
+
 /** Move focus into `ref` on open and cycle Tab within it (a11y modal trap). */
 function useFocusTrap(ref: RefObject<HTMLElement | null>, open: boolean) {
   useEffect(() => {
@@ -56,7 +70,11 @@ function useFocusTrap(ref: RefObject<HTMLElement | null>, open: boolean) {
 }
 
 /** Modal dialog — scrim + centered card, Esc / backdrop close, focus trap.
- *  Controlled: render with `open` and handle `onClose`. */
+ *  Controlled: render with `open` and handle `onClose`.
+ *
+ *  Portals to `<body>` (see the note on `overlayPortal`): `className` rides the
+ *  `.pl-dialog` itself, so a scoped surface styling `.pl-dialog__*` would otherwise
+ *  reach every dialog opened from within it, not just its own. */
 export function Dialog({
   open,
   onClose,
@@ -79,8 +97,8 @@ export function Dialog({
   const labelId = useId();
   useOverlayDismiss(open, onClose);
   useFocusTrap(ref, open);
-  if (!open) return null;
-  return (
+  return overlayPortal(
+    open,
     <div
       className="pl-overlay"
       onMouseDown={(e) => {
@@ -111,7 +129,7 @@ export function Dialog({
         {children != null && <div className="pl-dialog__body">{children}</div>}
         {footer != null && <div className="pl-dialog__foot">{footer}</div>}
       </div>
-    </div>
+    </div>,
   );
 }
 
@@ -155,7 +173,8 @@ export function ConfirmDialog({
   );
 }
 
-/** Slide-in side panel / sheet. Esc / backdrop close, focus trap. */
+/** Slide-in side panel / sheet. Esc / backdrop close, focus trap.
+ *  Portals to `<body>` for the same reasons as Dialog (see `overlayPortal`). */
 export function Drawer({
   open,
   onClose,
@@ -179,8 +198,8 @@ export function Drawer({
   const labelId = useId();
   useOverlayDismiss(open, onClose);
   useFocusTrap(ref, open);
-  if (!open) return null;
-  return (
+  return overlayPortal(
+    open,
     <div
       className="pl-overlay pl-overlay--drawer"
       onMouseDown={(e) => {
@@ -211,7 +230,7 @@ export function Drawer({
         <div className="pl-drawer__body">{children}</div>
         {footer != null && <div className="pl-drawer__foot">{footer}</div>}
       </div>
-    </div>
+    </div>,
   );
 }
 
@@ -219,11 +238,8 @@ export function Drawer({
  *  at up to 96vw × 96vh. Esc / backdrop / × close, focus trap, body scroll-lock (the
  *  same plumbing as Dialog/Drawer). Controlled: render with `open`, handle `onClose`.
  *
- *  Portals to `<body>`: it's opened from inside scoped surfaces (e.g. the markdown
- *  kit's image fullscreen), where an in-place `position: fixed` overlay can land under
- *  a transformed ancestor (chat bubbles animate) and where scope-local styles couldn't
- *  reach a portal anyway — so everything here is styled by globally-loaded `pl-*`
- *  rules only (`.pl-overlay` / `.pl-lightbox`), never scoped selectors. */
+ *  Portals to `<body>` (see `overlayPortal`) — it's opened from inside scoped surfaces,
+ *  e.g. the markdown kit's image fullscreen. */
 export function Lightbox({
   open,
   onClose,
@@ -241,8 +257,8 @@ export function Lightbox({
   const ref = useRef<HTMLDivElement>(null);
   useOverlayDismiss(open, onClose);
   useFocusTrap(ref, open);
-  if (!open || typeof document === "undefined") return null;
-  return createPortal(
+  return overlayPortal(
+    open,
     <div
       className="pl-overlay pl-overlay--lightbox"
       onMouseDown={(e) => {
@@ -265,7 +281,6 @@ export function Lightbox({
         )}
       </div>
     </div>,
-    document.body,
   );
 }
 
