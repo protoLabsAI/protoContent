@@ -16,3 +16,6 @@
 @import "./styles/theming.css";
 @import "./styles/ai.css";
 @import "./styles/markdown.css";
+/* LAST on purpose: the touch floor overrides component defaults (sizes, font-size,
+   press states) and relies on source order rather than !important to win. */
+@import "./styles/touch.css";
