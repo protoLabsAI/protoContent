@@ -202,6 +202,14 @@
 .pl-markdown [data-streamdown="table-wrapper"]:focus-within > div:first-child:has(button) {
   opacity: 1;
 }
+/* Touch has no hover, so the table's copy/download toolbar was simply unreachable on a
+   phone. Its image-toolbar sibling above already got this fallback; the table one was
+   missed. */
+@media (hover: none) {
+  .pl-markdown [data-streamdown="table-wrapper"] > div:first-child:has(button) {
+    opacity: 1;
+  }
+}
 /* The element wrapping the <table> owns horizontal scroll on overflow. */
 .pl-markdown [data-streamdown="table-wrapper"] > div:last-child { overflow-x: auto; }
 

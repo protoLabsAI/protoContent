@@ -2358,7 +2358,11 @@ a.pl-changelog__version:hover {
   flex-direction: column;
   width: 480px;
   max-width: 100%;
-  max-height: calc(100vh - 2 * var(--pl-space-4));
+  max-height: calc(100vh - 2 * var(--pl-space-4)); /* fallback for browsers without dvh */
+  /* `dvh` excludes mobile browser chrome; with `vh` alone the dialog overshoots the visible
+     viewport on Safari/Chrome mobile and its footer — the confirm/cancel row — sits under
+     the URL bar, unreachable. */
+  max-height: calc(100dvh - 2 * var(--pl-space-4));
   background: var(--pl-color-bg-raised);
   border: var(--pl-border-width) solid var(--pl-color-border-strong);
   border-radius: var(--pl-radius);
@@ -3650,7 +3654,8 @@ a.pl-changelog__version:hover {
   display: flex;
   flex-direction: column;
   max-width: calc(100vw - 2 * var(--pl-space-4));
-  max-height: calc(100vh - 16vh);
+  max-height: calc(100vh - 16vh); /* fallback for browsers without dvh */
+  max-height: calc(100dvh - 16dvh); /* the visible viewport — see .pl-dialog */
   overflow: hidden;
   background: var(--pl-color-bg-raised);
   border: var(--pl-border-width) solid var(--pl-color-border-strong);
@@ -5320,6 +5325,14 @@ a.pl-changelog__version:hover {
 .pl-markdown [data-streamdown="table-wrapper"]:focus-within > div:first-child:has(button) {
   opacity: 1;
 }
+/* Touch has no hover, so the table's copy/download toolbar was simply unreachable on a
+   phone. Its image-toolbar sibling above already got this fallback; the table one was
+   missed. */
+@media (hover: none) {
+  .pl-markdown [data-streamdown="table-wrapper"] > div:first-child:has(button) {
+    opacity: 1;
+  }
+}
 /* The element wrapping the <table> owns horizontal scroll on overflow. */
 .pl-markdown [data-streamdown="table-wrapper"] > div:last-child { overflow-x: auto; }
 
@@ -5495,4 +5508,140 @@ a.pl-changelog__version:hover {
   margin: 0.6em 0;
   overflow-x: auto;
   overflow-y: hidden;
+}
+
+/* ── ui component: touch.css ───────────────────────────────────────────────── */
+/* touch.css — the touch-input floor for every `.pl-*` control.
+   ────────────────────────────────────────────────────────────────────────────
+   The design system was built hover-first. A 2026-07 audit of a consumer console
+   (protoAgent) found that on a phone the DS shipped:
+
+     • no form control at >=16px  -> iOS Safari zooms the viewport on EVERY focus
+     • no `-webkit-tap-highlight-color` -> the stock blue flash on every tap
+     • no `touch-action` except dnd-kit's `none` -> double-tap-zoom arbitration left
+       live on buttons, which is where tap latency comes from
+     • no `:active` states at all -> the only press feedback in the system was
+       `:hover`, which a touch device never delivers
+     • composer send/attach/stop at 30x30, chip-remove at 18x18, dialog close at
+       24x24 -> every one under the 44px HIG minimum
+
+   Gated on `@media (hover: none)` — the existing DS idiom for "touch-primary"
+   (already used by ai.css for `.pl-msg-actions` and markdown.css for the image
+   toolbar), rather than a width breakpoint, since this is about INPUT capability
+   and not viewport size. A hover-capable narrow window keeps the compact look. */
+
+@media (hover: none) {
+  /* ── Focus zoom ────────────────────────────────────────────────────────────
+     16px is a threshold, not a taste: iOS Safari zooms whenever a focused control
+     computes below it. `user-scalable=no` would also suppress the zoom, but Safari
+     ignores it in-browser and honouring it in an installed PWA costs pinch-zoom
+     accessibility — sizing up is the only fix that doesn't. */
+  .pl-input,
+  .pl-textarea,
+  .pl-select,
+  .pl-field__input,
+  .pl-sidenav__select,
+  .pl-tabbar__select,
+  .pl-prompt__field {
+    font-size: 16px;
+  }
+
+  /* ── Tap behaviour ─────────────────────────────────────────────────────────
+     `manipulation` drops the double-tap-zoom gesture so taps register immediately. */
+  .pl-btn,
+  .pl-iconbtn,
+  .pl-rail__btn,
+  .pl-mobilenav__tab,
+  .pl-tabbar__tab,
+  .pl-row,
+  .pl-suggestion {
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+  }
+
+  /* Chrome shouldn't raise the iOS callout or select its own labels on long-press.
+     Deliberately NOT applied to content surfaces — message text stays selectable. */
+  .pl-mobilenav__tab,
+  .pl-rail__btn,
+  .pl-dialog__head,
+  .pl-drawer__head,
+  .pl-tabbar {
+    -webkit-touch-callout: none;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  /* ── Press feedback ────────────────────────────────────────────────────────
+     Every control in the DS transitions on `:hover`. On touch that means a tap
+     produces no acknowledgement at all. Opacity rather than transform, so a press
+     never reflows a toolbar or a nav bar. */
+  .pl-btn:active,
+  .pl-iconbtn:active,
+  .pl-rail__btn:active,
+  .pl-mobilenav__tab:active,
+  .pl-tabbar__tab:active,
+  .pl-prompt__send:active:not(:disabled),
+  .pl-prompt__attach:active:not(:disabled),
+  a.pl-row:active {
+    opacity: 0.6;
+  }
+
+  /* ── Hit targets ───────────────────────────────────────────────────────────
+     Expanded via an ::after overlay rather than by growing the boxes: the composer
+     bar and tab strip are dense by design, and resizing the controls would reflow
+     them on every consumer. The finger gets 44px; the layout doesn't move. */
+  .pl-iconbtn,
+  .pl-btn--icon,
+  .pl-prompt__send,
+  .pl-prompt__attach,
+  .pl-prompt__stop,
+  .pl-prompt__chip-remove,
+  .pl-dialog__close,
+  .pl-tabbar__add,
+  .pl-tabbar__close {
+    position: relative;
+  }
+  .pl-iconbtn::after,
+  .pl-btn--icon::after,
+  .pl-prompt__send::after,
+  .pl-prompt__attach::after,
+  .pl-prompt__stop::after,
+  .pl-prompt__chip-remove::after,
+  .pl-dialog__close::after,
+  .pl-tabbar__add::after,
+  .pl-tabbar__close::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    min-width: 44px;
+    min-height: 44px;
+    width: 100%;
+    height: 100%;
+  }
+
+  /* ── Scroll containment ────────────────────────────────────────────────────
+     `.pl-convo-scroll` already contains its overscroll; these didn't, so a flick past
+     the end rubber-bands the page behind the overlay. Note the `body { overflow:
+     hidden }` lock in overlays.tsx does NOT stop iOS touch chaining — this does. */
+  .pl-dialog__body,
+  .pl-drawer__body,
+  .pl-appshell__mobile-stage {
+    overscroll-behavior: contain;
+  }
+}
+
+/* ── Safe areas ──────────────────────────────────────────────────────────────
+   NOT gated on `hover: none` — `env(safe-area-inset-*)` resolves to 0px wherever
+   there's no inset, so these are inert off-device and correct on it. Requires the
+   consumer to set `viewport-fit=cover`; without it the insets read 0 and nothing
+   changes. The bottom nav inset in particular was being patched downstream by a
+   consumer (protoAgent's theme.css) — it belongs here, next to the component. */
+.pl-mobilenav {
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.pl-drawer {
+  padding-top: env(safe-area-inset-top);
+  padding-bottom: env(safe-area-inset-bottom);
 }

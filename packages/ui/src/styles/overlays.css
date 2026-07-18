@@ -22,7 +22,11 @@
   flex-direction: column;
   width: 480px;
   max-width: 100%;
-  max-height: calc(100vh - 2 * var(--pl-space-4));
+  max-height: calc(100vh - 2 * var(--pl-space-4)); /* fallback for browsers without dvh */
+  /* `dvh` excludes mobile browser chrome; with `vh` alone the dialog overshoots the visible
+     viewport on Safari/Chrome mobile and its footer — the confirm/cancel row — sits under
+     the URL bar, unreachable. */
+  max-height: calc(100dvh - 2 * var(--pl-space-4));
   background: var(--pl-color-bg-raised);
   border: var(--pl-border-width) solid var(--pl-color-border-strong);
   border-radius: var(--pl-radius);
