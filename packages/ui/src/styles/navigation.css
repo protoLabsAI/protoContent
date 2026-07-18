@@ -511,6 +511,12 @@
   flex-shrink: 0;
   margin-left: 2px;
 }
+/* `addDisabled` — adding is a no-op right now (see the prop docs). Matches the muted
+   treatment other disabled DS controls use, so it reads as unavailable rather than broken. */
+.pl-tabbar__add:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
 
 /* Responsive TabBar (opt-in via `responsive`) — mirrors .pl-tabs-wrap--responsive. */
 .pl-tabbar-wrap--responsive {

@@ -273,6 +273,8 @@ export function TabBar({
   onClose,
   onRename,
   onAdd,
+  addDisabled = false,
+  addDisabledLabel,
   onReorder,
   onTabContextMenu,
   addLabel = "New tab",
@@ -285,6 +287,12 @@ export function TabBar({
   onClose?: (id: string) => void;
   onRename?: (id: string, label: string) => void;
   onAdd?: () => void;
+  /** Dim the "+" and refuse the click. For hosts where adding is sometimes a no-op —
+   *  e.g. a chat tab strip that reuses an existing blank tab instead of creating a
+   *  duplicate, where an enabled "+" would read as a dead control. */
+  addDisabled?: boolean;
+  /** Tooltip while `addDisabled` — say WHY it's unavailable. Falls back to `addLabel`. */
+  addDisabledLabel?: string;
   /** Enable drag-to-reorder; called with the reordered items on drop. */
   onReorder?: (next: TabBarItem[]) => void;
   /** Right-click on a tab — wire to a DS `Menu` (New / Rename / Close / Close-others).
@@ -312,7 +320,14 @@ export function TabBar({
   };
 
   const addButton = onAdd && (
-    <button type="button" className="pl-iconbtn pl-tabbar__add" aria-label={addLabel} title={addLabel} onClick={onAdd}>
+    <button
+      type="button"
+      className="pl-iconbtn pl-tabbar__add"
+      aria-label={addLabel}
+      title={addDisabled ? addDisabledLabel ?? addLabel : addLabel}
+      disabled={addDisabled}
+      onClick={onAdd}
+    >
       <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
         <path d="M12 5v14M5 12h14" />
       </svg>
