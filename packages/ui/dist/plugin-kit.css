@@ -2450,6 +2450,41 @@ a.pl-changelog__version:hover {
   justify-content: flex-start;
 }
 
+/* Top / bottom sheets — full-width, content-height, capped so they never eat
+   the whole viewport. `dvh` (not `vh`) so mobile browser chrome doesn't push
+   the footer out of reach, matching .pl-dialog. */
+.pl-drawer--top,
+.pl-drawer--bottom {
+  width: 100%;
+  height: auto;
+  max-height: 85vh; /* fallback for browsers without dvh */
+  max-height: 85dvh;
+}
+
+.pl-drawer--bottom {
+  margin-top: auto;
+  border-top: var(--pl-border-width) solid var(--pl-color-border-strong);
+  border-top-left-radius: var(--pl-radius);
+  border-top-right-radius: var(--pl-radius);
+  animation-name: pl-drawer-in-bottom;
+}
+
+.pl-drawer--top {
+  margin-bottom: auto;
+  border-bottom: var(--pl-border-width) solid var(--pl-color-border-strong);
+  border-bottom-left-radius: var(--pl-radius);
+  border-bottom-right-radius: var(--pl-radius);
+  animation-name: pl-drawer-in-top;
+}
+
+.pl-overlay--drawer:has(.pl-drawer--bottom) {
+  align-items: flex-end;
+}
+
+.pl-overlay--drawer:has(.pl-drawer--top) {
+  align-items: flex-start;
+}
+
 @keyframes pl-drawer-in {
   from {
     transform: translateX(100%);
@@ -2459,6 +2494,18 @@ a.pl-changelog__version:hover {
 @keyframes pl-drawer-in-left {
   from {
     transform: translateX(-100%);
+  }
+}
+
+@keyframes pl-drawer-in-bottom {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+@keyframes pl-drawer-in-top {
+  from {
+    transform: translateY(-100%);
   }
 }
 
