@@ -47,6 +47,20 @@ const GROUPS: TokenGroup[] = [
 ];
 const ALL_VARS = Object.keys(DARK);
 
+// ── DTCG export — panel group → token-tree path + var-name prefix to strip so
+// tokens get bare names: `--pl-color-brand-lavender-light` → color.brand.lavenderLight.
+const DTCG_GROUPS: Record<string, { path: string[]; strip: string }> = {
+  Brand: { path: ["color", "brand"], strip: "color-brand-" },
+  Accent: { path: ["color", "accent"], strip: "color-" },
+  Surfaces: { path: ["color", "surfaces"], strip: "color-" },
+  Text: { path: ["color", "text"], strip: "color-" },
+  Status: { path: ["color", "status"], strip: "color-status-" },
+  Borders: { path: ["color", "borders"], strip: "color-" },
+  Shape: { path: ["dimension"], strip: "" },
+};
+const camelize = (s: string) => s.replace(/-([a-z0-9])/g, (_, c: string) => c.toUpperCase());
+type DtcgToken = { $value: string; $type: "color" | "dimension"; $extensions?: { mode: "light" } };
+
 const prettyLabel = (v: string) =>
   v
     .replace(/^--pl-(color-)?/, "")
@@ -463,6 +477,29 @@ export function ThemePanel({
     copy(`:root {\n${body}\n}`, "css");
   };
   const exportJson = () => copy(JSON.stringify({ mode, overrides }, null, 2), "json");
+  const exportDTCG = () => {
+    // W3C DTCG (draft) tree of the effective theme — overrides win over the base
+    // in BOTH modes. Dark at root, light mirrored under "light" and tagged via
+    // $extensions. Vars outside the panel groups (charts…) are not exported.
+    const tree = (base: Record<string, string>, light?: boolean) => {
+      const out: Record<string, unknown> = {};
+      for (const cssVar of ALL_VARS) {
+        const group = GROUPS.find((g) => g.match(cssVar));
+        const dtcg = group && DTCG_GROUPS[group.label];
+        if (!dtcg) continue;
+        const bare = cssVar.replace(/^--pl-/, "");
+        const name = camelize(bare.startsWith(dtcg.strip) ? bare.slice(dtcg.strip.length) : bare);
+        const value = overrides[cssVar] ?? base[cssVar];
+        const token: DtcgToken = { $value: value, $type: isColor(value) ? "color" : "dimension" };
+        if (light) token.$extensions = { mode: "light" };
+        let node = out;
+        for (const key of dtcg.path) node = (node[key] ??= {}) as Record<string, unknown>;
+        node[name] = token;
+      }
+      return out;
+    };
+    copy(JSON.stringify({ ...tree(DARK), light: tree(LIGHT, true) }, null, 2), "dtcg");
+  };
 
   const dirty = Object.keys(overrides).length;
   const allPresets = [...BUILTIN_PRESETS, ...extraPresets, ...userPresets];
@@ -520,6 +557,9 @@ export function ThemePanel({
         </Button>
         <Button size="sm" variant="ghost" onClick={exportJson} disabled={!dirty}>
           {copied === "json" ? "Copied" : "Copy JSON"}
+        </Button>
+        <Button size="sm" variant="ghost" onClick={exportDTCG}>
+          {copied === "dtcg" ? "Copied" : "Copy DTCG"}
         </Button>
       </div>
 
