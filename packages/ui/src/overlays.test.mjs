@@ -106,6 +106,34 @@ describe("modal overlays portal to <body>", () => {
   });
 });
 
+describe("Drawer side variants", () => {
+  for (const side of ["left", "right", "top", "bottom"]) {
+    it(`side="${side}" renders a portaled sheet tagged pl-drawer--${side}`, async () => {
+      await render(h(Drawer, { open: true, side, title: "Panel" }, "body"));
+      const sheet = document.querySelector(".pl-drawer");
+      assert.ok(sheet, `side="${side}" should render a drawer`);
+      assert.equal(sheet.classList.contains(`pl-drawer--${side}`), true, `should carry pl-drawer--${side}`);
+      // Still portaled to <body> and modal — the top/bottom sheets reuse Dialog's plumbing.
+      const overlay = document.querySelector(".pl-overlay--drawer");
+      assert.equal(overlay.parentElement === document.body, true, "overlay should be a direct child of <body>");
+      assert.equal(sheet.getAttribute("aria-modal"), "true", "sheet should be aria-modal");
+    });
+  }
+
+  it("a bottom sheet's `size` sets its height (the slide-axis extent), not width", async () => {
+    await render(h(Drawer, { open: true, side: "bottom", size: 300, title: "Sheet" }, "body"));
+    const sheet = document.querySelector(".pl-drawer");
+    assert.equal(sheet.style.height, "300px", "vertical drawer's size maps to height");
+    assert.equal(sheet.style.width, "", "vertical drawer should not pin width from size");
+  });
+
+  it("a right drawer's `size` sets its width", async () => {
+    await render(h(Drawer, { open: true, side: "right", size: 360, title: "Panel" }, "body"));
+    const sheet = document.querySelector(".pl-drawer");
+    assert.equal(sheet.style.width, "360px", "horizontal drawer's size maps to width");
+  });
+});
+
 describe("scoped surface styles no longer reach nested overlays (protoAgent#2019)", () => {
   it("a surface styling .pl-dialog__body does not restyle a dialog opened from within it", async () => {
     // The exact consumer rule that caused the bug: a descendant selector, intended for

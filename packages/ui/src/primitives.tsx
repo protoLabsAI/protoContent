@@ -9,7 +9,9 @@ export type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
   /** "primary"/"danger" read as a stronger border, not a fill (brand restraint);
    *  "ghost" is transparent until hover. */
   variant?: "default" | "primary" | "ghost" | "danger";
-  size?: "sm" | "md";
+  /** `xs` is icon-first: a 20px dense square for packed toolbars. It keeps a
+   *  24×24 pointer target (WCAG 2.5.8) via an invisible overflow hit-area. */
+  size?: "xs" | "sm" | "md";
   /** Icon-only: square, centered glyph. Pass `aria-label` for a11y. */
   icon?: boolean;
   /** In-progress: shows a spinner, disables the button, and sets `aria-busy`.
@@ -24,7 +26,7 @@ export function Button({ variant = "default", size = "md", icon, loading, classN
       className={cx(
         "pl-btn",
         variant !== "default" && `pl-btn--${variant}`,
-        size === "sm" && "pl-btn--sm",
+        size !== "md" && `pl-btn--${size}`,
         icon && "pl-btn--icon",
         loading && "pl-btn--loading",
         className,
@@ -36,7 +38,7 @@ export function Button({ variant = "default", size = "md", icon, loading, classN
       {loading ? (
         <span
           className="pl-spinner pl-btn__spinner"
-          style={{ width: size === "sm" ? 13 : 14, height: size === "sm" ? 13 : 14 }}
+          style={{ width: size === "md" ? 14 : size === "sm" ? 13 : 11, height: size === "md" ? 14 : size === "sm" ? 13 : 11 }}
           aria-hidden
         />
       ) : null}

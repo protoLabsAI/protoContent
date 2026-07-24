@@ -174,7 +174,13 @@ export function ConfirmDialog({
 }
 
 /** Slide-in side panel / sheet. Esc / backdrop close, focus trap.
- *  Portals to `<body>` for the same reasons as Dialog (see `overlayPortal`). */
+ *  Portals to `<body>` for the same reasons as Dialog (see `overlayPortal`).
+ *
+ *  `side` picks the edge: `left`/`right` slide a full-height column in from the
+ *  side; `top`/`bottom` slide a full-width sheet in from the top/bottom edge
+ *  (mobile bottom-sheet). `size` sets the extent along the slide axis — width
+ *  for left/right, height for top/bottom — capped by CSS so a sheet never
+ *  exceeds the viewport. */
 export function Drawer({
   open,
   onClose,
@@ -182,15 +188,21 @@ export function Drawer({
   title,
   children,
   footer,
+  size,
   width,
   className,
 }: {
   open: boolean;
   onClose?: () => void;
-  side?: "left" | "right";
+  side?: "left" | "right" | "top" | "bottom";
   title?: ReactNode;
   children?: ReactNode;
   footer?: ReactNode;
+  /** Extent along the slide axis: width for `left`/`right`, height for
+   *  `top`/`bottom`. Defaults to the CSS size (420px wide / auto up to 85dvh
+   *  tall). */
+  size?: number | string;
+  /** @deprecated Alias for `size` on `left`/`right`. Prefer `size`. */
   width?: number | string;
   className?: string;
 }) {
@@ -198,6 +210,14 @@ export function Drawer({
   const labelId = useId();
   useOverlayDismiss(open, onClose);
   useFocusTrap(ref, open);
+  const vertical = side === "top" || side === "bottom";
+  const extent = size ?? width;
+  const sheetStyle =
+    extent != null
+      ? vertical
+        ? { height: extent, maxHeight: "100%" }
+        : { width: extent, maxWidth: "100%" }
+      : undefined;
   return overlayPortal(
     open,
     <div
@@ -213,7 +233,7 @@ export function Drawer({
         aria-modal="true"
         aria-labelledby={title != null ? labelId : undefined}
         tabIndex={-1}
-        style={width != null ? { width, maxWidth: "100%" } : undefined}
+        style={sheetStyle}
       >
         {title != null && (
           <div className="pl-drawer__head">

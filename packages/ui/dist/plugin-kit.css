@@ -663,6 +663,14 @@ a:hover {
   font-size: 12px;
 }
 
+/* xs — dense toolbar chrome. Icon-first (see the 20px square below), but the
+   text form is defined so a stray `<Button size="xs">label</Button>` is sane
+   rather than half-supported. */
+.pl-btn--xs {
+  padding: 0.2rem 0.45rem;
+  font-size: 11px;
+}
+
 /* Icon-only — square, centered glyph. */
 .pl-btn--icon {
   padding: 0;
@@ -676,9 +684,36 @@ a:hover {
   height: 26px;
 }
 
+.pl-btn--icon.pl-btn--xs {
+  position: relative;
+  width: 20px;
+  height: 20px;
+}
+
 .pl-btn--icon svg {
   width: 16px;
   height: 16px;
+}
+
+/* The glyph tracks the square so it doesn't crowd the edges at the smaller
+   sizes (a flat 16px in a 20px box leaves only a 2px ring). */
+.pl-btn--icon.pl-btn--xs svg {
+  width: 14px;
+  height: 14px;
+}
+
+/* A 20px visual box would fail the WCAG 2.5.8 (AA) 24×24 target minimum. Keep
+   the chrome dense but extend the *pointer* target to 24×24 with a transparent,
+   centered overlay — clicks on it fire the button. Toolbars should still space
+   xs buttons ≥4px apart so adjacent targets don't fully overlap. */
+.pl-btn--icon.pl-btn--xs::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 24px;
+  height: 24px;
+  transform: translate(-50%, -50%);
 }
 
 /* ── Avatar ──────────────────────────────────────────────────────────────────── */
@@ -2450,6 +2485,41 @@ a.pl-changelog__version:hover {
   justify-content: flex-start;
 }
 
+/* Top / bottom sheets — full-width, content-height, capped so they never eat
+   the whole viewport. `dvh` (not `vh`) so mobile browser chrome doesn't push
+   the footer out of reach, matching .pl-dialog. */
+.pl-drawer--top,
+.pl-drawer--bottom {
+  width: 100%;
+  height: auto;
+  max-height: 85vh; /* fallback for browsers without dvh */
+  max-height: 85dvh;
+}
+
+.pl-drawer--bottom {
+  margin-top: auto;
+  border-top: var(--pl-border-width) solid var(--pl-color-border-strong);
+  border-top-left-radius: var(--pl-radius);
+  border-top-right-radius: var(--pl-radius);
+  animation-name: pl-drawer-in-bottom;
+}
+
+.pl-drawer--top {
+  margin-bottom: auto;
+  border-bottom: var(--pl-border-width) solid var(--pl-color-border-strong);
+  border-bottom-left-radius: var(--pl-radius);
+  border-bottom-right-radius: var(--pl-radius);
+  animation-name: pl-drawer-in-top;
+}
+
+.pl-overlay--drawer:has(.pl-drawer--bottom) {
+  align-items: flex-end;
+}
+
+.pl-overlay--drawer:has(.pl-drawer--top) {
+  align-items: flex-start;
+}
+
 @keyframes pl-drawer-in {
   from {
     transform: translateX(100%);
@@ -2459,6 +2529,18 @@ a.pl-changelog__version:hover {
 @keyframes pl-drawer-in-left {
   from {
     transform: translateX(-100%);
+  }
+}
+
+@keyframes pl-drawer-in-bottom {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+@keyframes pl-drawer-in-top {
+  from {
+    transform: translateY(-100%);
   }
 }
 
