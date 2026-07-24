@@ -1,5 +1,46 @@
 # @protolabsai/ui
 
+## 0.59.0
+
+### Minor Changes
+
+- 475941a: `Button` gains a dense `xs` size — a 20px icon square for packed toolbars.
+
+  The size scale was `sm` (26px) / `md` (30px), so surfaces that wanted a tighter icon
+  button hand-rolled the chrome instead of adopting `Button` — three console toolbars had
+  independently converged on a bespoke ~20px button. `xs` closes that gap.
+
+  The glyph scales to 14px so it doesn't crowd the smaller box, and the 20px visual square
+  keeps a 24×24 pointer target (WCAG 2.5.8, AA) via a transparent centered overlay — so the
+  dense look doesn't cost the touch/click target. Toolbars should still space `xs` buttons
+  ≥4px apart so adjacent targets don't fully overlap.
+
+- 4886fd2: `Drawer` gains `side="top"` and `side="bottom"` — full-width sheets that slide in
+  from the top/bottom edge (mobile bottom-sheet), alongside the existing `left`/`right`
+  columns.
+
+  Previously `side` was `left | right` only, so anything wanting a bottom sheet had to
+  hand-roll the overlay and re-implement the focus trap, Esc/backdrop dismiss, scroll-lock,
+  and `<body>` portal that `Drawer` already owns.
+
+  Also adds a `size` prop — the extent along the slide axis (width for `left`/`right`,
+  height for `top`/`bottom`), capped by CSS (85dvh) so a sheet never exceeds the viewport.
+  `width` stays as a deprecated alias for `size` on the horizontal sides.
+
+- e30283f: ThemePanel "Copy DTCG" export — serializes the effective theme (base + live overrides, dark and light) as W3C DTCG design-tokens JSON: color tokens grouped under color.brand/accent/surfaces/text/status/borders, radius + border-width under dimension, light-mode values mirrored under a "light" key tagged with `$extensions.mode`.
+- 7f8b196: `ThemePanel` gains live WCAG contrast guardrails.
+
+  As the operator edits colors (or switches presets), the panel now computes WCAG 2.x
+  contrast ratios via culori luminance for the four pairings body text actually renders
+  in — fg/bg, fg-muted/bg, fg-on-accent/accent, and fg/bg-raised — and shows a compact
+  badge per pair with the pass level (AAA / AA / AA-large / FAIL) and the ratio. Failing
+  pairs get the warning badge tone; the badges are advisory only and never block a pick.
+
+  `contrastRatio`, `wcagLevel`, and `CONTRAST_PAIRS` are exported from
+  `@protolabsai/ui/theming` so hosts can run the same checks programmatically.
+
+- 65e0db5: ThemePanel: import a generated palette (`{mode, overrides}` JSON) with a pre-apply preview. An operator can paste an agent-generated palette blob, click Preview to see a swatch per color override plus the four WCAG contrast badges computed over the incoming palette (incoming overrides layered on the incoming mode's base, not the live document), then explicitly Apply — which commits through the same setProperty + persistence path as a preset. Parsing never throws and surfaces a legible, associated (`aria-describedby`) and announced (`role="alert"`) inline error for malformed JSON, a wrong `mode`, a non-`--pl-` key, or a non-string value. Contrast badges remain advisory and never block Apply.
+
 ## 0.58.0
 
 ### Minor Changes
