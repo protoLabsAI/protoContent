@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
-import { converter, formatHex, formatRgb, parse } from "culori";
+import { converter, formatHex, formatRgb, parse, wcagLuminance } from "culori";
 import tokens from "@protolabsai/design/tokens.json";
-import { Button } from "./primitives";
+import { Badge, Button } from "./primitives";
 import { cx } from "./internal";
 
 // ── Token registry, derived from @protolabsai/design so it stays in sync ────────
@@ -108,6 +108,53 @@ function reformat(pickedHex: string, original: string): string {
       return formatHex(picked);
   }
 }
+
+// ── WCAG contrast guardrails — advisory badges, never a gate on a pick ─────────
+export type WcagLevel = "AAA" | "AA" | "AA-large" | "FAIL";
+
+/** The text/surface pairings the panel watches live — the combinations body text
+ *  actually renders in. `fg`/`bg` are --pl vars resolved against the edit state. */
+export const CONTRAST_PAIRS = [
+  { id: "fg-bg",        label: "fg/bg",     name: "Foreground on background",        fg: "--pl-color-fg",           bg: "--pl-color-bg" },
+  { id: "fg-muted-bg",  label: "muted/bg",  name: "Muted foreground on background",  fg: "--pl-color-fg-muted",     bg: "--pl-color-bg" },
+  { id: "fg-on-accent", label: "fg/accent", name: "Foreground on accent",            fg: "--pl-color-fg-on-accent", bg: "--pl-color-accent" },
+  { id: "fg-bg-raised", label: "fg/raised", name: "Foreground on raised background", fg: "--pl-color-fg",           bg: "--pl-color-bg-raised" },
+] as const;
+
+/** WCAG 2.x contrast ratio (1–21) between two culori-readable colors, from
+ *  relative luminance: (L_hi + 0.05) / (L_lo + 0.05). A translucent fg is
+ *  composited over the bg first, so the ratio describes what the eye sees.
+ *  Returns null when either value doesn't parse (e.g. mid-edit in the panel). */
+export function contrastRatio(fg: string, bg: string): number | null {
+  const f = parse(fg);
+  const b = parse(bg);
+  if (!f || !b) return null;
+  const under = toRgb(b);
+  let over = toRgb(f);
+  const a = over.alpha ?? 1;
+  if (a < 1) {
+    over = {
+      mode: "rgb",
+      r: over.r * a + under.r * (1 - a),
+      g: over.g * a + under.g * (1 - a),
+      b: over.b * a + under.b * (1 - a),
+    };
+  }
+  const lf = wcagLuminance(over);
+  const lb = wcagLuminance(under);
+  return (Math.max(lf, lb) + 0.05) / (Math.min(lf, lb) + 0.05);
+}
+
+/** WCAG 2.x pass level for a contrast ratio: AAA ≥ 7, AA ≥ 4.5 (normal text),
+ *  AA-large ≥ 3 (large text / UI only), FAIL below that. */
+export function wcagLevel(ratio: number): WcagLevel {
+  if (ratio >= 7) return "AAA";
+  if (ratio >= 4.5) return "AA";
+  if (ratio >= 3) return "AA-large";
+  return "FAIL";
+}
+
+const LEVEL_TONE = { AAA: "success", AA: "success", "AA-large": "neutral", FAIL: "warning" } as const;
 
 // ── Presets ─────────────────────────────────────────────────────────────────────
 export type ThemePreset = {
@@ -474,6 +521,52 @@ export function ThemePanel({
         <Button size="sm" variant="ghost" onClick={exportJson} disabled={!dirty}>
           {copied === "json" ? "Copied" : "Copy JSON"}
         </Button>
+      </div>
+
+      {/* Advisory WCAG readout for the pairs body text renders in — informs the
+          pick, never blocks it. Layout is inline because styles/theming.css is
+          flattened into the committed dist/plugin-kit.css bundle; the badges
+          reuse .pl-badge so the warn tone tracks the active theme's tokens. */}
+      <div
+        className="pl-theme-panel__contrast"
+        style={{
+          display: "flex",
+          flexWrap: "wrap",
+          alignItems: "center",
+          gap: "var(--pl-space-2)",
+          padding: "var(--pl-space-2) var(--pl-space-3)",
+          borderBottom: "var(--pl-border-width) solid var(--pl-color-border)",
+        }}
+      >
+        <span className="pl-theme-panel__title" aria-hidden>
+          Contrast
+        </span>
+        <ul
+          aria-label="WCAG contrast checks (advisory)"
+          style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "var(--pl-space-2)", margin: 0, padding: 0, listStyle: "none" }}
+        >
+          {CONTRAST_PAIRS.map((p) => {
+            const ratio = contrastRatio(valueOf(p.fg), valueOf(p.bg));
+            const level = ratio == null ? null : wcagLevel(ratio);
+            return (
+              <li
+                key={p.id}
+                data-pair={p.id}
+                className={cx("pl-theme-contrast", level === "FAIL" && "pl-theme-contrast--fail")}
+                title={`${p.fg} on ${p.bg}`}
+                aria-label={`${p.name}: ${ratio == null ? "contrast not computable" : `contrast ${ratio.toFixed(2)} to 1`}, ${level ?? "no rating"}`}
+                style={{ display: "inline-flex", alignItems: "center", gap: 6 }}
+              >
+                <span aria-hidden style={{ fontSize: 12, color: "var(--pl-color-fg-muted)" }}>
+                  {p.label}
+                </span>
+                <span aria-hidden>
+                  <Badge status={level ? LEVEL_TONE[level] : "neutral"}>{level ? `${level} ${ratio!.toFixed(2)}:1` : "—"}</Badge>
+                </span>
+              </li>
+            );
+          })}
+        </ul>
       </div>
 
       <div className="pl-theme-panel__groups">
