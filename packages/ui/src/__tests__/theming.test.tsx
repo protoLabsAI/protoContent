@@ -21,6 +21,7 @@ Object.defineProperty(globalThis, "navigator", { value: win.navigator, configura
 g.HTMLElement = win.HTMLElement;
 g.HTMLInputElement = win.HTMLInputElement;
 g.HTMLSelectElement = win.HTMLSelectElement;
+g.HTMLTextAreaElement = win.HTMLTextAreaElement;
 g.Event = win.Event;
 g.MouseEvent = win.MouseEvent;
 g.KeyboardEvent = win.KeyboardEvent;
@@ -29,7 +30,8 @@ g.getComputedStyle = (win as any).getComputedStyle.bind(win);
 g.IS_REACT_ACT_ENVIRONMENT = true;
 
 const { createRoot } = await import("react-dom/client");
-const { ThemePanel, BUILTIN_PRESETS, CONTRAST_PAIRS, contrastRatio, wcagLevel } = await import("../theming");
+const { ThemePanel, BUILTIN_PRESETS, CONTRAST_PAIRS, contrastRatio, wcagLevel, parseImportedPalette } =
+  await import("../theming");
 
 // ── Harness ────────────────────────────────────────────────────────────────────
 type Root = ReturnType<typeof createRoot>;
@@ -55,6 +57,37 @@ async function typeInto(input: HTMLInputElement, value: string) {
   await act(async () => {
     input.dispatchEvent(new (win as any).Event("input", { bubbles: true }));
   });
+}
+
+async function typeIntoArea(el: HTMLTextAreaElement, value: string) {
+  setNativeValue(el, (win as any).HTMLTextAreaElement, value);
+  await act(async () => {
+    el.dispatchEvent(new (win as any).Event("input", { bubbles: true }));
+  });
+}
+
+async function click(el: Element) {
+  await act(async () => {
+    el.dispatchEvent(new (win as any).MouseEvent("click", { bubbles: true }));
+  });
+}
+
+function buttonByText(text: string): HTMLButtonElement {
+  const btn = Array.from(document.querySelectorAll("button")).find((b) => (b.textContent ?? "").trim() === text);
+  assert.ok(btn, `button "${text}" should render`);
+  return btn as HTMLButtonElement;
+}
+
+function importTextarea(): HTMLTextAreaElement {
+  const ta = document.querySelector("textarea.pl-theme-import__textarea");
+  assert.ok(ta, "import textarea should render");
+  return ta as HTMLTextAreaElement;
+}
+
+function importPair(container: HTMLElement, id: string): HTMLElement {
+  const li = container.querySelector(`[data-import-pair="${id}"]`);
+  assert.ok(li, `imported contrast pair ${id} should render`);
+  return li as HTMLElement;
 }
 
 async function choosePreset(id: string) {
@@ -226,5 +259,193 @@ describe("ThemePanel contrast badges", () => {
     await typeInto(valueInputFor("--pl-color-fg"), "#0a"); // half-typed hex
     assert.equal(pairBadge("fg-bg").textContent, "—");
     assert.match(pairItem("fg-bg").getAttribute("aria-label") ?? "", /not computable/);
+  });
+});
+
+// ── Import validator (parse, never throws) ───────────────────────────────────────
+describe("parseImportedPalette", () => {
+  it("accepts a well-formed {mode, overrides} blob", () => {
+    const res = parseImportedPalette(
+      JSON.stringify({ mode: "light", overrides: { "--pl-color-accent": "#fff", "--pl-radius": "8px" } }),
+    );
+    assert.equal(res.ok, true);
+    assert.deepEqual(res.value, { mode: "light", overrides: { "--pl-color-accent": "#fff", "--pl-radius": "8px" } });
+  });
+
+  it("rejects — never throws — malformed JSON, a bad mode, a non-`--pl-` key, and a non-string value", () => {
+    for (const bad of [
+      "{ not json",
+      JSON.stringify({ mode: "sepia", overrides: {} }),
+      JSON.stringify({ mode: "dark", overrides: { "color-accent": "#fff" } }),
+      JSON.stringify({ mode: "dark", overrides: { "--pl-color-accent": 12 } }),
+      JSON.stringify(["dark", {}]),
+      JSON.stringify({ mode: "dark", overrides: ["#fff"] }),
+    ]) {
+      const res = parseImportedPalette(bad);
+      assert.equal(res.ok, false, `should reject: ${bad}`);
+      assert.ok((res as { error: string }).error.length > 0, "carries a legible message");
+    }
+  });
+});
+
+// ── Import palette (paste → preview → apply) ─────────────────────────────────────
+describe("ThemePanel import palette", () => {
+  async function openImport() {
+    await click(buttonByText("Import"));
+  }
+
+  it("previews a valid blob (swatches + badges) then applies it, writing + persisting", async () => {
+    const container = await renderPanel();
+    await openImport();
+    const overrides = { "--pl-color-accent": "#f59e0b", "--pl-color-bg": "#101014" };
+    await typeIntoArea(importTextarea(), JSON.stringify({ mode: "dark", overrides }));
+
+    // Before Preview: no preview surface, Apply gated off.
+    assert.equal(container.querySelector(".pl-theme-import__preview"), null);
+    assert.equal(buttonByText("Apply").disabled, true);
+
+    await click(buttonByText("Preview"));
+
+    // A swatch per color override and the four contrast badges.
+    assert.equal(container.querySelectorAll("[data-import-swatch]").length, 2);
+    assert.equal(container.querySelectorAll("[data-import-pair]").length, CONTRAST_PAIRS.length);
+
+    // Preview mutated NEITHER the document NOR persistence.
+    assert.equal(document.documentElement.style.getPropertyValue("--pl-color-accent"), "");
+    assert.equal(document.documentElement.style.getPropertyValue("--pl-color-bg"), "");
+    assert.equal(win.localStorage.getItem("pl-theme"), null);
+
+    // Apply is now enabled; committing writes to the document + persists.
+    assert.equal(buttonByText("Apply").disabled, false);
+    await click(buttonByText("Apply"));
+
+    assert.equal(document.documentElement.getAttribute("data-theme"), "dark");
+    assert.equal(document.documentElement.style.getPropertyValue("--pl-color-accent"), "#f59e0b");
+    assert.equal(document.documentElement.style.getPropertyValue("--pl-color-bg"), "#101014");
+    assert.deepEqual(JSON.parse(win.localStorage.getItem("pl-theme")!), { mode: "dark", overrides });
+
+    // The import surface closes on a successful apply.
+    assert.equal(container.querySelector(".pl-theme-import"), null);
+  });
+
+  it("swatch and badge labels are accessible (pair/value, and pair name + ratio + level)", async () => {
+    const container = await renderPanel();
+    await openImport();
+    await typeIntoArea(importTextarea(), JSON.stringify({ mode: "dark", overrides: { "--pl-color-accent": "#f59e0b" } }));
+    await click(buttonByText("Preview"));
+
+    const swatch = container.querySelector("[data-import-swatch]")!;
+    assert.equal(swatch.getAttribute("aria-label"), "--pl-color-accent: #f59e0b");
+    for (const p of CONTRAST_PAIRS) {
+      const aria = importPair(container, p.id).getAttribute("aria-label") ?? "";
+      assert.ok(aria.startsWith(`${p.name}:`), `${p.id} names the pair, got "${aria}"`);
+      assert.match(aria, /(contrast \d+(\.\d+)? to 1|not computable) — (AAA|AA|AA-large|FAIL|no rating)$/);
+    }
+  });
+
+  const INVALID: Array<{ name: string; text: string }> = [
+    { name: "malformed JSON", text: "{ mode: dark }" },
+    { name: "a non-`--pl-` key", text: JSON.stringify({ mode: "dark", overrides: { "color-accent": "#fff" } }) },
+    { name: "a non-string value", text: JSON.stringify({ mode: "dark", overrides: { "--pl-color-accent": 12 } }) },
+    { name: "an invalid mode", text: JSON.stringify({ mode: "sepia", overrides: {} }) },
+  ];
+  for (const c of INVALID) {
+    it(`surfaces an inline error for ${c.name} — no preview, no mutation`, async () => {
+      const container = await renderPanel();
+      await openImport();
+      await typeIntoArea(importTextarea(), c.text);
+      await click(buttonByText("Preview"));
+
+      // Legible, associated, announced error.
+      const err = container.querySelector(".pl-theme-import__error");
+      assert.ok(err, "inline error should render");
+      assert.equal(err!.getAttribute("role"), "alert");
+      assert.equal(err!.getAttribute("aria-live"), "polite");
+      assert.ok((err!.textContent ?? "").trim().length > 0, "error message is legible");
+      assert.equal(importTextarea().getAttribute("aria-describedby"), err!.getAttribute("id"));
+
+      // No preview, Apply stays gated, and neither the document nor storage changed.
+      assert.equal(container.querySelector(".pl-theme-import__preview"), null);
+      assert.equal(buttonByText("Apply").disabled, true);
+      assert.equal(document.documentElement.style.getPropertyValue("--pl-color-accent"), "");
+      assert.equal(document.documentElement.getAttribute("data-theme"), null);
+      assert.equal(win.localStorage.getItem("pl-theme"), null);
+    });
+  }
+
+  it("preview badges reflect the INCOMING palette (overrides layered on the incoming base), not the live document", async () => {
+    const container = await renderPanel();
+    // The live default-dark fg/bg pairing is comfortably AAA.
+    assert.match(pairBadge("fg-bg").textContent ?? "", /^AAA /);
+
+    await openImport();
+
+    // (1) Full override: incoming fg == bg collapses the pair to FAIL — a value that
+    // is impossible to read off the live AAA document, proving resolution against
+    // the blob's own overrides.
+    await typeIntoArea(
+      importTextarea(),
+      JSON.stringify({ mode: "dark", overrides: { "--pl-color-fg": "#0a0a0c", "--pl-color-bg": "#0a0a0c" } }),
+    );
+    await click(buttonByText("Preview"));
+    assert.equal(importPair(container, "fg-bg").querySelector(".pl-badge")!.textContent, "FAIL 1.00:1");
+    assert.match(importPair(container, "fg-bg").getAttribute("aria-label") ?? "", /contrast 1\.00 to 1 — FAIL$/);
+
+    // (2) Partial override: only bg is set, so fg is layered from the incoming DARK
+    // base (equal to the live dark fg) — proving base-layering, not a document read.
+    const darkFg = valueInputFor("--pl-color-fg").value;
+    const bg2 = "#3a3a3a";
+    await typeIntoArea(importTextarea(), JSON.stringify({ mode: "dark", overrides: { "--pl-color-bg": bg2 } }));
+    await click(buttonByText("Preview"));
+    const ratio2 = contrastRatio(darkFg, bg2)!;
+    assert.equal(
+      importPair(container, "fg-bg").querySelector(".pl-badge")!.textContent,
+      `${wcagLevel(ratio2)} ${ratio2.toFixed(2)}:1`,
+    );
+
+    // Throughout, the live document badge is untouched — still AAA.
+    assert.match(pairBadge("fg-bg").textContent ?? "", /^AAA /);
+    assert.equal(document.documentElement.style.getPropertyValue("--pl-color-bg"), "");
+  });
+
+  it("gates Apply on a valid preview and re-gates when the text is edited", async () => {
+    const container = await renderPanel();
+    await openImport();
+
+    // Nothing pasted → Apply disabled.
+    assert.equal(buttonByText("Apply").disabled, true);
+
+    // Invalid → error, Apply stays disabled.
+    await typeIntoArea(importTextarea(), "not json");
+    await click(buttonByText("Preview"));
+    assert.ok(container.querySelector(".pl-theme-import__error"));
+    assert.equal(buttonByText("Apply").disabled, true);
+
+    // Valid → preview → Apply enabled.
+    await typeIntoArea(importTextarea(), JSON.stringify({ mode: "light", overrides: { "--pl-color-accent": "#fff" } }));
+    await click(buttonByText("Preview"));
+    assert.equal(buttonByText("Apply").disabled, false);
+
+    // Editing the text invalidates the stale preview → Apply disabled again.
+    await typeIntoArea(importTextarea(), JSON.stringify({ mode: "light", overrides: { "--pl-color-accent": "#eee" } }));
+    assert.equal(buttonByText("Apply").disabled, true);
+    assert.equal(container.querySelector(".pl-theme-import__preview"), null);
+  });
+
+  it("Cancel clears the textarea, error, and preview without touching the document", async () => {
+    const container = await renderPanel();
+    await openImport();
+    await typeIntoArea(importTextarea(), JSON.stringify({ mode: "dark", overrides: { "--pl-color-accent": "#f59e0b" } }));
+    await click(buttonByText("Preview"));
+    assert.ok(container.querySelector(".pl-theme-import__preview"));
+
+    await click(buttonByText("Cancel"));
+    assert.equal(container.querySelector(".pl-theme-import"), null);
+    assert.equal(document.documentElement.style.getPropertyValue("--pl-color-accent"), "");
+    assert.equal(win.localStorage.getItem("pl-theme"), null);
+
+    // Reopening starts fresh — the textarea is empty.
+    await openImport();
+    assert.equal(importTextarea().value, "");
   });
 });
