@@ -149,3 +149,67 @@
 .pl-theme-row--changed .pl-theme-row__value {
   border-color: var(--pl-color-accent);
 }
+
+/* Import affordance — paste a generated palette, preview (swatches + advisory
+   contrast badges), then Apply. All --pl-* driven; no hardcoded values. */
+.pl-theme-import {
+  display: flex;
+  flex-direction: column;
+  gap: var(--pl-space-2);
+  padding: var(--pl-space-3);
+  border-bottom: var(--pl-border-width) solid var(--pl-color-border);
+}
+.pl-theme-import__textarea {
+  min-height: var(--pl-space-8);
+  font-family: var(--pl-font-mono);
+  font-size: 11px;
+  resize: vertical;
+}
+.pl-theme-import__textarea:focus-visible {
+  outline: 2px solid var(--pl-color-focus);
+  outline-offset: -1px;
+}
+.pl-theme-import__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--pl-space-2);
+}
+.pl-theme-import__error {
+  margin: 0;
+  color: var(--pl-color-status-error);
+  font-size: 12px;
+}
+.pl-theme-import__preview {
+  display: flex;
+  flex-direction: column;
+  gap: var(--pl-space-2);
+}
+.pl-theme-import__swatches,
+.pl-theme-import__badges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--pl-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.pl-theme-import__swatches {
+  gap: var(--pl-space-1);
+}
+.pl-theme-import__swatch {
+  flex-shrink: 0;
+  width: var(--pl-space-6);
+  height: var(--pl-space-6);
+  border: var(--pl-border-width) solid var(--pl-color-border-strong);
+  border-radius: var(--pl-radius);
+}
+.pl-theme-import__badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--pl-space-1);
+}
+.pl-theme-import__badge-label {
+  color: var(--pl-color-fg-muted);
+}

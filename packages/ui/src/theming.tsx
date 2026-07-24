@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useId, useState } from "react";
 import { converter, formatHex, formatRgb, parse, wcagLuminance } from "culori";
 import tokens from "@protolabsai/design/tokens.json";
 import { Badge, Button } from "./primitives";
@@ -169,6 +169,41 @@ export function wcagLevel(ratio: number): WcagLevel {
 }
 
 const LEVEL_TONE = { AAA: "success", AA: "success", "AA-large": "neutral", FAIL: "warning" } as const;
+
+// ── Import — parse + validate a pasted palette blob ────────────────────────────
+/** The blob shape the panel's `exportJson` emits and `theme_palette` produces:
+ *  `{ mode, overrides }` where every override key is a `--pl-*` CSS var. */
+export type ImportedPalette = { mode: ThemeMode; overrides: Record<string, string> };
+export type ImportResult = { ok: true; value: ImportedPalette } | { ok: false; error: string };
+
+/** Parse + validate a pasted `{mode, overrides}` palette WITHOUT ever throwing.
+ *  Valid iff it parses to a plain object; `mode` is exactly "light" | "dark";
+ *  `overrides` is a plain object; and every entry has a `--pl-` key + string value.
+ *  Any failure returns a legible message describing what's wrong. */
+export function parseImportedPalette(text: string): ImportResult {
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(text);
+  } catch {
+    return { ok: false, error: "Not valid JSON — check for a stray comma, quote, or trailing character." };
+  }
+  if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+    return { ok: false, error: 'Expected a JSON object shaped like { "mode": …, "overrides": … }.' };
+  }
+  const obj = parsed as Record<string, unknown>;
+  if (obj.mode !== "light" && obj.mode !== "dark") {
+    return { ok: false, error: '"mode" must be exactly "light" or "dark".' };
+  }
+  const ov = obj.overrides;
+  if (!ov || typeof ov !== "object" || Array.isArray(ov)) {
+    return { ok: false, error: '"overrides" must be an object of --pl-* values.' };
+  }
+  for (const [k, v] of Object.entries(ov as Record<string, unknown>)) {
+    if (!/^--pl-/.test(k)) return { ok: false, error: `Override key "${k}" must start with --pl-.` };
+    if (typeof v !== "string") return { ok: false, error: `Override "${k}" must be a string value.` };
+  }
+  return { ok: true, value: { mode: obj.mode, overrides: ov as Record<string, string> } };
+}
 
 // ── Presets ─────────────────────────────────────────────────────────────────────
 export type ThemePreset = {
@@ -387,6 +422,12 @@ export function ThemePanel({
   const [userPresets, setUserPresets] = useState<ThemePreset[]>([]);
   const [presetName, setPresetName] = useState("");
   const [copied, setCopied] = useState("");
+  // Import affordance: paste → Preview (validate, no mutation) → Apply (commit).
+  const [importOpen, setImportOpen] = useState(false);
+  const [importText, setImportText] = useState("");
+  const [importError, setImportError] = useState("");
+  const [importPreview, setImportPreview] = useState<ImportedPalette | null>(null);
+  const importErrorId = useId();
 
   useEffect(() => {
     const t = readStored();
@@ -449,6 +490,42 @@ export function ThemePanel({
     applyOverrides(p.overrides);
     setOverrides(p.overrides);
     persist(p.mode, p.overrides);
+  };
+
+  // Reset the import surface without touching the document or persistence.
+  const closeImport = () => {
+    setImportOpen(false);
+    setImportText("");
+    setImportError("");
+    setImportPreview(null);
+  };
+  const toggleImport = () => (importOpen ? closeImport() : setImportOpen(true));
+
+  // Validate the pasted blob; on success show a preview (no mutation), on failure
+  // surface a legible inline error and clear any prior preview.
+  const previewImport = () => {
+    const res = parseImportedPalette(importText);
+    if (!res.ok) {
+      setImportError(res.error);
+      setImportPreview(null);
+      return;
+    }
+    setImportError("");
+    setImportPreview(res.value);
+  };
+
+  // Commit the previewed palette through the SAME path as applyPreset — so an
+  // imported palette is indistinguishable from a preset/manual edit.
+  const applyImport = () => {
+    if (!importPreview) return;
+    const { mode: m, overrides: o } = importPreview;
+    for (const k of Object.keys(overrides)) root().style.removeProperty(k);
+    setMode(m);
+    applyMode(m);
+    applyOverrides(o);
+    setOverrides(o);
+    persist(m, o);
+    closeImport();
   };
 
   const savePreset = () => {
@@ -561,7 +638,94 @@ export function ThemePanel({
         <Button size="sm" variant="ghost" onClick={exportDTCG}>
           {copied === "dtcg" ? "Copied" : "Copy DTCG"}
         </Button>
+        <Button size="sm" variant="ghost" onClick={toggleImport} aria-expanded={importOpen}>
+          Import
+        </Button>
       </div>
+
+      {importOpen && (
+        <div className="pl-theme-import">
+          <textarea
+            className="pl-input pl-theme-import__textarea"
+            aria-label="Palette JSON to import"
+            aria-describedby={importError ? importErrorId : undefined}
+            aria-invalid={importError ? true : undefined}
+            placeholder={'Paste a generated palette: {"mode":"dark","overrides":{ … }}'}
+            spellCheck={false}
+            value={importText}
+            onChange={(e) => {
+              setImportText(e.target.value);
+              setImportError("");
+              setImportPreview(null);
+            }}
+          />
+          <div className="pl-theme-import__actions">
+            <Button size="sm" onClick={previewImport} disabled={!importText.trim()}>
+              Preview
+            </Button>
+            <Button size="sm" onClick={applyImport} disabled={!importPreview}>
+              Apply
+            </Button>
+            <Button size="sm" variant="ghost" onClick={closeImport}>
+              Cancel
+            </Button>
+          </div>
+          {importError && (
+            <p id={importErrorId} className="pl-theme-import__error" role="alert" aria-live="polite">
+              {importError}
+            </p>
+          )}
+          {importPreview &&
+            (() => {
+              // Resolve contrast pairs from the INCOMING palette — incoming overrides
+              // layered on the incoming mode's base, NOT the live document's vars.
+              const base = importPreview.mode === "light" ? LIGHT : DARK;
+              const resolve = (cssVar: string) => importPreview.overrides[cssVar] ?? base[cssVar];
+              const colorOverrides = Object.entries(importPreview.overrides).filter(([, v]) => isColor(v));
+              return (
+                <div className="pl-theme-import__preview">
+                  <ul className="pl-theme-import__swatches" aria-label="Imported color overrides">
+                    {colorOverrides.map(([k, v]) => (
+                      <li
+                        key={k}
+                        data-import-swatch={k}
+                        className="pl-theme-import__swatch"
+                        style={{ background: toSwatchHex(v) }}
+                        title={`${k}: ${v}`}
+                        aria-label={`${k}: ${v}`}
+                      />
+                    ))}
+                  </ul>
+                  <ul className="pl-theme-import__badges" aria-label="WCAG contrast checks for the imported palette (advisory)">
+                    {CONTRAST_PAIRS.map((p) => {
+                      const ratio = contrastRatio(resolve(p.fg), resolve(p.bg));
+                      const level = ratio == null ? null : wcagLevel(ratio);
+                      return (
+                        <li
+                          key={p.id}
+                          data-import-pair={p.id}
+                          className={cx("pl-theme-import__badge", level === "FAIL" && "pl-theme-contrast--fail")}
+                          aria-label={`${p.name}: ${
+                            ratio == null ? "contrast not computable" : `contrast ${ratio.toFixed(2)} to 1`
+                          } — ${level ?? "no rating"}`}
+                        >
+                          <span className="pl-theme-import__badge-label" aria-hidden>
+                            {p.label}
+                          </span>
+                          <span aria-hidden>
+                            <Badge status={level ? LEVEL_TONE[level] : "neutral"}>
+                              {level ? `${level} ${ratio!.toFixed(2)}:1` : "—"}
+                            </Badge>
+                          </span>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </div>
+              );
+            })()}
+        </div>
+      )}
 
       {/* Advisory WCAG readout for the pairs body text renders in — informs the
           pick, never blocks it. Layout is inline because styles/theming.css is
