@@ -376,6 +376,14 @@
   font-size: 12px;
 }
 
+/* xs — dense toolbar chrome. Icon-first (see the 20px square below), but the
+   text form is defined so a stray `<Button size="xs">label</Button>` is sane
+   rather than half-supported. */
+.pl-btn--xs {
+  padding: 0.2rem 0.45rem;
+  font-size: 11px;
+}
+
 /* Icon-only — square, centered glyph. */
 .pl-btn--icon {
   padding: 0;
@@ -389,9 +397,36 @@
   height: 26px;
 }
 
+.pl-btn--icon.pl-btn--xs {
+  position: relative;
+  width: 20px;
+  height: 20px;
+}
+
 .pl-btn--icon svg {
   width: 16px;
   height: 16px;
+}
+
+/* The glyph tracks the square so it doesn't crowd the edges at the smaller
+   sizes (a flat 16px in a 20px box leaves only a 2px ring). */
+.pl-btn--icon.pl-btn--xs svg {
+  width: 14px;
+  height: 14px;
+}
+
+/* A 20px visual box would fail the WCAG 2.5.8 (AA) 24×24 target minimum. Keep
+   the chrome dense but extend the *pointer* target to 24×24 with a transparent,
+   centered overlay — clicks on it fire the button. Toolbars should still space
+   xs buttons ≥4px apart so adjacent targets don't fully overlap. */
+.pl-btn--icon.pl-btn--xs::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 24px;
+  height: 24px;
+  transform: translate(-50%, -50%);
 }
 
 /* ── Avatar ──────────────────────────────────────────────────────────────────── */

@@ -55,6 +55,27 @@ export const IconOnly: Story = {
       <Button icon size="sm" aria-label="Add">
         <Sq />
       </Button>
+      <Button icon size="xs" aria-label="Add">
+        <Sq />
+      </Button>
+    </div>
+  ),
+};
+
+// The full icon-button scale: md (30px) · sm (26px) · xs (20px, dense toolbar
+// chrome). xs keeps a 24×24 pointer target under the visible 20px box.
+export const IconSizes: Story = {
+  render: () => (
+    <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
+      <Button icon variant="ghost" aria-label="Add">
+        <Sq />
+      </Button>
+      <Button icon size="sm" variant="ghost" aria-label="Add">
+        <Sq />
+      </Button>
+      <Button icon size="xs" variant="ghost" aria-label="Add">
+        <Sq />
+      </Button>
     </div>
   ),
 };
