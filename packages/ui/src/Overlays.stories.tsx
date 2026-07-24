@@ -101,13 +101,19 @@ export const Confirm: Story = {
 export const SidePanel: Story = {
   render: () => {
     function Demo() {
-      const [side, setSide] = useState<"left" | "right" | null>(null);
+      const [side, setSide] = useState<"left" | "right" | "top" | "bottom" | null>(null);
       return (
-        <div style={{ display: "flex", gap: 8 }}>
-          <Button onClick={() => setSide("left")}>Open left</Button>
-          <Button onClick={() => setSide("right")}>Open right</Button>
+        <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+          {(["left", "right", "top", "bottom"] as const).map((s) => (
+            <Button key={s} onClick={() => setSide(s)}>
+              Open {s}
+            </Button>
+          ))}
           <Drawer open={side != null} side={side ?? "right"} title="Event detail" onClose={() => setSide(null)}>
-            <p>Slides in from the {side}. Same dismiss + focus-trap behavior as Dialog.</p>
+            <p>
+              Slides in from the {side}. Left/right are full-height columns; top/bottom are full-width
+              sheets (mobile bottom-sheet). Same dismiss + focus-trap behavior as Dialog.
+            </p>
           </Drawer>
         </div>
       );
