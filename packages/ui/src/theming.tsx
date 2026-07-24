@@ -34,16 +34,23 @@ const LIGHT = { ...DARK, ...flatten({ color: T.light?.color ?? {} }, "--pl", {})
 
 export type ThemeMode = "light" | "dark";
 
-type TokenGroup = { label: string; match: (v: string) => boolean };
+type TokenGroup = {
+  label: string;
+  match: (v: string) => boolean;
+  /** DTCG (Copy DTCG export) mapping: the semantic path this group nests under,
+   *  the prefixes stripped to derive a token's bare leaf name (first match wins,
+   *  so order longest-first), and the DTCG `$type` its tokens carry. */
+  dtcg: { path: string[]; strip: string[]; type: "color" | "dimension" };
+};
 // Colors + shape — the meaningful white-label knobs. Order = panel order.
 const GROUPS: TokenGroup[] = [
-  { label: "Brand", match: (v) => v.startsWith("--pl-color-brand-") },
-  { label: "Accent", match: (v) => v.startsWith("--pl-color-accent") || v === "--pl-color-focus" },
-  { label: "Surfaces", match: (v) => v.startsWith("--pl-color-bg") || v === "--pl-color-overlay" },
-  { label: "Text", match: (v) => v.startsWith("--pl-color-fg") },
-  { label: "Status", match: (v) => v.startsWith("--pl-color-status-") },
-  { label: "Borders", match: (v) => v.startsWith("--pl-color-border") },
-  { label: "Shape", match: (v) => v === "--pl-radius" || v === "--pl-border-width" },
+  { label: "Brand", match: (v) => v.startsWith("--pl-color-brand-"), dtcg: { path: ["color", "brand"], strip: ["--pl-color-brand-"], type: "color" } },
+  { label: "Accent", match: (v) => v.startsWith("--pl-color-accent") || v === "--pl-color-focus", dtcg: { path: ["color", "accent"], strip: ["--pl-color-accent-", "--pl-color-"], type: "color" } },
+  { label: "Surfaces", match: (v) => v.startsWith("--pl-color-bg") || v === "--pl-color-overlay", dtcg: { path: ["color", "surfaces"], strip: ["--pl-color-"], type: "color" } },
+  { label: "Text", match: (v) => v.startsWith("--pl-color-fg"), dtcg: { path: ["color", "text"], strip: ["--pl-color-"], type: "color" } },
+  { label: "Status", match: (v) => v.startsWith("--pl-color-status-"), dtcg: { path: ["color", "status"], strip: ["--pl-color-status-"], type: "color" } },
+  { label: "Borders", match: (v) => v.startsWith("--pl-color-border"), dtcg: { path: ["color", "borders"], strip: ["--pl-color-"], type: "color" } },
+  { label: "Shape", match: (v) => v === "--pl-radius" || v === "--pl-border-width", dtcg: { path: ["dimension"], strip: ["--pl-"], type: "dimension" } },
 ];
 const ALL_VARS = Object.keys(DARK);
 
@@ -54,6 +61,44 @@ const prettyLabel = (v: string) =>
     .replace(/-/g, " ")
     .trim()
     .replace(/\b\w/g, (c) => c.toUpperCase()) || v.replace(/^--pl-/, "");
+
+// ── DTCG (W3C Design Tokens, draft) serialization — the "Copy DTCG" export ──────
+// Turns the CURRENT effective theme (base tokens + live overrides) into a Tokens
+// Studio–importable JSON object: role-grouped ($type-tagged) DTCG tokens with dark
+// effective values at the root and light effective values under a "light" key.
+export type DtcgToken = { $value: string; $type: "color" | "dimension"; $extensions?: { mode: "light" } };
+export type DtcgDocument = Record<string, unknown>;
+
+/** A token's bare DTCG leaf name — the first `strip` prefix that leaves something
+ *  behind is removed (e.g. "--pl-color-brand-lavender" → "lavender"). */
+const dtcgLeaf = (v: string, strip: string[]) => {
+  for (const p of strip) if (v.startsWith(p) && v.length > p.length) return v.slice(p.length);
+  return v.replace(/^--pl-(color-)?/, "");
+};
+
+/** Nest `token` at `path`/`leaf` inside `tree`, creating intermediate groups. */
+function nest(tree: Record<string, any>, path: string[], leaf: string, token: DtcgToken) {
+  let node = tree;
+  for (const seg of path) node = node[seg] ??= {};
+  node[leaf] = token;
+}
+
+/** Serialize the effective theme to a W3C DTCG document. `overrides` win over the
+ *  base for BOTH modes (overrides[v] ?? DARK[v] for dark, ?? LIGHT[v] for light);
+ *  dark tokens sit at the root, light tokens go under "light" tagged mode:light. */
+export function themeToDtcg(overrides: Record<string, string> = {}): DtcgDocument {
+  const dark: Record<string, any> = {};
+  const light: Record<string, any> = {};
+  for (const g of GROUPS) {
+    for (const v of ALL_VARS.filter(g.match)) {
+      const leaf = dtcgLeaf(v, g.dtcg.strip);
+      const { path, type } = g.dtcg;
+      nest(dark, path, leaf, { $value: overrides[v] ?? DARK[v], $type: type });
+      nest(light, path, leaf, { $value: overrides[v] ?? LIGHT[v], $type: type, $extensions: { mode: "light" } });
+    }
+  }
+  return { ...dark, light };
+}
 
 // ── Color format handling — every color token is pickable; a pick is written
 // back in the token's OWN format (hex / rgb(a) / hsl / oklch / oklab), alpha kept.
@@ -463,6 +508,9 @@ export function ThemePanel({
     copy(`:root {\n${body}\n}`, "css");
   };
   const exportJson = () => copy(JSON.stringify({ mode, overrides }, null, 2), "json");
+  // Full effective theme (base + overrides, both modes) — meaningful even when
+  // clean, so unlike CSS/JSON (which emit only the override diff) it isn't gated.
+  const exportDtcg = () => copy(JSON.stringify(themeToDtcg(overrides), null, 2), "dtcg");
 
   const dirty = Object.keys(overrides).length;
   const allPresets = [...BUILTIN_PRESETS, ...extraPresets, ...userPresets];
@@ -520,6 +568,9 @@ export function ThemePanel({
         </Button>
         <Button size="sm" variant="ghost" onClick={exportJson} disabled={!dirty}>
           {copied === "json" ? "Copied" : "Copy JSON"}
+        </Button>
+        <Button size="sm" variant="ghost" onClick={exportDtcg}>
+          {copied === "dtcg" ? "Copied" : "Copy DTCG"}
         </Button>
       </div>
 

@@ -17,7 +17,18 @@ const win = new Window({ url: "https://ds.test/" });
 const g = globalThis as any;
 g.window = win;
 g.document = win.document;
-Object.defineProperty(globalThis, "navigator", { value: win.navigator, configurable: true });
+// Capture clipboard writes: the export buttons call navigator.clipboard.writeText.
+// A proxy keeps win.navigator's real props but records what "Copy …" copies.
+let clipboardText: string | null = null;
+Object.defineProperty(globalThis, "navigator", {
+  value: new Proxy(win.navigator, {
+    get(target, prop) {
+      if (prop === "clipboard") return { writeText: (t: string) => { clipboardText = t; } };
+      return (target as any)[prop];
+    },
+  }),
+  configurable: true,
+});
 g.HTMLElement = win.HTMLElement;
 g.HTMLInputElement = win.HTMLInputElement;
 g.HTMLSelectElement = win.HTMLSelectElement;
@@ -29,7 +40,7 @@ g.getComputedStyle = (win as any).getComputedStyle.bind(win);
 g.IS_REACT_ACT_ENVIRONMENT = true;
 
 const { createRoot } = await import("react-dom/client");
-const { ThemePanel, BUILTIN_PRESETS, CONTRAST_PAIRS, contrastRatio, wcagLevel } = await import("../theming");
+const { ThemePanel, BUILTIN_PRESETS, CONTRAST_PAIRS, contrastRatio, wcagLevel, themeToDtcg } = await import("../theming");
 
 // ── Harness ────────────────────────────────────────────────────────────────────
 type Root = ReturnType<typeof createRoot>;
@@ -85,8 +96,17 @@ function valueInputFor(cssVar: string): HTMLInputElement {
   return input as HTMLInputElement;
 }
 
+async function clickButton(label: string) {
+  const btn = [...document.querySelectorAll("button")].find((b) => (b.textContent ?? "").trim() === label);
+  assert.ok(btn, `"${label}" button should render`);
+  await act(async () => {
+    (btn as Element).dispatchEvent(new (win as any).MouseEvent("click", { bubbles: true }));
+  });
+}
+
 beforeEach(() => {
   mounts = [];
+  clipboardText = null;
   win.localStorage.clear();
   document.documentElement.removeAttribute("style");
   document.documentElement.removeAttribute("data-theme");
@@ -226,5 +246,87 @@ describe("ThemePanel contrast badges", () => {
     await typeInto(valueInputFor("--pl-color-fg"), "#0a"); // half-typed hex
     assert.equal(pairBadge("fg-bg").textContent, "—");
     assert.match(pairItem("fg-bg").getAttribute("aria-label") ?? "", /not computable/);
+  });
+});
+
+// ── DTCG (W3C Design Tokens) serialization ───────────────────────────────────────
+describe("themeToDtcg — effective theme → DTCG document", () => {
+  it("emits role-grouped color tokens with $value + $type, bare leaf names", () => {
+    const doc = themeToDtcg() as any;
+    // The canonical known token: color.brand.lavender, resolved value + color type.
+    assert.deepEqual(doc.color.brand.lavender, { $value: "#9b87f2", $type: "color" });
+    // Every semantic role group nests under its own key.
+    for (const key of ["brand", "accent", "surfaces", "text", "status", "borders"]) {
+      assert.ok(doc.color[key], `color.${key} group should be present`);
+    }
+    // Bare names are kept (no "--pl-color-…" prefixes leak into the tree).
+    assert.ok(doc.color.brand["lavender-deep"], "named tokens keep bare names");
+    assert.equal(JSON.stringify(doc).includes("--pl-"), false, "no CSS var names in the DTCG tree");
+  });
+
+  it("tags shape tokens as dimension under a 'dimension' group", () => {
+    const doc = themeToDtcg() as any;
+    assert.deepEqual(doc.dimension.radius, { $value: "4px", $type: "dimension" });
+    assert.deepEqual(doc.dimension["border-width"], { $value: "1px", $type: "dimension" });
+  });
+
+  it("puts dark effective values at the root and light under a 'light' key tagged mode:light", () => {
+    const doc = themeToDtcg() as any;
+    // Accent differs between modes in the base theme: dark #9b87f2 vs light #6366f1.
+    assert.equal(doc.color.accent.accent.$value, "#9b87f2");
+    assert.deepEqual(doc.light.color.accent.accent, {
+      $value: "#6366f1",
+      $type: "color",
+      $extensions: { mode: "light" },
+    });
+    // The light subtree mirrors the same role groups + dimension group.
+    assert.ok(doc.light.color.brand.lavender);
+    assert.equal(doc.light.dimension.radius.$extensions.mode, "light");
+    // Dark tokens do NOT carry the light extension.
+    assert.equal(doc.color.brand.lavender.$extensions, undefined);
+  });
+
+  it("lets an active override win over the base value in BOTH modes", () => {
+    const doc = themeToDtcg({ "--pl-color-accent": "#ff0000" }) as any;
+    assert.equal(doc.color.accent.accent.$value, "#ff0000");
+    assert.equal(doc.light.color.accent.accent.$value, "#ff0000");
+    // Untouched tokens keep their per-mode base values.
+    assert.equal(doc.color.brand.lavender.$value, "#9b87f2");
+  });
+});
+
+// ── Copy DTCG button wiring (Copy CSS / Copy JSON untouched) ─────────────────────
+describe("ThemePanel export buttons", () => {
+  it("Copy DTCG copies a valid DTCG document from the effective theme, even when clean", async () => {
+    await renderPanel();
+    await clickButton("Copy DTCG");
+    assert.ok(clipboardText, "clipboard should receive text");
+    const doc = JSON.parse(clipboardText!);
+    assert.deepEqual(doc.color.brand.lavender, { $value: "#9b87f2", $type: "color" });
+    assert.equal(doc.dimension.radius.$type, "dimension");
+    assert.equal(doc.light.color.brand.lavender.$extensions.mode, "light");
+  });
+
+  it("Copy DTCG reflects a live override", async () => {
+    await renderPanel();
+    await typeInto(valueInputFor("--pl-color-accent"), "#ff0000");
+    await clickButton("Copy DTCG");
+    const doc = JSON.parse(clipboardText!);
+    assert.equal(doc.color.accent.accent.$value, "#ff0000");
+    assert.equal(doc.light.color.accent.accent.$value, "#ff0000");
+  });
+
+  it("Copy CSS still emits only the :root override diff", async () => {
+    await renderPanel();
+    await typeInto(valueInputFor("--pl-color-accent"), "#ff0000");
+    await clickButton("Copy CSS");
+    assert.equal(clipboardText, ":root {\n  --pl-color-accent: #ff0000;\n}");
+  });
+
+  it("Copy JSON still emits { mode, overrides }", async () => {
+    await renderPanel();
+    await typeInto(valueInputFor("--pl-color-accent"), "#ff0000");
+    await clickButton("Copy JSON");
+    assert.deepEqual(JSON.parse(clipboardText!), { mode: "dark", overrides: { "--pl-color-accent": "#ff0000" } });
   });
 });
