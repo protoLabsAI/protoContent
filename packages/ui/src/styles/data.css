@@ -34,6 +34,17 @@
   background: var(--pl-color-bg-hover);
 }
 
+/* Keyboard parity with :hover (WCAG 2.4.7). An interactive Tr is routinely made
+   focusable by consumers (role="button" + tabIndex={0}), and hover-only styling
+   left those rows with no focus indicator at all. Negative offset draws the ring
+   inside the row — rows are contiguous under border-collapse, so an outward ring
+   would overlap the neighbours. */
+.pl-table tbody tr.pl-tr--interactive:focus-visible {
+  outline: 2px solid var(--pl-color-focus);
+  outline-offset: -2px;
+  background: var(--pl-color-bg-hover);
+}
+
 .pl-table tbody tr.pl-tr--selected {
   background: var(--pl-color-bg-subtle);
 }
