@@ -171,4 +171,79 @@ export const light = {
   shadow: { card: "0 1px 3px rgba(0, 0, 0, 0.08)", popover: "0 8px 24px rgba(0, 0, 0, 0.12)" },
 };
 
+/* ────────────────────────────────────────────────────────────────────────────
+ * Resolved values — for renderers with no CSS-variable layer.
+ *
+ * Most consumers read `var(--pl-*)` and inherit theming/white-label for free.
+ * Server-side image renderers can't: Satori / @vercel/og rasterize inline
+ * styles with no cascade and no custom properties, so an OG card has to bake in
+ * literal values. That boundary is exactly where the single-source guarantee
+ * above used to fail — the OG renderers hand-copied hex and drifted to a
+ * pre-lavender `#a78bfa` that the live brand had already moved off of.
+ *
+ * The fix is not a second copy of the palette; it's deriving the literals from
+ * the same token objects, so a brand change still propagates in one edit.
+ * ──────────────────────────────────────────────────────────────────────────── */
+
+/** kebab-case one token path segment (`lavenderLight` → `lavender-light`). */
+export const kebab = (s) => String(s).replace(/([a-z0-9])([A-Z])/g, "$1-$2").toLowerCase();
+
+/** Flatten a nested token object into the `--pl-*` variable map the build emits. */
+export function flatten(obj, prefix = "--pl", acc = {}) {
+  for (const [k, v] of Object.entries(obj)) {
+    const name = `${prefix}-${kebab(k)}`;
+    if (v && typeof v === "object" && !Array.isArray(v)) flatten(v, name, acc);
+    else acc[name] = String(v);
+  }
+  return acc;
+}
+
+/**
+ * Replace every `var(--pl-…)` reference in a token value with its literal value.
+ *
+ * Resolves repeatedly so a token defined in terms of another token still lands
+ * on a literal, and throws on an unknown var rather than silently emitting an
+ * unresolved `var()` that a rasterizer would drop on the floor.
+ *
+ * @param {string} value  a token value, e.g. tokens.gradient.brand
+ * @param {{theme?: "dark"|"light"}} [opts]  which palette to resolve against
+ */
+export function resolveTokenVars(value, { theme = "dark" } = {}) {
+  const map = theme === "light" ? { ...flatten(tokens), ...flatten(light) } : flatten(tokens);
+  let out = String(value);
+  // Depth-bounded: each pass resolves one level of indirection. The token tree
+  // is shallow, so anything still unresolved after this is a cycle.
+  for (let pass = 0; pass < 10 && out.includes("var("); pass++) {
+    out = out.replace(/var\(\s*(--pl-[a-z0-9-]+)\s*(?:,\s*([^()]*))?\)/g, (whole, name, fallback) => {
+      if (name in map) return map[name];
+      if (fallback !== undefined) return fallback.trim();
+      throw new Error(`resolveTokenVars: unknown token ${name} in "${value}"`);
+    });
+  }
+  if (out.includes("var(")) throw new Error(`resolveTokenVars: cyclic reference in "${value}"`);
+  return out;
+}
+
+/**
+ * The brand gradient with literal stops — the OG/Satori-safe form of
+ * `tokens.gradient.brand`. Derived, never hand-written.
+ *
+ * Note each mode resolves its OWN gradient string: `light` re-orders the stops,
+ * it isn't the dark gradient with light colors swapped in. Passing the dark
+ * string with `{theme:"light"}` yields a degenerate ramp (indigo→indigo), so
+ * reach for `brandGradientCssLight` rather than resolving by hand.
+ */
+export const brandGradientCss = resolveTokenVars(tokens.gradient.brand);
+
+/** Light-mode counterpart of {@link brandGradientCss}. */
+export const brandGradientCssLight = resolveTokenVars(light.gradient.brand, { theme: "light" });
+
+/**
+ * The brand gradient's colors, lead → end, for renderers that need to compose
+ * their own stop list (a two-stop card variant, an SVG `<linearGradient>`).
+ */
+export const brandGradientStops = brandGradientCss
+  .match(/#[0-9a-f]{3,8}|(?:rgb|hsl|oklch)a?\([^)]*\)/gi)
+  ?? [];
+
 export default tokens;
