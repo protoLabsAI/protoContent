@@ -1,5 +1,7 @@
 import { ImageResponse } from "next/og";
 
+import { brandGradientStops } from "@protolabsai/design/tokens";
+
 /**
  * Shared 1200×630 social card on the studio's dark brand surface.
  *
@@ -8,9 +10,10 @@ import { ImageResponse } from "next/og";
  * points at — not the generic landing card. The root opengraph-image.tsx
  * stays the floor for anything that doesn't opt in.
  *
- * Keep this import-light (only next/og) so the routes that use it can run
- * on the edge runtime; the per-post card adds its own DB lookup and runs on
- * Node, but the rendering is identical.
+ * Keep this import-light (only next/og + the design tokens, which are a
+ * dependency-free plain-JS object) so the routes that use it can run on the
+ * edge runtime; the per-post card adds its own DB lookup and runs on Node, but
+ * the rendering is identical.
  */
 
 export const size = { width: 1200, height: 630 };
@@ -20,6 +23,13 @@ const SURFACE = "#0a0a0c";
 const FG = "#ededed";
 const MUTED = "#8b8b94";
 const FONT = "Geist, system-ui, -apple-system, BlinkMacSystemFont, sans-serif";
+
+/* Satori has no CSS-variable layer, so the gradient has to be literal here.
+   Derived from the brand token rather than typed out — the hand-copied version
+   drifted to a pre-lavender lead the brand had already moved off of. The eyebrow
+   tag uses a two-stop ramp (lead → end) in the small space; both stops come from
+   the same token, so a brand change still lands in one edit. */
+const TAG_GRADIENT = `linear-gradient(135deg, ${brandGradientStops[0]} 0%, ${brandGradientStops[brandGradientStops.length - 1]} 100%)`;
 
 export function brandCard({
   tag,
@@ -68,7 +78,7 @@ export function brandCard({
               <span style={{ color: "#3a3a42" }}>/</span>
               <span
                 style={{
-                  background: "linear-gradient(135deg, #a78bfa 0%, #6366f1 100%)",
+                  background: TAG_GRADIENT,
                   backgroundClip: "text",
                   color: "transparent",
                 }}

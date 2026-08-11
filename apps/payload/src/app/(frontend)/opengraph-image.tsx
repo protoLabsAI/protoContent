@@ -1,5 +1,7 @@
 import { ImageResponse } from "next/og";
 
+import { brandGradientCss } from "@protolabsai/design/tokens";
+
 import {
   HERO_HEADLINE,
   HERO_HEADLINE_HIGHLIGHT,
@@ -77,8 +79,7 @@ export default function OpengraphImage() {
             <span>{HERO_HEADLINE_PREFIX}</span>
             <span
               style={{
-                background:
-                  "linear-gradient(135deg, #a78bfa 0%, #818cf8 50%, #6366f1 100%)",
+                background: brandGradientCss,
                 backgroundClip: "text",
                 color: "transparent",
               }}

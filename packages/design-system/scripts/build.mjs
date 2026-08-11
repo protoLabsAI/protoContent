@@ -13,7 +13,7 @@
  *                                            marketing pins dark via [data-theme="dark"])
  */
 
-import { tokens, light } from "../src/tokens.js";
+import { tokens, light, flatten } from "../src/tokens.js";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -22,16 +22,10 @@ const here = dirname(fileURLToPath(import.meta.url));
 const dist = join(here, "..", "dist");
 mkdirSync(dist, { recursive: true });
 
-const kebab = (s) => String(s).replace(/([a-z0-9])([A-Z])/g, "$1-$2").toLowerCase();
-
-function flatten(obj, prefix, acc) {
-  for (const [k, v] of Object.entries(obj)) {
-    const name = `${prefix}-${kebab(k)}`;
-    if (v && typeof v === "object" && !Array.isArray(v)) flatten(v, name, acc);
-    else acc[name] = String(v);
-  }
-  return acc;
-}
+// kebab()/flatten() live in tokens.js — the emitted --pl-* vocabulary is a
+// property of the token tree, not of this script, and the resolved-value exports
+// (brandGradientCss) need the same mapping. One copy, so the CSS the build emits
+// and the literals a Satori renderer bakes in can't disagree.
 
 const toVars = (obj, indent = "  ") =>
   Object.entries(obj)
