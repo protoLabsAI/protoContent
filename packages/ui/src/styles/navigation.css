@@ -93,6 +93,21 @@
   border: var(--pl-border-width) solid var(--pl-color-border);
   border-bottom: var(--pl-border-width) solid var(--pl-color-border); /* override strip's border-bottom */
   border-radius: calc(var(--pl-radius) + 3px); /* outer rounds a bit more than the pills */
+  /* Scroll rather than spill. The `responsive` collapse can't cover this: it's a
+     CONTAINER query, so it fires when the container is narrow — never when the
+     content is too wide for a WIDE container (a dialog with 14 pills). Without a
+     max-width an inline-flex strip has no reason to stop growing, so it escapes
+     its parent and the pills past the edge become unreachable. */
+  max-width: 100%;
+  overflow-x: auto;
+  /* No visible bar — the pills are focusable buttons, so Tab scrolls the strip
+     and the control keeps reading as one pill. Same idiom as a native segmented
+     control; .pl-scroll stays the styled-scrollbar surface for real panes. */
+  scrollbar-width: none;
+}
+
+.pl-tabs--segmented::-webkit-scrollbar {
+  display: none;
 }
 
 .pl-seg {
@@ -113,6 +128,9 @@
               background var(--pl-motion-fast) var(--pl-motion-ease);
   white-space: nowrap;
   user-select: none;
+  /* Keep natural width so the strip scrolls; the flex default (shrink: 1) would
+     squeeze the pills to fit and never trigger the parent's overflow. */
+  flex: none;
 }
 
 .pl-seg__icon {
