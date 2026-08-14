@@ -8,9 +8,12 @@
  *
  * Theme emission:
  *   :root                                  — default (protoLabs.studio dark)
- *   @media (prefers-color-scheme: light)   — OS preference drives light (apps)
- *   :root[data-theme="light"|"dark"]       — explicit force (beats the media query;
- *                                            marketing pins dark via [data-theme="dark"])
+ *   @media (prefers-color-scheme: light)   — OS preference drives light, on every
+ *                                            surface: apps AND marketing
+ *   :root[data-theme="light"|"dark"]       — explicit force (beats the media query).
+ *                                            For surfaces with a theme picker — see
+ *                                            applyMode in @protolabsai/ui theming.tsx.
+ *                                            Marketing does NOT force a theme.
  */
 
 import { tokens, light, flatten } from "../src/tokens.js";
@@ -48,9 +51,10 @@ const css = `/* GENERATED from src/tokens.js by scripts/build.mjs — do not edi
 ${toVars(flat)}
 }
 
-/* Light mode — the user's OS preference drives it. Apps inherit automatically;
- * marketing pins dark with [data-theme="dark"] below (attribute selectors beat
- * this media block on specificity). */
+/* Light mode — the user's OS preference drives it, on every surface: apps and
+ * marketing alike. The explicit [data-theme] force below beats this block on
+ * specificity, and is for surfaces that ship a theme picker (see applyMode in
+ * @protolabsai/ui theming.tsx). Marketing does NOT force a theme. */
 @media (prefers-color-scheme: light) {
   :root {
     color-scheme: light;
