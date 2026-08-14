@@ -76,9 +76,10 @@
   --pl-motion-linear: linear;
 }
 
-/* Light mode — the user's OS preference drives it. Apps inherit automatically;
- * marketing pins dark with [data-theme="dark"] below (attribute selectors beat
- * this media block on specificity). */
+/* Light mode — the user's OS preference drives it, on every surface: apps and
+ * marketing alike. The explicit [data-theme] force below beats this block on
+ * specificity, and is for surfaces that ship a theme picker (see applyMode in
+ * @protolabsai/ui theming.tsx). Marketing does NOT force a theme. */
 @media (prefers-color-scheme: light) {
   :root {
     color-scheme: light;
