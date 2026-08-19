@@ -2,10 +2,9 @@
 title: "Constant control vectors collapse past 1,000 tokens"
 surface: blog
 source_issue: https://github.com/protoLabsAI/protoContent/issues/486
-source_data: protoLabsAI/protoLab experiments/creative-writer/RESULTS.md (Rounds 3/4/5)
+source_data: protoLabsAI/protoLab experiments/creative-writer/RESULTS.md @ 52add1f (Rounds 3/4/5)
 companion: https://github.com/protoLabsAI/protoContent/issues/494
 status: draft
-blocked_on: protoLab Round 5 re-run (arm-major scheduling confound); Round 5 numbers in "So what did the clamp buy" are provisional
 date: 2026-08-19
 ---
 
@@ -96,19 +95,26 @@ Pooled run-to-run standard deviation is 1.44 rubric points, so anything under ab
 
 Six weeks of clamp geometry is worth one sampler parameter plus a slop dial. If you are about to attribute a result to a mechanism you built, run the sampler baseline first, the same way AxBench tells you to run the prompting baseline ([arXiv:2501.17148](https://arxiv.org/abs/2501.17148)). Both baselines are nearly free and both change what you are allowed to claim.
 
-The methodology behind these two tables, including the judge defect that invalidated an earlier set of rubric numbers and the underpowered null that nearly got the clamp deleted, is its own post. This one is about the mechanism.
+The methodology behind these tables is its own post: the judge defect that invalidated an earlier set of rubric numbers, the base arm that silently inherited the lane's sampler defaults, the underpowered null that nearly got the clamp deleted, and the scheduling defect that made the first version of the powered run non-concurrent while every write-up of it claimed otherwise. This one is about the mechanism.
 
 ## So what did the clamp buy
 
 One thing, and it is measurable and it is narrow.
 
-Its remaining claim after the three-way was a further slop reduction, resting on one number per arm. At n=3 that delta sits 1.4 standard deviations out with overlapping ranges, which is a statement about power rather than about the effect. Re-run properly, at 9 runs per arm across 576 pieces from two lanes on identical weights and an identical launch script, differing in one environment variable: **−24.2% deterministic slop, exact permutation p = 0.0082** over all 48,620 splits.
+Its remaining claim after the three-way was a further slop reduction, resting on one number per arm. At n=3 that delta sits 1.4 standard deviations out with overlapping ranges, which is a statement about power rather than about the effect. So we ran it at 9 per arm: 576 pieces from two lanes on identical weights and an identical launch script, differing in one environment variable, interleaved so neither arm owns a stretch of wall clock.
 
-<!-- PENDING: these Round 5 numbers are from a corpus whose arms ran sequentially, not interleaved (clamp_ab.py built its job list arm-major and ThreadPoolExecutor consumes FIFO). Re-run in flight upstream. Do not publish this section until the regenerated corpus lands, and re-run --holdout as well as --ab, since the held-out bands re-analyse the same pieces. -->
+**−1.50 slop per 1,000 words, −25.9%, exact permutation p = 0.00004.** That is 2 of the 48,620 splits of C(18,9), which is the smallest two-sided p the test can express at this n. Every one of the nine clamp-on runs sits below every one of the nine clamp-off runs. The ranges do not touch: 3.33 to 5.13 against 5.32 to 7.00.
 
-It also is not an artifact of fitting the metric. The operating point was tuned on the top 600 phrases of the slop index, which is the same 600 the headline number reports. The list has 50,084 entries, and re-analysing the same pieces against bands the tuning never saw holds the effect across all 19,400 held-out phrases at p ≤ 0.0002.
+It also is not an artifact of fitting the metric. The operating point was tuned on the top 600 phrases of the slop index, which is the same 600 the headline number reports. The list has 50,084 entries, so re-analysing the same pieces against bands the tuning never saw tests the underlying claim rather than the fitted one:
 
-<!-- PENDING: same corpus as above, so the same re-run applies. The band comparison is independent of the tuning set but not of the generation run. -->
+| band | phrases | off | on | delta | perm p |
+|---|---|---|---|---|---|
+| tuned-on, top 600 | 600 | 5.79 | 4.29 | −25.9% | 0.00004 |
+| held out, 600–1200 | 600 | 3.35 | 2.24 | −33.2% | 0.00004 |
+| held out, 1200–5000 | 3,800 | 13.55 | 10.59 | −21.9% | 0.00004 |
+| held out, 5000–20000 | 15,000 | 45.50 | 39.82 | −12.5% | 0.00004 |
+
+It holds on all 19,400 phrases the operating point never saw, at the same floor p-value and the same perfect separation. The percentage declines across wider bands because broader bands admit progressively more ordinary English that any prose contains, which dilutes the signal without reversing it.
 
 So: **the clamp is a slop dial.** It moves lexical register measurably and generalizably, and it contributes nothing measurable to judged craft. Whether that is worth an inference-time intervention that cannot be baked into weights is a product call, not a measurement question.
 
