@@ -10,7 +10,7 @@ date: 2026-08-19
 
 # Constant control vectors collapse past 1,000 tokens
 
-Every steering config we built that visibly changed a 24B model's register also degenerated into verbatim loops by roughly the 1,000th token. Type-token ratio fell from 0.44 to 0.09, and one four-gram repeated 205 times in a single piece. The failure had nothing to do with the quality of the steering direction, which took three rounds and one thrown-away vector to establish, and everything to do with applying the intervention at constant strength on every token.
+Every steering config we built that visibly changed a 24B model's register also degenerated into verbatim loops by roughly the 1,000th token. On its worst piece, type-token ratio fell to 0.09 against 0.32 for the unsteered model, and one four-gram repeated 205 times. The failure had nothing to do with the quality of the steering direction, which took three rounds and one thrown-away vector to establish, and everything to do with applying the intervention at constant strength on every token.
 
 The fix we built for it, a gated clamp, does work: it takes the worst repeated four-gram from 205 down to 28. What it does not do is make the model shippable. That took one sampler parameter, and finding that out took two more measurement rounds. Both halves are in here.
 
@@ -104,6 +104,8 @@ One thing, and it is measurable and it is narrow.
 Its remaining claim after the three-way was a further slop reduction, resting on one number per arm. At n=3 that delta sits 1.4 standard deviations out with overlapping ranges, which is a statement about power rather than about the effect. So we ran it at 9 per arm: 576 pieces from two lanes on identical weights and an identical launch script, differing in one environment variable, interleaved so neither arm owns a stretch of wall clock.
 
 **−1.50 slop per 1,000 words, −25.9%, exact permutation p = 0.00004.** That is 2 of the 48,620 splits of C(18,9), which is the smallest two-sided p the test can express at this n. Every one of the nine clamp-on runs sits below every one of the nine clamp-off runs. The ranges do not touch: 3.33 to 5.13 against 5.32 to 7.00.
+
+That is the clamp's marginal contribution on top of `repetition_penalty 1.15`, not its distance from an unsteered model. The earlier table has the latter, 6.7 down to 4.0, which is a 40% cut. But it is one run per config against a base that has no sampler help, and the config posting it degenerates 3 pieces in 32. The marginal number is smaller and it is the one that survives a powered test, so it is the one to quote.
 
 It also is not an artifact of fitting the metric. The operating point was tuned on the top 600 phrases of the slop index, which is the same 600 the headline number reports. The list has 50,084 entries, so re-analysing the same pieces against bands the tuning never saw tests the underlying claim rather than the fitted one:
 
