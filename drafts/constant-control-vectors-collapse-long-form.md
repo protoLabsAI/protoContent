@@ -5,6 +5,7 @@ source_issue: https://github.com/protoLabsAI/protoContent/issues/486
 source_data: protoLabsAI/protoLab experiments/creative-writer/RESULTS.md (Rounds 3/4/5)
 companion: https://github.com/protoLabsAI/protoContent/issues/494
 status: draft
+blocked_on: protoLab Round 5 re-run (arm-major scheduling confound); Round 5 numbers in "So what did the clamp buy" are provisional
 date: 2026-08-19
 ---
 
@@ -101,9 +102,13 @@ The methodology behind these two tables, including the judge defect that invalid
 
 One thing, and it is measurable and it is narrow.
 
-Its remaining claim after the three-way was a further slop reduction, resting on one number per arm. At n=3 that delta sits 1.4 standard deviations out with overlapping ranges, which is a statement about power rather than about the effect. Re-run properly, at 9 runs per arm across 576 pieces from two concurrently served lanes differing in one environment variable: **−24.2% deterministic slop, exact permutation p = 0.0082** over all 48,620 splits.
+Its remaining claim after the three-way was a further slop reduction, resting on one number per arm. At n=3 that delta sits 1.4 standard deviations out with overlapping ranges, which is a statement about power rather than about the effect. Re-run properly, at 9 runs per arm across 576 pieces from two lanes on identical weights and an identical launch script, differing in one environment variable: **−24.2% deterministic slop, exact permutation p = 0.0082** over all 48,620 splits.
+
+<!-- PENDING: these Round 5 numbers are from a corpus whose arms ran sequentially, not interleaved (clamp_ab.py built its job list arm-major and ThreadPoolExecutor consumes FIFO). Re-run in flight upstream. Do not publish this section until the regenerated corpus lands, and re-run --holdout as well as --ab, since the held-out bands re-analyse the same pieces. -->
 
 It also is not an artifact of fitting the metric. The operating point was tuned on the top 600 phrases of the slop index, which is the same 600 the headline number reports. The list has 50,084 entries, and re-analysing the same pieces against bands the tuning never saw holds the effect across all 19,400 held-out phrases at p ≤ 0.0002.
+
+<!-- PENDING: same corpus as above, so the same re-run applies. The band comparison is independent of the tuning set but not of the generation run. -->
 
 So: **the clamp is a slop dial.** It moves lexical register measurably and generalizably, and it contributes nothing measurable to judged craft. Whether that is worth an inference-time intervention that cannot be baked into weights is a product call, not a measurement question.
 
