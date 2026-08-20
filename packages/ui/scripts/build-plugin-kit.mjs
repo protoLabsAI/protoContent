@@ -2,7 +2,7 @@
 // iframe pages (ADR 0026 console views). Flattens, in order:
 //   1. @protolabsai/design tokens (the --pl-* :root defaults)
 //   2. @protolabsai/design base layer (element resets on the tokens)
-//   3. every @protolabsai/ui component partial (.pl-* classes), in styles.css order
+//   3. every @protolabsai/ui-css component partial (.pl-* classes), in barrel order
 // into ONE file with no @import and no external deps, so a Python-served page can
 // vendor/inline or <link> a single stylesheet and get themed DS components for free.
 //
@@ -17,17 +17,22 @@ import { fileURLToPath } from "node:url";
 const here = dirname(fileURLToPath(import.meta.url));
 const ui = resolve(here, "..");
 const design = resolve(ui, "../design-system");
+// The .pl-* partials live in @protolabsai/ui-css (the zero-React CSS package, #495).
+// The flattened kit still ships from @protolabsai/ui/plugin-kit.css so the published
+// export path stays stable for protoAgent's plugin pages.
+const uiCss = resolve(ui, "../ui-css");
 
-// Component-partial order is the source of truth in styles.css — parse it so the
-// kit never drifts from the React barrel.
-const stylesBarrel = readFileSync(resolve(ui, "src/styles.css"), "utf8");
+// Component-partial order is the source of truth in the ui-css barrel — parse it so
+// the kit never drifts from the stylesheet consumers actually load.
+const stylesBarrel = readFileSync(resolve(uiCss, "styles.css"), "utf8");
 const partials = [...stylesBarrel.matchAll(/@import\s+"\.\/styles\/([a-z-]+\.css)"/g)].map((m) => m[1]);
-if (partials.length === 0) throw new Error("no ./styles/*.css imports found in styles.css — refusing to emit an empty kit");
+if (partials.length === 0)
+  throw new Error("no ./styles/*.css imports found in @protolabsai/ui-css/styles.css — refusing to emit an empty kit");
 
 const sections = [
   ["design tokens (--pl-* :root defaults)", resolve(design, "dist/tokens.css")],
   ["design base layer", resolve(design, "css/base.css")],
-  ...partials.map((p) => [`ui component: ${p}`, resolve(ui, "src/styles", p)]),
+  ...partials.map((p) => [`ui component: ${p}`, resolve(uiCss, "styles", p)]),
 ];
 
 const banner =

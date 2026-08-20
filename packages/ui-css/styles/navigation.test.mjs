@@ -26,7 +26,7 @@ function findRuleBody(css, selector) {
 describe("navigation.css segmented-tabs overflow", () => {
   const files = [
     { name: "src/styles/navigation.css", css: readCss("navigation.css") },
-    { name: "dist/plugin-kit.css", css: readCss("../../dist/plugin-kit.css") },
+    { name: "dist/plugin-kit.css", css: readCss("../../ui/dist/plugin-kit.css") },
   ];
 
   for (const { name, css } of files) {

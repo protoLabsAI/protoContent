@@ -5,9 +5,18 @@
     "access": "public",
     "registry": "https://registry.npmjs.org/"
   },
-  "description": "protoLabs.studio brand design system — canonical tokens, CSS custom properties, a Tailwind preset, and brand assets. One source, every site.",
+  "description": "protoLabs.studio brand design system \u2014 canonical tokens, CSS custom properties, a Tailwind preset, and brand assets. One source, every site.",
   "license": "MIT",
   "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/protoLabsAI/protoContent.git",
+    "directory": "packages/design-system"
+  },
+  "homepage": "https://github.com/protoLabsAI/protoContent/tree/main/packages/design-system#readme",
+  "bugs": {
+    "url": "https://github.com/protoLabsAI/protoContent/issues"
+  },
   "sideEffects": [
     "*.css"
   ],

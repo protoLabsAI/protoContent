@@ -31,7 +31,7 @@ const SELECTORS = [
 
 describe("markdown.css — brand-themed renderer", () => {
   const srcCss = readCss("markdown.css");
-  const distCss = readCss("../../dist/plugin-kit.css");
+  const distCss = readCss("../../ui/dist/plugin-kit.css");
 
   const files = [
     { name: "src/styles/markdown.css", css: srcCss },

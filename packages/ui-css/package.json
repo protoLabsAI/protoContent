@@ -1,0 +1,39 @@
+{
+  "name": "@protolabsai/ui-css",
+  "version": "0.59.2",
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
+  "description": "protoLabs.studio component stylesheet — the .pl-* classes from @protolabsai/ui, with no React runtime. Pairs with @protolabsai/design tokens.",
+  "license": "MIT",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/protoLabsAI/protoContent.git",
+    "directory": "packages/ui-css"
+  },
+  "homepage": "https://github.com/protoLabsAI/protoContent/tree/main/packages/ui-css#readme",
+  "bugs": {
+    "url": "https://github.com/protoLabsAI/protoContent/issues"
+  },
+  "sideEffects": [
+    "*.css"
+  ],
+  "exports": {
+    ".": "./styles.css",
+    "./styles.css": "./styles.css",
+    "./styles/*": "./styles/*"
+  },
+  "files": [
+    "styles",
+    "styles.css",
+    "README.md"
+  ],
+  "scripts": {
+    "test": "node --test styles/ai-spacing.test.mjs styles/markdown.test.mjs styles/navigation.test.mjs styles/data.test.mjs react-free.test.mjs"
+  },
+  "dependencies": {
+    "@protolabsai/design": "workspace:*"
+  }
+}

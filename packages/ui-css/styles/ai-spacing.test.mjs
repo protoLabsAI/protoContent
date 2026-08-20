@@ -23,7 +23,7 @@ function findRuleBody(css, selector) {
 
 describe("ai.css interleaved-reasoning spacing", () => {
   const srcCss = readCss("ai.css");
-  const distCss = readCss("../../dist/plugin-kit.css");
+  const distCss = readCss("../../ui/dist/plugin-kit.css");
 
   const files = [
     { name: "src/styles/ai.css", css: srcCss },

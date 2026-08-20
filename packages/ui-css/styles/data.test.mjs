@@ -25,7 +25,7 @@ describe("data.css interactive-row focus", () => {
   const SELECTOR = ".pl-table tbody tr.pl-tr--interactive:focus-visible";
   const files = [
     { name: "src/styles/data.css", css: readCss("data.css") },
-    { name: "dist/plugin-kit.css", css: readCss("../../dist/plugin-kit.css") },
+    { name: "dist/plugin-kit.css", css: readCss("../../ui/dist/plugin-kit.css") },
   ];
 
   for (const { name, css } of files) {
