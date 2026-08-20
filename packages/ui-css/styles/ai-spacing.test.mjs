@@ -26,8 +26,8 @@ describe("ai.css interleaved-reasoning spacing", () => {
   const distCss = readCss("../../ui/dist/plugin-kit.css");
 
   const files = [
-    { name: "src/styles/ai.css", css: srcCss },
-    { name: "dist/plugin-kit.css", css: distCss },
+    { name: "@protolabsai/ui-css/styles/ai.css", css: srcCss },
+    { name: "@protolabsai/ui/dist/plugin-kit.css", css: distCss },
   ];
 
   for (const { name, css } of files) {

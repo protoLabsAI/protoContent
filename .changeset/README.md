@@ -2,8 +2,14 @@
 
 This directory holds [changesets](https://github.com/changesets/changesets) — one
 markdown file per pending version bump for the **publishable brand packages**
-(`@protolabsai/design`, `@protolabsai/ui`, `@protolabsai/vitepress-theme`). The
-two apps (`payload`, `mcp-server`) are `private: true` and never published.
+(`@protolabsai/design`, `@protolabsai/ui`, `@protolabsai/ui-css`,
+`@protolabsai/vitepress-theme`). The two apps (`payload`, `mcp-server`) are
+`private: true` and never published.
+
+`@protolabsai/ui` and `@protolabsai/ui-css` are a **`fixed` group** in
+`config.json` — changesets always bumps them to the same version, so a component
+change and the CSS it needs never ship under versions you have to
+cross-reference. Bumping one bumps both; publish them together.
 
 ## Add a changeset (when you change a published package)
 
@@ -24,6 +30,7 @@ agent shell can't satisfy):
 
 ```bash
 pnpm --filter @protolabsai/design publish --access public --no-git-checks   # first (it builds)
+pnpm --filter @protolabsai/ui-css publish --access public --no-git-checks
 pnpm --filter @protolabsai/ui publish --access public --no-git-checks
 pnpm --filter @protolabsai/vitepress-theme publish --access public --no-git-checks
 ```

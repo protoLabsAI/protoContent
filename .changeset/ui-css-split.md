@@ -30,6 +30,13 @@ from `@protolabsai/ui-css`, and its published export path is unchanged.
 
 The two packages are a `fixed` changesets group, so they always version together.
 
+**One deliberate narrowing.** `@protolabsai/ui/styles.css` held 16 relative `@import
+"./styles/*.css"` rules, which any relative-URL resolver could follow — including a plain
+`<link>` to a served copy of that directory. It is now a single bare specifier, which needs a
+bundler. Every consumer of that path already runs one, but a resolver-less pipeline pointing
+at it would now load nothing rather than everything. `@protolabsai/ui/plugin-kit.css` (the
+flattened no-build bundle, unchanged) remains the supported target for those consumers.
+
 Also adds the `repository`/`homepage`/`bugs` fields that were missing from **every** published
 manifest here — `npm view @protolabsai/ui repository` returned nothing, so there was no path
 from an installed package back to this repo.

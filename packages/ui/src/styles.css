@@ -8,7 +8,16 @@
  * If you do NOT render the React components, depend on @protolabsai/ui-css
  * directly and drop @protolabsai/ui from your manifest entirely.
  *
- * Bare specifier: resolved by the bundler (Vite, Next, Astro). All consumers of
- * this file already run one — it has never been loadable as a plain <link>. */
+ * NARROWING, on purpose: this file used to hold 16 relative `@import
+ * "./styles/*.css"` rules, which any relative-URL resolver could follow — a plain
+ * <link> to a served copy of this directory, or PostCSS/Sass with no node_modules
+ * resolver. The bare specifier below needs a bundler (Vite, Next, Astro). Every
+ * consumer of THIS path already runs one, but the capability is genuinely gone, so
+ * a resolver-less pipeline that pointed here would now silently load nothing.
+ * Those consumers have a better target than this barrel ever was:
+ *   - @protolabsai/ui/plugin-kit.css — the no-build bundle, tokens + base + every
+ *     component flattened into one file with no @import at all.
+ *   - @protolabsai/ui-css — the partials themselves, if you can resolve packages
+ *     but want to skip React. */
 
 @import "@protolabsai/ui-css/styles.css";

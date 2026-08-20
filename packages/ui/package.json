@@ -5,7 +5,7 @@
     "access": "public",
     "registry": "https://registry.npmjs.org/"
   },
-  "description": "protoLabs.studio React component library \u2014 primitives built on @protolabsai/design tokens.",
+  "description": "protoLabs.studio React component library — primitives built on @protolabsai/design tokens.",
   "license": "MIT",
   "type": "module",
   "repository": {

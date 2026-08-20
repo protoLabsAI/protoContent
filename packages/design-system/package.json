@@ -5,7 +5,7 @@
     "access": "public",
     "registry": "https://registry.npmjs.org/"
   },
-  "description": "protoLabs.studio brand design system \u2014 canonical tokens, CSS custom properties, a Tailwind preset, and brand assets. One source, every site.",
+  "description": "protoLabs.studio brand design system — canonical tokens, CSS custom properties, a Tailwind preset, and brand assets. One source, every site.",
   "license": "MIT",
   "type": "module",
   "repository": {

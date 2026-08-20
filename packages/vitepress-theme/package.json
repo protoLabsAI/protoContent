@@ -5,7 +5,7 @@
     "access": "public",
     "registry": "https://registry.npmjs.org/"
   },
-  "description": "protoLabs.studio VitePress theme \u2014 VitePress styled from the @protolabsai/design tokens. One token source; no per-repo drift.",
+  "description": "protoLabs.studio VitePress theme — VitePress styled from the @protolabsai/design tokens. One token source; no per-repo drift.",
   "license": "MIT",
   "type": "module",
   "repository": {

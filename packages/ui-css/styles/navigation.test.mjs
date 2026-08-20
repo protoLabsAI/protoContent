@@ -25,8 +25,8 @@ function findRuleBody(css, selector) {
    content that overflows a wide container. */
 describe("navigation.css segmented-tabs overflow", () => {
   const files = [
-    { name: "src/styles/navigation.css", css: readCss("navigation.css") },
-    { name: "dist/plugin-kit.css", css: readCss("../../ui/dist/plugin-kit.css") },
+    { name: "@protolabsai/ui-css/styles/navigation.css", css: readCss("navigation.css") },
+    { name: "@protolabsai/ui/dist/plugin-kit.css", css: readCss("../../ui/dist/plugin-kit.css") },
   ];
 
   for (const { name, css } of files) {

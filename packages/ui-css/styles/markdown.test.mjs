@@ -34,11 +34,13 @@ describe("markdown.css — brand-themed renderer", () => {
   const distCss = readCss("../../ui/dist/plugin-kit.css");
 
   const files = [
-    { name: "src/styles/markdown.css", css: srcCss },
-    { name: "dist/plugin-kit.css", css: distCss },
+    { name: "@protolabsai/ui-css/styles/markdown.css", css: srcCss, bundle: false },
+    // `bundle` marks the flattened kit — every component concatenated, so scans that
+    // only make sense for the markdown partial must be scoped to its section below.
+    { name: "@protolabsai/ui/dist/plugin-kit.css", css: distCss, bundle: true },
   ];
 
-  for (const { name, css } of files) {
+  for (const { name, css, bundle } of files) {
     describe(name, () => {
       for (const sel of SELECTORS) {
         it(`themes ${sel}`, () => {
@@ -53,9 +55,7 @@ describe("markdown.css — brand-themed renderer", () => {
       it("has no hardcoded hex colors (use tokens, not literals)", () => {
         // Scope the scan to the markdown section in the flattened bundle, and strip
         // comments first (issue refs like "#298" aren't colors).
-        const section = name.startsWith("dist")
-          ? css.slice(css.indexOf(".pl-markdown"))
-          : css;
+        const section = bundle ? css.slice(css.indexOf(".pl-markdown")) : css;
         const code = section.replace(/\/\*[\s\S]*?\*\//g, "");
         const hex = code.match(/#[0-9a-fA-F]{3,8}\b/g);
         assert.equal(hex, null, `markdown CSS must not hardcode hex colors: ${hex}`);
