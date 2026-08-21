@@ -29,6 +29,18 @@ const TOKEN_MAP = {
 
 let token = null;
 const listeners = new Set();
+// The console's first `protoagent:init` — the bearer handshake. apiFetch awaits it
+// (bounded) when we're embedded, so a view's very first request never goes out
+// unauthenticated: the console posts init on iframe `load` (after the page's own
+// scripts have run) and again on our `ready` ping, so a fetch fired from module
+// scope used to beat the bearer and 401 on every token-gated host.
+let handshakeDone = false;
+let resolveHandshake = null;
+const handshake = new Promise((resolve) => {
+  resolveHandshake = resolve;
+});
+let listening = false;
+const HANDSHAKE_WAIT_MS = 2000;
 
 /** Map the console's curated theme onto the DS --pl-* tokens on :root. Also passes
  *  through any key already in --pl-* form, so a future console that sends raw tokens
@@ -57,6 +69,11 @@ function onMessage(e) {
   if (d.type === "protoagent:init") {
     if (d.token) token = d.token;
     applyTheme(d.theme);
+    // Even a null token is an answer (an open-mode host): the handshake happened.
+    if (!handshakeDone) {
+      handshakeDone = true;
+      resolveHandshake();
+    }
   } else if (d.type === "protoagent:theme") {
     applyTheme(d.theme);
   } else {
@@ -76,22 +93,47 @@ function onMessage(e) {
  *  with the current token. */
 export function initPluginView(onInit) {
   if (typeof onInit === "function") listeners.add(onInit);
-  window.addEventListener("message", onMessage);
-  // Announce readiness to the console. It posts `protoagent:init` (bearer + theme) on
-  // our iframe's `load` event, but a page registers THIS listener asynchronously (it
-  // dynamic-import()s the kit, then calls us), so that post can land before we're
-  // listening and be dropped — the view then renders with the kit's default theme until
-  // a manual theme switch. The console re-sends `protoagent:init` on this ping, closing
-  // the race. Best-effort: a top-level / detached context simply skips it (the console's
-  // load-time post + retry still cover those).
+  ensureListening();
+  return { getToken };
+}
+
+function embedded() {
   try {
-    if (window.parent && window.parent !== window) {
-      window.parent.postMessage({ type: "protoagent:ready" }, "*");
-    }
+    return typeof window !== "undefined" && !!window.parent && window.parent !== window;
+  } catch (_) {
+    return false; // cross-origin / detached parent — treat as top-level
+  }
+}
+
+/** Register the message listener once and announce readiness to the console. It posts
+ *  `protoagent:init` (bearer + theme) on our iframe's `load` event, but a page registers
+ *  THIS listener asynchronously (it dynamic-import()s the kit, then calls us), so that
+ *  post can land before we're listening and be dropped — the view then renders with the
+ *  kit's default theme until a manual theme switch. The console re-sends
+ *  `protoagent:init` on this ping, closing the race. Best-effort: a top-level / detached
+ *  context simply skips the ping (the console's load-time post + retry still cover
+ *  those). Idempotent — apiFetch calls it too, so a page that never called
+ *  initPluginView still gets the bearer. */
+function ensureListening() {
+  if (listening) return;
+  listening = true;
+  window.addEventListener("message", onMessage);
+  try {
+    if (embedded()) window.parent.postMessage({ type: "protoagent:ready" }, "*");
   } catch (_) {
     /* cross-origin / detached parent — ignore */
   }
-  return { getToken };
+}
+
+/** Resolves (to the bearer, or null on an open-mode host) once the console's handshake
+ *  has landed — immediately when it already has, or when we're not embedded at all (a
+ *  top-level page has no console to wait for). Bounded by `timeoutMs` so a host that
+ *  never posts (an older console, a detached frame) can't hang a view forever: after
+ *  the wait the request simply goes out with whatever we have. */
+export function whenReady(timeoutMs = HANDSHAKE_WAIT_MS) {
+  if (handshakeDone || !embedded()) return Promise.resolve(token);
+  ensureListening();
+  return Promise.race([handshake, new Promise((resolve) => setTimeout(resolve, timeoutMs))]).then(() => token);
 }
 
 /** The captured bearer token (null until the handshake delivers one). */
@@ -123,8 +165,12 @@ export function apiUrl(path) {
 
 /** Same-origin fetch with the bearer token attached when present. String paths are
  *  resolved through `apiUrl`, so `apiFetch("/api/plugins/<id>/x")` reaches the right
- *  agent in the host window AND under the fleet proxy — no manual base derivation. */
-export function apiFetch(input, init) {
+ *  agent in the host window AND under the fleet proxy — no manual base derivation.
+ *  Awaits the console's bearer handshake first (see `whenReady`), so a request fired
+ *  from a page's module scope — before `protoagent:init` could possibly have arrived —
+ *  still carries the bearer instead of 401ing on a token-gated host. */
+export async function apiFetch(input, init) {
+  await whenReady();
   const opts = init || {};
   const headers = new Headers(opts.headers || {});
   if (token) headers.set("Authorization", "Bearer " + token);
@@ -136,5 +182,5 @@ export function apiFetch(input, init) {
 // so a non-module script tag fails to parse and never reaches this line. Consume the
 // kit via dynamic `import()` (see the header).
 if (typeof window !== "undefined") {
-  window.protoPluginView = { initPluginView, getToken, apiFetch, apiUrl };
+  window.protoPluginView = { initPluginView, getToken, whenReady, apiFetch, apiUrl };
 }
