@@ -1,7 +1,11 @@
 name: Release packages → npm
 
-# Publishes the brand packages (@protolabsai/design, /ui, /vitepress-theme) to
-# npm via changesets. The two apps (payload, mcp-server) are private and ignored.
+# Publishes the brand packages (@protolabsai/design, /ui, /ui-css, /vitepress-theme)
+# to npm via changesets. The two apps (payload, mcp-server) are private and ignored.
+#
+# @protolabsai/ui and @protolabsai/ui-css are a `fixed` changesets group — they always
+# version together, so a CSS change and the component change that needs it never ship
+# under versions you have to cross-reference.
 #
 # Flow (see .changeset/README.md):
 #   1. A PR lands with a `.changeset/*.md` describing the bump.

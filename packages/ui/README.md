@@ -14,6 +14,20 @@ import "@protolabsai/ui/styles.css"; // component styles (once, at root)
 import { Button, Badge, Card, Stat, Eyebrow } from "@protolabsai/ui";
 ```
 
+### Stylesheet only, no React
+
+The `.pl-*` classes live in [`@protolabsai/ui-css`](../ui-css/), which has no React
+and no runtime deps beyond the tokens. A project that never renders the components
+should depend on that directly and skip this package entirely:
+
+```css
+@import "@protolabsai/design/css";
+@import "@protolabsai/ui-css";
+```
+
+`@protolabsai/ui/styles.css` keeps working — it forwards to the same file — but it
+drags `react`, `react-dom` and 15 runtime deps into a tree that has no use for them.
+
 ## Storybook
 
 ```bash

@@ -1,0 +1,26 @@
+/* @protolabsai/ui-css — style barrel. Import once: `import "@protolabsai/ui-css"`.
+ * Requires @protolabsai/design/css for the --pl-* tokens. Partials live in ./styles/.
+ *
+ * This package is CSS only — no React, no runtime deps beyond @protolabsai/design.
+ * React consumers get it transitively via `@protolabsai/ui/styles.css`, which is a
+ * one-line forward to this file. Everyone else imports it directly and installs
+ * neither React nor the component library's 15 runtime deps (#495). */
+
+@import "./styles/primitives.css";
+@import "./styles/layout.css";
+@import "./styles/marketing.css";
+@import "./styles/navigation.css";
+@import "./styles/forms.css";
+@import "./styles/overlays.css";
+@import "./styles/data.css";
+@import "./styles/menu.css";
+@import "./styles/app-shell.css";
+@import "./styles/command-palette.css";
+@import "./styles/tool-card.css";
+@import "./styles/splash.css";
+@import "./styles/theming.css";
+@import "./styles/ai.css";
+@import "./styles/markdown.css";
+/* LAST on purpose: the touch floor overrides component defaults (sizes, font-size,
+   press states) and relies on source order rather than !important to win. */
+@import "./styles/touch.css";
