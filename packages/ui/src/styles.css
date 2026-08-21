@@ -1,21 +1,23 @@
-/* @protolabsai/ui — style barrel. Import once: `import "@protolabsai/ui/styles.css"`.
- * Requires @protolabsai/design/css for the --pl-* tokens. Partials live in ./styles/. */
+/* @protolabsai/ui — style barrel (compatibility forward).
+ *
+ * The .pl-* component CSS moved to @protolabsai/ui-css, a zero-React package, so
+ * CSS-only consumers stop installing the React runtime and this library's 15
+ * runtime deps for one stylesheet (#495). `import "@protolabsai/ui/styles.css"`
+ * keeps working unchanged — it resolves here and forwards.
+ *
+ * If you do NOT render the React components, depend on @protolabsai/ui-css
+ * directly and drop @protolabsai/ui from your manifest entirely.
+ *
+ * NARROWING, on purpose: this file used to hold 16 relative `@import
+ * "./styles/*.css"` rules, which any relative-URL resolver could follow — a plain
+ * <link> to a served copy of this directory, or PostCSS/Sass with no node_modules
+ * resolver. The bare specifier below needs a bundler (Vite, Next, Astro). Every
+ * consumer of THIS path already runs one, but the capability is genuinely gone, so
+ * a resolver-less pipeline that pointed here would now silently load nothing.
+ * Those consumers have a better target than this barrel ever was:
+ *   - @protolabsai/ui/plugin-kit.css — the no-build bundle, tokens + base + every
+ *     component flattened into one file with no @import at all.
+ *   - @protolabsai/ui-css — the partials themselves, if you can resolve packages
+ *     but want to skip React. */
 
-@import "./styles/primitives.css";
-@import "./styles/layout.css";
-@import "./styles/marketing.css";
-@import "./styles/navigation.css";
-@import "./styles/forms.css";
-@import "./styles/overlays.css";
-@import "./styles/data.css";
-@import "./styles/menu.css";
-@import "./styles/app-shell.css";
-@import "./styles/command-palette.css";
-@import "./styles/tool-card.css";
-@import "./styles/splash.css";
-@import "./styles/theming.css";
-@import "./styles/ai.css";
-@import "./styles/markdown.css";
-/* LAST on purpose: the touch floor overrides component defaults (sizes, font-size,
-   press states) and relies on source order rather than !important to win. */
-@import "./styles/touch.css";
+@import "@protolabsai/ui-css/styles.css";

@@ -18,6 +18,7 @@
 
 # --- matt's domain: design system + marketing-site UI (delivered as git PRs) ---
 /packages/ui/                      @mabry1985
+/packages/ui-css/                  @mabry1985
 /packages/design-system/           @mabry1985
 /packages/vitepress-theme/         @mabry1985
 /docs/reference/visual-identity.md @mabry1985
