@@ -13,30 +13,41 @@ pnpm changeset            # pick the changed packages + bump level, write a summ
 
 Commit the generated `.changeset/*.md` with your PR.
 
-## ⚠️ Publishing is manual for now
-
-The version-bump half is automated (the Version PR below), but the final `npm`
-push is **hand-run** until the CI token is widened. `NPM_PUBLISH_TOKEN` is a
-granular token scoped to specific existing packages, so it 404s on the brand
-packages; until it's granted the `@protolabsai` scope, publish each from an
-interactive session (the org enforces 2FA on writes, which a headless runner /
-agent shell can't satisfy):
-
-```bash
-pnpm --filter @protolabsai/design publish --access public --no-git-checks   # first (it builds)
-pnpm --filter @protolabsai/ui publish --access public --no-git-checks
-pnpm --filter @protolabsai/vitepress-theme publish --access public --no-git-checks
-```
-
-## How a release happens (once the token is widened)
+## How a release happens
 
 On merge to `main`, the `release-packages` workflow runs the changesets action:
 
 1. If changesets are pending, it opens (or updates) a **"Version Packages" PR**
    that bumps versions + writes CHANGELOGs.
 2. Merging that PR triggers the workflow again, which **publishes** the bumped
-   packages to npm (public scope — matching `@protolabsai/sdk`/`proto` — auth via `NPM_TOKEN`).
+   packages to npm.
 
-So: changeset in your PR → merge → merge the Version PR → published. See
-`docs/how-to/cut-a-release.md` for the repo-level (`v*` tag → Discord) flow,
+So: changeset in your PR → merge → merge the Version PR → published. Publishing is
+fully automated; nothing is hand-run.
+
+### Auth: OIDC trusted publishing, no token
+
+The workflow authenticates with **npm OIDC trusted publishing** — there is no
+`NPM_TOKEN` and no secret to rotate. The job mints a short-lived, repo-scoped
+identity (`id-token: write`) that npm verifies against a **Trusted Publisher
+configured per package on npmjs.com**.
+
+⚠️ **A newly added package publishes only after it gets its own Trusted
+Publisher.** The config is per package, not per org, so the first release of a new
+package fails auth until someone adds it on npmjs.com:
+
+| field     | value                      |
+| --------- | -------------------------- |
+| publisher | GitHub Actions             |
+| owner     | `protoLabsAI` — exact casing, `protolabsai` 404s |
+| repo      | `protoContent`             |
+| workflow  | `release-packages.yml`     |
+| environment | none                     |
+
+The toolchain pins that OIDC needs — pnpm 10.x (11's OIDC path 404s) and Node 24
+(bundles the npm ≥ 11.5.1 that performs the exchange) — are documented in
+`release-packages.yml`'s header. Don't set `NODE_AUTH_TOKEN`: npm 11 reads
+setup-node's placeholder as "use OIDC instead", and a real token shadows OIDC.
+
+See `docs/how-to/cut-a-release.md` for the repo-level (`v*` tag → Discord) flow,
 which is separate from package publishing.
