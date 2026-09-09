@@ -52,6 +52,26 @@ describe("markdown.css — brand-themed renderer", () => {
         assert.match(css, /var\(--pl-color-/, "should style via --pl-color-* tokens");
       });
 
+      it("keeps table cells off `overflow-wrap: anywhere`", () => {
+        // The container sets `overflow-wrap: anywhere`, which is right for prose but
+        // also participates in MIN-CONTENT sizing — it tells the browser a cell may be
+        // one character wide. With `table-layout: auto` + `width: 100%` the auto
+        // algorithm then starves a narrow column: a column of short ids rendered
+        // `bd-r5g` as "bd / - / r5 / g", one character per line. `break-word` wraps long
+        // content without collapsing min-content, so the column keeps its own width.
+        const section = bundle ? css.slice(css.indexOf(".pl-markdown")) : css;
+        const cellRule = section.match(
+          /\[data-streamdown="table-header-cell"\][\s\S]*?\{([\s\S]*?)\}/
+        );
+        assert.ok(cellRule, `${name} is missing the shared table-cell rule`);
+        assert.match(
+          cellRule[1],
+          /overflow-wrap:\s*break-word/,
+          "table cells must re-declare overflow-wrap: break-word, or the container's " +
+            "`anywhere` collapses a narrow column to one character per line"
+        );
+      });
+
       it("has no hardcoded hex colors (use tokens, not literals)", () => {
         // Scope the scan to the markdown section in the flattened bundle, and strip
         // comments first (issue refs like "#298" aren't colors).
