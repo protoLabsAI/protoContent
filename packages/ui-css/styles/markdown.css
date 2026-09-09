@@ -224,6 +224,17 @@
   line-height: 1.35;
   text-align: left;
   border-bottom: var(--pl-border-width) solid var(--pl-color-border);
+  /* Undo the container's `overflow-wrap: anywhere` for table cells ONLY.
+     `anywhere` is right for prose — it stops a long URL blowing out a chat bubble —
+     but unlike `break-word` it also participates in MIN-CONTENT sizing, telling the
+     browser a cell can be one character wide. With `table-layout: auto` and
+     `width: 100%`, the auto algorithm then hands almost all the width to the widest
+     column and crushes a narrow one: a column of short ids rendered `bd-r5g` as
+     "bd / - / r5 / g", one character per line, and the shorter the id the worse it got.
+     `break-word` still wraps long content but keeps min-content at the longest
+     unbreakable token, so a narrow column reserves its own width. Genuinely wide tables
+     are already handled — the wrapper's last child owns `overflow-x: auto`. */
+  overflow-wrap: break-word;
 }
 .pl-markdown [data-streamdown="table-header-cell"] {
   background: var(--pl-color-bg-raised);
