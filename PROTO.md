@@ -10,8 +10,8 @@ Canonical grounding document for all agents and tools operating in this reposito
 | `apps/mcp-server/` | TypeScript (MCP) | MCP server exposing voice-context and corpus-capture tools. `.mcp.json` points at it via `pnpm --filter @protolabsai/mcp-server start`. |
 | `packages/` | TypeScript | Shared packages (`@protolabsai/ui`, `@protolabsai/design`, `@protolabsai/vitepress-theme`). |
 | `legacy/packages/` | Python (uv workspace, FastAPI) | Retired 2026-05-20. voice-core / voice-server / notes-server / corpus-core / mcp-server. Preserved for reference. |
-| `schemas/` | JSON Schema draft-07 | Source of truth for all data shapes. |
-| `specs/` | JSON | Concrete instance data validating against schemas. |
+| `schemas/` | JSON Schema draft-07 | Source of truth for all data shapes. Domains: `voice/`, `lab/` (model-card, suite, benchmark-result, experiment), `corpus/`, `notes/`. |
+| `specs/` | JSON | Concrete instance data validating against schemas. Domains: `voice/` and `lab/`. |
 | `corpus/` | JSONL (git-ignored) | Training signal entries. |
 | `benchmarks/` | language-agnostic | Voice and quality benchmarks. |
 | `docs/` | Markdown (VitePress) | Documentation site. |
@@ -21,19 +21,27 @@ Canonical grounding document for all agents and tools operating in this reposito
 ## Build / run / test
 
 ```bash
-pnpm install                                                      # install workspace
+pnpm install                                                      # install workspace (CI uses --frozen-lockfile)
 pnpm dev                                                          # run Payload (admin at /admin)
-pnpm typecheck                                                    # typecheck everything
-pnpm -r --if-present test                                         # run workspace tests
+pnpm typecheck                                                    # typecheck everything (alias for pnpm -r typecheck)
+pnpm -r --if-present test                                         # run every workspace test suite that defines one
+pnpm ci                                                           # run the full PR gate locally (see below)
 ```
 
-Requires **Node.js 22+** and **pnpm 9+** (packageManager pinned at `pnpm@10.12.1`).
+Requires **Node.js 22+** and **pnpm 10+** (packageManager pinned at `pnpm@10.12.1`; root `engines` requires `pnpm >=10.0.0`). CI runs on **Node 22** with **pnpm 10.12.1**.
+
+**`pnpm ci` is the local CI-equivalent** — it mirrors the required `check` job in `.github/workflows/ci.yml`. It runs, in order:
+
+1. `pnpm -r typecheck` — typecheck every workspace package (the load-bearing check).
+2. `pnpm sync:assets:check` — regenerate the `docs/assets/brand` mirror and fail if it drifted from `@protolabsai/design` (the package is the source of truth).
+3. `pnpm plugin-kit:check` — rebuild `packages/ui/dist/plugin-kit.css` and fail if the committed bundle drifted from the `styles/*.css` partials.
+4. `pnpm -r --if-present test` — run every workspace test suite.
 
 Additional scripts (from root `package.json`):
 
 ```bash
 pnpm build                                                        # build all packages
-pnpm lint                                                         # lint all packages
+pnpm lint                                                         # lint all packages (not yet run in CI)
 pnpm sync:assets:check                                            # verify brand assets mirror is in sync
 pnpm plugin-kit:check                                             # verify plugin-kit.css bundle is in sync
 ```
@@ -103,7 +111,7 @@ Always read from the actual spec files, schemas, and collections in this repo. N
 branch → push → open PR → CI `check` green (required) → merge → branch auto-deletes
 ```
 
-- `ci.yml` — required gate: `pnpm typecheck` + `pnpm -r --if-present test`.
+- `ci.yml` — required `check` gate, equivalent to `pnpm ci`: `pnpm typecheck` + `pnpm sync:assets:check` + `pnpm plugin-kit:check` + `pnpm -r --if-present test`, on Node 22 + pnpm 10.12.1 (`pnpm install --frozen-lockfile`).
 - `changeset-check` — blocks PRs that change publishable packages without a changeset.
 - `protopatch-review.yml` — advisory AI review (non-blocking).
 - CodeRabbit — second advisory review (non-blocking).
