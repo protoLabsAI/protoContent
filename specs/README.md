@@ -56,7 +56,7 @@ Results reference a `model-card` and a `suite` by slug; experiments reference `b
 1. Add the spec at `specs/voice/surfaces/<id>.json` matching `schemas/voice/surface-template.schema.json`.
 2. Reflect it in `docs/reference/voice-playbook.md` §3.
 3. Confirm it loads (see [Verifying a spec](#verifying-a-spec)).
-4. The server picks the spec up from its surface registry (currently filesystem-scanned, so no manual registration needed).
+4. The Payload app picks the spec up on the next `seed` — `specs/voice/surfaces/*.json` map to the `surface-templates` collection, so no manual registration is needed.
 
 ## Editing principles, lexicon, or style
 
