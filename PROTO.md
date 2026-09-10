@@ -10,8 +10,8 @@ Canonical grounding document for all agents and tools operating in this reposito
 | `apps/mcp-server/` | TypeScript (MCP) | MCP server exposing voice-context and corpus-capture tools. `.mcp.json` points at it via `pnpm --filter @protolabsai/mcp-server start`. |
 | `packages/` | TypeScript | Shared packages (`@protolabsai/ui`, `@protolabsai/design`, `@protolabsai/vitepress-theme`). |
 | `legacy/packages/` | Python (uv workspace, FastAPI) | Retired 2026-05-20. voice-core / voice-server / notes-server / corpus-core / mcp-server. Preserved for reference. |
-| `schemas/` | JSON Schema draft-07 | Source of truth for all data shapes. |
-| `specs/` | JSON | Concrete instance data validating against schemas. |
+| `schemas/` | JSON Schema draft-07 | Source of truth for all data shapes. Domains: `voice/`, `corpus/`, `notes/`, `lab/`. |
+| `specs/` | JSON | Concrete instance data validating against schemas. Domains: `voice/`, `lab/` (`lab/` = model-cards, suites, benchmark-results, experiments for the inference nodes). |
 | `corpus/` | JSONL (git-ignored) | Training signal entries. |
 | `benchmarks/` | language-agnostic | Voice and quality benchmarks. |
 | `docs/` | Markdown (VitePress) | Documentation site. |
@@ -25,9 +25,19 @@ pnpm install                                                      # install work
 pnpm dev                                                          # run Payload (admin at /admin)
 pnpm typecheck                                                    # typecheck everything
 pnpm -r --if-present test                                         # run workspace tests
+pnpm ci                                                           # run the full CI gate locally (see below)
 ```
 
-Requires **Node.js 22+** and **pnpm 9+** (packageManager pinned at `pnpm@10.12.1`).
+Requires **Node.js 22+** and **pnpm 10+** (`engines` pins `node >=22.0.0` + `pnpm >=10.0.0`; `packageManager` pins `pnpm@10.12.1`). CI runs `pnpm@10.12.1` on Node 22 — match that locally.
+
+`pnpm ci` is the local CI-equivalent command — run it before pushing. It mirrors the `check` job in `.github/workflows/ci.yml` and expands to:
+
+```bash
+pnpm -r typecheck         # typecheck every workspace package
+pnpm sync:assets:check    # asset drift: fail if docs/assets/brand drifted from @protolabsai/design
+pnpm plugin-kit:check     # plugin-kit drift: fail if packages/ui/dist/plugin-kit.css drifted from its styles/*.css partials
+pnpm -r --if-present test # workspace tests (--if-present skips a package with no test script)
+```
 
 Additional scripts (from root `package.json`):
 
@@ -103,7 +113,7 @@ Always read from the actual spec files, schemas, and collections in this repo. N
 branch → push → open PR → CI `check` green (required) → merge → branch auto-deletes
 ```
 
-- `ci.yml` — required gate: `pnpm typecheck` + `pnpm -r --if-present test`.
+- `ci.yml` — required gate (`check` job): `pnpm typecheck` → `pnpm sync:assets:check` (asset drift) → `pnpm plugin-kit:check` (plugin-kit drift) → `pnpm -r --if-present test`, on `pnpm@10.12.1` + Node 22. Run `pnpm ci` locally to reproduce it.
 - `changeset-check` — blocks PRs that change publishable packages without a changeset.
 - `protopatch-review.yml` — advisory AI review (non-blocking).
 - CodeRabbit — second advisory review (non-blocking).
