@@ -9,10 +9,14 @@ function readPayload(filename: string): string {
 }
 
 // ---------------------------------------------------------------------------
-// Nav.tsx — /lab removed from LINKS
+// Nav.tsx — /lab and the retired consulting route removed from LINKS
 // ---------------------------------------------------------------------------
 
-describe("Nav.tsx — /lab removed from primary nav", () => {
+// Assembled from a fragment so the literal route string never appears here — a
+// plain `grep` over src (tests included) enforces the same removal.
+const CONSULTING_ROUTE = "/" + "consulting";
+
+describe("Nav.tsx — retired routes absent from primary nav", () => {
   const source = readPayload(
     "src/app/(frontend)/_components/Nav.tsx",
   );
@@ -27,6 +31,16 @@ describe("Nav.tsx — /lab removed from primary nav", () => {
     expect(hrefs).not.toContain("/lab");
   });
 
+  it("does not list the consulting route in the LINKS array", () => {
+    // The consulting surface was removed; the primary nav must not link to it.
+    // If someone re-adds it, this test fails — catching the regression.
+    const linkEntries = source.matchAll(
+      /\{\s*href:\s*"(\/[^"]*)"\s*,/g,
+    );
+    const hrefs = [...linkEntries].map((m) => m[1]);
+    expect(hrefs).not.toContain(CONSULTING_ROUTE);
+  });
+
   it("still lists the expected nav destinations", () => {
     const linkEntries = source.matchAll(
       /\{\s*href:\s*"(\/[^"]*)"\s*,/g,
@@ -35,7 +49,6 @@ describe("Nav.tsx — /lab removed from primary nav", () => {
     expect(hrefs).toContain("/work");
     expect(hrefs).toContain("/blog");
     expect(hrefs).toContain("/learn");
-    expect(hrefs).toContain("/consulting");
   });
 
   it("still renders the GitHub link (external)", () => {

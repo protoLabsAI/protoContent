@@ -51,22 +51,6 @@ export function websiteSchema() {
   };
 }
 
-export function consultingServiceSchema() {
-  return {
-    "@context": "https://schema.org",
-    "@type": "ProfessionalService",
-    "@id": `${BASE}/consulting#service`,
-    name: "protoLabs.studio — Consulting",
-    url: `${BASE}/consulting`,
-    description:
-      "We set up automated dev pipelines, AI infrastructure you own, and custom agents tuned to your codebase. Pattern transfer, not retainer work.",
-    provider: { "@id": ORG_ID },
-    areaServed: "Worldwide",
-    serviceType: ["AI infrastructure", "Agent orchestration", "Dev pipeline automation"],
-    email: "hello@protolabs.consulting",
-  };
-}
-
 type BlogPostInput = {
   title: string;
   slugOrId: string;

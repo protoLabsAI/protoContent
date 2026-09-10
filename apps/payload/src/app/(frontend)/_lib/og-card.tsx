@@ -5,7 +5,7 @@ import { brandGradientStops } from "@protolabsai/design/tokens";
 /**
  * Shared 1200×630 social card on the studio's dark brand surface.
  *
- * Every static marketing route (/work, /consulting, /blog index) and each
+ * Every static marketing route (/work, /blog index) and each
  * blog post renders one of these, so a shared link previews the page it
  * points at — not the generic landing card. The root opengraph-image.tsx
  * stays the floor for anything that doesn't opt in.
