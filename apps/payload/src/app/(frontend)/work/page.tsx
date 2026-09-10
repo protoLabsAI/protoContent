@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { Eyebrow } from "@protolabsai/ui/primitives";
 import { Container, Row, Section } from "@protolabsai/ui/layout";
 import { Hero, HeroActions, Lead, SectionIntro } from "@protolabsai/ui/marketing";
@@ -100,7 +99,6 @@ export default function WorkPage() {
             bring us in to do it with you.
           </SectionIntro>
           <HeroActions>
-            <Link href="/consulting" className="pl-btn pl-btn--primary">Consulting</Link>
             <a href="https://github.com/protoLabsAI" target="_blank" rel="noreferrer noopener" className="pl-btn">
               All repos
             </a>
