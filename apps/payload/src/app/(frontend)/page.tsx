@@ -11,14 +11,9 @@ import { Empty, Eyebrow } from "@protolabsai/ui/primitives";
 import { Container, Row, Section } from "@protolabsai/ui/layout";
 import { GradientText, Hero, HeroActions, Lead, PostItem, PostList } from "@protolabsai/ui/marketing";
 
-// Opt out of static prerender. Two reasons:
-//   1. `payload.find()` below queries the DB for the latest blog posts; with
-//      the default behavior Next would freeze the result at build time and
-//      new posts wouldn't appear until the next image rebuild.
-//   2. middleware.ts rewrites this route's host (protolabs.consulting,
-//      consulting.protolabs.studio) to /consulting — when the route is
-//      fully prerendered, Next's standalone server serves the static HTML
-//      directly without invoking middleware, and the rewrite never fires.
+// Opt out of static prerender: `payload.find()` below queries the DB for the
+// latest blog posts. With the default behavior Next would freeze the result at
+// build time and new posts wouldn't appear until the next image rebuild.
 export const dynamic = "force-dynamic";
 
 type PublicationSummary = {

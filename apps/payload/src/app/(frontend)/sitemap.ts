@@ -12,7 +12,7 @@ const BASE =
 type PubRow = { slug?: string | null; id: string | number; published_date?: string | null };
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const staticRoutes: MetadataRoute.Sitemap = ["", "/work", "/blog", "/learn", "/consulting"].map(
+  const staticRoutes: MetadataRoute.Sitemap = ["", "/work", "/blog", "/learn"].map(
     (path) => ({ url: `${BASE}${path}`, changeFrequency: "weekly", priority: path === "" ? 1 : 0.7 }),
   );
 
