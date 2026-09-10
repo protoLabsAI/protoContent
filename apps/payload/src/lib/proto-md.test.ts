@@ -32,6 +32,41 @@ describe("PROTO.md — canonical grounding doc", () => {
     expect(content).toContain("pnpm -r --if-present test");
   });
 
+  it("identifies `pnpm ci` as the local CI-equivalent and enumerates its four steps", () => {
+    const content = readRoot("PROTO.md");
+    expect(content).toContain("pnpm ci");
+    expect(content).toContain("local CI-equivalent");
+    // The four behaviors of the `ci` script, in order.
+    expect(content).toContain("pnpm -r typecheck");
+    expect(content).toContain("pnpm sync:assets:check");
+    expect(content).toContain("pnpm plugin-kit:check");
+    expect(content).toContain("pnpm -r --if-present test");
+  });
+
+  it("states runtime + package-manager requirements matching package.json", () => {
+    const content = readRoot("PROTO.md");
+    expect(content).toContain("Node.js 22+");
+    // pnpm 10+, pinned at 10.12.1 (engines: pnpm >=10.0.0). Must NOT claim pnpm 9+.
+    expect(content).toContain("pnpm 10+");
+    expect(content).toContain("pnpm@10.12.1");
+    expect(content).not.toContain("pnpm 9+");
+  });
+
+  it("architecture inventory includes the active lab schema/spec domain", () => {
+    const content = readRoot("PROTO.md");
+    expect(content).toMatch(/`lab\/`/);
+    expect(content).toContain("benchmark-result");
+    expect(content).toContain("experiment");
+  });
+
+  it("git flow lists the CI drift checks, not just typecheck + test", () => {
+    const content = readRoot("PROTO.md");
+    expect(content).toContain("## Git flow");
+    expect(content).toContain("ci.yml");
+    expect(content).toContain("sync:assets:check");
+    expect(content).toContain("plugin-kit:check");
+  });
+
   it("documents conventions", () => {
     const content = readRoot("PROTO.md");
     expect(content).toContain("## Conventions");
