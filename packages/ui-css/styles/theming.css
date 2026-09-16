@@ -61,11 +61,117 @@
   padding: var(--pl-space-3);
   border-bottom: var(--pl-border-width) solid var(--pl-color-border);
 }
-.pl-theme-panel__preset-select {
-  flex: 1 1 140px;
-}
 .pl-theme-panel__preset-name {
   flex: 1 1 120px;
+}
+
+/* Preset gallery — theme families grouped, each tile a miniature of the variant
+   for the current mode. Tile colors are inline (they preview OTHER themes); the
+   frame, active ring, and labels track the live theme. */
+.pl-theme-gallery__group {
+  display: flex;
+  flex-direction: column;
+}
+.pl-theme-gallery__group .pl-theme-group__legend {
+  margin: 0;
+}
+.pl-theme-gallery__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+  gap: var(--pl-space-2);
+}
+.pl-theme-gallery__save {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--pl-space-2);
+  margin-top: var(--pl-space-2);
+}
+.pl-theme-tile {
+  display: flex;
+  flex-direction: column;
+  gap: var(--pl-space-1);
+  min-width: 0;
+  padding: var(--pl-space-1);
+  font: inherit;
+  text-align: left;
+  color: var(--pl-color-fg-muted);
+  background: none;
+  border: var(--pl-border-width) solid var(--pl-color-border);
+  border-radius: var(--pl-radius);
+  cursor: pointer;
+  transition:
+    border-color var(--pl-motion-fast) var(--pl-motion-ease),
+    color var(--pl-motion-fast) var(--pl-motion-ease);
+}
+.pl-theme-tile:hover {
+  color: var(--pl-color-fg);
+  border-color: var(--pl-color-border-strong);
+}
+.pl-theme-tile:focus-visible {
+  outline: 2px solid var(--pl-color-focus);
+  outline-offset: 1px;
+}
+.pl-theme-tile--active {
+  color: var(--pl-color-fg);
+  border-color: var(--pl-color-accent);
+  box-shadow: 0 0 0 1px var(--pl-color-accent);
+}
+.pl-theme-tile__preview {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--pl-space-1);
+  height: 52px;
+  padding: 6px;
+  border: var(--pl-border-width) solid transparent;
+  border-radius: calc(var(--pl-radius) - 1px);
+}
+.pl-theme-tile__card {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  width: 72%;
+  padding: 4px 5px;
+  border-radius: 2px;
+}
+.pl-theme-tile__line {
+  display: block;
+  height: 3px;
+  border-radius: 1px;
+}
+.pl-theme-tile__line--short {
+  width: 60%;
+}
+.pl-theme-tile__foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.pl-theme-tile__accent {
+  display: block;
+  width: 26px;
+  height: 7px;
+  border-radius: 2px;
+}
+.pl-theme-tile__dots {
+  display: flex;
+  gap: 3px;
+}
+.pl-theme-tile__dot {
+  display: block;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+}
+.pl-theme-tile__name {
+  overflow: hidden;
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pl-theme-tile__edited {
+  color: var(--pl-color-fg-subtle);
 }
 
 .pl-theme-panel__groups {

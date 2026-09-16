@@ -30,19 +30,33 @@ g.getComputedStyle = (win as any).getComputedStyle.bind(win);
 g.IS_REACT_ACT_ENVIRONMENT = true;
 
 const { createRoot } = await import("react-dom/client");
-const { ThemePanel, BUILTIN_PRESETS, CONTRAST_PAIRS, contrastRatio, wcagLevel, parseImportedPalette } =
-  await import("../theming");
+const {
+  ThemePanel,
+  BUILTIN_PRESETS,
+  CONTRAST_PAIRS,
+  THEME_FAMILIES,
+  THEME_FAMILY_GROUPS,
+  auditThemeFamily,
+  auditThemeVariant,
+  contrastRatio,
+  themeFamilyBlob,
+  wcagLevel,
+  parseImportedPalette,
+} = await import("../theming");
 
 // ── Harness ────────────────────────────────────────────────────────────────────
 type Root = ReturnType<typeof createRoot>;
 let mounts: Array<{ root: Root; container: HTMLElement }> = [];
 
-async function renderPanel(): Promise<HTMLElement> {
+/** Mount the panel. It opens on the preset gallery; `customize` switches to the
+ *  token rows first, for tests that read or edit individual values. */
+async function renderPanel(opts: { customize?: boolean } = {}): Promise<HTMLElement> {
   const container = document.createElement("div");
   document.body.appendChild(container);
   const root = createRoot(container);
   await act(async () => root.render(<ThemePanel />));
   mounts.push({ root, container });
+  if (opts.customize) await click(buttonByText("customize"));
   return container;
 }
 
@@ -90,13 +104,14 @@ function importPair(container: HTMLElement, id: string): HTMLElement {
   return li as HTMLElement;
 }
 
-async function choosePreset(id: string) {
-  const select = document.querySelector('select[aria-label="Apply preset"]');
-  assert.ok(select, "preset select should render");
-  setNativeValue(select as Element, (win as any).HTMLSelectElement, id);
-  await act(async () => {
-    (select as Element).dispatchEvent(new (win as any).Event("change", { bubbles: true }));
-  });
+function familyTile(id: string): HTMLButtonElement {
+  const tile = document.querySelector(`button[data-family="${id}"]`);
+  assert.ok(tile, `gallery tile for ${id} should render`);
+  return tile as HTMLButtonElement;
+}
+
+async function chooseFamily(id: string) {
+  await click(familyTile(id));
 }
 
 function pairItem(id: string): HTMLElement {
@@ -202,7 +217,7 @@ describe("ThemePanel contrast badges", () => {
   });
 
   it("renders a badge per pair whose accessible label carries pair name, ratio, and level", async () => {
-    await renderPanel();
+    await renderPanel({ customize: true });
     assert.equal(document.querySelectorAll("[data-pair]").length, CONTRAST_PAIRS.length);
     for (const p of CONTRAST_PAIRS) {
       const aria = pairItem(p.id).getAttribute("aria-label") ?? "";
@@ -219,7 +234,7 @@ describe("ThemePanel contrast badges", () => {
   });
 
   it("updates live as the operator edits, with warn treatment on a failing pair", async () => {
-    await renderPanel();
+    await renderPanel({ customize: true });
     await typeInto(valueInputFor("--pl-color-fg"), "#0a0a0c"); // fg == default dark bg
     const badge = pairBadge("fg-bg");
     assert.equal(badge.textContent, "FAIL 1.00:1");
@@ -231,7 +246,7 @@ describe("ThemePanel contrast badges", () => {
   });
 
   it("never blocks the pick — a failing value still applies (advisory-only)", async () => {
-    await renderPanel();
+    await renderPanel({ customize: true });
     const input = valueInputFor("--pl-color-fg");
     await typeInto(input, "#0a0a0c");
     assert.equal(input.disabled, false, "value input stays editable after a failing pick");
@@ -246,16 +261,16 @@ describe("ThemePanel contrast badges", () => {
     }
   });
 
-  it("recomputes when a preset is applied", async () => {
+  it("recomputes when a theme family is applied", async () => {
     await renderPanel();
-    const midnight = BUILTIN_PRESETS.find((p) => p.id === "midnight")!;
-    const ratio = contrastRatio(midnight.overrides["--pl-color-fg"], midnight.overrides["--pl-color-bg"])!;
-    await choosePreset("midnight");
+    const midnight = THEME_FAMILIES.find((f) => f.id === "midnight")!;
+    const ratio = contrastRatio(midnight.dark["--pl-color-fg"], midnight.dark["--pl-color-bg"])!;
+    await chooseFamily("midnight");
     assert.equal(pairBadge("fg-bg").textContent, `${wcagLevel(ratio)} ${ratio.toFixed(2)}:1`);
   });
 
   it("shows a placeholder while a value is unparseable mid-edit", async () => {
-    await renderPanel();
+    await renderPanel({ customize: true });
     await typeInto(valueInputFor("--pl-color-fg"), "#0a"); // half-typed hex
     assert.equal(pairBadge("fg-bg").textContent, "—");
     assert.match(pairItem("fg-bg").getAttribute("aria-label") ?? "", /not computable/);
@@ -374,7 +389,7 @@ describe("ThemePanel import palette", () => {
   }
 
   it("preview badges reflect the INCOMING palette (overrides layered on the incoming base), not the live document", async () => {
-    const container = await renderPanel();
+    const container = await renderPanel({ customize: true });
     // The live default-dark fg/bg pairing is comfortably AAA.
     assert.match(pairBadge("fg-bg").textContent ?? "", /^AAA /);
 
@@ -447,5 +462,161 @@ describe("ThemePanel import palette", () => {
     // Reopening starts fresh — the textarea is empty.
     await openImport();
     assert.equal(importTextarea().value, "");
+  });
+});
+
+// ── Theme families ───────────────────────────────────────────────────────────────
+const LIGHT_BASE_DEBT = [
+  "onAccent/accent 4.47 < 4.5",
+  "status-warning/bg 2.15 < 3",
+  "status-warning/bg-raised 2.31 < 3",
+  "accent collides with status-info (hue gap 22°, ΔL 0.01)",
+];
+
+describe("theme family registry", () => {
+  it("has unique ids and a non-empty gallery group for every declared group", () => {
+    const ids = THEME_FAMILIES.map((f) => f.id);
+    assert.equal(new Set(ids).size, ids.length, "family ids are unique");
+    for (const group of THEME_FAMILY_GROUPS) {
+      assert.ok(THEME_FAMILIES.some((f) => f.group === group), `group ${group} has families`);
+    }
+    for (const f of THEME_FAMILIES) assert.ok(THEME_FAMILY_GROUPS.includes(f.group), `${f.id} is in a listed group`);
+  });
+
+  for (const family of THEME_FAMILIES) {
+    it(`${family.id} clears the shipping bar in both modes`, () => {
+      assert.deepEqual(auditThemeFamily(family), []);
+    });
+  }
+
+  it("the stock dark base clears the bar", () => {
+    assert.deepEqual(auditThemeVariant("dark", {}), []);
+  });
+
+  // Known debt in the stock LIGHT tokens (@protolabsai/design) — pinned so a family
+  // can't hide behind it and a base fix shows up here. Families are only accountable
+  // for pairs they override (see auditThemeFamily).
+  it("pins the stock light base's known contrast debt", () => {
+    assert.deepEqual(
+      auditThemeVariant("light", {}).map((i) => i.message),
+      LIGHT_BASE_DEBT,
+    );
+  });
+
+  it("derives two single-mode BUILTIN_PRESETS per family", () => {
+    assert.equal(BUILTIN_PRESETS.length, THEME_FAMILIES.length * 2);
+    const family = THEME_FAMILIES.find((f) => f.id === "claudia")!;
+    const light = BUILTIN_PRESETS.find((p) => p.id === "claudia-light")!;
+    assert.equal(light.mode, "light");
+    assert.deepEqual(light.overrides, family.light);
+  });
+
+  it("themeFamilyBlob builds the persisted blob for a variant, null for an unknown id", () => {
+    const f = THEME_FAMILIES.find((x) => x.id === "midnight")!;
+    assert.deepEqual(themeFamilyBlob("midnight", "light"), { mode: "light", overrides: f.light, preset: "midnight" });
+    assert.equal(themeFamilyBlob("no-such-family", "dark"), null);
+  });
+});
+
+describe("ThemePanel preset gallery", () => {
+  const styleOf = (cssVar: string) => document.documentElement.style.getPropertyValue(cssVar);
+  const stored = () => JSON.parse(win.localStorage.getItem("pl-theme")!);
+
+  it("renders a tile per family under its group, none active by default", async () => {
+    const container = await renderPanel();
+    assert.equal(container.querySelectorAll("button[data-family]").length, THEME_FAMILIES.length);
+    for (const group of THEME_FAMILY_GROUPS) {
+      const section = container.querySelector(`section[aria-label="${group} themes"]`);
+      assert.ok(section, `${group} section renders`);
+      const expected = THEME_FAMILIES.filter((f) => f.group === group).length;
+      assert.equal(section!.querySelectorAll("button[data-family]").length, expected);
+    }
+    assert.equal(container.querySelectorAll('button[data-family][aria-pressed="true"]').length, 0);
+  });
+
+  it("applying a family paints its current-mode variant and persists the family id", async () => {
+    await renderPanel();
+    const f = THEME_FAMILIES.find((x) => x.id === "claudia")!;
+    await chooseFamily("claudia");
+    for (const [k, v] of Object.entries(f.dark)) assert.equal(styleOf(k), v, `${k} painted`);
+    assert.deepEqual(stored(), { mode: "dark", overrides: f.dark, preset: "claudia" });
+    assert.equal(familyTile("claudia").getAttribute("aria-pressed"), "true");
+  });
+
+  it("the mode toggle moves to the family's other variant — no dark-tuned values left behind", async () => {
+    await renderPanel();
+    const f = THEME_FAMILIES.find((x) => x.id === "amber")!;
+    await chooseFamily("amber");
+    await click(buttonByText("light"));
+
+    assert.equal(document.documentElement.getAttribute("data-theme"), "light");
+    assert.deepEqual(stored(), { mode: "light", overrides: f.light, preset: "amber" });
+    for (const [k, v] of Object.entries(f.light)) assert.equal(styleOf(k), v, `${k} is the light value`);
+    for (const k of Object.keys(f.dark)) {
+      if (!(k in f.light)) assert.equal(styleOf(k), "", `${k} (dark-only) is cleared`);
+    }
+    assert.equal(familyTile("amber").getAttribute("aria-pressed"), "true");
+  });
+
+  it("carries the user's own edits across the toggle and marks the tile edited", async () => {
+    const container = await renderPanel();
+    const f = THEME_FAMILIES.find((x) => x.id === "midnight")!;
+    await chooseFamily("midnight");
+    await click(buttonByText("customize"));
+    await typeInto(valueInputFor("--pl-color-accent"), "#ff00aa");
+    await click(buttonByText("light"));
+
+    assert.deepEqual(stored(), {
+      mode: "light",
+      overrides: { ...f.light, "--pl-color-accent": "#ff00aa" },
+      preset: "midnight",
+    });
+    assert.equal(styleOf("--pl-color-bg"), f.light["--pl-color-bg"]);
+    assert.equal(styleOf("--pl-color-accent"), "#ff00aa");
+    await click(buttonByText("presets"));
+    assert.match(container.querySelector('button[data-family="midnight"]')!.textContent ?? "", /edited/);
+  });
+
+  it("without a family (an imported palette), the toggle keeps the overrides and flips only the base", async () => {
+    await renderPanel();
+    await click(buttonByText("Import"));
+    const overrides = { "--pl-color-accent": "#f59e0b" };
+    await typeIntoArea(importTextarea(), JSON.stringify({ mode: "dark", overrides }));
+    await click(buttonByText("Preview"));
+    await click(buttonByText("Apply"));
+    await click(buttonByText("light"));
+    assert.deepEqual(stored(), { mode: "light", overrides });
+    assert.equal(styleOf("--pl-color-accent"), "#f59e0b");
+  });
+
+  it("Reset clears the family and every override", async () => {
+    await renderPanel();
+    await chooseFamily("steel");
+    await click(buttonByText(`Reset (${Object.keys(THEME_FAMILIES.find((x) => x.id === "steel")!.dark).length})`));
+    assert.deepEqual(stored(), { mode: "dark", overrides: {} });
+    assert.equal(styleOf("--pl-color-bg"), "");
+    assert.equal(familyTile("steel").getAttribute("aria-pressed"), "false");
+  });
+
+  it("restores the active family from a persisted blob on mount", async () => {
+    win.localStorage.setItem("pl-theme", JSON.stringify(themeFamilyBlob("walnut", "light")));
+    await renderPanel();
+    assert.equal(familyTile("walnut").getAttribute("aria-pressed"), "true");
+    assert.equal(document.documentElement.getAttribute("data-theme"), "light");
+  });
+
+  it("saves the current look under Saved and re-applies it in its own mode", async () => {
+    const container = await renderPanel();
+    await chooseFamily("plum");
+    const name = container.querySelector('input[aria-label="Preset name"]') as HTMLInputElement;
+    await typeInto(name, "My Plum");
+    await click(buttonByText("Save"));
+    const tile = container.querySelector('button[data-preset="user-my-plum"]');
+    assert.ok(tile, "saved preset tile renders");
+
+    await click(buttonByText("light"));
+    await click(tile!);
+    assert.equal(document.documentElement.getAttribute("data-theme"), "dark");
+    assert.equal(stored().preset, "user-my-plum");
   });
 });
