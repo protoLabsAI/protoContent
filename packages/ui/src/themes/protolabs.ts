@@ -18,15 +18,11 @@ function accentSeries(mode: ThemeMode, anchor: string, displaced: number): Serie
   return s as unknown as Series;
 }
 
-/** A warning that still reads as gold but clears 3:1 on a light ground — the stock
- *  light yellow is 2.15:1 on the stock light bg, so families that repaint the light
- *  surfaces bring their own. */
-const LIGHT_WARNING = "oklch(0.64 0.13 85)";
-
-/** The stock dark warning, restated by families whose LIGHT variant brings its own: a
- *  family's two variants override the same tokens, so a host that merges a saved blob
- *  token-by-token can't leak one mode's value into the other. */
+/** The stock warnings, restated by families that retune the other mode's warning (or
+ *  repaint its surfaces): a family's two variants override the same tokens, so a host
+ *  that merges a saved blob token-by-token can't leak one mode's value into the other. */
 const DARK_WARNING = baseFor("dark")["--pl-color-status-warning"];
+const LIGHT_WARNING = baseFor("light")["--pl-color-status-warning"];
 
 export const PROTOLABS_FAMILIES: ThemeFamily[] = [
   {

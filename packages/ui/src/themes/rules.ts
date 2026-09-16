@@ -48,11 +48,15 @@ const hueGap = (a: number | null, b: number | null) =>
 
 /** Every shipping-bar violation for one mode's override map (empty = passes),
  *  INCLUDING ones inherited from the base. See `auditThemeFamily` for the
- *  accountable subset. */
-export function auditThemeVariant(mode: ThemeMode, overrides: Record<string, string>): ThemeIssue[] {
+ *  accountable subset. `base` defaults to the design system's tokens for `mode`. */
+export function auditThemeVariant(
+  mode: ThemeMode,
+  overrides: Record<string, string>,
+  base: Record<string, string> = baseFor(mode),
+): ThemeIssue[] {
   const issues: ThemeIssue[] = [];
   const flag = (message: string, vars: string[] = []) => issues.push({ message, vars });
-  const t = { ...baseFor(mode), ...overrides };
+  const t = { ...base, ...overrides };
 
   // Keys + values
   for (const [k, val] of Object.entries(overrides)) {
@@ -144,15 +148,15 @@ export function auditThemeVariant(mode: ThemeMode, overrides: Record<string, str
 
 /** The accountable violations for a family — both variants plus its metadata.
  *  An issue built only from base tokens the variant doesn't override is skipped:
- *  that's the base's debt, not the family's. */
-export function auditThemeFamily(family: ThemeFamily): string[] {
+ *  that's the base's debt, not the family's. `baseOf` defaults to the design system. */
+export function auditThemeFamily(family: ThemeFamily, baseOf: (mode: ThemeMode) => Record<string, string> = baseFor): string[] {
   const out: string[] = [];
   if (!/^[a-z0-9][a-z0-9-]*[a-z0-9]$/.test(family.id)) out.push(`id "${family.id}" must be a kebab-case slug`);
   if (!family.name.trim()) out.push("name is empty");
   if (!family.blurb.trim()) out.push("blurb is empty");
   for (const mode of ["dark", "light"] as const) {
     const overrides = family[mode];
-    for (const issue of auditThemeVariant(mode, overrides)) {
+    for (const issue of auditThemeVariant(mode, overrides, baseOf(mode))) {
       const inherited = issue.vars.length > 0 && issue.vars.every((k) => !(k in overrides));
       if (!inherited) out.push(`${mode}: ${issue.message}`);
     }

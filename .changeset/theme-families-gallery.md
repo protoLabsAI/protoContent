@@ -16,7 +16,7 @@ The old presets were each tuned for one mode, but the panel's light/dark toggle 
   - accent/status separation;
   - completeness: an accent swap must also set the gradient and chart series 1.
 
-  A family only answers for the pairs it overrides. The stock light tokens' own debt (button text 4.47:1, warning 2.15:1, info 22° of hue from the accent) is pinned in the suite rather than hidden.
+  A family only answers for the pairs it overrides, and both stock bases clear the bar themselves (the light tokens are fixed in this release; see the `@protolabsai/design` changeset).
 - `themeFamilyBlob(id, mode)` returns the `{mode, overrides, preset}` blob for hosts that store a theme per agent or user. `ThemePanel` also accepts `families` alongside `presets`.
 
 `BUILTIN_PRESETS` is kept but now derived: two entries per family. The 11 variants that existed as presets keep their old ids (`pl-dark`, `pl-light`, `steel`, `walnut`, `stone-light` → Walnut light, `midnight`, `amber`, `teal`, `rose`, `ocean`, `claudia`), so existing lookups still resolve, now to the contrast-fixed values. New variants use `<family>-dark` / `<family>-light`.

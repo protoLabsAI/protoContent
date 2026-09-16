@@ -33,6 +33,7 @@ g.IS_REACT_ACT_ENVIRONMENT = true;
 (win as any).matchMedia = (q: string) => ({ matches: q.includes("dark"), media: q, addEventListener() {}, removeEventListener() {} });
 
 const { createRoot } = await import("react-dom/client");
+const { baseFor } = await import("../themes/base");
 const {
   ThemePanel,
   BUILTIN_PRESETS,
@@ -469,12 +470,6 @@ describe("ThemePanel import palette", () => {
 });
 
 // ── Theme families ───────────────────────────────────────────────────────────────
-const LIGHT_BASE_DEBT = [
-  "onAccent/accent 4.47 < 4.5",
-  "status-warning/bg 2.15 < 3",
-  "status-warning/bg-raised 2.31 < 3",
-  "accent collides with status-info (hue gap 22°, ΔL 0.01)",
-];
 
 describe("theme family registry", () => {
   it("has unique ids and a non-empty gallery group for every declared group", () => {
@@ -504,14 +499,8 @@ describe("theme family registry", () => {
     assert.deepEqual(auditThemeVariant("dark", {}), []);
   });
 
-  // Known debt in the stock LIGHT tokens (@protolabsai/design) — pinned so a family
-  // can't hide behind it and a base fix shows up here. Families are only accountable
-  // for pairs they override (see auditThemeFamily).
-  it("pins the stock light base's known contrast debt", () => {
-    assert.deepEqual(
-      auditThemeVariant("light", {}).map((i) => i.message),
-      LIGHT_BASE_DEBT,
-    );
+  it("the stock light base clears the bar", () => {
+    assert.deepEqual(auditThemeVariant("light", {}), []);
   });
 
   it("flags what it claims to — contrast, completeness, ramp, collisions, unknown tokens", () => {
@@ -549,8 +538,13 @@ describe("theme family registry", () => {
   });
 
   it("holds a family accountable only for pairs it overrides", () => {
+    // A probe base with debt of its own: a 2:1 warning and a 4:1 button label.
+    const debt = { "--pl-color-status-warning": "oklch(0.80 0.16 92)", "--pl-color-fg-on-accent": "#d8d8ff" };
+    const baseOf = (mode: "dark" | "light") => (mode === "light" ? { ...baseFor("light"), ...debt } : baseFor("dark"));
+    assert.ok(auditThemeVariant("light", {}, baseOf("light")).length > 0, "the probe base really has debt");
+
     const family = (light: Record<string, string>) => ({ id: "probe", name: "Probe", group: "Moods" as const, blurb: "x", dark: {}, light });
-    assert.deepEqual(auditThemeFamily(family({})), [], "stock light debt alone is not the family's");
+    assert.deepEqual(auditThemeFamily(family({}), baseOf), [], "base debt alone is not the family's");
     const repaintedBg = auditThemeFamily(
       family({
         "--pl-color-bg": "#f6f7f9",
@@ -559,8 +553,9 @@ describe("theme family registry", () => {
         "--pl-color-bg-hover": "#e4e7ec",
         "--pl-color-bg-inset": "#eef0f4",
       }),
+      baseOf,
     );
-    assert.ok(repaintedBg.includes("light: status-warning/bg 2.15 < 3"), "repainting bg makes warning/bg its own");
+    assert.ok(repaintedBg.some((m) => m.startsWith("light: status-warning/bg ")), "repainting bg makes warning/bg its own");
     assert.ok(!repaintedBg.some((m) => m.includes("onAccent/accent")), "untouched accent pair stays inherited");
   });
 
