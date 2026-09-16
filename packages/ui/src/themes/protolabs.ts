@@ -23,6 +23,11 @@ function accentSeries(mode: ThemeMode, anchor: string, displaced: number): Serie
  *  surfaces bring their own. */
 const LIGHT_WARNING = "oklch(0.64 0.13 85)";
 
+/** The stock dark warning, restated by families whose LIGHT variant brings its own: a
+ *  family's two variants override the same tokens, so a host that merges a saved blob
+ *  token-by-token can't leak one mode's value into the other. */
+const DARK_WARNING = baseFor("dark")["--pl-color-status-warning"];
+
 export const PROTOLABS_FAMILIES: ThemeFamily[] = [
   {
     id: "protolabs",
@@ -50,6 +55,7 @@ export const PROTOLABS_FAMILIES: ThemeFamily[] = [
       faint: "oklch(0.570 0.016 286)",
       border: "oklch(1 0 0 / 10%)",
       borderStrong: "oklch(1 0 0 / 20%)",
+      warning: DARK_WARNING,
     }),
     light: variant({
       bg: "oklch(0.975 0.002 286)",
@@ -81,6 +87,7 @@ export const PROTOLABS_FAMILIES: ThemeFamily[] = [
       faint: "oklch(0.570 0.013 58)",
       border: "oklch(1 0 0 / 10%)",
       borderStrong: "oklch(1 0 0 / 20%)",
+      warning: DARK_WARNING,
     }),
     light: variant({
       bg: "oklch(0.985 0.003 75)",
@@ -112,6 +119,7 @@ export const PROTOLABS_FAMILIES: ThemeFamily[] = [
       faint: "oklch(0.560 0.009 264)",
       border: "oklch(1 0 0 / 9%)",
       borderStrong: "oklch(1 0 0 / 18%)",
+      warning: DARK_WARNING,
     }),
     light: variant({
       bg: "oklch(0.972 0.006 264)",
@@ -147,6 +155,7 @@ export const PROTOLABS_FAMILIES: ThemeFamily[] = [
       accentHover: "oklch(0.985 0 0)",
       accentFg: "oklch(0.860 0.025 250)",
       onAccent: "oklch(0.165 0 0)",
+      warning: DARK_WARNING,
       series: accentSeries("dark", "oklch(0.880 0 0)", 7),
       gradient: ["oklch(0.960 0 0)", "oklch(0.780 0 0)", "oklch(0.600 0 0)"],
     }),
@@ -191,6 +200,7 @@ export const PROTOLABS_FAMILIES: ThemeFamily[] = [
       accentHover: "oklch(0.600 0.150 58)",
       accentFg: "oklch(0.500 0.125 55)",
       onAccent: "oklch(0.145 0 0)",
+      warning: LIGHT_WARNING,
       series: accentSeries("light", "oklch(0.560 0.140 60)", 5),
       gradient: ["oklch(0.720 0.150 70)", "oklch(0.640 0.150 60)", "oklch(0.540 0.140 48)"],
     }),
@@ -334,6 +344,7 @@ export const PROTOLABS_FAMILIES: ThemeFamily[] = [
       accentHover: "oklch(0.700 0.130 42)",
       accentFg: "oklch(0.800 0.110 43)",
       onAccent: "oklch(0.145 0 0)",
+      warning: DARK_WARNING,
       error: "oklch(0.640 0.180 10)",
       series: accentSeries("dark", "oklch(0.700 0.130 40)", 6),
       gradient: ["oklch(0.720 0.130 44)", "oklch(0.630 0.150 39)", "oklch(0.540 0.160 35)"],

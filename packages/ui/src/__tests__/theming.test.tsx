@@ -28,6 +28,9 @@ g.KeyboardEvent = win.KeyboardEvent;
 g.localStorage = win.localStorage;
 g.getComputedStyle = (win as any).getComputedStyle.bind(win);
 g.IS_REACT_ACT_ENVIRONMENT = true;
+// happy-dom reports a LIGHT OS by default; the panel follows the OS scheme when nothing
+// is stored, so pin a dark OS (the suite's baseline) — individual tests override it.
+(win as any).matchMedia = (q: string) => ({ matches: q.includes("dark"), media: q, addEventListener() {}, removeEventListener() {} });
 
 const { createRoot } = await import("react-dom/client");
 const {
@@ -489,6 +492,14 @@ describe("theme family registry", () => {
     });
   }
 
+  // A host that merges a saved blob token-by-token (protoAgent's boot merge) would leak
+  // a token only one variant sets into the other mode after a toggle + reload.
+  it("every family's dark and light variants override the same tokens", () => {
+    for (const f of THEME_FAMILIES) {
+      assert.deepEqual(Object.keys(f.light).sort(), Object.keys(f.dark).sort(), `${f.id} token sets match`);
+    }
+  });
+
   it("the stock dark base clears the bar", () => {
     assert.deepEqual(auditThemeVariant("dark", {}), []);
   });
@@ -501,6 +512,56 @@ describe("theme family registry", () => {
       auditThemeVariant("light", {}).map((i) => i.message),
       LIGHT_BASE_DEBT,
     );
+  });
+
+  it("flags what it claims to — contrast, completeness, ramp, collisions, unknown tokens", () => {
+    const messages = (mode: "dark" | "light", o: Record<string, string>) => auditThemeVariant(mode, o).map((i) => i.message);
+    assert.ok(messages("dark", { "--pl-color-fg": "#0a0a0c" }).includes("fg/bg 1.00 < 4.5"));
+    assert.deepEqual(messages("dark", { "--pl-color-nope": "#fff" }), ["unknown token --pl-color-nope"]);
+
+    const partial = messages("dark", { "--pl-color-accent": "#b8a6f5" });
+    for (const k of ["accent-hover", "accent-fg", "focus", "fg-on-accent"]) {
+      assert.ok(partial.includes(`accent set but --pl-color-${k} missing`), `flags missing ${k}`);
+    }
+    assert.ok(partial.some((m) => m.includes("--pl-gradient-brand missing")));
+    assert.ok(partial.some((m) => m.includes("chart-series1 missing")));
+
+    const sunkenHover = messages("dark", {
+      "--pl-color-bg": "#101012",
+      "--pl-color-bg-inset": "#08080a",
+      "--pl-color-bg-raised": "#202024",
+      "--pl-color-bg-hover": "#18181b",
+      "--pl-color-bg-subtle": "#28282d",
+    });
+    assert.ok(sunkenHover.some((m) => m.startsWith("dark ramp: bg-hover must be lighter than bg-raised")));
+
+    const warning = "oklch(0.78 0.12 75)"; // the stock dark warning
+    const collide = messages("dark", {
+      "--pl-color-accent": warning,
+      "--pl-color-accent-hover": "oklch(0.84 0.11 75)",
+      "--pl-color-accent-fg": "oklch(0.84 0.11 75)",
+      "--pl-color-focus": warning,
+      "--pl-color-fg-on-accent": "#0a0a0c",
+      "--pl-color-chart-series1": warning,
+      "--pl-gradient-brand": "linear-gradient(135deg, #fff 0%, #eee 50%, #ddd 100%)",
+    });
+    assert.ok(collide.some((m) => m.startsWith("accent collides with status-warning")));
+  });
+
+  it("holds a family accountable only for pairs it overrides", () => {
+    const family = (light: Record<string, string>) => ({ id: "probe", name: "Probe", group: "Moods" as const, blurb: "x", dark: {}, light });
+    assert.deepEqual(auditThemeFamily(family({})), [], "stock light debt alone is not the family's");
+    const repaintedBg = auditThemeFamily(
+      family({
+        "--pl-color-bg": "#f6f7f9",
+        "--pl-color-bg-raised": "#ffffff",
+        "--pl-color-bg-subtle": "#eceef2",
+        "--pl-color-bg-hover": "#e4e7ec",
+        "--pl-color-bg-inset": "#eef0f4",
+      }),
+    );
+    assert.ok(repaintedBg.includes("light: status-warning/bg 2.15 < 3"), "repainting bg makes warning/bg its own");
+    assert.ok(!repaintedBg.some((m) => m.includes("onAccent/accent")), "untouched accent pair stays inherited");
   });
 
   it("derives two single-mode BUILTIN_PRESETS per family, with unique ids", () => {
@@ -579,6 +640,41 @@ describe("ThemePanel preset gallery", () => {
       if (!(k in f.light)) assert.equal(styleOf(k), "", `${k} (dark-only) is cleared`);
     }
     assert.equal(familyTile("amber").getAttribute("aria-pressed"), "true");
+  });
+
+  it("applies the light variant when the panel is in light mode, not edited until a token changes", async () => {
+    const container = await renderPanel();
+    await click(buttonByText("light"));
+    const f = THEME_FAMILIES.find((x) => x.id === "nord")!;
+    await chooseFamily("nord");
+    assert.deepEqual(stored(), { mode: "light", overrides: f.light, preset: "nord" });
+    assert.equal(styleOf("--pl-color-bg"), f.light["--pl-color-bg"]);
+    assert.doesNotMatch(container.querySelector('button[data-family="nord"]')!.textContent ?? "", /edited/);
+  });
+
+  it("carries an edit to a token the family itself sets", async () => {
+    await renderPanel();
+    const f = THEME_FAMILIES.find((x) => x.id === "amber")!;
+    await chooseFamily("amber");
+    await click(buttonByText("customize"));
+    await typeInto(valueInputFor("--pl-color-accent"), "#123456");
+    await click(buttonByText("light"));
+    assert.deepEqual(stored(), { mode: "light", overrides: { ...f.light, "--pl-color-accent": "#123456" }, preset: "amber" });
+  });
+
+  it("with nothing stored and no data-theme, starts in the OS color scheme", async () => {
+    const w = win as any;
+    const original = w.matchMedia;
+    w.matchMedia = (q: string) => ({ matches: q.includes("light"), media: q, addEventListener() {}, removeEventListener() {} });
+    try {
+      await renderPanel();
+      assert.equal(buttonByText("light").getAttribute("aria-pressed"), "true");
+      await chooseFamily("nord");
+      assert.equal(stored().mode, "light");
+      assert.equal(document.documentElement.getAttribute("data-theme"), "light");
+    } finally {
+      w.matchMedia = original;
+    }
   });
 
   it("carries the user's own edits across the toggle and marks the tile edited", async () => {

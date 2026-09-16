@@ -345,8 +345,13 @@ export function ThemePanel({
       applyMode(t.mode);
       applyOverrides(t.overrides);
     } else {
+      // No stored theme: follow what's painted — an explicit data-theme, else the OS
+      // preference tokens.css resolves against — so a light-OS user's first family pick
+      // applies its light variant.
       const cur = root().getAttribute("data-theme");
-      setMode(cur === "light" ? "light" : "dark");
+      const prefersLight =
+        typeof window.matchMedia === "function" && window.matchMedia("(prefers-color-scheme: light)").matches;
+      setMode(cur === "light" || (cur !== "dark" && prefersLight) ? "light" : "dark");
     }
     try {
       const p = localStorage.getItem(LS_PRESETS);
