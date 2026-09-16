@@ -159,12 +159,29 @@ export function parseImportedPalette(text: string): ImportResult {
 }
 
 // ── Presets ─────────────────────────────────────────────────────────────────────
-/** Every built-in family flattened to single-mode presets (`<family>-dark`,
- *  `<family>-light`) — the pre-family shape, kept for callers that read presets
- *  programmatically. Prefer `THEME_FAMILIES`. */
+/** Ids the single-mode presets shipped with before families — kept on the variant
+ *  each one became, so `BUILTIN_PRESETS.find((p) => p.id === "steel")` still resolves. */
+const LEGACY_PRESET_IDS: Record<string, string> = {
+  "protolabs-dark": "pl-dark",
+  "protolabs-light": "pl-light",
+  "steel-dark": "steel",
+  "walnut-dark": "walnut",
+  "walnut-light": "stone-light",
+  "midnight-dark": "midnight",
+  "amber-dark": "amber",
+  "teal-dark": "teal",
+  "rose-dark": "rose",
+  "ocean-dark": "ocean",
+  "claudia-dark": "claudia",
+};
+
+/** Every built-in family flattened to single-mode presets — the pre-family shape,
+ *  kept for callers that read presets programmatically. Variants that existed as
+ *  presets keep their old id; the rest are `<family>-dark` / `<family>-light`.
+ *  Prefer `THEME_FAMILIES`. */
 export const BUILTIN_PRESETS: ThemePreset[] = THEME_FAMILIES.flatMap((f) =>
   (["dark", "light"] as const).map((mode) => ({
-    id: `${f.id}-${mode}`,
+    id: LEGACY_PRESET_IDS[`${f.id}-${mode}`] ?? `${f.id}-${mode}`,
     name: `${f.name} ${mode === "dark" ? "Dark" : "Light"}`,
     mode,
     overrides: f[mode],

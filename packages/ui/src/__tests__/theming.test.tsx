@@ -503,12 +503,35 @@ describe("theme family registry", () => {
     );
   });
 
-  it("derives two single-mode BUILTIN_PRESETS per family", () => {
+  it("derives two single-mode BUILTIN_PRESETS per family, with unique ids", () => {
     assert.equal(BUILTIN_PRESETS.length, THEME_FAMILIES.length * 2);
+    assert.equal(new Set(BUILTIN_PRESETS.map((p) => p.id)).size, BUILTIN_PRESETS.length);
     const family = THEME_FAMILIES.find((f) => f.id === "claudia")!;
     const light = BUILTIN_PRESETS.find((p) => p.id === "claudia-light")!;
     assert.equal(light.mode, "light");
     assert.deepEqual(light.overrides, family.light);
+  });
+
+  it("keeps every pre-family preset id resolvable, on the variant it became", () => {
+    const expected: Array<[string, string, "dark" | "light"]> = [
+      ["pl-dark", "protolabs", "dark"],
+      ["pl-light", "protolabs", "light"],
+      ["steel", "steel", "dark"],
+      ["walnut", "walnut", "dark"],
+      ["stone-light", "walnut", "light"],
+      ["midnight", "midnight", "dark"],
+      ["amber", "amber", "dark"],
+      ["teal", "teal", "dark"],
+      ["rose", "rose", "dark"],
+      ["ocean", "ocean", "dark"],
+      ["claudia", "claudia", "dark"],
+    ];
+    for (const [id, familyId, mode] of expected) {
+      const preset = BUILTIN_PRESETS.find((p) => p.id === id);
+      assert.ok(preset, `legacy preset id ${id} resolves`);
+      assert.equal(preset!.mode, mode);
+      assert.deepEqual(preset!.overrides, THEME_FAMILIES.find((f) => f.id === familyId)![mode]);
+    }
   });
 
   it("themeFamilyBlob builds the persisted blob for a variant, null for an unknown id", () => {
