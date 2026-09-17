@@ -17,11 +17,11 @@ export const CLASSIC_FAMILIES: ThemeFamily[] = [
       subtle: "#4c566a", // nord3
       hover: "#434c5e", // nord2
       inset: "#242a36", // nord0 #2e3440 L−.04 (Polar Night has no step below nord0)
-      fg: "#d8dee9", // nord4
-      muted: "#b5bbc5", // nord4 #d8dee9 L−.109 toward the ground (Polar Night has no mid-tone text)
+      fg: "#eceff4", // nord6 (was nord4) — Snow Storm's brightest text, a tier above muted
+      muted: "#c5cbd5", // nord4 #d8dee9 L−.06 toward the ground, for 4.5:1 on subtle (Polar Night has no mid-tone text)
       faint: "#818faa", // nord3 bright (nordtheme/vim comment color) #616e88 → L+.11 for 3:1 on bg/raised
       border: "#434c5e", // nord2
-      borderStrong: "#4c566a", // nord3
+      borderStrong: "#616e88", // nord3 bright (nordtheme/vim comment color; was nord3) — border-strong needs 1.4:1 on raised
       accent: "#88c0d0", // nord8
       accentHover: "#98d0e0", // derived: accent L+.05 (no official hover step)
       accentFg: "#88c0d0", // nord8
@@ -78,7 +78,7 @@ export const CLASSIC_FAMILIES: ThemeFamily[] = [
       hover: "#424450", // Background Lighter
       inset: "#21222c", // Background Dark
       fg: "#f8f8f2", // Foreground
-      muted: "#8e9fd4", // Comment #6272a4 → L+.15 for 4.5:1 on bg/raised
+      muted: "#a3b5ec", // Comment #6272a4 → L+.22 for 4.5:1 on subtle
       faint: "#7081b4", // Comment #6272a4 → L+.05 for 3:1 on raised
       border: "rgba(98, 114, 164, 0.3)", // Current Line #6272a4 at 30% (spec: borders use Current Line)
       borderStrong: "rgba(98, 114, 164, 0.6)", // Current Line #6272a4 at 60%
@@ -128,8 +128,8 @@ export const CLASSIC_FAMILIES: ThemeFamily[] = [
       subtle: "#184350", // base02 #073642 L+.05 (Solarized has two ground tones)
       hover: "#113e4a", // base02 #073642 L+.03 (Solarized has two ground tones)
       inset: "#00232d", // base03 #002b36 L−.03 (Solarized has two ground tones)
-      fg: "#9eacac", // base1 #93a1a1 → L+.035 for 4.5:1 on subtle/hover
-      muted: "#8a9c9e", // base0 #839496 → L+.025 for 4.5:1 on raised
+      fg: "#eee8d5", // base2 (ANSI white; was base1 #93a1a1 L+.09) — a tier above muted
+      muted: "#9badaf", // base0 #839496 → L+.08 for 4.5:1 on subtle
       faint: "#687e85", // base01 #586e75 → L+.055 for 3:1 on bg/raised
       border: "rgba(147, 161, 161, 0.14)", // base1 at 14%
       borderStrong: "rgba(147, 161, 161, 0.28)", // base1 at 28%
@@ -159,8 +159,8 @@ export const CLASSIC_FAMILIES: ThemeFamily[] = [
       subtle: "#eee8d5", // base2
       hover: "#e4decb", // base2 #eee8d5 L−.03 (Solarized has two ground tones)
       inset: "#eee8d5", // base2
-      fg: "#50656c", // base01 #586e75 → L−.03 for 4.5:1 on subtle/hover
-      muted: "#5e747c", // base00 #657b83 → L−.025 for 4.5:1 on bg/raised
+      fg: "#073642", // base02 (ANSI black; was base01 #586e75 L−.06) — a tier above muted
+      muted: "#576c74", // base00 #657b83 → L−.05 for 4.5:1 on subtle/inset
       faint: "#829090", // base1 #93a1a1 → L−.055 for 3:1 on bg/raised
       border: "rgba(88, 110, 117, 0.16)", // base01 at 16%
       borderStrong: "rgba(88, 110, 117, 0.32)", // base01 at 32%
@@ -197,8 +197,8 @@ export const CLASSIC_FAMILIES: ThemeFamily[] = [
       subtle: "#504945", // dark2
       hover: "#3c3836", // dark1
       inset: "#1d2021", // dark0_hard
-      fg: "#ebdbb2", // light1
-      muted: "#a89984", // light4
+      fg: "#fbf1c7", // light0 (fg0; was light1) — keeps a tier above muted
+      muted: "#d5c4a1", // light2 (was light4) — muted needs 4.5:1 on subtle
       faint: "#928374", // gray
       border: "#504945", // dark2
       borderStrong: "#665c54", // dark3
@@ -245,8 +245,8 @@ export const CLASSIC_FAMILIES: ThemeFamily[] = [
     dark: variant({
       bg: "#1e1e2e", // base
       raised: "#313244", // surface0
-      subtle: "#585b70", // surface2
-      hover: "#45475a", // surface1
+      subtle: "#3d3f52", // surface1 #45475a → L−.03 for subtext0 muted 4.5:1 (surface1 itself leaves no room under text)
+      hover: "#37384b", // surface0 #313244 → L+.025 (Mocha has no step between surface0 and surface1)
       inset: "#11111b", // crust
       fg: "#cdd6f4", // text
       muted: "#a6adc8", // subtext0
@@ -269,9 +269,9 @@ export const CLASSIC_FAMILIES: ThemeFamily[] = [
       raised: "#eff1f5", // base
       subtle: "#e6e9ef", // mantle
       hover: "#ccd0da", // surface0
-      inset: "#dce0e8", // crust
+      inset: "#e6e9ef", // mantle (was crust) — room for muted to sit a tier below text
       fg: "#4c4f69", // text
-      muted: "#696c82", // subtext0 #6c6f85 → L−.01 for 4.5:1 on bg/raised
+      muted: "#63667c", // subtext0 #6c6f85 → L−.03 for 4.5:1 on subtle/inset
       faint: "#888a9c", // overlay1 #8c8fa1 → L−.015 for 3:1 on bg/raised
       border: "#bcc0cc", // surface1
       borderStrong: "#9ca0b0", // overlay0
@@ -309,7 +309,7 @@ export const CLASSIC_FAMILIES: ThemeFamily[] = [
       hover: "#26233a", // overlay
       inset: "#16141f", // _nc (neovim inactive-window base)
       fg: "#e0def4", // text
-      muted: "#908caa", // subtle
+      muted: "#aca8c7", // subtle #908caa → L+.09 for 4.5:1 on the highlightMed wash
       faint: "#6e6a86", // muted
       border: "#403d52", // highlightMed
       borderStrong: "#524f67", // highlightHigh
@@ -331,7 +331,7 @@ export const CLASSIC_FAMILIES: ThemeFamily[] = [
       hover: "#f2e9e1", // overlay
       inset: "#f8f0e7", // _nc (neovim inactive-window base)
       fg: "#464261", // text
-      muted: "#706c8a", // subtle #797593 → L−.03 for 4.5:1 on bg/raised
+      muted: "#6d6987", // subtle #797593 → L−.04 for 4.5:1 on subtle/inset
       faint: "#908b9d", // muted #9893a5 → L−.025 for 3:1 on bg/raised
       border: "#dfdad9", // highlightMed
       borderStrong: "#cecacd", // highlightHigh
@@ -365,11 +365,11 @@ export const CLASSIC_FAMILIES: ThemeFamily[] = [
     dark: variant({
       bg: "#1a1b26", // bg
       raised: "#292e42", // bg_highlight
-      subtle: "#414868", // terminal_black
-      hover: "#3b4261", // fg_gutter
+      subtle: "#353b5a", // fg_gutter #3b4261 → L−.025 for muted 4.5:1 (bg_visual is hover)
+      hover: "#283457", // bg_visual (the official step between bg_highlight and fg_gutter)
       inset: "#16161e", // bg_dark
       fg: "#c0caf5", // fg
-      muted: "#a9b1d6", // fg_dark
+      muted: "#a1a9ce", // fg_dark #a9b1d6 → L−.025 to sit a tier below fg (the palette pair is 1.31)
       faint: "#737aa2", // dark5
       border: "#3b4261", // fg_gutter
       borderStrong: "#545c7e", // dark3
@@ -390,8 +390,8 @@ export const CLASSIC_FAMILIES: ThemeFamily[] = [
       subtle: "#d0d5e3", // bg_dark
       hover: "#c4c8da", // bg_highlight
       inset: "#d0d5e3", // bg_dark
-      fg: "#274eab", // fg #3760bf → L−.06 for 4.5:1 on subtle/hover
-      muted: "#50609d", // fg_dark #6172b0 → L−.06 for 4.5:1 on bg/raised
+      fg: "#1a3f9b", // fg #3760bf → L−.11 to stay a tier above muted
+      muted: "#4a5995", // fg_dark #6172b0 → L−.085 for 4.5:1 on subtle/inset
       faint: "#68709a", // dark5
       border: "#b4b5b9", // border
       borderStrong: "#8990b3", // dark3
@@ -428,11 +428,11 @@ export const CLASSIC_FAMILIES: ThemeFamily[] = [
       subtle: "#3a3f4b", // background-selected
       hover: "#353b45", // level-1
       inset: "#21252b", // level-3
-      fg: "#abb2bf", // mono-1
-      muted: "#979ead", // mono-2 #828997 → L+.07 for 4.5:1 on bg/raised
+      fg: "#d7dae0", // text-color-highlight (was mono-1) — keeps a tier above muted
+      muted: "#abb2bf", // mono-1 (was mono-2 #828997 L+.07) — muted needs 4.5:1 on subtle
       faint: "#79808e", // mono-3 #5c6370 → L+.10 for 3:1 on bg/raised
       border: "#181a1f", // ui-border
-      borderStrong: "#3e4451", // syntax-selection
+      borderStrong: "#4b5362", // scrollbar-color (was syntax-selection) — must read stronger than the dark ui-border on raised
       accent: "#568af2", // accent-color
       accentHover: "#759ef2", // accent-only-text-color
       accentFg: "#759ef2", // accent-only-text-color
@@ -460,7 +460,7 @@ export const CLASSIC_FAMILIES: ThemeFamily[] = [
       hover: "#e5e5e6", // background-highlight
       inset: "#eaeaeb", // level-3
       fg: "#383a42", // mono-1
-      muted: "#696c77", // mono-2
+      muted: "#666974", // mono-2 #696c77 → L−.01 for 4.5:1 on subtle/inset
       faint: "#8e8e90", // text-color-subtle
       border: "#dbdbdc", // ui-border
       borderStrong: "#a0a1a7", // mono-3
@@ -492,13 +492,13 @@ export const CLASSIC_FAMILIES: ThemeFamily[] = [
     group: "Classics",
     blurb: "Soft forest greens on gray-green and paper grounds",
     dark: variant({
-      bg: "#2d353b", // bg0
-      raised: "#343f44", // bg1
-      subtle: "#475258", // bg3
-      hover: "#3d484d", // bg2
-      inset: "#232a2e", // bg_dim
+      bg: "#272e33", // bg0 of the hard palette (was medium bg0) — the medium ramp is too light for grey2 muted
+      raised: "#2e383c", // bg1 of the hard palette
+      subtle: "#343f44", // bg1 (medium) — the lightest step where grey2 muted clears 4.5:1
+      hover: "#333c43", // bg0 of the soft palette (between hard bg1 and medium bg1)
+      inset: "#1e2326", // bg_dim of the hard palette
       fg: "#d3c6aa", // fg
-      muted: "#9faba2", // grey2 #9da9a0 → L+.005 for 4.5:1 on raised
+      muted: "#9faba2", // grey2 #9da9a0 → L+.005 for 4.5:1 on subtle
       faint: "#859289", // grey1
       border: "#4f585e", // bg4
       borderStrong: "#56635f", // bg5
@@ -506,7 +506,7 @@ export const CLASSIC_FAMILIES: ThemeFamily[] = [
       accentHover: "#b7d08f", // derived: accent L+.05 (no official hover step)
       accentFg: "#a7c080", // green
       onAccent: "#2d353b", // bg0
-      success: "#83c092", // aqua (green is the accent)
+      success: "#71ad80", // aqua (green is the accent) #83c092 → L−.06 to read apart from the green accent and blue info
       warning: "#dbbc7f", // yellow
       error: "#e67e80", // red
       info: "#7fbbb3", // blue
@@ -518,9 +518,9 @@ export const CLASSIC_FAMILIES: ThemeFamily[] = [
       raised: "#fdf6e3", // bg0
       subtle: "#f4f0d9", // bg1
       hover: "#efebd4", // bg2
-      inset: "#efebd4", // bg_dim
-      fg: "#5c6a72", // fg
-      muted: "#667565", // grey2 #829181 → L−.095 for 4.5:1 on bg/raised
+      inset: "#f4f0d9", // bg1 (was bg_dim) — room for muted to sit nearer grey2
+      fg: "#49565e", // fg #5c6a72 → L−.07 to stay a tier above muted
+      muted: "#627061", // grey2 #829181 → L−.11 for 4.5:1 on subtle/inset
       faint: "#859183", // grey1 #939f91 → L−.045 for 3:1 on bg/raised
       border: "#e0dcc7", // bg4
       borderStrong: "#bdc3af", // bg5
@@ -554,11 +554,11 @@ export const CLASSIC_FAMILIES: ThemeFamily[] = [
     dark: variant({
       bg: "#1f1f28", // sumiInk3
       raised: "#2a2a37", // sumiInk4
-      subtle: "#3f3f4f", // sumiInk5 #363646 L+.035 (Wave jumps from sumiInk5 to the sumiInk6 line color)
+      subtle: "#3a3a4a", // sumiInk5 #363646 L+.015 (Wave jumps from sumiInk5 to the sumiInk6 line color)
       hover: "#363646", // sumiInk5
       inset: "#16161d", // sumiInk0
       fg: "#dcd7ba", // fujiWhite
-      muted: "#968dac", // springViolet1 #938aa9 → L+.01 for 4.5:1 on raised
+      muted: "#a6a69c", // dragonGray (was oldWhite) — oldWhite sits only 1.27 below fujiWhite; springViolet1 misses 4.5:1 on subtle
       faint: "#75746c", // fujiGray #727169 → L+.01 for 3:1 on raised
       border: "#363646", // sumiInk5
       borderStrong: "#54546d", // sumiInk6
@@ -578,9 +578,9 @@ export const CLASSIC_FAMILIES: ThemeFamily[] = [
       raised: "#f2ecbc", // lotusWhite3
       subtle: "#e7dba0", // lotusWhite4
       hover: "#e4d794", // lotusWhite5
-      inset: "#d5cea3", // lotusWhite0
-      fg: "#545464", // lotusInk1
-      muted: "#6f6488", // lotusViolet2 #766b90 → L−.025 for 4.5:1 on bg/raised
+      inset: "#e7dba0", // lotusWhite4 (was lotusWhite0) — room for muted to sit nearer lotusViolet2
+      fg: "#43436c", // lotusInk2 (ui.fg_dim, the float/pmenu text; was lotusInk1) — keeps a tier above muted
+      muted: "#655a7e", // lotusViolet2 #766b90 → L−.06 for 4.5:1 on subtle/inset
       faint: "#87867d", // lotusGray3 #8a8980 → L−.01 for 3:1 on bg/raised
       border: "#e4d794", // lotusWhite5
       borderStrong: "#a09cac", // lotusViolet1
