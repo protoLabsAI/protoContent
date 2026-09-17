@@ -139,19 +139,25 @@ export const light = {
     fgOnAccent: "#ffffff", // text on the indigo accent fill
     border: "rgba(0, 0, 0, 0.10)",
     borderStrong: "rgba(0, 0, 0, 0.20)",
-    // Indigo leads light: base indigo for fills, indigo-deep for links/accent text (AA).
-    accent: "#6366f1",
+    // Indigo leads light: an indigo fill, indigo-deep for links/accent text (AA). The fill
+    // sits a hair under brand.indigo (#6366f1, L−.006) — that exact mark carries white
+    // text at 4.47:1, just under AA; #6164ef clears it at 4.59 and reads identically.
+    accent: "#6164ef",
     accentHover: "#4f46e5",
     accentFg: "#4f46e5",
-    focus: "#6366f1",
-    // Status — used as accents (dots, borders, badge tints), so they read as
-    // their hue rather than chase body-text AA. Lifted a couple steps from the
-    // over-dark first pass; warning is a true yellow, not amber/brown.
+    focus: "#6164ef",
+    // Status — used as accents (dots, borders, badge tints), so they don't chase
+    // body-text AA, but they must clear 3:1 on bg AND raised (WCAG 1.4.11 non-text
+    // contrast; ThemePanel's rulebook enforces it). Warning is the lightest, most
+    // yellow gold that does: a brighter yellow can't reach 3:1 on a near-white
+    // ground (the old oklch(.74 .16 92) was 2.15:1). Info sits at h240 — 37° clear of
+    // the indigo accent (h277; the old h255 was 22° away at the same lightness) and in
+    // line with the dark-mode info hue.
     status: {
       success: "oklch(0.62 0.15 150)",
-      warning: "oklch(0.74 0.16 92)",
+      warning: "oklch(0.645 0.132 94)",
       error: "oklch(0.58 0.20 25)",
-      info: "oklch(0.58 0.17 255)",
+      info: "oklch(0.58 0.133 240)",
     },
     // Light-ground chart — lower luminance so swatches read on white.
     chart: {

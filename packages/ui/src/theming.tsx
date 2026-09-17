@@ -1,38 +1,15 @@
 import { useCallback, useEffect, useId, useState } from "react";
-import { converter, formatHex, formatRgb, parse, wcagLuminance } from "culori";
-import tokens from "@protolabsai/design/tokens.json";
+import { converter, formatHex, formatRgb, parse } from "culori";
 import { Badge, Button } from "./primitives";
 import { cx } from "./internal";
+import { DARK, LIGHT, baseFor, type ThemeMode } from "./themes/base";
+import { contrastRatio } from "./themes/color";
+import { THEME_FAMILIES, THEME_FAMILY_GROUPS } from "./themes/index";
+import type { ThemeFamily, ThemeFamilyGroup, ThemePreset } from "./themes/types";
 
-// ── Token registry, derived from @protolabsai/design so it stays in sync ────────
-// Mirrors the design package's build flatten (kebab + `--pl` prefix) exactly, so
-// the var names we write match the ones the tokens.css emits.
-const kebab = (s: string) => s.replace(/([a-z0-9])([A-Z])/g, "$1-$2").toLowerCase();
-function flatten(obj: Record<string, unknown>, prefix: string, acc: Record<string, string>) {
-  for (const [k, v] of Object.entries(obj)) {
-    const name = `${prefix}-${kebab(k)}`;
-    if (v && typeof v === "object" && !Array.isArray(v)) {
-      flatten(v as Record<string, unknown>, name, acc);
-    } else {
-      acc[name] = String(v);
-    }
-  }
-  return acc;
-}
-
-const T = tokens as {
-  color: Record<string, unknown>;
-  radius: unknown;
-  borderWidth: unknown;
-  light?: { color?: Record<string, unknown> };
-};
-
-/** Default (dark) values for every editable token, keyed by CSS var. */
-const DARK = flatten({ color: T.color, radius: T.radius, borderWidth: T.borderWidth }, "--pl", {});
-/** Light values = dark base with the design package's light overrides layered on. */
-const LIGHT = { ...DARK, ...flatten({ color: T.light?.color ?? {} }, "--pl", {}) };
-
-export type ThemeMode = "light" | "dark";
+export type { ThemeFamily, ThemeFamilyGroup, ThemeMode, ThemePreset };
+export { THEME_FAMILIES, THEME_FAMILY_GROUPS, contrastRatio };
+export { auditThemeFamily, auditThemeVariant, type ThemeIssue } from "./themes/rules";
 
 type TokenGroup = { label: string; match: (v: string) => boolean };
 // Colors + shape — the meaningful white-label knobs. Order = panel order.
@@ -135,30 +112,6 @@ export const CONTRAST_PAIRS = [
   { id: "fg-bg-raised", label: "fg/raised", name: "Foreground on raised background", fg: "--pl-color-fg",           bg: "--pl-color-bg-raised" },
 ] as const;
 
-/** WCAG 2.x contrast ratio (1–21) between two culori-readable colors, from
- *  relative luminance: (L_hi + 0.05) / (L_lo + 0.05). A translucent fg is
- *  composited over the bg first, so the ratio describes what the eye sees.
- *  Returns null when either value doesn't parse (e.g. mid-edit in the panel). */
-export function contrastRatio(fg: string, bg: string): number | null {
-  const f = parse(fg);
-  const b = parse(bg);
-  if (!f || !b) return null;
-  const under = toRgb(b);
-  let over = toRgb(f);
-  const a = over.alpha ?? 1;
-  if (a < 1) {
-    over = {
-      mode: "rgb",
-      r: over.r * a + under.r * (1 - a),
-      g: over.g * a + under.g * (1 - a),
-      b: over.b * a + under.b * (1 - a),
-    };
-  }
-  const lf = wcagLuminance(over);
-  const lb = wcagLuminance(under);
-  return (Math.max(lf, lb) + 0.05) / (Math.min(lf, lb) + 0.05);
-}
-
 /** WCAG 2.x pass level for a contrast ratio: AAA ≥ 7, AA ≥ 4.5 (normal text),
  *  AA-large ≥ 3 (large text / UI only), FAIL below that. */
 export function wcagLevel(ratio: number): WcagLevel {
@@ -206,181 +159,54 @@ export function parseImportedPalette(text: string): ImportResult {
 }
 
 // ── Presets ─────────────────────────────────────────────────────────────────────
-export type ThemePreset = {
-  id: string;
-  name: string;
-  mode: ThemeMode;
-  /** CSS-var → value overrides layered on the base theme. */
-  overrides: Record<string, string>;
+/** Ids the single-mode presets shipped with before families — kept on the variant
+ *  each one became, so `BUILTIN_PRESETS.find((p) => p.id === "steel")` still resolves. */
+const LEGACY_PRESET_IDS: Record<string, string> = {
+  "protolabs-dark": "pl-dark",
+  "protolabs-light": "pl-light",
+  "steel-dark": "steel",
+  "walnut-dark": "walnut",
+  "walnut-light": "stone-light",
+  "midnight-dark": "midnight",
+  "amber-dark": "amber",
+  "teal-dark": "teal",
+  "rose-dark": "rose",
+  "ocean-dark": "ocean",
+  "claudia-dark": "claudia",
 };
 
-// Surface and accent overrides — exported so callers (e.g. protoAgent) can read
-// and apply presets programmatically, not only through the ThemePanel UI.
-export const BUILTIN_PRESETS: ThemePreset[] = [
-  // ── Brand ──────────────────────────────────────────────────────────────────
-  { id: "pl-dark",  name: "protoLabs Dark",  mode: "dark",  overrides: {} },
-  { id: "pl-light", name: "protoLabs Light", mode: "light", overrides: {} },
+/** Every built-in family flattened to single-mode presets — the pre-family shape,
+ *  kept for callers that read presets programmatically. Variants that existed as
+ *  presets keep their old id; the rest are `<family>-dark` / `<family>-light`.
+ *  Prefer `THEME_FAMILIES`. */
+export const BUILTIN_PRESETS: ThemePreset[] = THEME_FAMILIES.flatMap((f) =>
+  (["dark", "light"] as const).map((mode) => ({
+    id: LEGACY_PRESET_IDS[`${f.id}-${mode}`] ?? `${f.id}-${mode}`,
+    name: `${f.name} ${mode === "dark" ? "Dark" : "Light"}`,
+    mode,
+    overrides: f[mode],
+  })),
+);
 
-  // ── Dark surface variants ──────────────────────────────────────────────────
-  // Surfaces derived from shadcn v4 neutral palette oklch values; brand accent kept.
-  {
-    id: "steel",
-    name: "Steel",
-    mode: "dark",
-    // Zinc: cool blue-gray ground (h≈286). Feels industrial and precise.
-    overrides: {
-      "--pl-color-bg":            "oklch(0.141 0.005 285.823)",
-      "--pl-color-bg-raised":     "oklch(0.21 0.006 285.885)",
-      "--pl-color-bg-subtle":     "oklch(0.274 0.006 286.033)",
-      "--pl-color-bg-hover":      "oklch(0.175 0.005 285.850)",
-      "--pl-color-bg-inset":      "oklch(0.105 0.004 285.800)",
-      "--pl-color-fg":            "oklch(0.985 0 0)",
-      "--pl-color-fg-muted":      "oklch(0.705 0.015 286.067)",
-      "--pl-color-fg-subtle":     "oklch(0.552 0.016 285.938)",
-      "--pl-color-border":        "oklch(1 0 0 / 10%)",
-      "--pl-color-border-strong": "oklch(1 0 0 / 20%)",
-    },
-  },
-  {
-    id: "walnut",
-    name: "Walnut",
-    mode: "dark",
-    // Stone: warm brown-gray ground (h≈49–56). Grounded, organic.
-    overrides: {
-      "--pl-color-bg":            "oklch(0.147 0.004 49.25)",
-      "--pl-color-bg-raised":     "oklch(0.216 0.006 56.043)",
-      "--pl-color-bg-subtle":     "oklch(0.268 0.007 34.298)",
-      "--pl-color-bg-hover":      "oklch(0.180 0.005 50.000)",
-      "--pl-color-bg-inset":      "oklch(0.108 0.003 49.000)",
-      "--pl-color-fg":            "oklch(0.985 0.001 106.423)",
-      "--pl-color-fg-muted":      "oklch(0.709 0.010 56.259)",
-      "--pl-color-fg-subtle":     "oklch(0.553 0.013 58.071)",
-      "--pl-color-border":        "oklch(1 0 0 / 10%)",
-      "--pl-color-border-strong": "oklch(1 0 0 / 20%)",
-    },
-  },
-  {
-    id: "midnight",
-    name: "Midnight",
-    mode: "dark",
-    // Deep slate-blue ground (h≈264). More dramatic; harmonizes with brand lavender.
-    overrides: {
-      "--pl-color-bg":            "oklch(0.118 0.016 264)",
-      "--pl-color-bg-raised":     "oklch(0.165 0.014 264)",
-      "--pl-color-bg-subtle":     "oklch(0.215 0.012 264)",
-      "--pl-color-bg-hover":      "oklch(0.145 0.015 264)",
-      "--pl-color-bg-inset":      "oklch(0.088 0.013 264)",
-      "--pl-color-fg":            "oklch(0.940 0.006 260)",
-      "--pl-color-fg-muted":      "oklch(0.720 0.010 264)",
-      "--pl-color-fg-subtle":     "oklch(0.550 0.009 264)",
-      "--pl-color-border":        "oklch(1 0 0 / 9%)",
-      "--pl-color-border-strong": "oklch(1 0 0 / 18%)",
-    },
-  },
-
-  // ── Dark accent swaps (default surfaces, brand marks replaced) ─────────────
-  {
-    id: "amber",
-    name: "Amber",
-    mode: "dark",
-    overrides: {
-      "--pl-color-accent":       "#f59e0b",
-      "--pl-color-accent-hover": "#d97706",
-      "--pl-color-accent-fg":    "#fbbf24",
-      "--pl-color-focus":        "#f59e0b",
-      "--pl-color-fg-on-accent": "oklch(0.145 0 0)",
-    },
-  },
-  {
-    id: "teal",
-    name: "Teal",
-    mode: "dark",
-    overrides: {
-      "--pl-color-accent":       "#14b8a6",
-      "--pl-color-accent-hover": "#0d9488",
-      "--pl-color-accent-fg":    "#2dd4bf",
-      "--pl-color-focus":        "#14b8a6",
-      "--pl-color-fg-on-accent": "oklch(0.985 0 0)",
-    },
-  },
-  {
-    id: "rose",
-    name: "Rose",
-    mode: "dark",
-    // Shadcn rose palette oklch values, mapped to pl accent tokens.
-    overrides: {
-      "--pl-color-accent":       "oklch(0.586 0.253 17.585)",
-      "--pl-color-accent-hover": "oklch(0.645 0.246 16.439)",
-      "--pl-color-accent-fg":    "oklch(0.810 0.117 11.638)",
-      "--pl-color-focus":        "oklch(0.586 0.253 17.585)",
-      "--pl-color-fg-on-accent": "oklch(0.985 0 0)",
-    },
-  },
-  {
-    id: "ocean",
-    name: "Ocean",
-    mode: "dark",
-    // Sky-blue accent (h≈232). Cool contrast to the brand lavender.
-    overrides: {
-      "--pl-color-accent":       "oklch(0.62 0.18 232)",
-      "--pl-color-accent-hover": "oklch(0.68 0.16 232)",
-      "--pl-color-accent-fg":    "oklch(0.81 0.12 228)",
-      "--pl-color-focus":        "oklch(0.62 0.18 232)",
-      "--pl-color-fg-on-accent": "oklch(0.985 0 0)",
-    },
-  },
-
-  // ── Special ────────────────────────────────────────────────────────────────
-  {
-    id: "claudia",
-    name: "Claudia",
-    mode: "dark",
-    // A tribute to Claude Code desktop: warm charcoal ground, coral accent,
-    // slightly warm near-white text. Ground hue ≈ h52 (warm gray-brown).
-    // Coral ≈ oklch(0.65 0.14 40) — Claude's signature orange.
-    overrides: {
-      "--pl-color-bg":            "oklch(0.148 0.008 52)",
-      "--pl-color-bg-raised":     "oklch(0.196 0.008 52)",
-      "--pl-color-bg-subtle":     "oklch(0.252 0.007 50)",
-      "--pl-color-bg-hover":      "oklch(0.175 0.008 52)",
-      "--pl-color-bg-inset":      "oklch(0.110 0.006 50)",
-      "--pl-color-fg":            "oklch(0.965 0.006 80)",
-      "--pl-color-fg-muted":      "oklch(0.720 0.010 65)",
-      "--pl-color-fg-subtle":     "oklch(0.548 0.008 62)",
-      "--pl-color-border":        "oklch(1 0 0 / 10%)",
-      "--pl-color-border-strong": "oklch(1 0 0 / 20%)",
-      "--pl-color-accent":        "oklch(0.65 0.14 40)",
-      "--pl-color-accent-hover":  "oklch(0.70 0.13 42)",
-      "--pl-color-accent-fg":     "oklch(0.80 0.11 43)",
-      "--pl-color-focus":         "oklch(0.65 0.14 40)",
-      "--pl-color-fg-on-accent":  "oklch(0.145 0 0)",
-      "--pl-gradient-brand":      "linear-gradient(135deg, oklch(0.72 0.13 44) 0%, oklch(0.63 0.15 39) 50%, oklch(0.54 0.16 35) 100%)",
-    },
-  },
-
-  // ── Light surface variants ─────────────────────────────────────────────────
-  {
-    id: "stone-light",
-    name: "Stone Light",
-    mode: "light",
-    // Warm cream ground (h≈70–75) from shadcn stone light. Brand indigo accent pops.
-    overrides: {
-      "--pl-color-bg":            "oklch(0.985 0.003 75)",
-      "--pl-color-bg-raised":     "oklch(1 0 0)",
-      "--pl-color-bg-subtle":     "oklch(0.965 0.003 70)",
-      "--pl-color-bg-hover":      "oklch(0.948 0.004 72)",
-      "--pl-color-bg-inset":      "oklch(0.975 0.003 76)",
-      "--pl-color-fg":            "oklch(0.147 0.004 49.25)",
-      "--pl-color-fg-muted":      "oklch(0.553 0.013 58.071)",
-      "--pl-color-fg-subtle":     "oklch(0.680 0.011 58)",
-      "--pl-color-border":        "oklch(0.923 0.003 48.717)",
-      "--pl-color-border-strong": "oklch(0.850 0.005 49)",
-    },
-  },
-];
+/** The `{mode, overrides, preset}` blob for one family variant — what the panel
+ *  persists when a family is applied. Hosts that store a theme per agent/user can
+ *  write this directly. Null for an unknown family id. */
+export function themeFamilyBlob(
+  id: string,
+  mode: ThemeMode,
+  families: ThemeFamily[] = THEME_FAMILIES,
+): StoredTheme | null {
+  const f = families.find((x) => x.id === id);
+  return f ? { mode, overrides: { ...f[mode] }, preset: f.id } : null;
+}
 
 const LS_THEME = "pl-theme";
 const LS_PRESETS = "pl-theme-presets";
+
+/** The persisted theme. `preset` names the family (or preset) the overrides came
+ *  from, so the mode toggle can move within a family; hosts that only read `mode`
+ *  + `overrides` keep working unchanged. */
+export type StoredTheme = { mode: ThemeMode; overrides: Record<string, string>; preset?: string };
 
 const root = () => document.documentElement;
 const applyMode = (mode: ThemeMode) => root().setAttribute("data-theme", mode);
@@ -388,10 +214,10 @@ const applyOverrides = (overrides: Record<string, string>) => {
   for (const [k, v] of Object.entries(overrides)) root().style.setProperty(k, v);
 };
 
-function readStored(): { mode: ThemeMode; overrides: Record<string, string> } | null {
+function readStored(): StoredTheme | null {
   try {
     const raw = localStorage.getItem(LS_THEME);
-    return raw ? (JSON.parse(raw) as { mode: ThemeMode; overrides: Record<string, string> }) : null;
+    return raw ? (JSON.parse(raw) as StoredTheme) : null;
   } catch {
     return null;
   }
@@ -406,19 +232,97 @@ export function applyStoredTheme() {
   applyOverrides(t.overrides);
 }
 
-/** Live theme editor — maps every color + shape token to a control, repaints the
- *  document in real time as you drag a picker, toggles light/dark, and saves named
- *  presets (localStorage) you can switch back to. White-label control surface. */
+/** The overrides that carry into another mode when the toggle moves within a
+ *  family: every token the user changed away from the family's current variant. */
+function editsOver(variant: Record<string, string>, overrides: Record<string, string>) {
+  return Object.fromEntries(Object.entries(overrides).filter(([k, v]) => variant[k] !== v));
+}
+
+/** The colors a gallery tile previews, resolved onto the variant's own base. */
+function tileColors(mode: ThemeMode, overrides: Record<string, string>) {
+  const t = { ...baseFor(mode), ...overrides };
+  const c = (name: string) => t[`--pl-color-${name}`];
+  return {
+    bg: c("bg"),
+    raised: c("bg-raised"),
+    border: c("border-strong"),
+    fg: c("fg"),
+    muted: c("fg-muted"),
+    accent: c("accent"),
+    status: ["success", "warning", "error", "info"].map((s) => c(`status-${s}`)),
+  };
+}
+
+function ThemeTile({
+  name,
+  title,
+  mode,
+  overrides,
+  active,
+  edited,
+  onApply,
+  dataAttr,
+}: {
+  name: string;
+  title: string;
+  mode: ThemeMode;
+  overrides: Record<string, string>;
+  active: boolean;
+  edited: boolean;
+  onApply: () => void;
+  dataAttr: Record<string, string>;
+}) {
+  const t = tileColors(mode, overrides);
+  return (
+    <button
+      type="button"
+      className={cx("pl-theme-tile", active && "pl-theme-tile--active")}
+      aria-pressed={active}
+      title={title}
+      onClick={onApply}
+      {...dataAttr}
+    >
+      <span className="pl-theme-tile__preview" style={{ background: t.bg, borderColor: t.border }} aria-hidden>
+        <span className="pl-theme-tile__card" style={{ background: t.raised }}>
+          <span className="pl-theme-tile__line" style={{ background: t.fg }} />
+          <span className="pl-theme-tile__line pl-theme-tile__line--short" style={{ background: t.muted }} />
+        </span>
+        <span className="pl-theme-tile__foot">
+          <span className="pl-theme-tile__accent" style={{ background: t.accent }} />
+          <span className="pl-theme-tile__dots">
+            {t.status.map((color, i) => (
+              <span key={i} className="pl-theme-tile__dot" style={{ background: color }} />
+            ))}
+          </span>
+        </span>
+      </span>
+      <span className="pl-theme-tile__name">
+        {name}
+        {edited && <span className="pl-theme-tile__edited"> · edited</span>}
+      </span>
+    </button>
+  );
+}
+
+/** Live theme editor — a gallery of theme families (each authored for light AND
+ *  dark), plus every color + shape token mapped to a control that repaints the
+ *  document in real time. Toggles light/dark within the active family, and saves
+ *  named presets (localStorage) you can switch back to. White-label control surface. */
 export function ThemePanel({
   className,
   presets: extraPresets = [],
+  families: extraFamilies = [],
 }: {
   className?: string;
-  /** Extra read-only presets to offer alongside the built-ins. */
+  /** Extra read-only single-mode presets, listed under "Saved" with the user's own. */
   presets?: ThemePreset[];
+  /** Extra theme families, listed after the built-ins in their group. */
+  families?: ThemeFamily[];
 }) {
   const [mode, setMode] = useState<ThemeMode>("dark");
   const [overrides, setOverrides] = useState<Record<string, string>>({});
+  const [preset, setPreset] = useState<string | null>(null);
+  const [view, setView] = useState<"presets" | "customize">("presets");
   const [userPresets, setUserPresets] = useState<ThemePreset[]>([]);
   const [presetName, setPresetName] = useState("");
   const [copied, setCopied] = useState("");
@@ -429,16 +333,25 @@ export function ThemePanel({
   const [importPreview, setImportPreview] = useState<ImportedPalette | null>(null);
   const importErrorId = useId();
 
+  const allFamilies = [...THEME_FAMILIES, ...extraFamilies];
+  const findFamily = (id: string | null | undefined) => (id ? allFamilies.find((f) => f.id === id) : undefined);
+
   useEffect(() => {
     const t = readStored();
     if (t) {
       setMode(t.mode);
       setOverrides(t.overrides);
+      setPreset(t.preset ?? null);
       applyMode(t.mode);
       applyOverrides(t.overrides);
     } else {
+      // No stored theme: follow what's painted — an explicit data-theme, else the OS
+      // preference tokens.css resolves against — so a light-OS user's first family pick
+      // applies its light variant.
       const cur = root().getAttribute("data-theme");
-      setMode(cur === "light" ? "light" : "dark");
+      const prefersLight =
+        typeof window.matchMedia === "function" && window.matchMedia("(prefers-color-scheme: light)").matches;
+      setMode(cur === "light" || (cur !== "dark" && prefersLight) ? "light" : "dark");
     }
     try {
       const p = localStorage.getItem(LS_PRESETS);
@@ -448,49 +361,55 @@ export function ThemePanel({
     }
   }, []);
 
-  const persist = useCallback((m: ThemeMode, o: Record<string, string>) => {
+  const persist = useCallback((m: ThemeMode, o: Record<string, string>, id: string | null) => {
     try {
-      localStorage.setItem(LS_THEME, JSON.stringify({ mode: m, overrides: o }));
+      const blob: StoredTheme = id ? { mode: m, overrides: o, preset: id } : { mode: m, overrides: o };
+      localStorage.setItem(LS_THEME, JSON.stringify(blob));
     } catch {
       /* ignore */
     }
   }, []);
 
-  const baseFor = (cssVar: string) => (mode === "light" ? LIGHT : DARK)[cssVar];
-  const valueOf = (cssVar: string) => overrides[cssVar] ?? baseFor(cssVar);
+  const baseOf = (cssVar: string) => (mode === "light" ? LIGHT : DARK)[cssVar];
+  const valueOf = (cssVar: string) => overrides[cssVar] ?? baseOf(cssVar);
+
+  /** Swap the document + state to a new look in one step. */
+  const commit = (m: ThemeMode, o: Record<string, string>, id: string | null) => {
+    for (const k of Object.keys(overrides)) root().style.removeProperty(k);
+    setMode(m);
+    applyMode(m);
+    applyOverrides(o);
+    setOverrides(o);
+    setPreset(id);
+    persist(m, o, id);
+  };
 
   const setVar = (cssVar: string, value: string) => {
     root().style.setProperty(cssVar, value);
     setOverrides((prev) => {
       const next = { ...prev, [cssVar]: value };
-      persist(mode, next);
+      persist(mode, next, preset);
       return next;
     });
   };
 
+  // Within a family, the toggle moves to the family's other variant and carries the
+  // user's own edits across; without one, the overrides stay and only the base flips.
   const changeMode = (m: ThemeMode) => {
-    setMode(m);
-    applyMode(m);
-    persist(m, overrides);
+    if (m === mode) return;
+    const family = findFamily(preset);
+    if (family) commit(m, { ...family[m], ...editsOver(family[mode], overrides) }, family.id);
+    else {
+      setMode(m);
+      applyMode(m);
+      persist(m, overrides, preset);
+    }
   };
 
-  const reset = () => {
-    for (const k of Object.keys(overrides)) root().style.removeProperty(k);
-    setOverrides({});
-    persist(mode, {});
-  };
+  const reset = () => commit(mode, {}, null);
 
-  const applyPreset = (id: string) => {
-    if (!id) return;
-    const p = [...BUILTIN_PRESETS, ...extraPresets, ...userPresets].find((x) => x.id === id);
-    if (!p) return;
-    for (const k of Object.keys(overrides)) root().style.removeProperty(k);
-    setMode(p.mode);
-    applyMode(p.mode);
-    applyOverrides(p.overrides);
-    setOverrides(p.overrides);
-    persist(p.mode, p.overrides);
-  };
+  const applyFamily = (family: ThemeFamily) => commit(mode, { ...family[mode] }, family.id);
+  const applyPreset = (p: ThemePreset) => commit(p.mode, { ...p.overrides }, p.id);
 
   // Reset the import surface without touching the document or persistence.
   const closeImport = () => {
@@ -514,17 +433,11 @@ export function ThemePanel({
     setImportPreview(res.value);
   };
 
-  // Commit the previewed palette through the SAME path as applyPreset — so an
+  // Commit the previewed palette through the SAME path as a preset — so an
   // imported palette is indistinguishable from a preset/manual edit.
   const applyImport = () => {
     if (!importPreview) return;
-    const { mode: m, overrides: o } = importPreview;
-    for (const k of Object.keys(overrides)) root().style.removeProperty(k);
-    setMode(m);
-    applyMode(m);
-    applyOverrides(o);
-    setOverrides(o);
-    persist(m, o);
+    commit(importPreview.mode, importPreview.overrides, null);
     closeImport();
   };
 
@@ -579,55 +492,38 @@ export function ThemePanel({
   };
 
   const dirty = Object.keys(overrides).length;
-  const allPresets = [...BUILTIN_PRESETS, ...extraPresets, ...userPresets];
+  const activeFamily = findFamily(preset);
+  const edited = !!activeFamily && Object.keys(editsOver(activeFamily[mode], overrides)).length > 0;
+  const savedPresets = [...extraPresets, ...userPresets];
+  const segmented = <T extends string>(label: string, options: readonly T[], value: T, onPick: (v: T) => void) => (
+    <div className="pl-segmented" role="group" aria-label={label}>
+      {options.map((o) => (
+        <button
+          key={o}
+          type="button"
+          className={cx("pl-segmented__btn", value === o && "pl-segmented__btn--active")}
+          aria-pressed={value === o}
+          onClick={() => onPick(o)}
+        >
+          {o}
+        </button>
+      ))}
+    </div>
+  );
 
   return (
     <div className={cx("pl-theme-panel", className)}>
       <div className="pl-theme-panel__bar">
         <span className="pl-theme-panel__title">Theme</span>
-        <div className="pl-segmented" role="group" aria-label="Color scheme">
-          {(["dark", "light"] as const).map((m) => (
-            <button
-              key={m}
-              type="button"
-              className={cx("pl-segmented__btn", mode === m && "pl-segmented__btn--active")}
-              aria-pressed={mode === m}
-              onClick={() => changeMode(m)}
-            >
-              {m}
-            </button>
-          ))}
-        </div>
+        {segmented("Color scheme", ["dark", "light"] as const, mode, changeMode)}
         <span className="pl-theme-panel__spacer" />
-        <Button size="sm" variant="ghost" onClick={reset} disabled={!dirty}>
+        <Button size="sm" variant="ghost" onClick={reset} disabled={!dirty && !preset}>
           Reset{dirty ? ` (${dirty})` : ""}
         </Button>
       </div>
 
       <div className="pl-theme-panel__presets">
-        <select
-          className="pl-input pl-select pl-theme-panel__preset-select"
-          aria-label="Apply preset"
-          value=""
-          onChange={(e) => applyPreset(e.target.value)}
-        >
-          <option value="">Apply preset…</option>
-          {allPresets.map((p) => (
-            <option key={p.id} value={p.id}>
-              {p.name}
-            </option>
-          ))}
-        </select>
-        <input
-          className="pl-input pl-theme-panel__preset-name"
-          placeholder="Save current as…"
-          value={presetName}
-          onChange={(e) => setPresetName(e.target.value)}
-          onKeyDown={(e) => e.key === "Enter" && savePreset()}
-        />
-        <Button size="sm" onClick={savePreset} disabled={!presetName.trim()}>
-          Save
-        </Button>
+        {segmented("Panel view", ["presets", "customize"] as const, view, setView)}
         <span className="pl-theme-panel__spacer" />
         <Button size="sm" variant="ghost" onClick={exportCss} disabled={!dirty}>
           {copied === "css" ? "Copied" : "Copy CSS"}
@@ -642,7 +538,6 @@ export function ThemePanel({
           Import
         </Button>
       </div>
-
       {importOpen && (
         <div className="pl-theme-import">
           <textarea
@@ -773,46 +668,108 @@ export function ThemePanel({
         </ul>
       </div>
 
-      <div className="pl-theme-panel__groups">
-        {GROUPS.map((g) => {
-          const vars = ALL_VARS.filter(g.match);
-          if (!vars.length) return null;
-          return (
-            <fieldset key={g.label} className="pl-theme-group">
-              <legend className="pl-theme-group__legend">{g.label}</legend>
-              {vars.map((v) => {
-                const val = valueOf(v);
-                const color = isColor(val);
-                const changed = v in overrides;
-                return (
-                  <label key={v} className={cx("pl-theme-row", changed && "pl-theme-row--changed")}>
-                    {color ? (
-                      <input
-                        type="color"
-                        className="pl-theme-row__swatch"
-                        value={toSwatchHex(val)}
-                        onInput={(e) => setVar(v, reformat((e.target as HTMLInputElement).value, val))}
-                        aria-label={prettyLabel(v)}
-                      />
-                    ) : (
-                      <span className="pl-theme-row__swatch pl-theme-row__swatch--none" aria-hidden />
-                    )}
-                    <span className="pl-theme-row__label" title={v}>
-                      {prettyLabel(v)}
-                    </span>
-                    <input
-                      className="pl-theme-row__value"
-                      value={val}
-                      spellCheck={false}
-                      onChange={(e) => setVar(v, e.target.value)}
+      {view === "presets" ? (
+        <div className="pl-theme-panel__groups pl-theme-gallery">
+          {[...THEME_FAMILY_GROUPS].map((group) => {
+            const list = allFamilies.filter((f) => f.group === group);
+            if (!list.length) return null;
+            return (
+              <section key={group} className="pl-theme-gallery__group" aria-label={`${group} themes`}>
+                <h3 className="pl-theme-group__legend">{group}</h3>
+                <div className="pl-theme-gallery__grid">
+                  {list.map((f) => (
+                    <ThemeTile
+                      key={f.id}
+                      name={f.name}
+                      title={f.blurb}
+                      mode={mode}
+                      overrides={f[mode]}
+                      active={preset === f.id}
+                      edited={preset === f.id && edited}
+                      onApply={() => applyFamily(f)}
+                      dataAttr={{ "data-family": f.id }}
                     />
-                  </label>
-                );
-              })}
-            </fieldset>
-          );
-        })}
-      </div>
+                  ))}
+                </div>
+              </section>
+            );
+          })}
+          <section className="pl-theme-gallery__group" aria-label="Saved themes">
+            <h3 className="pl-theme-group__legend">Saved</h3>
+            {savedPresets.length > 0 && (
+              <div className="pl-theme-gallery__grid">
+                {savedPresets.map((p) => (
+                  <ThemeTile
+                    key={p.id}
+                    name={p.name}
+                    title={`${p.name} (${p.mode})`}
+                    mode={p.mode}
+                    overrides={p.overrides}
+                    active={preset === p.id}
+                    edited={false}
+                    onApply={() => applyPreset(p)}
+                    dataAttr={{ "data-preset": p.id }}
+                  />
+                ))}
+              </div>
+            )}
+            <div className="pl-theme-gallery__save">
+              <input
+                className="pl-input pl-theme-panel__preset-name"
+                aria-label="Preset name"
+                placeholder="Save current as…"
+                value={presetName}
+                onChange={(e) => setPresetName(e.target.value)}
+                onKeyDown={(e) => e.key === "Enter" && savePreset()}
+              />
+              <Button size="sm" onClick={savePreset} disabled={!presetName.trim()}>
+                Save
+              </Button>
+            </div>
+          </section>
+        </div>
+      ) : (
+        <div className="pl-theme-panel__groups">
+          {GROUPS.map((g) => {
+            const vars = ALL_VARS.filter(g.match);
+            if (!vars.length) return null;
+            return (
+              <fieldset key={g.label} className="pl-theme-group">
+                <legend className="pl-theme-group__legend">{g.label}</legend>
+                {vars.map((v) => {
+                  const val = valueOf(v);
+                  const color = isColor(val);
+                  const changed = v in overrides;
+                  return (
+                    <label key={v} className={cx("pl-theme-row", changed && "pl-theme-row--changed")}>
+                      {color ? (
+                        <input
+                          type="color"
+                          className="pl-theme-row__swatch"
+                          value={toSwatchHex(val)}
+                          onInput={(e) => setVar(v, reformat((e.target as HTMLInputElement).value, val))}
+                          aria-label={prettyLabel(v)}
+                        />
+                      ) : (
+                        <span className="pl-theme-row__swatch pl-theme-row__swatch--none" aria-hidden />
+                      )}
+                      <span className="pl-theme-row__label" title={v}>
+                        {prettyLabel(v)}
+                      </span>
+                      <input
+                        className="pl-theme-row__value"
+                        value={val}
+                        spellCheck={false}
+                        onChange={(e) => setVar(v, e.target.value)}
+                      />
+                    </label>
+                  );
+                })}
+              </fieldset>
+            );
+          })}
+        </div>
+      )}
     </div>
   );
 }

@@ -59,14 +59,14 @@
   --pl-color-fg-on-accent: #ffffff;
   --pl-color-border: rgba(0, 0, 0, 0.10);
   --pl-color-border-strong: rgba(0, 0, 0, 0.20);
-  --pl-color-accent: #6366f1;
+  --pl-color-accent: #6164ef;
   --pl-color-accent-hover: #4f46e5;
   --pl-color-accent-fg: #4f46e5;
-  --pl-color-focus: #6366f1;
+  --pl-color-focus: #6164ef;
   --pl-color-status-success: oklch(0.62 0.15 150);
-  --pl-color-status-warning: oklch(0.74 0.16 92);
+  --pl-color-status-warning: oklch(0.645 0.132 94);
   --pl-color-status-error: oklch(0.58 0.20 25);
-  --pl-color-status-info: oklch(0.58 0.17 255);
+  --pl-color-status-info: oklch(0.58 0.133 240);
   --pl-gradient-brand: linear-gradient(135deg, #7355e8 0%, #6366f1 50%, #4f46e5 100%);
   --pl-shadow-popover: 0 8px 24px rgba(0, 0, 0, 0.12);
 }
