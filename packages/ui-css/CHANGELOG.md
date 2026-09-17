@@ -1,5 +1,7 @@
 # @protolabsai/ui-css
 
+## 0.62.0
+
 ## 0.61.0
 
 ### Minor Changes
