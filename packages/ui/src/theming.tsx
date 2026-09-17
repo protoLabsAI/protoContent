@@ -218,7 +218,7 @@ export function themeFamilyBlob(
   families: ThemeFamily[] = THEME_FAMILIES,
 ): StoredTheme | null {
   const f = families.find((x) => x.id === id);
-  return f ? { mode, overrides: { ...f[mode] }, preset: f.id } : null;
+  return f ? { mode, overrides: { ...f[mode] }, preset: f.id, edits: [] } : null;
 }
 
 const LS_THEME = "pl-theme";
@@ -227,7 +227,7 @@ const LS_PRESETS = "pl-theme-presets";
 /** The persisted theme. Hosts that only read `mode` + `overrides` keep working unchanged.
  *  - `preset`: the theme FAMILY the overrides came from, so the toggle can move within it.
  *  - `edits`: the tokens the user changed on top of that family (carried across the toggle).
- *    Absent on older blobs, where edits are inferred as tokens that differ from the variant.
+ *    Absent = none.
  *  - `saved`: the saved or host preset currently applied (marks its gallery tile). */
 export type StoredTheme = {
   mode: ThemeMode;
@@ -267,11 +267,12 @@ export function applyStoredTheme() {
   applyOverrides(t.overrides);
 }
 
-/** The tokens the user edited on top of a family variant: the recorded `edits` when the
- *  blob has them, else (older blobs) every token that differs from the variant. */
-function editKeys(variant: Record<string, string>, overrides: Record<string, string>, edits: string[] | null) {
-  const keys = edits ?? Object.keys(overrides).filter((k) => variant[k] !== overrides[k]);
-  return keys.filter((k) => k in overrides);
+/** The tokens the user edited on top of a family variant — only what was RECORDED. Edits are
+ *  never inferred by diffing against the family: a family's palette can change between
+ *  releases, and a stale variant value misread as an edit would be carried into the other
+ *  mode (a dark-tuned text color on a light ground). A blob without `edits` has none. */
+function editKeys(overrides: Record<string, string>, edits: string[]) {
+  return edits.filter((k) => k in overrides);
 }
 const pick = (o: Record<string, string>, keys: string[]) => Object.fromEntries(keys.map((k) => [k, o[k]]));
 
@@ -358,10 +359,10 @@ export function ThemePanel({
 }) {
   const [mode, setMode] = useState<ThemeMode>("dark");
   const [overrides, setOverrides] = useState<Record<string, string>>({});
-  // The active theme family (drives the toggle), the tokens edited on top of it (null =
-  // unknown, inferred), and the saved/host preset currently applied (marks its tile).
+  // The active theme family (drives the toggle), the tokens edited on top of it, and the
+  // saved/host preset currently applied (marks its tile).
   const [preset, setPreset] = useState<string | null>(null);
-  const [edits, setEdits] = useState<string[] | null>([]);
+  const [edits, setEdits] = useState<string[]>([]);
   const [saved, setSaved] = useState<string | null>(null);
   const [view, setView] = useState<"presets" | "customize">("presets");
   const [userPresets, setUserPresets] = useState<ThemePreset[]>([]);
@@ -382,9 +383,11 @@ export function ThemePanel({
     if (t) {
       setMode(t.mode);
       setOverrides(t.overrides);
-      setPreset(t.preset ?? null);
-      setEdits(t.edits ?? null);
-      setSaved(t.saved ?? null);
+      // 0.61 stamped a saved preset's own id into `preset`; carry that over as `saved`.
+      const family = findFamily(t.preset);
+      setPreset(family ? family.id : null);
+      setEdits(family ? (t.edits ?? []) : []);
+      setSaved(t.saved ?? (t.preset && !family ? t.preset : null));
       applyMode(t.mode);
       applyOverrides(t.overrides);
     } else {
@@ -404,14 +407,14 @@ export function ThemePanel({
     }
   }, []);
 
-  type Look = { mode: ThemeMode; overrides: Record<string, string>; preset: string | null; edits: string[] | null; saved: string | null };
+  type Look = { mode: ThemeMode; overrides: Record<string, string>; preset: string | null; edits: string[]; saved: string | null };
 
   const persist = useCallback((look: Look) => {
     try {
       const blob: StoredTheme = { mode: look.mode, overrides: look.overrides };
       if (look.preset) {
         blob.preset = look.preset;
-        if (look.edits) blob.edits = look.edits;
+        blob.edits = look.edits;
       }
       if (look.saved) blob.saved = look.saved;
       localStorage.setItem(LS_THEME, JSON.stringify(blob));
@@ -442,9 +445,9 @@ export function ThemePanel({
     const family = findFamily(preset);
     // Within a family, record the token as an edit — or drop it when set back to the
     // family's own value. A manual edit means the look is no longer the saved preset.
-    let nextEdits = edits;
+    let nextEdits: string[] = [];
     if (family) {
-      const keys = editKeys(family[mode], overrides, edits).filter((k) => k !== cssVar);
+      const keys = editKeys(overrides, edits).filter((k) => k !== cssVar);
       nextEdits = family[mode][cssVar] === value ? keys : [...keys, cssVar];
     }
     setOverrides(next);
@@ -459,7 +462,7 @@ export function ThemePanel({
     if (m === mode) return;
     const family = findFamily(preset);
     if (family) {
-      const keys = editKeys(family[mode], overrides, edits);
+      const keys = editKeys(overrides, edits);
       commit({ mode: m, overrides: { ...family[m], ...pick(overrides, keys) }, preset: family.id, edits: keys, saved: null });
     } else {
       setMode(m);
@@ -481,7 +484,7 @@ export function ThemePanel({
       mode: p.mode,
       overrides: { ...p.overrides },
       preset: family ? family.id : null,
-      edits: family ? (p.edits ?? null) : [],
+      edits: family ? (p.edits ?? []) : [],
       saved: p.id,
     });
   };
@@ -518,14 +521,14 @@ export function ThemePanel({
       mode: importPreview.mode,
       overrides: importPreview.overrides,
       preset: family ? family.id : null,
-      edits: family ? (importPreview.edits ?? null) : [],
+      edits: family ? (importPreview.edits ?? []) : [],
       saved: null,
     });
     closeImport();
   };
 
   const activeFamily = findFamily(preset);
-  const activeEdits = activeFamily ? editKeys(activeFamily[mode], overrides, edits) : [];
+  const activeEdits = activeFamily ? editKeys(overrides, edits) : [];
 
   const savePreset = () => {
     const name = presetName.trim();
@@ -539,7 +542,7 @@ export function ThemePanel({
     setUserPresets(next);
     setPresetName("");
     setSaved(p.id);
-    persist({ mode, overrides, preset, edits: activeFamily ? activeEdits : edits, saved: p.id });
+    persist({ mode, overrides, preset, edits: activeEdits, saved: p.id });
     try {
       localStorage.setItem(LS_PRESETS, JSON.stringify(next));
     } catch {

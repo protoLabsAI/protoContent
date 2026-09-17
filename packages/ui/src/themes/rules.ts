@@ -53,6 +53,11 @@ const MIN_DISTANCE = 0.06;
  *  border that vanishes, not a WCAG ratio. */
 const BORDER_MIN = 1.1;
 const BORDER_STRONG_MIN = 1.4;
+/** Text tiers must stay tiers: fg vs muted, and muted vs faint (subtle), as contrast
+ *  ratios between the two text colors. The stock themes sit at ~2.2 and ~1.9; the
+ *  official Classics palettes bottom out near 1.4 for fg/muted. */
+const TIER_FG_MUTED = 1.4;
+const TIER_MUTED_FAINT = 1.3;
 
 const hueGap = (a: number | null, b: number | null) =>
   a == null || b == null ? 360 : Math.min(Math.abs(a - b), 360 - Math.abs(a - b));
@@ -96,14 +101,17 @@ export function auditThemeVariant(
   if ((alphaOf(t[v("bg")]) ?? 1) < 1) flag("bg must be opaque", [v("bg")]);
   const under = (k: string) => (k === v("bg") ? t[k] : composite(t[k], t[v("bg")]));
   const ratio = (fg: string, bg: string) => contrastRatio(t[fg], under(bg));
+  // A composited background also depends on bg, so bg joins the tokens the issue involves.
+  const withGround = (vars: string[], bg: string) =>
+    bg !== v("bg") && (alphaOf(t[bg]) ?? 1) < 1 ? [...vars, v("bg")] : vars;
   for (const [label, fg, bg, min] of TEXT_PAIRS) {
     const r = ratio(fg, bg);
-    if (r == null || r < min) flag(`${label} ${r?.toFixed(2)} < ${min}`, [fg, bg]);
+    if (r == null || r < min) flag(`${label} ${r?.toFixed(2)} < ${min}`, withGround([fg, bg], bg));
   }
   for (const s of STATUS) {
     for (const surface of ["bg", "bg-raised"]) {
       const r = ratio(v(`status-${s}`), v(surface));
-      if (r == null || r < 3) flag(`status-${s}/${surface} ${r?.toFixed(2)} < 3`, [v(`status-${s}`), v(surface)]);
+      if (r == null || r < 3) flag(`status-${s}/${surface} ${r?.toFixed(2)} < 3`, withGround([v(`status-${s}`), v(surface)], v(surface)));
     }
   }
   SERIES.forEach((k, i) => {
@@ -111,13 +119,23 @@ export function auditThemeVariant(
     if (r == null || r < 3) flag(`chart-series${i + 1}/bg ${r?.toFixed(2)} < 3`, [k, v("bg")]);
   });
 
+  // Text tiers: primary, secondary and tertiary text stay visibly distinct.
+  const tier = (hi: string, lo: string, min: number, label: string) => {
+    const r = contrastRatio(composite(t[hi], t[v("bg")]), composite(t[lo], t[v("bg")]));
+    if (r == null || r < min) flag(`${label} tiers ${r?.toFixed(2)} < ${min} (too close to read as separate tiers)`, [hi, lo]);
+  };
+  tier(v("fg"), v("fg-muted"), TIER_FG_MUTED, "fg/muted");
+  tier(v("fg-muted"), v("fg-subtle"), TIER_MUTED_FAINT, "muted/faint");
+
   // Borders: present, and border-strong reads stronger than border.
   for (const surface of ["bg", "bg-raised"]) {
     const soft = ratio(v("border"), v(surface));
     const strong = ratio(v("border-strong"), v(surface));
-    if (soft == null || soft < BORDER_MIN) flag(`border/${surface} ${soft?.toFixed(2)} < ${BORDER_MIN}`, [v("border"), v(surface)]);
+    if (soft == null || soft < BORDER_MIN) {
+      flag(`border/${surface} ${soft?.toFixed(2)} < ${BORDER_MIN}`, withGround([v("border"), v(surface)], v(surface)));
+    }
     if (strong == null || strong < BORDER_STRONG_MIN) {
-      flag(`border-strong/${surface} ${strong?.toFixed(2)} < ${BORDER_STRONG_MIN}`, [v("border-strong"), v(surface)]);
+      flag(`border-strong/${surface} ${strong?.toFixed(2)} < ${BORDER_STRONG_MIN}`, withGround([v("border-strong"), v(surface)], v(surface)));
     }
     if (soft != null && strong != null && strong <= soft) {
       flag(`border-strong/${surface} ${strong.toFixed(2)} is not stronger than border ${soft.toFixed(2)}`, [
@@ -129,7 +147,8 @@ export function auditThemeVariant(
   }
 
   // Surface ramp + hover direction (matches the base: dark lifts on hover, light deepens).
-  const L = (k: string) => luminance(t[k]) ?? 0;
+  // Compare what's painted: a translucent surface is composited over bg first.
+  const L = (k: string) => luminance(under(k)) ?? 0;
   const order = (lo: string, hi: string, message: string) => {
     if (!(L(v(lo)) < L(v(hi)))) flag(message, [v(lo), v(hi)]);
   };

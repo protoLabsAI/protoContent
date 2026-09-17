@@ -65,12 +65,14 @@ export function composite(value: string, ground: string): string {
 
 const oklabDistance = differenceEuclidean("oklab");
 
-/** Perceptual distance between two colors (Euclidean in OKLab, ~0–1), or null when
- *  either doesn't parse. Unlike a hue gap, it also separates near-gray colors. */
+/** Perceptual distance between two colors as painted (Euclidean in OKLab, ~0–1), or null
+ *  when either doesn't parse. Unlike a hue gap, it also separates near-gray colors. */
 export function colorDistance(a: string, b: string): number | null {
   const x = parse(a);
   const y = parse(b);
-  return x && y ? oklabDistance(x, y) : null;
+  // Clipped to sRGB first, like luminance: two out-of-gamut colors that paint the same
+  // must not pass as distinct.
+  return x && y ? oklabDistance(toRgb(x), toRgb(y)) : null;
 }
 
 /** A color's alpha (1 when opaque), or null when it doesn't parse. */

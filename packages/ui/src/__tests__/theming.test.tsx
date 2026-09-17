@@ -11,6 +11,8 @@ import assert from "node:assert/strict";
 import { act } from "react";
 import { Window } from "happy-dom";
 
+import type { ThemePreset } from "../theming";
+
 // ── DOM globals (must exist before react-dom/client loads, hence the dynamic
 // imports below — static imports would hoist above this setup) ─────────────────
 const win = new Window({ url: "https://ds.test/" });
@@ -54,7 +56,7 @@ let mounts: Array<{ root: Root; container: HTMLElement }> = [];
 
 /** Mount the panel. It opens on the preset gallery; `customize` switches to the
  *  token rows first, for tests that read or edit individual values. */
-async function renderPanel(opts: { customize?: boolean; presets?: any[] } = {}): Promise<HTMLElement> {
+async function renderPanel(opts: { customize?: boolean; presets?: ThemePreset[] } = {}): Promise<HTMLElement> {
   const container = document.createElement("div");
   document.body.appendChild(container);
   const root = createRoot(container);
@@ -573,6 +575,51 @@ describe("theme family registry", () => {
     assert.ok(messages("dark", { "--pl-color-bg": "rgba(10, 10, 12, 0.5)" }).includes("bg must be opaque"));
   });
 
+  it("flags collapsed text tiers, and measures ramps / statuses / look-alikes as painted", () => {
+    const messages = (mode: "dark" | "light", o: Record<string, string>) => auditThemeVariant(mode, o).map((i) => i.message);
+    assert.ok(messages("dark", { "--pl-color-fg-muted": "#d8d8d8" }).some((m) => m.startsWith("fg/muted tiers ")));
+    assert.ok(messages("dark", { "--pl-color-fg-subtle": "#9d9da6" }).some((m) => m.startsWith("muted/faint tiers ")));
+
+    // Borders on cards: strong must beat soft on bg-raised too, and equal doesn't count.
+    const cardOnly = messages("dark", { "--pl-color-border": "rgba(255, 255, 255, 0.16)", "--pl-color-border-strong": "rgba(255, 255, 255, 0.16)" });
+    assert.ok(cardOnly.some((m) => m.startsWith("border-strong/bg-raised") && m.includes("is not stronger than border")));
+    assert.ok(messages("dark", { "--pl-color-border": "rgba(255, 255, 255, 0.02)" }).some((m) => m.startsWith("border/bg ")));
+
+    // Translucent surfaces that paint in the right order are NOT a ramp violation.
+    const washes = messages("dark", {
+      "--pl-color-bg": "#0a0a0c",
+      "--pl-color-bg-inset": "#060608",
+      "--pl-color-bg-raised": "rgba(255, 255, 255, 0.06)",
+      "--pl-color-bg-hover": "rgba(255, 255, 255, 0.10)",
+      "--pl-color-bg-subtle": "rgba(255, 255, 255, 0.12)",
+    });
+    assert.ok(!washes.some((m) => m.includes("ramp")), `no ramp issue for ordered washes: ${washes.join(" | ")}`);
+
+    // A translucent status is measured as painted.
+    assert.ok(messages("dark", { "--pl-color-status-success": "oklch(0.72 0.13 145 / 25%)" }).some((m) => m.startsWith("status-success/bg ")));
+
+    // Out-of-gamut twins that paint the same red are look-alikes.
+    const twins = messages("dark", { "--pl-color-status-success": "oklch(0.7 0.37 20)", "--pl-color-status-info": "oklch(0.7 0.37 50)" });
+    assert.ok(twins.some((m) => m.startsWith("status-success and status-info are look-alikes")), twins.join(" | "));
+  });
+
+  it("a pair over a translucent fill implicates bg too, so a family repainting bg answers for it", () => {
+    // White text on a 35% indigo wash: readable over the near-black stock bg (the wash
+    // composites dark), unreadable once a family repaints bg light.
+    const seeThroughAccent = { "--pl-color-accent": "rgba(99, 102, 241, 0.35)", "--pl-color-fg-on-accent": "#ffffff" };
+    const baseOf = (mode: "dark" | "light") => ({ ...baseFor(mode), ...seeThroughAccent });
+    assert.ok(!auditThemeVariant("dark", {}, baseOf("dark")).some((i) => i.message.startsWith("onAccent/accent ")), "passes over the stock bg");
+    const family = (dark: Record<string, string>) => ({ id: "probe", name: "Probe", group: "Moods" as const, blurb: "x", dark, light: {} });
+    const surfaces = {
+      "--pl-color-bg": "#f0f0f4",
+      "--pl-color-bg-inset": "#e8e8ee",
+      "--pl-color-bg-raised": "#f4f4f8",
+      "--pl-color-bg-hover": "#f7f7fa",
+      "--pl-color-bg-subtle": "#fafafc",
+    };
+    assert.ok(auditThemeFamily(family(surfaces), baseOf).some((m) => m.startsWith("dark: onAccent/accent ")));
+  });
+
   it("holds a family accountable only for pairs it overrides", () => {
     // A probe base with debt of its own: a 2:1 warning and a 4:1 button label.
     const debt = { "--pl-color-status-warning": "oklch(0.80 0.16 92)", "--pl-color-fg-on-accent": "#d8d8ff" };
@@ -628,7 +675,7 @@ describe("theme family registry", () => {
 
   it("themeFamilyBlob builds the persisted blob for a variant, null for an unknown id", () => {
     const f = THEME_FAMILIES.find((x) => x.id === "midnight")!;
-    assert.deepEqual(themeFamilyBlob("midnight", "light"), { mode: "light", overrides: f.light, preset: "midnight" });
+    assert.deepEqual(themeFamilyBlob("midnight", "light"), { mode: "light", overrides: f.light, preset: "midnight", edits: [] });
     assert.equal(themeFamilyBlob("no-such-family", "dark"), null);
   });
 });
@@ -881,5 +928,96 @@ describe("ThemePanel preset gallery", () => {
     document.documentElement.style.setProperty("--pl-color-bg", "#2e3440");
     await chooseFamily("amber"); // Amber doesn't set bg
     assert.equal(styleOf("--pl-color-bg"), "");
+  });
+
+  // An older blob (0.61) has no `edits`. Its overrides can differ from the family's CURRENT
+  // variant only because the palette was retuned since — never because the user edited them.
+  it("never infers edits from a stored blob: stale family values are not carried across the toggle", async () => {
+    const f = THEME_FAMILIES.find((x) => x.id === "nord")!;
+    const stale = { ...f.dark, "--pl-color-fg": "#9eacac", "--pl-color-fg-muted": "#8a9c9e" }; // an older Nord dark
+    win.localStorage.setItem("pl-theme", JSON.stringify({ mode: "dark", overrides: stale, preset: "nord" }));
+    const container = await renderPanel();
+    assert.doesNotMatch(container.querySelector('button[data-family="nord"]')!.textContent ?? "", /edited/);
+    await click(buttonByText("light"));
+    assert.deepEqual(stored(), { mode: "light", overrides: f.light, preset: "nord", edits: [] });
+  });
+
+  it("uses only RECORDED edits from a preset — a differing value it didn't list stays behind", async () => {
+    const f = THEME_FAMILIES.find((x) => x.id === "amber")!;
+    const host: ThemePreset = {
+      id: "host-amber",
+      name: "Host Amber",
+      mode: "dark",
+      family: "amber",
+      edits: ["--pl-color-accent-fg"],
+      overrides: { ...f.dark, "--pl-color-accent": "#aa5500", "--pl-color-accent-fg": "#ffcc88" },
+    };
+    const container = await renderPanel({ presets: [host] });
+    await click(container.querySelector('button[data-preset="host-amber"]')!);
+    await click(buttonByText("light"));
+    assert.deepEqual(stored(), {
+      mode: "light",
+      overrides: { ...f.light, "--pl-color-accent-fg": "#ffcc88" },
+      preset: "amber",
+      edits: ["--pl-color-accent-fg"],
+    });
+  });
+
+  it("a BUILTIN_PRESETS entry passed as a host preset moves within its family on the toggle", async () => {
+    const legacy = BUILTIN_PRESETS.find((p) => p.id === "steel")!;
+    const f = THEME_FAMILIES.find((x) => x.id === "steel")!;
+    const container = await renderPanel({ presets: [legacy] });
+    await click(container.querySelector('button[data-preset="steel"]')!);
+    await click(buttonByText("light"));
+    assert.deepEqual(stored(), { mode: "light", overrides: f.light, preset: "steel", edits: [] });
+  });
+
+  it("migrates a 0.61 blob whose `preset` was a saved preset's id to `saved`", async () => {
+    const mine: ThemePreset = { id: "user-mine", name: "Mine", mode: "dark", overrides: { "--pl-color-accent": "#ff8800" } };
+    win.localStorage.setItem("pl-theme-presets", JSON.stringify([mine]));
+    win.localStorage.setItem("pl-theme", JSON.stringify({ mode: "dark", overrides: mine.overrides, preset: "user-mine" }));
+    const container = await renderPanel();
+    assert.equal(container.querySelector('button[data-preset="user-mine"]')!.getAttribute("aria-pressed"), "true");
+    await click(buttonByText("light"));
+    assert.deepEqual(stored(), { mode: "light", overrides: mine.overrides }, "no family: the toggle keeps the overrides, saved clears");
+  });
+
+  it("tracks `saved`: set on save, cleared by an edit or a toggle", async () => {
+    const container = await renderPanel();
+    await chooseFamily("plum");
+    await typeInto(container.querySelector('input[aria-label="Preset name"]') as HTMLInputElement, "Mine");
+    await click(buttonByText("Save"));
+    assert.equal(stored().saved, "user-mine", "saving marks the look as that preset");
+    assert.equal(container.querySelector('button[data-preset="user-mine"]')!.getAttribute("aria-pressed"), "true");
+
+    await click(buttonByText("light"));
+    assert.equal(stored().saved, undefined, "a toggle leaves the saved look");
+
+    await click(container.querySelector('button[data-preset="user-mine"]')!);
+    assert.equal(stored().saved, "user-mine");
+    await click(buttonByText("customize"));
+    await typeInto(valueInputFor("--pl-color-accent"), "#123456");
+    assert.equal(stored().saved, undefined, "an edit leaves the saved look");
+  });
+
+  it("an applied saved preset doesn't also mark its family tile (or badge it edited)", async () => {
+    const f = THEME_FAMILIES.find((x) => x.id === "amber")!;
+    const host: ThemePreset = { id: "host-edit", name: "Edited", mode: "dark", family: "amber", edits: ["--pl-color-accent"], overrides: { ...f.dark, "--pl-color-accent": "#123456" } };
+    const container = await renderPanel({ presets: [host] });
+    await click(container.querySelector('button[data-preset="host-edit"]')!);
+    const tile = familyTile("amber");
+    assert.equal(tile.getAttribute("aria-pressed"), "false");
+    assert.doesNotMatch(tile.textContent ?? "", /edited/);
+  });
+
+  it("Copy DTCG's other-mode tree carries the user's edits over the family variant", async () => {
+    let clip = "";
+    Object.defineProperty(win.navigator, "clipboard", { value: { writeText: (t: string) => (clip = t) }, configurable: true });
+    await renderPanel();
+    await chooseFamily("amber");
+    await click(buttonByText("customize"));
+    await typeInto(valueInputFor("--pl-color-accent-fg"), "#123456");
+    await click(buttonByText("Copy DTCG"));
+    assert.equal(JSON.parse(clip).light.color.accent.accentFg.$value, "#123456");
   });
 });
