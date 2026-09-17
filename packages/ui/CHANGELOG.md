@@ -4,7 +4,7 @@
 
 ### Minor Changes
 
-- 8596650: Follow-ups to 0.61.0's theme families: a stricter rulebook, a retune of the Classics that fail it, and panel fixes so a family look survives saving, exporting and importing.
+- 8596650: Follow-ups to 0.61.0's theme families (#515): a stricter rulebook, a retune of the Classics that fail it, and panel fixes so a family look survives saving, exporting and importing.
 
   **Rulebook** (`auditThemeVariant` / `auditThemeFamily`)
   - **Muted text on `bg-subtle` and `bg-inset` must clear 4.5:1.** The design system renders secondary text on both (`.pl-count`, avatars, `⌘K` key chips). The stock themes clear it at 6.6–7.9:1. Several Classics variants didn't: Catppuccin dark was 3.00:1 and Kanagawa light 3.42:1.
