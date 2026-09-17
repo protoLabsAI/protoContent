@@ -36,6 +36,7 @@ g.IS_REACT_ACT_ENVIRONMENT = true;
 
 const { createRoot } = await import("react-dom/client");
 const { baseFor } = await import("../themes/base");
+const { FAMILY_VALUES_0_61 } = await import("../themes/legacy");
 const {
   ThemePanel,
   BUILTIN_PRESETS,
@@ -583,6 +584,8 @@ describe("theme family registry", () => {
     // Borders on cards: strong must beat soft on bg-raised too, and equal doesn't count.
     const cardOnly = messages("dark", { "--pl-color-border": "rgba(255, 255, 255, 0.16)", "--pl-color-border-strong": "rgba(255, 255, 255, 0.16)" });
     assert.ok(cardOnly.some((m) => m.startsWith("border-strong/bg-raised") && m.includes("is not stronger than border")));
+    const faintBorder = auditThemeVariant("dark", { "--pl-color-border": "rgba(255, 255, 255, 0.02)" }).find((i) => i.message.startsWith("border/bg-raised "));
+    assert.ok(faintBorder?.vars.includes("--pl-color-bg-raised"), "a card-border issue involves bg-raised");
     assert.ok(messages("dark", { "--pl-color-border": "rgba(255, 255, 255, 0.02)" }).some((m) => m.startsWith("border/bg ")));
 
     // Translucent surfaces that paint in the right order are NOT a ramp violation.
@@ -594,6 +597,13 @@ describe("theme family registry", () => {
       "--pl-color-bg-subtle": "rgba(255, 255, 255, 0.12)",
     });
     assert.ok(!washes.some((m) => m.includes("ramp")), `no ramp issue for ordered washes: ${washes.join(" | ")}`);
+
+    // Muted and faint just over 1 apart are too close; the floor is 1.3, not merely "different".
+    assert.ok(messages("dark", { "--pl-color-fg-subtle": "#8e8e96" }).some((m) => m.startsWith("muted/faint tiers ")));
+
+    // A status on a translucent card is measured over the composited card.
+    const darkWashCard = messages("dark", { "--pl-color-bg-raised": "rgba(255, 255, 255, 0.04)", "--pl-color-bg-hover": "rgba(255, 255, 255, 0.07)", "--pl-color-bg-subtle": "rgba(255, 255, 255, 0.10)" });
+    assert.ok(!darkWashCard.some((m) => m.startsWith("status-")), `statuses read on a dark wash card: ${darkWashCard.join(" | ")}`);
 
     // A translucent status is measured as painted.
     assert.ok(messages("dark", { "--pl-color-status-success": "oklch(0.72 0.13 145 / 25%)" }).some((m) => m.startsWith("status-success/bg ")));
@@ -930,16 +940,39 @@ describe("ThemePanel preset gallery", () => {
     assert.equal(styleOf("--pl-color-bg"), "");
   });
 
-  // An older blob (0.61) has no `edits`. Its overrides can differ from the family's CURRENT
-  // variant only because the palette was retuned since — never because the user edited them.
-  it("never infers edits from a stored blob: stale family values are not carried across the toggle", async () => {
+  // A 0.61.0 blob has no `edits`. Values its family has since retuned are the OLD palette,
+  // not edits — carrying them would put dark-tuned text on the light ground.
+  it("a 0.61 blob's since-retuned family values are not edits, and aren't carried across the toggle", async () => {
     const f = THEME_FAMILIES.find((x) => x.id === "nord")!;
-    const stale = { ...f.dark, "--pl-color-fg": "#9eacac", "--pl-color-fg-muted": "#8a9c9e" }; // an older Nord dark
-    win.localStorage.setItem("pl-theme", JSON.stringify({ mode: "dark", overrides: stale, preset: "nord" }));
+    const shipped061 = { ...f.dark, ...FAMILY_VALUES_0_61.nord.dark };
+    assert.notDeepEqual(shipped061, f.dark, "Nord dark really was retuned since 0.61");
+    win.localStorage.setItem("pl-theme", JSON.stringify({ mode: "dark", overrides: shipped061, preset: "nord" }));
     const container = await renderPanel();
     assert.doesNotMatch(container.querySelector('button[data-family="nord"]')!.textContent ?? "", /edited/);
     await click(buttonByText("light"));
     assert.deepEqual(stored(), { mode: "light", overrides: f.light, preset: "nord", edits: [] });
+  });
+
+  it("a 0.61 blob's real edits are recovered and survive a toggle round trip", async () => {
+    const f = THEME_FAMILIES.find((x) => x.id === "nord")!;
+    const blob061 = { ...f.dark, ...FAMILY_VALUES_0_61.nord.dark, "--pl-color-accent": "#123456" };
+    win.localStorage.setItem("pl-theme", JSON.stringify({ mode: "dark", overrides: blob061, preset: "nord" }));
+    const container = await renderPanel();
+    assert.match(container.querySelector('button[data-family="nord"]')!.textContent ?? "", /edited/);
+    await click(buttonByText("light"));
+    assert.deepEqual(stored(), { mode: "light", overrides: { ...f.light, "--pl-color-accent": "#123456" }, preset: "nord", edits: ["--pl-color-accent"] });
+    await click(buttonByText("dark"));
+    assert.equal(styleOf("--pl-color-accent"), "#123456");
+    assert.equal(styleOf("--pl-color-fg"), f.dark["--pl-color-fg"], "the stale 0.61 fg was not kept");
+  });
+
+  it("a family preset without recorded edits carries none (presets are never inferred)", async () => {
+    const f = THEME_FAMILIES.find((x) => x.id === "amber")!;
+    const host: ThemePreset = { id: "host-noedits", name: "No edits", mode: "dark", family: "amber", overrides: { ...f.dark, "--pl-color-accent": "#123456" } };
+    const container = await renderPanel({ presets: [host] });
+    await click(container.querySelector('button[data-preset="host-noedits"]')!);
+    await click(buttonByText("light"));
+    assert.deepEqual(stored(), { mode: "light", overrides: f.light, preset: "amber", edits: [] });
   });
 
   it("uses only RECORDED edits from a preset — a differing value it didn't list stays behind", async () => {
@@ -980,6 +1013,7 @@ describe("ThemePanel preset gallery", () => {
     assert.equal(container.querySelector('button[data-preset="user-mine"]')!.getAttribute("aria-pressed"), "true");
     await click(buttonByText("light"));
     assert.deepEqual(stored(), { mode: "light", overrides: mine.overrides }, "no family: the toggle keeps the overrides, saved clears");
+    assert.equal(container.querySelector('button[data-preset="user-mine"]')!.getAttribute("aria-pressed"), "false");
   });
 
   it("tracks `saved`: set on save, cleared by an edit or a toggle", async () => {

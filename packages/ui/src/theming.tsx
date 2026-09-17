@@ -5,6 +5,7 @@ import { cx } from "./internal";
 import { DARK, LIGHT, baseFor, type ThemeMode } from "./themes/base";
 import { contrastRatio } from "./themes/color";
 import { THEME_FAMILIES, THEME_FAMILY_GROUPS } from "./themes/index";
+import { FAMILY_VALUES_0_61 } from "./themes/legacy";
 import type { ThemeFamily, ThemeFamilyGroup, ThemePreset } from "./themes/types";
 
 export type { ThemeFamily, ThemeFamilyGroup, ThemeMode, ThemePreset };
@@ -227,7 +228,7 @@ const LS_PRESETS = "pl-theme-presets";
 /** The persisted theme. Hosts that only read `mode` + `overrides` keep working unchanged.
  *  - `preset`: the theme FAMILY the overrides came from, so the toggle can move within it.
  *  - `edits`: the tokens the user changed on top of that family (carried across the toggle).
- *    Absent = none.
+ *    Absent only on 0.61.0 blobs, whose edits are recovered against the 0.61.0 palette.
  *  - `saved`: the saved or host preset currently applied (marks its gallery tile). */
 export type StoredTheme = {
   mode: ThemeMode;
@@ -267,12 +268,19 @@ export function applyStoredTheme() {
   applyOverrides(t.overrides);
 }
 
-/** The tokens the user edited on top of a family variant — only what was RECORDED. Edits are
- *  never inferred by diffing against the family: a family's palette can change between
- *  releases, and a stale variant value misread as an edit would be carried into the other
- *  mode (a dark-tuned text color on a light ground). A blob without `edits` has none. */
+/** The tokens the user edited on top of a family variant — what was RECORDED. Edits are not
+ *  re-derived by diffing against the family: a family's palette can change between releases,
+ *  and a stale variant value misread as an edit would be carried into the other mode (a
+ *  dark-tuned text color on a light ground). */
 function editKeys(overrides: Record<string, string>, edits: string[]) {
   return edits.filter((k) => k in overrides);
+}
+
+/** Recover the edits of a 0.61.0 blob (it had no `edits` list): a token is an edit only when
+ *  it matches neither the family's current value nor the value 0.61.0 shipped for it. */
+function legacyEdits(family: ThemeFamily, mode: ThemeMode, overrides: Record<string, string>) {
+  const shipped = FAMILY_VALUES_0_61[family.id]?.[mode] ?? {};
+  return Object.keys(overrides).filter((k) => overrides[k] !== family[mode][k] && overrides[k] !== shipped[k]);
 }
 const pick = (o: Record<string, string>, keys: string[]) => Object.fromEntries(keys.map((k) => [k, o[k]]));
 
@@ -386,7 +394,7 @@ export function ThemePanel({
       // 0.61 stamped a saved preset's own id into `preset`; carry that over as `saved`.
       const family = findFamily(t.preset);
       setPreset(family ? family.id : null);
-      setEdits(family ? (t.edits ?? []) : []);
+      setEdits(family ? (t.edits ?? legacyEdits(family, t.mode, t.overrides)) : []);
       setSaved(t.saved ?? (t.preset && !family ? t.preset : null));
       applyMode(t.mode);
       applyOverrides(t.overrides);
