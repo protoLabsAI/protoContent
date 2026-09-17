@@ -10,6 +10,10 @@ export type ThemePreset = {
   mode: ThemeMode;
   /** CSS-var → value overrides layered on the base theme. */
   overrides: Record<string, string>;
+  /** The theme family the overrides came from — lets the toggle move within it. */
+  family?: string;
+  /** Tokens edited on top of that family (carried across the toggle). */
+  edits?: string[];
 };
 
 /** Gallery section a family is listed under. */

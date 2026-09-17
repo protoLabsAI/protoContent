@@ -1,5 +1,5 @@
 import { DARK, GRADIENT_VAR, baseFor, type ThemeMode } from "./base";
-import { contrastRatio, luminance, oklchOf } from "./color";
+import { alphaOf, colorDistance, composite, contrastRatio, luminance, oklchOf } from "./color";
 import type { ThemeFamily } from "./types";
 
 // The shipping bar for a built-in theme. Every family variant is resolved onto its
@@ -22,6 +22,8 @@ const TEXT_PAIRS: Array<[string, string, string, number]> = [
   ["fg/hover", v("fg"), v("bg-hover"), 4.5],
   ["muted/bg", v("fg-muted"), v("bg"), 4.5],
   ["muted/raised", v("fg-muted"), v("bg-raised"), 4.5],
+  ["muted/subtle", v("fg-muted"), v("bg-subtle"), 4.5], // .pl-count, .pl-avatar
+  ["muted/inset", v("fg-muted"), v("bg-inset"), 4.5], // .pl-cmdk__kbd, command chips
   ["faint/bg", v("fg-subtle"), v("bg"), 3],
   ["faint/raised", v("fg-subtle"), v("bg-raised"), 3],
   ["onAccent/accent", v("fg-on-accent"), v("accent"), 4.5],
@@ -42,6 +44,15 @@ const ACCENT_SET = [v("accent"), v("accent-hover"), v("accent-fg"), v("focus"), 
  *  reading as a warning or an error. */
 const HUE_GAP = 25;
 const L_GAP = 0.12;
+/** Minimum OKLab distance between the accent and each status, and between statuses —
+ *  the stock themes' closest pairs sit near 0.13. Catches look-alikes the hue rule
+ *  can't: near-gray colors (no meaningful hue) and neighbors that differ in hue alone. */
+const MIN_DISTANCE = 0.06;
+/** Border floors against bg and raised — the stock themes sit at 1.18–1.25 (border)
+ *  and 1.60–1.72 (border-strong). Hairlines are decorative, so these guard against a
+ *  border that vanishes, not a WCAG ratio. */
+const BORDER_MIN = 1.1;
+const BORDER_STRONG_MIN = 1.4;
 
 const hueGap = (a: number | null, b: number | null) =>
   a == null || b == null ? 360 : Math.min(Math.abs(a - b), 360 - Math.abs(a - b));
@@ -80,21 +91,42 @@ export function auditThemeVariant(
     if (!(v("chart-series1") in overrides)) flag("accent set but chart-series1 missing (series 1 anchors on the accent)");
   }
 
-  // Contrast
+  // Contrast. Anything painted UNDER text is measured as seen: a translucent surface or
+  // accent fill is composited over the page ground first.
+  if ((alphaOf(t[v("bg")]) ?? 1) < 1) flag("bg must be opaque", [v("bg")]);
+  const under = (k: string) => (k === v("bg") ? t[k] : composite(t[k], t[v("bg")]));
+  const ratio = (fg: string, bg: string) => contrastRatio(t[fg], under(bg));
   for (const [label, fg, bg, min] of TEXT_PAIRS) {
-    const r = contrastRatio(t[fg], t[bg]);
+    const r = ratio(fg, bg);
     if (r == null || r < min) flag(`${label} ${r?.toFixed(2)} < ${min}`, [fg, bg]);
   }
   for (const s of STATUS) {
     for (const surface of ["bg", "bg-raised"]) {
-      const r = contrastRatio(t[v(`status-${s}`)], t[v(surface)]);
+      const r = ratio(v(`status-${s}`), v(surface));
       if (r == null || r < 3) flag(`status-${s}/${surface} ${r?.toFixed(2)} < 3`, [v(`status-${s}`), v(surface)]);
     }
   }
   SERIES.forEach((k, i) => {
-    const r = contrastRatio(t[k], t[v("bg")]);
+    const r = ratio(k, v("bg"));
     if (r == null || r < 3) flag(`chart-series${i + 1}/bg ${r?.toFixed(2)} < 3`, [k, v("bg")]);
   });
+
+  // Borders: present, and border-strong reads stronger than border.
+  for (const surface of ["bg", "bg-raised"]) {
+    const soft = ratio(v("border"), v(surface));
+    const strong = ratio(v("border-strong"), v(surface));
+    if (soft == null || soft < BORDER_MIN) flag(`border/${surface} ${soft?.toFixed(2)} < ${BORDER_MIN}`, [v("border"), v(surface)]);
+    if (strong == null || strong < BORDER_STRONG_MIN) {
+      flag(`border-strong/${surface} ${strong?.toFixed(2)} < ${BORDER_STRONG_MIN}`, [v("border-strong"), v(surface)]);
+    }
+    if (soft != null && strong != null && strong <= soft) {
+      flag(`border-strong/${surface} ${strong.toFixed(2)} is not stronger than border ${soft.toFixed(2)}`, [
+        v("border"),
+        v("border-strong"),
+        v(surface),
+      ]);
+    }
+  }
 
   // Surface ramp + hover direction (matches the base: dark lifts on hover, light deepens).
   const L = (k: string) => luminance(t[k]) ?? 0;
@@ -115,8 +147,12 @@ export function auditThemeVariant(
     order("accent-hover", "accent", "light: accent-hover must be darker than accent");
   }
 
-  // Accent vs status: separated by hue or by lightness.
+  // Accent vs status: separated by hue or by lightness, and never a look-alike.
   const accent = oklchOf(t[v("accent")])!;
+  for (const s of STATUS) {
+    const d = colorDistance(t[v("accent")], t[v(`status-${s}`)]) ?? 0;
+    if (d < MIN_DISTANCE) flag(`accent is a look-alike of status-${s} (distance ${d.toFixed(3)} < ${MIN_DISTANCE})`, [v("accent"), v(`status-${s}`)]);
+  }
   if (accent.c >= 0.05) {
     for (const s of STATUS) {
       const st = oklchOf(t[v(`status-${s}`)])!;
@@ -132,6 +168,13 @@ export function auditThemeVariant(
   // Status colors distinguishable from each other.
   for (let i = 0; i < STATUS.length; i++) {
     for (let j = i + 1; j < STATUS.length; j++) {
+      const d = colorDistance(t[v(`status-${STATUS[i]}`)], t[v(`status-${STATUS[j]}`)]) ?? 0;
+      if (d < MIN_DISTANCE) {
+        flag(`status-${STATUS[i]} and status-${STATUS[j]} are look-alikes (distance ${d.toFixed(3)} < ${MIN_DISTANCE})`, [
+          v(`status-${STATUS[i]}`),
+          v(`status-${STATUS[j]}`),
+        ]);
+      }
       const a = oklchOf(t[v(`status-${STATUS[i]}`)])!;
       const b = oklchOf(t[v(`status-${STATUS[j]}`)])!;
       const gap = hueGap(a.h, b.h);
@@ -163,3 +206,4 @@ export function auditThemeFamily(family: ThemeFamily, baseOf: (mode: ThemeMode) 
   }
   return out;
 }
+

@@ -1,4 +1,4 @@
-import { clampRgb, converter, parse, wcagLuminance, type Color, type Rgb } from "culori";
+import { clampRgb, converter, differenceEuclidean, formatRgb, parse, wcagLuminance, type Color, type Rgb } from "culori";
 
 // Measure what the screen shows: an out-of-sRGB value (easy to write in oklch) is
 // clipped per channel when painted, so clip it before computing luminance too.
@@ -43,4 +43,38 @@ export function oklchOf(value: string): { l: number; c: number; h: number | null
   if (!c) return null;
   const o = toOklch(c);
   return { l: o.l ?? 0, c: o.c ?? 0, h: o.h ?? null };
+}
+
+/** `value` as an opaque color: a translucent value is painted over `ground` first (both
+ *  clipped to sRGB), so a see-through surface is measured as what the eye sees. Opaque
+ *  and unparseable values come back unchanged. */
+export function composite(value: string, ground: string): string {
+  const v = parse(value);
+  const g = parse(ground);
+  if (!v || !g || (v.alpha ?? 1) >= 1) return value;
+  const a = v.alpha ?? 1;
+  const top = toRgb(v);
+  const under = toRgb(g);
+  return formatRgb({
+    mode: "rgb",
+    r: top.r * a + under.r * (1 - a),
+    g: top.g * a + under.g * (1 - a),
+    b: top.b * a + under.b * (1 - a),
+  });
+}
+
+const oklabDistance = differenceEuclidean("oklab");
+
+/** Perceptual distance between two colors (Euclidean in OKLab, ~0–1), or null when
+ *  either doesn't parse. Unlike a hue gap, it also separates near-gray colors. */
+export function colorDistance(a: string, b: string): number | null {
+  const x = parse(a);
+  const y = parse(b);
+  return x && y ? oklabDistance(x, y) : null;
+}
+
+/** A color's alpha (1 when opaque), or null when it doesn't parse. */
+export function alphaOf(value: string): number | null {
+  const c = parse(value);
+  return c ? (c.alpha ?? 1) : null;
 }
