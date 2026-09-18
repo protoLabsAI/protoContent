@@ -52,7 +52,8 @@ exists because a required check that can never go green (panel outage, a PR the 
 not pick up) would otherwise wedge the queue with no way out but an admin merge.
 
 Stdlib + ``gh`` only, so CI needs no dependency install. Pure decision logic lives in
-``decide()`` and is covered by ``tests/test_review_at_head.py``; everything above it is I/O.
+``decide()`` and is covered by ``tests/test_review_at_head.py`` IN protoAgent — this file is a vendored
+copy and this repo has no Python test lane, so keep the two in step when either changes; everything above it is I/O.
 """
 
 from __future__ import annotations
@@ -284,10 +285,16 @@ def main() -> int:
     if pr_number:
         head = os.environ["HEAD_SHA"]
         labels = [x for x in os.environ.get("PR_LABELS", "").split(",") if x]
-        check_pr(int(pr_number), head, labels, dry_run=dry_run)
         # Always exit 0: the STATUS is the signal, not this job. A non-zero exit would add a
         # second red check saying the same thing, and would make an API hiccup look like an
-        # unreviewed PR.
+        # unreviewed PR. That promise needs the same guard the sweep below has had from the
+        # start: without it a RuntimeError from `_gh` (a dropped API call, a rate limit)
+        # escapes main(), `raise SystemExit(main())` never runs, and the job exits non-zero
+        # on a transient error — producing exactly the second red check this comment forbids.
+        try:
+            check_pr(int(pr_number), head, labels, dry_run=dry_run)
+        except RuntimeError as exc:  # a transient API failure is not an unreviewed PR
+            print(f"#{pr_number}: {exc}", file=sys.stderr)
         return 0
 
     # Sweep mode (scheduled backstop) — webhooks do get dropped here, and a PR whose
