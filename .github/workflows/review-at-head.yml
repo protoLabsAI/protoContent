@@ -1,8 +1,10 @@
 name: Review at head
 
 # Ported from protoAgent (.github/workflows/review-at-head.yml + scripts/review_at_head.py).
-# Adapted only for this repo: the Namespace runner this repo uses everywhere, and an explicit
-# setup-python step because CI here provisions pnpm/Node and the gate script is stdlib Python.
+# Adapted for this repo in three places: the Namespace runner used everywhere here, an explicit
+# setup-python step (CI here provisions pnpm/Node while the gate script is stdlib Python), and
+# @v4 action pins to match the repo's convention — 8x checkout@v4, 6x setup-node@v4 — rather
+# than the @v7 pins carried over from protoAgent.
 #
 # Why it is needed: `main` requires the reviewer app's own `QA panel` CHECK RUN (app id 4233969),
 # and the app withholds or never concludes that check when a panel lane times out. Observed on
@@ -75,8 +77,8 @@ jobs:
     runs-on: ${{ vars.NSC_RUNNER || 'namespace-profile-protolabs-linux' }}
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-python@v7
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v4
         with:
           python-version: "3.12"
       - name: Assert a verdict exists for this head
