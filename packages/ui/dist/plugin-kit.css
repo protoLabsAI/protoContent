@@ -886,38 +886,44 @@ a.pl-chip[href]:hover .pl-chip-label {
   border-radius: var(--pl-radius);
 }
 
-/* Tones — a keyed border. */
-.pl-chip--success {
-  border-color: var(--pl-color-status-success);
-}
-.pl-chip--warning {
-  border-color: var(--pl-color-status-warning);
-}
-.pl-chip--error {
-  border-color: var(--pl-color-status-error);
-}
-.pl-chip--info {
-  border-color: var(--pl-color-status-info);
-}
-
-/* The tone survives hover (B2) — declared AFTER the interactive hover rule so it
-   wins the border. Toned interactive chips also keep the bg-raised fill on hover
-   (light-mode success/warning on bg-hover are 2.75/2.66:1 and fail 1.4.11), so
-   for a toned chip hover shows only through the icon-colour change above. */
+/* Tones — a keyed border that survives interaction (B2). The border colour must
+   win over the interactive rules above for EVERY element the chip can be, and the
+   specificity bar differs by element:
+     - span (inert): base is `.pl-chip` (0,1,0); `.pl-chip.pl-chip--<tone>` (0,2,0)
+       wins.
+     - button: `button.pl-chip` is (0,1,1) at rest and `button.pl-chip:hover` is
+       (0,2,1) — `.pl-chip.pl-chip--<tone>` (0,2,0) / `:hover` (0,3,0) both outrank
+       them.
+     - link: `a.pl-chip[href]` is (0,2,1) and `a.pl-chip[href]:hover` is (0,3,1) —
+       the `[href]` attribute lifts these ABOVE the plain tone rules, so source
+       order can't help. Each tone therefore also carries a matching
+       `a.pl-chip--<tone>[href]` / `:hover` selector that TIES on specificity
+       ((0,2,1) / (0,3,1)) and wins only because it is declared after.
+   Toned interactive chips keep the bg-raised fill on hover (light-mode
+   success/warning on bg-hover are 2.75/2.66:1 and fail 1.4.11), so for a toned
+   chip hover shows only through the icon-colour change above. */
 .pl-chip.pl-chip--success,
-.pl-chip.pl-chip--success:hover {
+.pl-chip.pl-chip--success:hover,
+a.pl-chip--success[href],
+a.pl-chip--success[href]:hover {
   border-color: var(--pl-color-status-success);
 }
 .pl-chip.pl-chip--warning,
-.pl-chip.pl-chip--warning:hover {
+.pl-chip.pl-chip--warning:hover,
+a.pl-chip--warning[href],
+a.pl-chip--warning[href]:hover {
   border-color: var(--pl-color-status-warning);
 }
 .pl-chip.pl-chip--error,
-.pl-chip.pl-chip--error:hover {
+.pl-chip.pl-chip--error:hover,
+a.pl-chip--error[href],
+a.pl-chip--error[href]:hover {
   border-color: var(--pl-color-status-error);
 }
 .pl-chip.pl-chip--info,
-.pl-chip.pl-chip--info:hover {
+.pl-chip.pl-chip--info:hover,
+a.pl-chip--info[href],
+a.pl-chip--info[href]:hover {
   border-color: var(--pl-color-status-info);
 }
 button.pl-chip--success:hover,

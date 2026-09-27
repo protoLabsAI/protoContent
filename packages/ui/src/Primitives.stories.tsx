@@ -220,6 +220,11 @@ export const ChipStatusWithDismiss: Story = {
               </Button>
             </div>
           ))}
+          {label("tone survives on every element — a toned LINK keeps its border at rest and on hover")}
+          <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
+            <Chip icon={<ClockIcon />} label="deploy-2f9a" tone="error" status="failed" meta="log" href="#" />
+            <Chip icon={<ClockIcon />} label="deploy-c17d" tone="success" status="ok" meta="log" href="#" />
+          </div>
         </div>
       );
     }
