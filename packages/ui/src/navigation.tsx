@@ -39,6 +39,7 @@ export function Tabs({
   onSelect,
   variant = "default",
   responsive = false,
+  attached = false,
   ariaLabel,
 }: {
   items: TabItem[];
@@ -51,13 +52,25 @@ export function Tabs({
    *  (a CSS container query — responds to its own width, not the viewport, so it works
    *  inside a narrow panel/split). Opt-in; non-responsive output is unchanged. */
   responsive?: boolean;
+  /** Fuse the strip onto the panel directly below it — the standard tabbed-surface
+   *  layout (AppShell tabbed column). The strip becomes a top-radiused `bg-raised`
+   *  card with a border on every side but the bottom, and its immediate next sibling
+   *  (the panel) loses its own top border and top radii so the two read as one
+   *  surface. Opt-in; omitting it leaves output unchanged. */
+  attached?: boolean;
   /** Accessible name for the tablist + the collapsed select. */
   ariaLabel?: string;
 }) {
   const isSegmented = variant === "segmented";
   const strip = (
     <div
-      className={cx("pl-tabs", isSegmented && "pl-tabs--segmented")}
+      className={cx(
+        "pl-tabs",
+        isSegmented && "pl-tabs--segmented",
+        // When responsive the wrap is the root that sits next to the panel, so the
+        // fused-surface class lands there instead (below) — not on the inner strip.
+        attached && !responsive && "pl-tabs--attached",
+      )}
       role={isSegmented ? "group" : "tablist"}
       aria-label={ariaLabel}
     >
@@ -93,7 +106,7 @@ export function Tabs({
   );
   if (!responsive) return strip;
   return (
-    <div className="pl-tabs-wrap pl-tabs-wrap--responsive">
+    <div className={cx("pl-tabs-wrap pl-tabs-wrap--responsive", attached && "pl-tabs--attached")}>
       {strip}
       <select
         className="pl-tabs__select"

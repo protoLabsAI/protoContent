@@ -82,6 +82,24 @@
   }
 }
 
+/* Attached Tabs (opt-in via `attached`): fuse the strip onto the panel directly
+   below it — the AppShell tabbed-column layout. The strip becomes a top-radiused
+   raised card bordered on every side but the bottom; its immediate next sibling
+   (the panel) drops its own top border and top radii so the two read as one
+   continuous surface. */
+.pl-tabs--attached {
+  padding: var(--pl-space-2) var(--pl-space-3) 0;
+  border: var(--pl-border-width) solid var(--pl-color-border);
+  border-bottom: none;
+  border-radius: var(--pl-radius) var(--pl-radius) 0 0;
+  background: var(--pl-color-bg-raised);
+}
+.pl-tabs--attached + * {
+  border-top: none;
+  border-top-left-radius: 0;
+  border-top-right-radius: 0;
+}
+
 /* ── Segmented control (Tabs variant="segmented") ─────────────────────────── */
 /* A pill-style mode/scope toggle — semantically a toolbar of toggle buttons,
    visually a single pill with a sliding active indicator. */
