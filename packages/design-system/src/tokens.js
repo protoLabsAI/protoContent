@@ -98,7 +98,11 @@ export const tokens = {
   font: {
     sans: '"Geist", system-ui, -apple-system, sans-serif',
     mono: '"Geist Mono", ui-monospace, "SF Mono", monospace',
-    baseSize: "14px", // tools-grade density
+    baseSize: "14px", // tools-grade density — keep equal to size.base below
+    // Theme-invariant type scale. Size doesn't vary by theme, so it lives here only
+    // (never in `light`). Emitted as --pl-font-size-<step> (3xs/2xs stay digit-leading).
+    // size.base MUST stay equal to baseSize above — base is the anchor, not a new value.
+    size: { "3xs": "10px", "2xs": "11px", xs: "12px", sm: "13px", base: "14px", lg: "16px", xl: "18px" },
     lineHeightBody: "1.6",
     lineHeightHeading: "1.2",
     weight: { body: "440", medium: "500", semibold: "600" }, // Geist 400 reads thin on dark — a subtle lift, not bold
