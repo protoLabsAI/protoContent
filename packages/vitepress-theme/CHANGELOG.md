@@ -1,5 +1,13 @@
 # @protolabsai/vitepress-theme
 
+## 0.3.14
+
+### Patch Changes
+
+- 51c56ef: Add a `"./package.json"` entry to the `exports` map so `require('@protolabsai/ui-css/package.json')` and `require('@protolabsai/vitepress-theme/package.json')` resolve. The exhaustive `exports` maps previously omitted it, making the manifest unreachable (`ERR_PACKAGE_PATH_NOT_EXPORTED`) — tooling that reads a dependency's own `package.json` now works.
+- Updated dependencies [5de1c3f]
+  - @protolabsai/design@0.10.1
+
 ## 0.3.13
 
 ### Patch Changes
