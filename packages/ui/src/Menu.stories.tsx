@@ -103,3 +103,48 @@ export const RightClickAtCoords: Story = {
     return <Demo />;
   },
 };
+
+// A long menu (42 items) is taller than the base `.pl-menu` height cap
+// (max-height: var(--radix-dropdown-menu-content-available-height, 60vh)), so the
+// popover scrolls instead of running off the bottom of the viewport. Open it from
+// this constrained frame and page down with the arrow keys: Radix keeps roving
+// focus, so every item — top to bottom — is reachable and scrolls into view.
+const longItems = Array.from({ length: 42 }, (_, i) => `Item ${String(i + 1).padStart(2, "0")}`);
+
+export const LongMenu: Story = {
+  render: () => (
+    <div
+      style={{
+        maxHeight: 240,
+        display: "grid",
+        placeItems: "center",
+        padding: 16,
+        border: "1px dashed var(--pl-color-border-strong)",
+        borderRadius: 4,
+      }}
+    >
+      <Menu trigger={<Button>Open long menu ▾</Button>}>
+        {longItems.map((label) => (
+          <MenuItem key={label} icon={<Dot />}>
+            {label}
+          </MenuItem>
+        ))}
+      </Menu>
+    </div>
+  ),
+};
+
+// Passing `className` merges an extra class onto the base `pl-menu` (via cx),
+// a per-instance hook for app-specific tweaks without forking the component —
+// `pl-menu` is never dropped, so all the base styling still applies. Here the
+// custom class widens the menu.
+export const CustomClassName: Story = {
+  render: () => (
+    <>
+      <style>{`.pl-menu--wide { min-width: 320px; }`}</style>
+      <Menu trigger={<Button>Wide menu ▾</Button>} className="pl-menu--wide">
+        <Items />
+      </Menu>
+    </>
+  ),
+};
