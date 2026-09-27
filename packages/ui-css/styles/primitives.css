@@ -497,6 +497,192 @@
   background: var(--pl-color-bg-hover);
 }
 
+/* ── Chip: inline reference chip (icon · label · meta) ──────────────────────────
+   Points AT an object; activation opens / navigates it. Rectangle (not a pill),
+   so it never reads as a status Badge. The React element is chosen by behaviour:
+   button.pl-chip / a.pl-chip[href] are interactive, a bare .pl-chip (span) is
+   inert. Tokens only. */
+.pl-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--pl-space-2);
+  max-width: 100%;
+  min-height: var(--pl-space-6);
+  padding: var(--pl-space-1) var(--pl-space-2);
+  font-family: var(--pl-font-sans);
+  font-size: var(--pl-font-size-sm);
+  font-weight: var(--pl-font-weight-body);
+  line-height: var(--pl-font-line-height-heading);
+  color: var(--pl-color-fg);
+  background: var(--pl-color-bg-raised);
+  border: var(--pl-border-width) solid var(--pl-color-border);
+  border-radius: var(--pl-radius);
+  text-decoration: none;
+  cursor: default;
+}
+
+.pl-chip-icon {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  /* Matches Button's glyph sizing. */
+  width: var(--pl-font-size-base);
+  height: var(--pl-font-size-base);
+  color: var(--pl-color-fg-muted);
+}
+.pl-chip-icon svg {
+  width: 100%;
+  height: 100%;
+}
+
+.pl-chip-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pl-chip-label--mono {
+  font-family: var(--pl-font-mono);
+  font-size: var(--pl-font-size-xs);
+}
+
+/* Meta stays fg-muted (7.3/7.7 on bg-raised) — never fg-subtle, which fails AA. */
+.pl-chip-meta {
+  flex: none;
+  font-family: var(--pl-font-mono);
+  font-size: var(--pl-font-size-2xs);
+  color: var(--pl-color-fg-muted);
+}
+
+/* Interactive — reads as clickable at rest via the stronger border (S4). */
+button.pl-chip,
+a.pl-chip[href] {
+  min-inline-size: var(--pl-space-6);
+  border-color: var(--pl-color-border-strong);
+  cursor: pointer;
+  transition:
+    border-color var(--pl-motion-fast) var(--pl-motion-ease),
+    background var(--pl-motion-fast) var(--pl-motion-ease);
+}
+button.pl-chip:hover,
+a.pl-chip[href]:hover {
+  background: var(--pl-color-bg-hover);
+  border-color: var(--pl-color-accent);
+}
+button.pl-chip:hover .pl-chip-icon,
+a.pl-chip[href]:hover .pl-chip-icon {
+  color: var(--pl-color-accent);
+}
+/* A link chip underlines the label only. */
+a.pl-chip[href]:hover .pl-chip-label {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+/* Focus ring — the same declaration Button gets from @protolabsai/design
+   base.css's `:where(a, button):focus-visible` (identical values, so an
+   interactive chip focuses exactly like a Button). Width tracks
+   --pl-border-width for that parity; unifying the kit on a --pl-focus-ring-width
+   token is a separate follow-up. */
+.pl-chip:focus-visible {
+  outline: var(--pl-border-width) solid var(--pl-color-fg);
+  outline-offset: 2px;
+  border-radius: var(--pl-radius);
+}
+
+/* Tones — a keyed border. */
+.pl-chip--success {
+  border-color: var(--pl-color-status-success);
+}
+.pl-chip--warning {
+  border-color: var(--pl-color-status-warning);
+}
+.pl-chip--error {
+  border-color: var(--pl-color-status-error);
+}
+.pl-chip--info {
+  border-color: var(--pl-color-status-info);
+}
+
+/* The tone survives hover (B2) — declared AFTER the interactive hover rule so it
+   wins the border. Toned interactive chips also keep the bg-raised fill on hover
+   (light-mode success/warning on bg-hover are 2.75/2.66:1 and fail 1.4.11), so
+   for a toned chip hover shows only through the icon-colour change above. */
+.pl-chip.pl-chip--success,
+.pl-chip.pl-chip--success:hover {
+  border-color: var(--pl-color-status-success);
+}
+.pl-chip.pl-chip--warning,
+.pl-chip.pl-chip--warning:hover {
+  border-color: var(--pl-color-status-warning);
+}
+.pl-chip.pl-chip--error,
+.pl-chip.pl-chip--error:hover {
+  border-color: var(--pl-color-status-error);
+}
+.pl-chip.pl-chip--info,
+.pl-chip.pl-chip--info:hover {
+  border-color: var(--pl-color-status-info);
+}
+button.pl-chip--success:hover,
+a.pl-chip--success[href]:hover,
+button.pl-chip--warning:hover,
+a.pl-chip--warning[href]:hover,
+button.pl-chip--error:hover,
+a.pl-chip--error[href]:hover,
+button.pl-chip--info:hover,
+a.pl-chip--info[href]:hover {
+  background: var(--pl-color-bg-raised);
+}
+
+/* Block — a two-line reference: icon column + stacked label / meta / note. */
+.pl-chip--block {
+  display: inline-grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: var(--pl-space-2);
+  row-gap: var(--pl-space-1);
+  padding: var(--pl-space-2) var(--pl-space-3);
+  align-items: center;
+}
+.pl-chip--block .pl-chip-icon {
+  grid-row: 1 / -1;
+  align-self: start;
+}
+.pl-chip--block .pl-chip-label,
+.pl-chip--block .pl-chip-meta,
+.pl-chip--block .pl-chip-note {
+  grid-column: 2;
+}
+.pl-chip--block.pl-chip--no-icon {
+  grid-template-columns: minmax(0, 1fr);
+}
+.pl-chip--block.pl-chip--no-icon .pl-chip-label,
+.pl-chip--block.pl-chip--no-icon .pl-chip-meta,
+.pl-chip--block.pl-chip--no-icon .pl-chip-note {
+  grid-column: 1;
+}
+.pl-chip-note {
+  font-size: var(--pl-font-size-xs);
+  line-height: var(--pl-font-line-height-body);
+  color: var(--pl-color-fg-muted);
+  overflow-wrap: anywhere;
+}
+
+@media (forced-colors: active) {
+  button.pl-chip:hover,
+  a.pl-chip[href]:hover {
+    border-color: Highlight;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  button.pl-chip,
+  a.pl-chip[href] {
+    transition: none;
+  }
+}
+
 /* ── Logo ────────────────────────────────────────────────────────────────────── */
 .pl-logo {
   display: block;
