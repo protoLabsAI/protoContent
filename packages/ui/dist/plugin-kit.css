@@ -2480,6 +2480,17 @@ a.pl-changelog__version:hover {
   color: var(--pl-color-fg-muted);
 }
 
+/* Opt-in body padding overrides (Dialog `padding` prop). The default above is left
+   untouched so every existing consumer is unchanged; `--roomy` gives content dialogs
+   the airier --pl-space-6, `--flush` removes padding for edge-to-edge bodies. */
+.pl-dialog__body--roomy {
+  padding: var(--pl-space-6);
+}
+
+.pl-dialog__body--flush {
+  padding: 0;
+}
+
 .pl-dialog__foot {
   display: flex;
   justify-content: flex-end;

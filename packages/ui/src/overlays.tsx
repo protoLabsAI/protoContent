@@ -82,6 +82,7 @@ export function Dialog({
   children,
   footer,
   width,
+  padding = "default",
   className,
 }: {
   open: boolean;
@@ -91,6 +92,10 @@ export function Dialog({
   /** Action row pinned to the dialog foot (e.g. Cancel / Confirm buttons). */
   footer?: ReactNode;
   width?: number | string;
+  /** Body padding. `"default"` (or omitted) keeps the DS default (`--pl-space-4`);
+   *  `"roomy"` opts into `--pl-space-6` for airier content dialogs; `"none"` flushes
+   *  it to 0 for edge-to-edge bodies. */
+  padding?: "default" | "roomy" | "none";
   className?: string;
 }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -126,7 +131,17 @@ export function Dialog({
             )}
           </div>
         )}
-        {children != null && <div className="pl-dialog__body">{children}</div>}
+        {children != null && (
+          <div
+            className={cx(
+              "pl-dialog__body",
+              padding === "roomy" && "pl-dialog__body--roomy",
+              padding === "none" && "pl-dialog__body--flush",
+            )}
+          >
+            {children}
+          </div>
+        )}
         {footer != null && <div className="pl-dialog__foot">{footer}</div>}
       </div>
     </div>,
