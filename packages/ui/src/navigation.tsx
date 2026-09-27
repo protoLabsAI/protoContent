@@ -17,6 +17,7 @@ import {
 import { CSS } from "@dnd-kit/utilities";
 import { cx } from "./internal";
 import { EditableText } from "./forms";
+import { Count } from "./primitives";
 
 export type TabItem = {
   id: string;
@@ -80,7 +81,7 @@ export function Tabs({
             </span>
           )}
           <span className={isSegmented ? "pl-seg__label" : "pl-tab__label"}>{t.label}</span>
-          {!isSegmented && t.badge != null && <span className="pl-count">{t.badge}</span>}
+          {!isSegmented && t.badge != null && <Count>{t.badge}</Count>}
           {!isSegmented && t.locked ? (
             <span className="pl-tab__lock" aria-hidden>
               🔒
@@ -176,7 +177,7 @@ export function SideNav({
         </span>
       )}
       <span className="pl-sidenav__label">{item.label}</span>
-      {item.badge != null && <span className="pl-count">{item.badge}</span>}
+      {item.badge != null && <Count>{item.badge}</Count>}
       {item.locked ? (
         <span className="pl-sidenav__lock" aria-hidden>
           🔒
@@ -379,7 +380,7 @@ export function TabBar({
       ) : (
         <span className="pl-tabbar__label">{t.label}</span>
       )}
-      {t.badge != null && <span className="pl-count">{t.badge}</span>}
+      {t.badge != null && <Count>{t.badge}</Count>}
       {onClose && editingId !== t.id && (
         <button
           type="button"
