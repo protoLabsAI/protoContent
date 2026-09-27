@@ -34,6 +34,49 @@ export const Default: Story = {
   },
 };
 
+/** Attached variant — the strip is fused onto the panel directly below it, the
+ *  standard tabbed-surface layout (an AppShell tabbed column). `attached` makes the
+ *  strip a top-radiused `bg-raised` card bordered on every side but the bottom, and
+ *  the immediately-following sibling loses its own top border + top radii so the
+ *  strip and panel read as one continuous surface. */
+export const Attached: Story = {
+  render: () => {
+    function Demo() {
+      const [tab, setTab] = useState("overview");
+      return (
+        <div style={{ width: 480 }}>
+          <Tabs
+            attached
+            ariaLabel="Section"
+            active={tab}
+            onSelect={setTab}
+            items={[
+              { id: "overview", label: "Overview" },
+              { id: "activity", label: "Activity", badge: 12 },
+              { id: "settings", label: "Settings" },
+            ]}
+          />
+          {/* The panel below — a bordered, radiused surface. `attached` strips its
+              top border + top radii so it fuses to the tab strip above. */}
+          <div
+            style={{
+              padding: "16px",
+              border: "var(--pl-border-width) solid var(--pl-color-border)",
+              borderRadius: "var(--pl-radius)",
+              background: "var(--pl-color-bg-raised)",
+              color: "var(--pl-color-fg-muted)",
+              fontSize: "0.85rem",
+            }}
+          >
+            Active: {tab}
+          </div>
+        </div>
+      );
+    }
+    return <Demo />;
+  },
+};
+
 /** Segmented variant — a pill-style mode/scope toggle. Semantically a set of
  *  toggle buttons (not a tab strip), so it gets `role="group"` + `aria-pressed`.
  *  Use for binary or few-way selections that switch what the tabs below scope to — e.g.
