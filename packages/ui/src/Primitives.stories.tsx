@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react";
 import { useState } from "react";
-import { Avatar, AvatarGroup, Banner, Button, Callout, Divider, Kbd, Tag, TextLink } from "./primitives";
+import { Avatar, AvatarGroup, Banner, Button, Callout, Count, Divider, Kbd, Tag, TextLink } from "./primitives";
 
 const meta: Meta = { title: "Components/Primitives/Atoms" };
 export default meta;
@@ -39,6 +39,19 @@ export const Tags: Story = {
     }
     return <Demo />;
   },
+};
+
+export const Counts: Story = {
+  render: () => (
+    <div style={{ display: "flex", gap: 24, alignItems: "center" }}>
+      {/* Default numeric — an unread / tab count. */}
+      <Count>3</Count>
+      {/* A frequency count — the same pill carrying a "×N" occurrence tally. */}
+      <Count>×12</Count>
+      {/* The rail variant — the position delta used on the vertical SurfaceRail. */}
+      <Count variant="rail">9+</Count>
+    </div>
+  ),
 };
 
 export const Callouts: Story = {

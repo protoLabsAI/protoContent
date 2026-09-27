@@ -30,6 +30,7 @@ import {
 import { CSS } from "@dnd-kit/utilities";
 import { cx } from "./internal";
 import { Drawer } from "./overlays";
+import { Count } from "./primitives";
 
 export type RailItem = {
   id: string;
@@ -51,7 +52,7 @@ function RailItemInner({ item }: { item: RailItem }) {
       </span>
       <span className="pl-rail__label">{item.label}</span>
       {item.badge ? (
-        <span className="pl-count pl-count--rail">{item.badge > 9 ? "9+" : item.badge}</span>
+        <Count variant="rail">{item.badge > 9 ? "9+" : item.badge}</Count>
       ) : item.dot ? (
         <span className="pl-rail__dot" aria-label="active" />
       ) : null}
