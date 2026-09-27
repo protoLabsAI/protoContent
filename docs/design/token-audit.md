@@ -10,7 +10,9 @@ and every downstream consumer in `apps/*`, `packages/ui`, and
 `packages/vitepress-theme`.
 
 **Method.** The build's own `flatten()` + `kebab()` logic (`build.mjs:25-34`)
-emits **67** `--pl-*` variables from `tokens` (plus the light overrides). That set
+emits **74** `--pl-*` variables from `tokens` (plus the light overrides) — the
+original 67 plus the 7-step `--pl-font-size-*` type scale (`3xs`..`xl` = 10..18px)
+added in #527 (see the "Not orphaned" note under §A). That set
 was enumerated and cross-referenced against every `--pl-*` and raw-literal
 occurrence in **hand-written** source (`apps`, `packages/ui/src`,
 `packages/ui-css/styles`, `packages/vitepress-theme`, `docs`); generated `dist/` output is excluded because
@@ -64,7 +66,13 @@ or in the Storybook swatch catalog.
 > **Not orphaned (checked):** `color.brand.indigoDeep`, `color.brand.indigoBright`,
 > every `bg*` / `fg*` surface, `shadow.glow` (via the `--pl-gradient-brand` /
 > glow path documented in `vitepress-theme/CHANGELOG.md:85`), and all
-> `motion.*` except `theme`.
+> `motion.*` except `theme`. Also **the 7 `--pl-font-size-*` type-scale steps**
+> (`3xs`..`xl`, #527): the Tailwind preset (#529) maps them to `text-*`
+> utilities, which is a live consumer by this doc's definition, so the scale is
+> live in addition to the Storybook Foundations catalog (#530) — and the catalog
+> alone would *not* count. `size.base` re-uses the anchor
+> (`--pl-font-size-base` == `--pl-font-base-size` == `14px`), adding a scale
+> alias rather than a new value. Locked in `token-audit.test.mjs` §C.
 
 ---
 
