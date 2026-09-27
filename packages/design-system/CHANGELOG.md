@@ -1,5 +1,11 @@
 # @protolabsai/design
 
+## 0.10.1
+
+### Patch Changes
+
+- 5de1c3f: Add a `"./package.json"` entry to the `exports` map so `require('@protolabsai/design/package.json')` and `require('@protolabsai/ui/package.json')` resolve. The exhaustive `exports` maps previously omitted it, making the manifest unreachable (`ERR_PACKAGE_PATH_NOT_EXPORTED`) — tooling that reads a dependency's own `package.json` now works.
+
 ## 0.10.0
 
 ### Minor Changes

@@ -1,5 +1,35 @@
 # @protolabsai/ui-css
 
+## 0.63.0
+
+### Patch Changes
+
+- 1be447c: Dialog: add an opt-in `padding` prop (`"default" | "roomy" | "none"`).
+
+  `<Dialog>` gains a `padding` prop controlling the body padding without shifting the app-wide default. `"roomy"` adds `.pl-dialog__body--roomy` (24px / `--pl-space-6`) for airier content dialogs; `"none"` adds `.pl-dialog__body--flush` (0) for edge-to-edge bodies; `"default"` (or omitting the prop) leaves the markup and CSS exactly as before (`--pl-space-4`). New token-only `.pl-dialog__body--roomy` / `.pl-dialog__body--flush` rules land in `overlays.css` and the regenerated `plugin-kit.css`.
+
+- 62183b5: Input: add an optional `onClear` clear affordance on the `.pl-input-affix` contract.
+
+  `Input` gains `onClear?: () => void` and `clearLabel?: string` (default "Clear"). When `onClear` is set, a trailing `type="button"` clear control (`.pl-input-affix__btn`) renders inside the field's right padding with a DS-owned inline X glyph — no icon-package dependency, so it works in plugin iframes. It composes with `icon` (both `.pl-input--with-icon` and `.pl-input--with-trailing` apply), never submits an enclosing form, and follows the input's `disabled` state. Bare and icon-only `Input` output is unchanged.
+
+  The shared trailing-button styling now guarantees a ≥24×24 target (WCAG 2.5.8), dims when disabled, and uses `var(--pl-color-focus)` for its focus-visible ring (previously `var(--pl-color-border-strong)`).
+
+- 11ba791: Menu: add long-menu + `className` Storybook stories and CSS/class regression tests.
+
+  Adds a "Long menu" story (42 items in a constrained frame) that demonstrates the `.pl-menu` height cap scrolling with arrow-key focus still reaching every item, and a `className` story showing the per-instance merge hook. Locks the behavior with tests: `ui-css/styles/menu.test.mjs` asserts the base `.pl-menu` keeps `max-height: var(--radix-dropdown-menu-content-available-height, 60vh)`, `overflow-y: auto` and `overscroll-behavior: contain` in both `menu.css` and the generated `plugin-kit.css`, and `ui/src/__tests__/menu-class.test.mjs` locks the top-level content class list to `cx("pl-menu", className)` so `pl-menu` is never dropped. Tests-only; no runtime or CSS behavior change.
+
+- 91a8aae: Menu: cap the base `.pl-menu` height and accept a `className`.
+
+  `.pl-menu` now sets `max-height: var(--radix-dropdown-menu-content-available-height, 60vh)` with `overflow-y: auto` and `overscroll-behavior: contain`, so a long menu scrolls inside the collision-aware space Radix measures instead of running off the viewport. DropSelect's existing `.pl-menu.pl-dropselect__menu` rule still wins on width. `<Menu>` gains an optional `className` that merges onto the top-level content alongside `pl-menu` (submenus are unchanged); omitting it leaves the class list and all Radix keyboard/focus/collision behavior exactly as before.
+
+- 51c56ef: Add a `"./package.json"` entry to the `exports` map so `require('@protolabsai/ui-css/package.json')` and `require('@protolabsai/vitepress-theme/package.json')` resolve. The exhaustive `exports` maps previously omitted it, making the manifest unreachable (`ERR_PACKAGE_PATH_NOT_EXPORTED`) — tooling that reads a dependency's own `package.json` now works.
+- 4e8ea40: Tabs: add an opt-in `attached` prop that fuses the strip onto the panel below it.
+
+  `<Tabs attached>` adds `.pl-tabs--attached` to its root — the standard tabbed-surface layout (an AppShell tabbed column). The strip becomes a top-radiused `bg-raised` card bordered on every side but the bottom (`padding: var(--pl-space-2) var(--pl-space-3) 0`, `border-radius: var(--pl-radius) var(--pl-radius) 0 0`), and its immediate next sibling (the panel) loses its own top border and top radii via `.pl-tabs--attached + *`, so the two read as one continuous surface. When `responsive`, the class lands on the `.pl-tabs-wrap` root (the element adjacent to the panel) instead of the inner strip. New token-only rules land in `navigation.css` and the regenerated `plugin-kit.css`; omitting the prop leaves the markup and CSS exactly as before.
+
+- Updated dependencies [5de1c3f]
+  - @protolabsai/design@0.10.1
+
 ## 0.62.1
 
 ### Patch Changes
