@@ -51,6 +51,13 @@
   --pl-font-sans: "Geist", system-ui, -apple-system, sans-serif;
   --pl-font-mono: "Geist Mono", ui-monospace, "SF Mono", monospace;
   --pl-font-base-size: 14px;
+  --pl-font-size-3xs: 10px;
+  --pl-font-size-2xs: 11px;
+  --pl-font-size-xs: 12px;
+  --pl-font-size-sm: 13px;
+  --pl-font-size-base: 14px;
+  --pl-font-size-lg: 16px;
+  --pl-font-size-xl: 18px;
   --pl-font-line-height-body: 1.6;
   --pl-font-line-height-heading: 1.2;
   --pl-font-weight-body: 440;
