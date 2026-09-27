@@ -27,7 +27,8 @@ const vars = Object.keys(flat);
 // The audit enumerated exactly this many emitted variables (build log:
 // "wrote dist/tokens.css (N vars, ...)"). A drift here means the catalog in
 // §A and the counts in the doc's Method section need updating.
-const EXPECTED_VAR_COUNT = 67;
+// 67 → 74: added the --pl-font-size-* type scale (3xs..xl, 7 steps).
+const EXPECTED_VAR_COUNT = 74;
 
 // §A — orphaned at the "no live consumer" level (catalog/dist-only). Locking
 // the names keeps §A truthful; feature ds_tokens_prune_orphans updates this.
@@ -96,6 +97,52 @@ describe("token vocabulary — audit invariants", () => {
       const lightVars = Object.keys(flatten(light, "--pl", {}));
       const orphans = lightVars.filter((k) => !(k in flat));
       assert.deepEqual(orphans, [], `light overrides reference unknown tokens: ${orphans.join(", ")}`);
+    });
+  });
+
+  describe("§C font-size type scale (--pl-font-size-*)", () => {
+    // The theme-invariant scale added under tokens.font.size. Emitted as
+    // --pl-font-size-<step>; base anchors on the existing --pl-font-base-size.
+    const EXPECTED_SIZE = {
+      "--pl-font-size-3xs": "10px",
+      "--pl-font-size-2xs": "11px",
+      "--pl-font-size-xs": "12px",
+      "--pl-font-size-sm": "13px",
+      "--pl-font-size-base": "14px",
+      "--pl-font-size-lg": "16px",
+      "--pl-font-size-xl": "18px",
+    };
+
+    for (const [name, value] of Object.entries(EXPECTED_SIZE)) {
+      it(`emits ${name} = ${value}`, () => {
+        assert.equal(flat[name], value, `${name} missing or wrong value`);
+      });
+    }
+
+    it("kebab keeps the digit-leading steps as -3xs / -2xs (not -3-xs)", () => {
+      assert.equal(kebab("3xs"), "3xs");
+      assert.equal(kebab("2xs"), "2xs");
+      assert.ok(vars.includes("--pl-font-size-3xs"));
+      assert.ok(vars.includes("--pl-font-size-2xs"));
+    });
+
+    it("size.base stays equal to baseSize (the anchor, not a re-valued token)", () => {
+      assert.equal(tokens.font.size.base, tokens.font.baseSize);
+      assert.equal(flat["--pl-font-size-base"], flat["--pl-font-base-size"]);
+    });
+
+    it("the pre-existing --pl-font-base-size is still 14px (nothing re-valued)", () => {
+      assert.equal(flat["--pl-font-base-size"], "14px");
+    });
+
+    it("the scale is theme-invariant — no font size lands in `light`", () => {
+      assert.ok(!("font" in light), "light must not define font sizes");
+      const lightVars = Object.keys(flatten(light, "--pl", {}));
+      assert.deepEqual(
+        lightVars.filter((v) => v.startsWith("--pl-font-size-")),
+        [],
+        "font sizes must not be emitted under light",
+      );
     });
   });
 });
