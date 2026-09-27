@@ -1,5 +1,13 @@
 # @protolabsai/ui-css
 
+## 0.62.1
+
+### Patch Changes
+
+- Updated dependencies [4eca8bb]
+- Updated dependencies [9cdbba0]
+  - @protolabsai/design@0.10.0
+
 ## 0.62.0
 
 ## 0.61.0
