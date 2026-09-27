@@ -22,10 +22,12 @@ export type MenuProps = {
   align?: "start" | "center" | "end";
   /** Fires on open/close — e.g. to clear the app's context state on dismiss. */
   onOpenChange?: (open: boolean) => void;
+  /** Extra class(es) merged onto the menu content alongside `pl-menu`. */
+  className?: string;
 };
 
 export const Menu = forwardRef<MenuHandle, MenuProps>(function Menu(
-  { trigger, children, align = "start", onOpenChange },
+  { trigger, children, align = "start", onOpenChange, className },
   ref,
 ) {
   const [open, setOpen] = useState(false);
@@ -62,7 +64,7 @@ export const Menu = forwardRef<MenuHandle, MenuProps>(function Menu(
         </RDropdown.Trigger>
       )}
       <RDropdown.Portal>
-        <RDropdown.Content className="pl-menu" align={align} sideOffset={4} collisionPadding={8} loop>
+        <RDropdown.Content className={cx("pl-menu", className)} align={align} sideOffset={4} collisionPadding={8} loop>
           {children}
         </RDropdown.Content>
       </RDropdown.Portal>
