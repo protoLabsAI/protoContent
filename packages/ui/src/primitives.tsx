@@ -1,4 +1,4 @@
-import type { ButtonHTMLAttributes, HTMLAttributes, ReactNode } from "react";
+import type { ButtonHTMLAttributes, ComponentProps, HTMLAttributes, ReactNode } from "react";
 import { cx } from "./internal";
 import type { Status } from "./internal";
 
@@ -49,6 +49,13 @@ export function Button({ variant = "default", size = "md", icon, loading, classN
 
 export function Badge({ status = "neutral", children }: { status?: Status; children: ReactNode }) {
   return <span className={cx("pl-badge", status !== "neutral" && `pl-badge--${status}`)}>{children}</span>;
+}
+
+/** Numeric indicator — the round mono count pill (`.pl-count`, e.g. unread / tab
+ *  counts). `variant="rail"` is the position delta for the vertical SurfaceRail.
+ *  Distinct from {@link Badge}, the lowercase text/status label — keep them apart. */
+export function Count({ variant, className, ...rest }: ComponentProps<"span"> & { variant?: "rail" }) {
+  return <span className={cx("pl-count", variant === "rail" && "pl-count--rail", className)} {...rest} />;
 }
 
 export function Card({ className, ...rest }: HTMLAttributes<HTMLDivElement>) {
