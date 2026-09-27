@@ -66,6 +66,15 @@ jobs:
         # `pnpm --filter @protolabsai/ui build:plugin-kit` and commit.
         run: pnpm plugin-kit:check
 
+      - name: UI browser bundle in sync
+        # packages/ui/dist/ui.esm.js is a committed, generated ESM bundle (src/browser.tsx
+        # rolled up with React inlined, for plugin iframe pages that can't resolve bare
+        # specifiers). Like plugin-kit.css, nothing regenerates it on publish, so it silently
+        # drifts when a component changes without a rebuild. Rebuild and fail if it drifted:
+        # src/browser.tsx is the source of truth; the committed bundle must match. Regenerate
+        # with `pnpm --filter @protolabsai/ui build` and commit.
+        run: pnpm ui-browser:check
+
       - name: Test
         run: pnpm -r --if-present test
 
