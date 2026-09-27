@@ -62,20 +62,50 @@ export function FormField({
 export function Input({
   className,
   icon,
+  onClear,
+  clearLabel = "Clear",
   ...rest
 }: InputHTMLAttributes<HTMLInputElement> & {
   /** Optional leading glyph (e.g. a search icon) shown inside the field's left
    *  padding. The input reserves room for it; the wrapper carries `className`
    *  (width/flex) so it lays out like a plain input. */
   icon?: ReactNode;
+  /** When set, a trailing clear button (a DS-owned X glyph) is rendered inside the
+   *  field's right padding; activating it calls `onClear` (type="button", so it never
+   *  submits an enclosing form). Composes with `icon`. The button follows the input's
+   *  disabled state. */
+  onClear?: () => void;
+  /** Accessible name for the clear button. */
+  clearLabel?: string;
 }) {
-  if (!icon) return <input className={cx("pl-input", className)} {...rest} />;
+  // Fast path: no affixes → a bare input (byte-for-byte the pre-affix output).
+  if (!icon && !onClear) return <input className={cx("pl-input", className)} {...rest} />;
   return (
-    <span className={cx("pl-input-affix", className)}>
-      <span className="pl-input-affix__icon" aria-hidden>
-        {icon}
-      </span>
-      <input className="pl-input pl-input--with-icon" {...rest} />
+    <span className={cx("pl-input-affix", onClear && "pl-input-affix--trailing", className)}>
+      {icon != null && (
+        <span className="pl-input-affix__icon" aria-hidden>
+          {icon}
+        </span>
+      )}
+      <input
+        className={cx("pl-input", icon != null && "pl-input--with-icon", onClear && "pl-input--with-trailing")}
+        {...rest}
+      />
+      {onClear && (
+        <button
+          type="button"
+          className="pl-input-affix__btn"
+          onClick={onClear}
+          aria-label={clearLabel}
+          disabled={rest.disabled}
+        >
+          {/* DS-owned X glyph (no icon-package dependency — plugin iframes have none). */}
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+      )}
     </span>
   );
 }
