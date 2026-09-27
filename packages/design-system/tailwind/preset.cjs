@@ -40,6 +40,16 @@ module.exports = {
       },
       fontSize: {
         base: tokens.font.baseSize,
+        // Type scale from tokens.font.size — `ui-` prefixed on purpose so it
+        // never shadows Tailwind's default xs/sm/lg/xl (that would silently
+        // resize existing consumers). Values sourced from dist, never literal px.
+        "ui-3xs": tokens.font.size["3xs"],
+        "ui-2xs": tokens.font.size["2xs"],
+        "ui-xs": tokens.font.size.xs,
+        "ui-sm": tokens.font.size.sm,
+        "ui-base": tokens.font.size.base,
+        "ui-lg": tokens.font.size.lg,
+        "ui-xl": tokens.font.size.xl,
       },
       borderRadius: {
         DEFAULT: tokens.radius,
