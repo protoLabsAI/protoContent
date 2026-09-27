@@ -9,6 +9,7 @@
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { createRequire } from "node:module";
 import { readFileSync, readdirSync } from "node:fs";
 import { resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -81,4 +82,25 @@ test("@protolabsai/ui/styles.css still forwards here, so React consumers are unb
   assert.ok(ui.dependencies["@protolabsai/ui-css"], "@protolabsai/ui must depend on @protolabsai/ui-css");
   const forward = readFileSync(resolve(packagesDir, "ui/src/styles.css"), "utf-8");
   assert.match(forward, /@import\s+"@protolabsai\/ui-css\/styles\.css"/);
+});
+
+// An exhaustive `exports` map makes every subpath opt-in: a consumer that reads a
+// dependency's own manifest (`require('<pkg>/package.json')`) hits
+// ERR_PACKAGE_PATH_NOT_EXPORTED unless the map lists `"./package.json"`. Assert the
+// self-describing subpath stays reachable for both design-system manifests.
+for (const name of ["@protolabsai/ui-css", "@protolabsai/vitepress-theme"]) {
+  test(`${name} exports its own package.json`, () => {
+    const pkg = manifest(name);
+    assert.equal(pkg.exports["./package.json"], "./package.json");
+  });
+}
+
+test("require.resolve('@protolabsai/ui-css/package.json') resolves via the exports map", () => {
+  // Self-reference goes through this package's own `exports`, exactly like an external
+  // consumer's `require('@protolabsai/ui-css/package.json')` — so this fails with
+  // ERR_PACKAGE_PATH_NOT_EXPORTED if the `"./package.json"` entry is ever dropped.
+  const require = createRequire(import.meta.url);
+  const resolved = require.resolve("@protolabsai/ui-css/package.json");
+  const pkg = JSON.parse(readFileSync(resolved, "utf-8"));
+  assert.equal(pkg.name, "@protolabsai/ui-css");
 });
