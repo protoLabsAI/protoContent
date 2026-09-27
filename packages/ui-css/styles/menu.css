@@ -9,6 +9,12 @@
 
 .pl-menu {
   min-width: 180px;
+  /* Cap to the space Radix measures below/above the trigger (collision-aware),
+     falling back to 60vh when that var is absent, and scroll the overflow — a long
+     menu no longer runs off the viewport. DropSelect's rule still wins on width. */
+  max-height: var(--radix-dropdown-menu-content-available-height, 60vh);
+  overflow-y: auto;
+  overscroll-behavior: contain;
   padding: 4px;
   background: var(--pl-color-bg-raised);
   border: var(--pl-border-width) solid var(--pl-color-border-strong);
