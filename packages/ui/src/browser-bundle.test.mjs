@@ -3,15 +3,41 @@
 // config — no duplicated options) and asserts the contract card protoContent#507 [1/2]
 // promises: ONE self-contained ESM file — every runtime dep inlined (no bare
 // `import … from "x"`), no JSX, the explicit plugin-safe export surface present and
-// unrenamed, and byte-identical across runs. The committed dist/ui.esm.js, its render
-// smoke test and the root drift check land in card 2, so this test never writes the file.
+// unrenamed, and byte-identical across runs. Card 1 commits dist/ui.esm.js (so the
+// ./browser export resolves at publish); its render smoke test and the root drift
+// check land in card 2. This test builds in memory (write:false) and never writes it.
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { transform } from "esbuild";
 import { bundle } from "../scripts/build-browser-bundle.mjs";
 
-// The plugin-safe surface browser.tsx must expose — createRoot plus the components.
-const EXPECTED_EXPORTS = ["createRoot", "Button", "Badge", "Card", "Tag", "Input", "ScrollArea", "CodeBlock", "Alert"];
+// The plugin-safe surface browser.tsx must expose: createRoot, the components, and
+// the React runtime (element factory + hooks) a no-build page needs to build the
+// tree it renders and to run its own hooks against the SAME bundled react — a second
+// React copy would throw "Invalid hook call".
+const EXPECTED_EXPORTS = [
+  "createRoot",
+  "Button",
+  "Badge",
+  "Card",
+  "Tag",
+  "Input",
+  "ScrollArea",
+  "CodeBlock",
+  "Alert",
+  "React",
+  "createElement",
+  "Fragment",
+  "useState",
+  "useEffect",
+  "useLayoutEffect",
+  "useRef",
+  "useMemo",
+  "useCallback",
+  "useContext",
+  "useReducer",
+  "useId",
+];
 
 test("bundles to one self-contained ESM file — no external bare imports", async () => {
   const { text } = await bundle();

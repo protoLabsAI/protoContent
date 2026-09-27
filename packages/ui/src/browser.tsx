@@ -12,6 +12,29 @@
 // Mount point for the iframe's React tree.
 export { createRoot } from "react-dom/client";
 
+// React runtime — element factory + hooks, re-exported from the SAME react
+// instance react-dom bundles here. A no-build plugin page has no JSX transform,
+// so it needs createElement/Fragment to build the tree it hands to
+// createRoot().render(); and it must NOT load a second copy of React — a second
+// copy has its own hook dispatcher, so the page's own hooks would throw
+// "Invalid hook call". Callers can destructure these, or reach for the `React`
+// namespace (`React.createElement` / `React.useState`).
+import * as React from "react";
+export { React };
+export {
+  createElement,
+  Fragment,
+  useState,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useMemo,
+  useCallback,
+  useContext,
+  useReducer,
+  useId,
+} from "react";
+
 // Primitives: the box/label/chip vocabulary a plugin view builds on.
 export { Button, Badge, Card, Tag } from "./primitives";
 
