@@ -100,6 +100,48 @@ export const DialogPadding: Story = {
   },
 };
 
+// One focused Dialog padding demo — opens on the real component so the body spacing
+// is directly visible. Open by default (the whole point is to SHOW the padding);
+// closing it leaves the button to reopen.
+function DialogPaddingDemo({ padding }: { padding: "default" | "roomy" | "none" }) {
+  const [open, setOpen] = useState(true);
+  const copy = {
+    default: "the DS default — 16px (--pl-space-4).",
+    roomy: "airier content dialogs — 24px (--pl-space-6).",
+    none: "flush to 0 for edge-to-edge bodies.",
+  }[padding];
+  return (
+    <>
+      <Button variant="primary" onClick={() => setOpen(true)}>
+        Open padding=&quot;{padding}&quot;
+      </Button>
+      <Dialog open={open} onClose={() => setOpen(false)} title={`padding="${padding}"`} padding={padding}>
+        <p style={{ margin: 0 }}>
+          This body uses <code>padding=&quot;{padding}&quot;</code>: {copy}
+        </p>
+      </Dialog>
+    </>
+  );
+}
+
+/** Dialog padding — `default`: the DS default body padding (16px / `--pl-space-4`). */
+export const DialogPaddingDefault: Story = {
+  name: "Dialog padding — default",
+  render: () => <DialogPaddingDemo padding="default" />,
+};
+
+/** Dialog padding — `roomy`: airier content dialogs (24px / `--pl-space-6`). */
+export const DialogPaddingRoomy: Story = {
+  name: "Dialog padding — roomy",
+  render: () => <DialogPaddingDemo padding="roomy" />,
+};
+
+/** Dialog padding — `none`: flushes the body to 0 for edge-to-edge content. */
+export const DialogPaddingNone: Story = {
+  name: "Dialog padding — none",
+  render: () => <DialogPaddingDemo padding="none" />,
+};
+
 export const Confirm: Story = {
   render: () => {
     function Demo() {

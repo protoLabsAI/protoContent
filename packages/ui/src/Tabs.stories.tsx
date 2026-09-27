@@ -38,15 +38,21 @@ export const Default: Story = {
  *  standard tabbed-surface layout (an AppShell tabbed column). `attached` makes the
  *  strip a top-radiused `bg-raised` card bordered on every side but the bottom, and
  *  the immediately-following sibling loses its own top border + top radii so the
- *  strip and panel read as one continuous surface. */
+ *  strip and panel read as one continuous surface.
+ *
+ *  Shown next to the unattached default column for comparison: on the left the strip
+ *  and panel read as one surface; on the right the plain underline strip sits above a
+ *  separate bordered panel. */
 export const Attached: Story = {
   render: () => {
-    function Demo() {
+    // One AppShell-like tabbed column: a Tabs strip over the panel it scopes.
+    function Column({ attached, caption }: { attached: boolean; caption: string }) {
       const [tab, setTab] = useState("overview");
       return (
-        <div style={{ width: 480 }}>
+        <div style={{ width: 300, display: "flex", flexDirection: "column" }}>
+          <div style={{ marginBottom: 8, color: "var(--pl-color-fg-muted)", fontSize: "0.8rem" }}>{caption}</div>
           <Tabs
-            attached
+            attached={attached}
             ariaLabel="Section"
             active={tab}
             onSelect={setTab}
@@ -56,10 +62,15 @@ export const Attached: Story = {
               { id: "settings", label: "Settings" },
             ]}
           />
-          {/* The panel below — a bordered, radiused surface. `attached` strips its
-              top border + top radii so it fuses to the tab strip above. */}
+          {/* The panel below — a bordered, radiused surface. When the strip is
+              `attached`, the `.pl-tabs--attached + *` rule strips this panel's top
+              border + top radii so it fuses to the strip; unattached, it keeps its
+              own border and sits below the plain underline strip. */}
           <div
             style={{
+              // Unattached: nudge the separate panel off the underline strip so the
+              // seam reads. Attached: flush, so the CSS fuse is visible.
+              marginTop: attached ? 0 : 8,
               padding: "16px",
               border: "var(--pl-border-width) solid var(--pl-color-border)",
               borderRadius: "var(--pl-radius)",
@@ -73,7 +84,12 @@ export const Attached: Story = {
         </div>
       );
     }
-    return <Demo />;
+    return (
+      <div style={{ display: "flex", gap: 32, alignItems: "flex-start" }}>
+        <Column attached caption="attached — fused surface" />
+        <Column attached={false} caption="default — separate panel" />
+      </div>
+    );
   },
 };
 
