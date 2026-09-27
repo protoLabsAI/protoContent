@@ -39,11 +39,12 @@
     "./css/tokens": "./dist/tokens.css",
     "./css/base": "./css/base.css",
     "./tailwind": "./tailwind/preset.cjs",
-    "./assets/*": "./assets/*"
+    "./assets/*": "./assets/*",
+    "./package.json": "./package.json"
   },
   "scripts": {
     "build": "node scripts/build.mjs",
-    "test": "node --test src/tokens.test.mjs src/token-audit.test.mjs",
+    "test": "node --test src/tokens.test.mjs src/token-audit.test.mjs src/package-exports.test.mjs",
     "prepublishOnly": "node scripts/build.mjs"
   }
 }
