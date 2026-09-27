@@ -35,7 +35,8 @@ Requires **Node.js 22+** and **pnpm 10+** (packageManager pinned at `pnpm@10.12.
 1. `pnpm -r typecheck` — typecheck every workspace package (the load-bearing check).
 2. `pnpm sync:assets:check` — regenerate the `docs/assets/brand` mirror and fail if it drifted from `@protolabsai/design` (the package is the source of truth).
 3. `pnpm plugin-kit:check` — rebuild `packages/ui/dist/plugin-kit.css` and fail if the committed bundle drifted from the `styles/*.css` partials.
-4. `pnpm -r --if-present test` — run every workspace test suite.
+4. `pnpm ui-browser:check` — rebuild `packages/ui/dist/ui.esm.js` and fail if the committed browser bundle drifted from `src/browser.tsx`.
+5. `pnpm -r --if-present test` — run every workspace test suite.
 
 Additional scripts (from root `package.json`):
 
@@ -111,7 +112,7 @@ Always read from the actual spec files, schemas, and collections in this repo. N
 branch → push → open PR → CI `check` green (required) → merge → branch auto-deletes
 ```
 
-- `ci.yml` — required `check` gate, equivalent to `pnpm ci`: `pnpm typecheck` + `pnpm sync:assets:check` + `pnpm plugin-kit:check` + `pnpm -r --if-present test`, on Node 22 + pnpm 10.12.1 (`pnpm install --frozen-lockfile`).
+- `ci.yml` — required `check` gate, equivalent to `pnpm ci`: `pnpm typecheck` + `pnpm sync:assets:check` + `pnpm plugin-kit:check` + `pnpm ui-browser:check` + `pnpm -r --if-present test`, on Node 22 + pnpm 10.12.1 (`pnpm install --frozen-lockfile`).
 - `changeset-check` — blocks PRs that change publishable packages without a changeset.
 - `protopatch-review.yml` — advisory AI review (non-blocking).
 - CodeRabbit — second advisory review (non-blocking).
