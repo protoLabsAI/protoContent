@@ -1,5 +1,15 @@
 # @protolabsai/ui
 
+## 0.62.1
+
+### Patch Changes
+
+- 1dc4af5: Foundations > Typography story: render the `--pl-font-size-*` type scale — one sample line per step (3xs..xl), labeled with the var name + px value, sized with `var(--pl-font-size-<step>)`. Story/docs only; no component behavior changes.
+- Updated dependencies [4eca8bb]
+- Updated dependencies [9cdbba0]
+  - @protolabsai/design@0.10.0
+  - @protolabsai/ui-css@0.62.1
+
 ## 0.62.0
 
 ### Minor Changes
