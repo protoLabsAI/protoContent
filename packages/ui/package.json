@@ -38,18 +38,20 @@
     "./markdown": "./src/markdown.tsx",
     "./styles.css": "./src/styles.css",
     "./plugin-kit.css": "./dist/plugin-kit.css",
-    "./plugin-kit.js": "./src/plugin-kit.js"
+    "./plugin-kit.js": "./src/plugin-kit.js",
+    "./browser": "./dist/ui.esm.js"
   },
   "files": [
     "src",
     "dist"
   ],
   "scripts": {
-    "build": "node scripts/build-plugin-kit.mjs",
+    "build": "node scripts/build-plugin-kit.mjs && node scripts/build-browser-bundle.mjs",
     "build:plugin-kit": "node scripts/build-plugin-kit.mjs",
+    "build:browser-bundle": "node scripts/build-browser-bundle.mjs",
     "storybook": "storybook dev -p 6006 --no-open",
     "build-storybook": "storybook build -o storybook-static",
-    "test": "node --test src/markdown-image.test.mjs src/overlays.test.mjs src/menu.test.mjs src/__tests__/theming.test.mjs src/__tests__/count.test.mjs src/plugin-kit.test.mjs src/foundations.stories.test.mjs src/forms.test.mjs src/__tests__/input-clear.test.mjs src/__tests__/count-hosts.test.mjs",
+    "test": "node --test src/markdown-image.test.mjs src/overlays.test.mjs src/menu.test.mjs src/__tests__/theming.test.mjs src/__tests__/count.test.mjs src/plugin-kit.test.mjs src/foundations.stories.test.mjs src/forms.test.mjs src/__tests__/input-clear.test.mjs src/__tests__/count-hosts.test.mjs src/browser-bundle.test.mjs",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
