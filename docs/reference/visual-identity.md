@@ -109,6 +109,20 @@ Status backgrounds at 15-20% opacity. Never use status colors for decoration —
 
 Base size: **14px** (`0.875rem`). Tools-grade density.
 
+### Type scale
+
+Theme-invariant steps — size doesn't change between light and dark, so the scale lives in `tokens.font.size` only and ships as `--pl-font-size-<step>` custom properties. Pick the **nearest step**; no half-pixel values and no ad-hoc font sizes — if a size isn't on this ladder, round to the closest step rather than inventing a new one.
+
+| Token | Value | When to use |
+|---|---|---|
+| `--pl-font-size-3xs` | 10px | Tiny metric tags / counters. |
+| `--pl-font-size-2xs` | 11px | Mono labels / captions. |
+| `--pl-font-size-xs` | 12px | Dense UI — table cells, secondary rows, badges. |
+| `--pl-font-size-sm` | 13px | Default console body / list rows. |
+| `--pl-font-size-base` | 14px | Body / prose (= `--pl-font-base-size`). |
+| `--pl-font-size-lg` | 16px | Section titles. |
+| `--pl-font-size-xl` | 18px | Panel / page headings. |
+
 Text hierarchy (dark mode):
 
 | Level | Token | Lightness | Use |

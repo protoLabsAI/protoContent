@@ -83,6 +83,26 @@ nested app's `prebuild`. See this repo's `brand-assets.config.json` for a live e
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet" />
 ```
 
+## Type scale
+
+A theme-invariant type scale (size doesn't vary by theme, so it lives in `tokens.font.size` only) ships as `--pl-font-size-*` custom properties. Reach for the nearest step instead of inventing an ad-hoc size:
+
+| Token | Value | When |
+|---|---|---|
+| `--pl-font-size-3xs` | 10px | Tiny metric tags / counters. |
+| `--pl-font-size-2xs` | 11px | Mono labels / captions. |
+| `--pl-font-size-xs` | 12px | Dense UI — table cells, secondary rows, badges. |
+| `--pl-font-size-sm` | 13px | Default console body / list rows. |
+| `--pl-font-size-base` | 14px | Body / prose — the anchor, equal to `--pl-font-base-size`. |
+| `--pl-font-size-lg` | 16px | Section titles. |
+| `--pl-font-size-xl` | 18px | Panel / page headings. |
+
+```css
+.metric-tag { font-size: var(--pl-font-size-3xs); }
+```
+
+In Tailwind, the base step is available as the `text-base` utility (`14px`, from `tokens.font.baseSize`). See [`docs/reference/visual-identity.md`](../../docs/reference/visual-identity.md) for the full usage rules.
+
 ## What's in the box
 
 | Path | What |

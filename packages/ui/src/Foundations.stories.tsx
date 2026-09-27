@@ -50,6 +50,19 @@ export const Colors: Story = {
   ),
 };
 
+// Theme-invariant type scale — one entry per --pl-font-size-<step> (see
+// @protolabsai/design tokens.font.size). Rendered below at var() sizes; the label
+// carries the var name + px value. Keep in step order (smallest → largest).
+const TYPE_SCALE: Array<[string, string]> = [
+  ["3xs", "10px"],
+  ["2xs", "11px"],
+  ["xs", "12px"],
+  ["sm", "13px"],
+  ["base", "14px"],
+  ["lg", "16px"],
+  ["xl", "18px"],
+];
+
 export const Typography: Story = {
   render: () => (
     <div style={{ color: "var(--pl-color-fg)", display: "grid", gap: 12 }}>
@@ -62,6 +75,22 @@ export const Typography: Story = {
       <p style={{ fontFamily: "var(--pl-font-mono)", fontSize: 13, margin: 0 }}>
         Geist Mono — code, metrics, eyebrows. Base size 14px, tools-grade density.
       </p>
+
+      <section style={{ display: "grid", gap: "var(--pl-space-3)", marginTop: "var(--pl-space-4)" }}>
+        <div style={{ fontFamily: "var(--pl-font-mono)", fontSize: "var(--pl-font-size-2xs)", color: "var(--pl-color-fg-subtle)" }}>
+          Type scale — var(--pl-font-size-*)
+        </div>
+        {TYPE_SCALE.map(([step, px]) => (
+          <div key={step} style={{ display: "flex", alignItems: "baseline", gap: "var(--pl-space-4)" }}>
+            <code style={{ fontFamily: "var(--pl-font-mono)", fontSize: "var(--pl-font-size-2xs)", color: "var(--pl-color-fg-muted)", minWidth: "20ch" }}>
+              --pl-font-size-{step} · {px}
+            </code>
+            <span style={{ fontSize: `var(--pl-font-size-${step})` }}>
+              We build systems that build themselves.
+            </span>
+          </div>
+        ))}
+      </section>
     </div>
   ),
 };
