@@ -1,5 +1,19 @@
 # @protolabsai/design
 
+## 0.10.0
+
+### Minor Changes
+
+- 9cdbba0: Add `--pl-font-size-*` type scale (3xs..xl = 10..18px).
+
+  A theme-invariant type scale so consumers stop inventing their own: `3xs` 10px, `2xs` 11px, `xs` 12px, `sm` 13px, `base` 14px, `lg` 16px, `xl` 18px. Because size doesn't vary by theme, it lives in `tokens.font.size` only (not in `light`), and `size.base` is anchored at 14px to match the existing `--pl-font-base-size` — no existing token is renamed or re-valued.
+
+### Patch Changes
+
+- 4eca8bb: Tailwind preset: text-ui-3xs..text-ui-xl.
+
+  The `theme.extend.fontSize` map now exposes the `tokens.font.size` type scale as `ui-3xs`, `ui-2xs`, `ui-xs`, `ui-sm`, `ui-base`, `ui-lg`, `ui-xl` (sourced from `dist/tokens.json`, so `text-ui-sm` etc. resolve to the locked 10..18px steps). The `ui-` prefix is deliberate: it never shadows Tailwind's default `xs`/`sm`/`lg`/`xl`, so existing consumers keep their current sizing. The existing `base` key is unchanged.
+
 ## 0.9.2
 
 ### Patch Changes
