@@ -1,6 +1,14 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { createRequire } from "node:module";
 import { tokens, light } from "./tokens.js";
+
+const require = createRequire(import.meta.url);
+// Preset reads dist/tokens.json; the CSS is the generated var layer. Both are
+// the shipped artifacts, so the tests assert against them (not src/tokens.js).
+const preset = require("../tailwind/preset.cjs");
+const tokensCss = readFileSync(new URL("../dist/tokens.css", import.meta.url), "utf8");
 
 const CHART_KEYS = [
   "series1",
@@ -159,5 +167,115 @@ describe("chart hue distinctiveness", () => {
         `${key} hue drift: dark=${darkHue}°, light=${lightHue}°`,
       );
     }
+  });
+});
+
+// Theme-invariant type scale. Steps 3xs→xl, ascending. `base` is the anchor and
+// must equal the pre-existing --pl-font-base-size / tokens.font.baseSize.
+const FONT_SIZE_STEPS = [
+  ["3xs", "10px"],
+  ["2xs", "11px"],
+  ["xs", "12px"],
+  ["sm", "13px"],
+  ["base", "14px"],
+  ["lg", "16px"],
+  ["xl", "18px"],
+];
+
+/** Read a single `--pl-*: value;` declaration's value from the generated CSS. */
+function cssVar(css, name) {
+  const m = css.match(new RegExp(`${name}:\\s*([^;]+);`));
+  assert.ok(m, `${name} not found in dist/tokens.css`);
+  return m[1].trim();
+}
+
+/**
+ * Slice out a top-level CSS block by selector, brace-matched so it survives the
+ * nested `:root` inside the `@media` block. Returns the `{ … }` body.
+ */
+function extractBlock(css, selector) {
+  const start = css.indexOf(selector);
+  assert.ok(start !== -1, `selector "${selector}" not found in dist/tokens.css`);
+  const open = css.indexOf("{", start);
+  let depth = 0;
+  for (let i = open; i < css.length; i++) {
+    if (css[i] === "{") depth++;
+    else if (css[i] === "}" && --depth === 0) return css.slice(open, i + 1);
+  }
+  throw new Error(`unbalanced braces after "${selector}"`);
+}
+
+describe("font size type scale (dist/tokens.css)", () => {
+  it("defines all 7 --pl-font-size-* vars with the locked values", () => {
+    for (const [step, value] of FONT_SIZE_STEPS) {
+      assert.ok(
+        tokensCss.includes(`--pl-font-size-${step}: ${value};`),
+        `--pl-font-size-${step} should be ${value}`,
+      );
+    }
+  });
+
+  it("values increase strictly 3xs → xl", () => {
+    const pxs = FONT_SIZE_STEPS.map(([step]) =>
+      parseFloat(cssVar(tokensCss, `--pl-font-size-${step}`)),
+    );
+    for (let i = 1; i < pxs.length; i++) {
+      assert.ok(
+        pxs[i] > pxs[i - 1],
+        `step ${FONT_SIZE_STEPS[i][0]} (${pxs[i]}px) must exceed ${FONT_SIZE_STEPS[i - 1][0]} (${pxs[i - 1]}px)`,
+      );
+    }
+  });
+
+  it("--pl-font-size-base equals --pl-font-base-size (base is the anchor)", () => {
+    assert.equal(
+      cssVar(tokensCss, "--pl-font-size-base"),
+      cssVar(tokensCss, "--pl-font-base-size"),
+    );
+  });
+
+  it("no size var leaks into the light-theme blocks (scale is theme-invariant)", () => {
+    for (const selector of [
+      "@media (prefers-color-scheme: light)",
+      ':root[data-theme="light"]',
+    ]) {
+      const body = extractBlock(tokensCss, selector);
+      assert.ok(
+        !body.includes("--pl-font-size-"),
+        `${selector} must not redefine any --pl-font-size-* var`,
+      );
+    }
+  });
+});
+
+describe("font size type scale (tailwind preset)", () => {
+  const fontSize = preset.theme.extend.fontSize;
+
+  it("exposes exactly base + the 7 ui-* keys (no default key overridden)", () => {
+    assert.deepEqual(
+      Object.keys(fontSize).sort(),
+      ["base", "ui-2xs", "ui-3xs", "ui-base", "ui-lg", "ui-sm", "ui-xl", "ui-xs"].sort(),
+    );
+    // Guard the intent explicitly: bare xs/sm/lg/xl/2xl must stay Tailwind's.
+    for (const bare of ["xs", "sm", "lg", "xl", "2xl", "3xs", "2xs"]) {
+      assert.ok(
+        !(bare in fontSize),
+        `preset must not override Tailwind's default fontSize "${bare}"`,
+      );
+    }
+  });
+
+  it("ui-* keys match the type-scale values", () => {
+    for (const [step, value] of FONT_SIZE_STEPS) {
+      assert.equal(
+        fontSize[`ui-${step}`],
+        value,
+        `fontSize.ui-${step} should be ${value}`,
+      );
+    }
+  });
+
+  it("base still equals tokens.font.baseSize", () => {
+    assert.equal(fontSize.base, tokens.font.baseSize);
   });
 });
