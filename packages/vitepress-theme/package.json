@@ -19,7 +19,8 @@
   },
   "exports": {
     ".": "./theme/index.ts",
-    "./brand.css": "./theme/brand.css"
+    "./brand.css": "./theme/brand.css",
+    "./package.json": "./package.json"
   },
   "files": [
     "theme"

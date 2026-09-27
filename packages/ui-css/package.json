@@ -23,7 +23,8 @@
   "exports": {
     ".": "./styles.css",
     "./styles.css": "./styles.css",
-    "./styles/*": "./styles/*"
+    "./styles/*": "./styles/*",
+    "./package.json": "./package.json"
   },
   "files": [
     "styles",
