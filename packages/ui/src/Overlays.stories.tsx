@@ -69,6 +69,37 @@ export const Modal: Story = {
   },
 };
 
+export const DialogPadding: Story = {
+  name: "Dialog padding",
+  render: () => {
+    function Demo() {
+      const [padding, setPadding] = useState<"default" | "roomy" | "none" | null>(null);
+      return (
+        <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+          {(["default", "roomy", "none"] as const).map((p) => (
+            <Button key={p} onClick={() => setPadding(p)}>
+              Open {p}
+            </Button>
+          ))}
+          <Dialog
+            open={padding != null}
+            onClose={() => setPadding(null)}
+            title={`padding="${padding ?? "default"}"`}
+            padding={padding ?? "default"}
+          >
+            <p style={{ margin: 0 }}>
+              The body padding is the opt-in <code>padding</code> prop: <code>default</code> keeps the DS
+              default (16px), <code>roomy</code> gives content dialogs 24px, and <code>none</code> flushes
+              it to 0 for edge-to-edge bodies.
+            </p>
+          </Dialog>
+        </div>
+      );
+    }
+    return <Demo />;
+  },
+};
+
 export const Confirm: Story = {
   render: () => {
     function Demo() {

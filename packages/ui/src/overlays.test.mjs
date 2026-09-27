@@ -134,6 +134,38 @@ describe("Drawer side variants", () => {
   });
 });
 
+// #523 part 2: an opt-in body-padding variant. The class mapping is the contract —
+// `roomy` adds `pl-dialog__body--roomy`, `none` adds `pl-dialog__body--flush`, and
+// `default`/omitted add neither so existing consumers are byte-for-byte unchanged.
+describe("Dialog padding prop maps to body modifier classes", () => {
+  it('padding="roomy" adds pl-dialog__body--roomy', async () => {
+    await render(h(Dialog, { open: true, title: "Roomy", padding: "roomy" }, "body"));
+    const body = document.querySelector(".pl-dialog__body");
+    assert.ok(body, "dialog body should render");
+    assert.equal(body.classList.contains("pl-dialog__body--roomy"), true, "roomy should add the --roomy modifier");
+    assert.equal(body.classList.contains("pl-dialog__body--flush"), false, "roomy must not add --flush");
+  });
+
+  it('padding="none" adds pl-dialog__body--flush', async () => {
+    await render(h(Dialog, { open: true, title: "Flush", padding: "none" }, "body"));
+    const body = document.querySelector(".pl-dialog__body");
+    assert.equal(body.classList.contains("pl-dialog__body--flush"), true, "none should add the --flush modifier");
+    assert.equal(body.classList.contains("pl-dialog__body--roomy"), false, "none must not add --roomy");
+  });
+
+  it('padding="default" adds no modifier (markup unchanged)', async () => {
+    await render(h(Dialog, { open: true, title: "Default", padding: "default" }, "body"));
+    const body = document.querySelector(".pl-dialog__body");
+    assert.equal(body.className, "pl-dialog__body", "default should carry only the base class");
+  });
+
+  it("omitting padding adds no modifier (markup unchanged)", async () => {
+    await render(h(Dialog, { open: true, title: "Omitted" }, "body"));
+    const body = document.querySelector(".pl-dialog__body");
+    assert.equal(body.className, "pl-dialog__body", "omitting padding should carry only the base class");
+  });
+});
+
 describe("scoped surface styles no longer reach nested overlays (protoAgent#2019)", () => {
   it("a surface styling .pl-dialog__body does not restyle a dialog opened from within it", async () => {
     // The exact consumer rule that caused the bug: a descendant selector, intended for
