@@ -40,6 +40,85 @@ export const Inputs: Story = {
   ),
 };
 
+// ── Input clear affordance (onClear) ─────────────────────────────────────────
+// Five stories exercising the real `Input` across its affix permutations: a bare
+// field, a leading-icon field, a clearable field (trailing X), icon + clear
+// together, and a disabled field whose clear button follows the disabled state.
+export const InputBare: Story = {
+  name: "Input — bare",
+  render: () => (
+    <div style={{ maxWidth: 360 }}>
+      <Input placeholder="Name" aria-label="Name" />
+    </div>
+  ),
+};
+
+export const InputIconOnly: Story = {
+  name: "Input — icon only",
+  render: () => (
+    <div style={{ maxWidth: 360 }}>
+      <Input icon={<Glyph d={searchIcon} />} type="search" placeholder="Search…" aria-label="Search" />
+    </div>
+  ),
+};
+
+export const InputClearable: Story = {
+  name: "Input — clearable",
+  render: () => {
+    function Demo() {
+      // onClear owns the reset — the trailing X empties the field.
+      const [value, setValue] = useState("streaming-router");
+      return (
+        <div style={{ maxWidth: 360 }}>
+          <Input
+            value={value}
+            onChange={(e) => setValue(e.target.value)}
+            onClear={() => setValue("")}
+            placeholder="Filter…"
+            aria-label="Filter"
+          />
+        </div>
+      );
+    }
+    return <Demo />;
+  },
+};
+
+export const InputIconAndClear: Story = {
+  name: "Input — icon + clear",
+  render: () => {
+    function Demo() {
+      // Leading icon and trailing clear compose — both affix modifiers apply.
+      const [value, setValue] = useState("claude-opus");
+      return (
+        <div style={{ maxWidth: 360 }}>
+          <Input
+            icon={<Glyph d={searchIcon} />}
+            type="search"
+            value={value}
+            onChange={(e) => setValue(e.target.value)}
+            onClear={() => setValue("")}
+            clearLabel="Clear search"
+            placeholder="Search models…"
+            aria-label="Search models"
+          />
+        </div>
+      );
+    }
+    return <Demo />;
+  },
+};
+
+export const InputDisabledWithClear: Story = {
+  name: "Input — disabled + clear",
+  render: () => (
+    <div style={{ maxWidth: 360 }}>
+      {/* The clear button follows the input's disabled state. */}
+      <Input defaultValue="locked value" onClear={() => {}} disabled aria-label="Disabled clearable" />
+    </div>
+  ),
+};
+
 export const Comboboxes: Story = {
   render: () => {
     function Demo() {
