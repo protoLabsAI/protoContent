@@ -78,8 +78,10 @@
   padding-left: 32px;
 }
 
-/* Trailing-button affix (SecretInput's reveal toggle). The button sits over the
-   field's right padding; the input reserves room via .pl-input--with-trailing. */
+/* Trailing-button affix — SecretInput's reveal toggle and Input's `onClear` control
+   share this contract. The button sits over the field's right padding; the input
+   reserves room via .pl-input--with-trailing. min-width/height keep the target at
+   least 24×24 (WCAG 2.5.8) even with a smaller glyph. */
 .pl-input--with-trailing {
   padding-right: 36px;
 }
@@ -89,6 +91,8 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  min-width: 24px;
+  min-height: 24px;
   padding: 4px;
   border: 0;
   background: transparent;
@@ -100,8 +104,12 @@
   color: var(--pl-color-fg);
 }
 .pl-input-affix__btn:focus-visible {
-  outline: 2px solid var(--pl-color-border-strong);
+  outline: 2px solid var(--pl-color-focus);
   outline-offset: -1px;
+}
+.pl-input-affix__btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
 }
 
 .pl-textarea {
