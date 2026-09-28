@@ -276,3 +276,65 @@ function PluginDemo() {
 }
 
 export const PluginRegistry: Story = { render: () => <PluginDemo /> };
+
+// ── Story 3: the desktop launcher presentation ─────────────────────────────────
+// `align="center"` + `scrim={false}` = a vertically-centered, backdrop-less palette —
+// the shape a frameless desktop launcher window wants, and previously only reachable by
+// re-declaring `.pl-cmdk-overlay` / `.pl-cmdk__panel` with `!important`. Both are now
+// first-class props (no host CSS override needed). The two CSS hooks
+// `--pl-cmdk-list-max-height` / `--pl-cmdk-list-min-height` cap + floor the result list
+// so the window doesn't jump as matches change — set here via the panel `className` (the
+// vars cascade down to the portaled list, so no `!important` and no rule override).
+const LAUNCHER_STYLE = `.cmdk-launcher { --pl-cmdk-list-max-height: 260px; --pl-cmdk-list-min-height: 96px; }`;
+
+function LauncherDemo() {
+  const [open, setOpen] = useState(true);
+  const [lastAction, setLastAction] = useState("");
+
+  usePaletteHotkey(() => setOpen((o) => !o));
+
+  const registry = useMemo<PaletteRegistry>(
+    () =>
+      createPaletteRegistry({
+        commands: [
+          { id: "new-doc", label: "New document", hint: "⌘N", icon: <Note />, group: "Create", run: (ctx) => { setLastAction("New document"); ctx.close(); } },
+          { id: "new-folder", label: "New folder", icon: <Folder />, group: "Create", run: (ctx) => { setLastAction("New folder"); ctx.close(); } },
+          { id: "copy-link", label: "Copy share link", icon: <Copy />, group: "Create", run: (ctx) => { setLastAction("Copied link"); ctx.close(); } },
+          { id: "open-recent-1", label: "src/command-palette.tsx", hint: "recent", group: "Jump to", run: (ctx) => { setLastAction("Opened command-palette.tsx"); ctx.close(); } },
+          { id: "open-recent-2", label: "docs/decisions/0026-console-views.md", hint: "recent", group: "Jump to", run: (ctx) => { setLastAction("Opened ADR 0026"); ctx.close(); } },
+          { id: "open-recent-3", label: "packages/ui-css/styles/command-palette.css", hint: "recent", group: "Jump to", run: (ctx) => { setLastAction("Opened command-palette.css"); ctx.close(); } },
+          { id: "settings", label: "Open settings", hint: "⌘,", group: "App", run: (ctx) => { setLastAction("Opened settings"); ctx.close(); } },
+          { id: "theme", label: "Toggle theme", group: "App", run: (ctx) => { setLastAction("Toggled theme"); ctx.close(); } },
+          { id: "reload", label: "Reload launcher", group: "App", run: (ctx) => { setLastAction("Reloaded"); ctx.close(); } },
+          { id: "quit", label: "Quit", hint: "⌘Q", group: "App", run: (ctx) => { setLastAction("Quit"); ctx.close(); } },
+        ],
+      }),
+    [],
+  );
+
+  return (
+    <div style={{ minHeight: 560, display: "grid", placeItems: "center", gap: 16, background: "var(--pl-color-bg)" }}>
+      <style>{LAUNCHER_STYLE}</style>
+      <div style={{ textAlign: "center", display: "grid", gap: 12 }}>
+        <Button variant="primary" onClick={() => setOpen(true)}>
+          Open launcher
+        </Button>
+        <div style={{ fontSize: 13, color: "var(--pl-color-fg-muted)", maxWidth: 420, lineHeight: 1.6 }}>
+          <code>align="center"</code> + <code>scrim={"{false}"}</code> — centered, no backdrop. The list is capped at
+          260px and floored at 96px via the CSS hooks, so the panel height is steady as you filter.
+        </div>
+        {lastAction && <div style={{ fontSize: 12, color: "var(--pl-color-accent)" }}>{lastAction}</div>}
+      </div>
+      <CommandPalette
+        open={open}
+        onOpenChange={setOpen}
+        registry={registry}
+        align="center"
+        scrim={false}
+        className="cmdk-launcher"
+      />
+    </div>
+  );
+}
+
+export const Launcher: Story = { render: () => <LauncherDemo /> };

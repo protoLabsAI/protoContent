@@ -180,6 +180,9 @@ function CommandsBody({ ctx, config }: { ctx: PaletteContext; config: CommandsVi
         />
         {loading && <span className="pl-cmdk-commands__spinner" aria-label={loadingLabel} title={loadingLabel} />}
       </div>
+      {/* The list caps at 340px by default; a host can retune that (and add a min-height
+          floor so the panel doesn't jump as matches change) purely in CSS via the
+          --pl-cmdk-list-max-height / --pl-cmdk-list-min-height hooks — no prop needed. */}
       <div className="pl-cmdk-commands__list" id="pl-cmdk-commands-list" role="listbox" ref={listRef}>
         {filtered.length === 0 ? (
           <div className="pl-cmdk-commands__empty">{loading ? loadingLabel : emptyLabel}</div>

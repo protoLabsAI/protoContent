@@ -4038,6 +4038,20 @@ a.pl-changelog__version:hover {
   padding-top: 12vh;
 }
 
+/* Opt-in overlay placement so a host (e.g. a frameless desktop launcher window) gets a
+ * vertically-centered and/or scrim-less palette WITHOUT re-declaring .pl-cmdk-overlay
+ * or .pl-cmdk__panel — and crucially without !important. Both are single-class rules
+ * ordered after the base overlay above, so they win on source order alone. Unset (the
+ * default `align="top"` / `scrim` on), the palette stays top-anchored and dimmed. */
+.pl-cmdk-overlay--center {
+  align-items: center;
+  padding-top: var(--pl-space-4); /* symmetric with the base .pl-overlay padding */
+}
+
+.pl-cmdk-overlay--no-scrim {
+  background: transparent;
+}
+
 /* ── Panel ──────────────────────────────────────────────────────────────────────
  * width + height are set inline by framer-motion; we only style the chrome.
  * overflow:hidden keeps the morph clipped to the rounded corners. */
@@ -4177,7 +4191,13 @@ a.pl-changelog__version:hover {
 
 .pl-cmdk-commands__list {
   overflow-y: auto;
-  max-height: 340px;
+  /* Host hooks: cap and/or floor the list height so the panel doesn't jump as the
+     result count changes. Unset → the DS defaults (max 340px, no floor / `auto`), so
+     rendering is byte-for-byte unchanged. A host sets the variables on any ancestor
+     (the panel, the overlay, :root) — they cascade in, so no override of this rule
+     (and no !important) is needed. Fullscreen still wins its own max-height:none below. */
+  min-height: var(--pl-cmdk-list-min-height, auto);
+  max-height: var(--pl-cmdk-list-max-height, 340px);
   padding: var(--pl-space-2);
 }
 
