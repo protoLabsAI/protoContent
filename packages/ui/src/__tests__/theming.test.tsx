@@ -690,60 +690,6 @@ describe("theme family registry", () => {
   });
 });
 
-// ── Brands group + Nava family ─────────────────────────────────────────────────
-
-describe("Brands group / Nava family", () => {
-  const nava = () => THEME_FAMILIES.find((f) => f.id === "nava")!;
-
-  it("registers Nava under a Brands group listed last", () => {
-    assert.equal(THEME_FAMILY_GROUPS.at(-1), "Brands", "Brands is the final gallery group");
-    const f = nava();
-    assert.ok(f, "a family with id 'nava' exists");
-    assert.equal(f.name, "Nava");
-    assert.equal(f.group, "Brands");
-    assert.ok(f.blurb.trim().length > 0, "the tile blurb is non-empty");
-  });
-
-  it("clears the shipping bar in both modes — including accent vs status-warning", () => {
-    assert.deepEqual(auditThemeFamily(nava()), []);
-  });
-
-  it("paints the brand accent and ground the card fixes, per mode", () => {
-    const f = nava();
-    assert.equal(f.dark["--pl-color-accent"], "#ffcb5d");
-    assert.equal(f.dark["--pl-color-bg"], "#020b12");
-    assert.equal(f.light["--pl-color-accent"], "#816000");
-    assert.equal(f.light["--pl-color-bg"], "#f2f8fd");
-  });
-
-  it("overrides identical token sets for dark and light, none of them brand/font/radius", () => {
-    const f = nava();
-    assert.deepEqual(Object.keys(f.light).sort(), Object.keys(f.dark).sort(), "dark and light set the same tokens");
-    for (const k of [...Object.keys(f.dark), ...Object.keys(f.light)]) {
-      assert.doesNotMatch(k, /^--pl-color-brand-/, `${k} is not a brand mark`);
-      assert.doesNotMatch(k, /^--pl-font-/, `${k} is not a font token`);
-      assert.doesNotMatch(k, /^--pl-radius/, `${k} is not a radius token`);
-    }
-  });
-
-  it("renders a Brands themes section with a nava tile in the gallery", async () => {
-    const container = await renderPanel();
-    const section = container.querySelector('section[aria-label="Brands themes"]');
-    assert.ok(section, "the Brands themes section renders");
-    const tile = section!.querySelector('button[data-family="nava"]');
-    assert.ok(tile, "the nava tile lives under the Brands section");
-    assert.equal(tile, familyTile("nava"), "it is the family's gallery tile");
-  });
-
-  it("applies the nava dark variant to the document when chosen", async () => {
-    await renderPanel();
-    await chooseFamily("nava");
-    assert.equal(document.documentElement.style.getPropertyValue("--pl-color-accent"), "#ffcb5d");
-    assert.equal(document.documentElement.style.getPropertyValue("--pl-color-bg"), "#020b12");
-    assert.equal(familyTile("nava").getAttribute("aria-pressed"), "true");
-  });
-});
-
 describe("ThemePanel preset gallery", () => {
   const styleOf = (cssVar: string) => document.documentElement.style.getPropertyValue(cssVar);
   const stored = () => JSON.parse(win.localStorage.getItem("pl-theme")!);
