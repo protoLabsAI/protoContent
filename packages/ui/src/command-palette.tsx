@@ -297,6 +297,14 @@ export type CommandPaletteProps = {
   /** overlay (default) = scrim + centered card; inline = embedded in-flow (in-app
    *  tool); fullscreen = fills the window (a frameless desktop palette window). */
   presentation?: Presentation;
+  /** Vertical placement within the overlay: "top" (default — anchored ~12vh down, the
+   *  palette convention) or "center" (vertically centered). Overlay / fullscreen only;
+   *  ignored inline. */
+  align?: "top" | "center";
+  /** Whether the overlay paints its dimming scrim. Default true; `false` makes the
+   *  overlay transparent (still click-outside-to-close) — e.g. a frameless desktop
+   *  launcher window that wants the palette to float over the page with no backdrop. */
+  scrim?: boolean;
   /** Fallback panel width when a view omits its own. */
   width?: number;
   className?: string;
@@ -340,6 +348,8 @@ export function CommandPalette({
   registry,
   rootView = "commands",
   presentation = "overlay",
+  align = "top",
+  scrim = true,
   width: fallbackWidth = DEFAULT_WIDTH,
   className,
 }: CommandPaletteProps) {
@@ -501,7 +511,12 @@ export function CommandPalette({
     <AnimatePresence>
       {open && (
         <motion.div
-          className={cx("pl-overlay pl-cmdk-overlay", presentation === "fullscreen" && "pl-cmdk-overlay--full")}
+          className={cx(
+            "pl-overlay pl-cmdk-overlay",
+            presentation === "fullscreen" && "pl-cmdk-overlay--full",
+            align === "center" && "pl-cmdk-overlay--center",
+            !scrim && "pl-cmdk-overlay--no-scrim",
+          )}
           onMouseDown={(e) => {
             if (e.target === e.currentTarget) close();
           }}
