@@ -1,5 +1,24 @@
 # @protolabsai/ui
 
+## 0.65.0
+
+### Minor Changes
+
+- f607d69: ui/CommandPalette: add `align` (`"top"` default | `"center"`) and `scrim` (default `true`) presentation options, plus `--pl-cmdk-list-max-height` / `--pl-cmdk-list-min-height` CSS hooks on the results list.
+
+  `align="center"` vertically centers the panel and `scrim={false}` makes the overlay transparent — the frameless desktop-launcher shape — via first-class `.pl-cmdk-overlay--center` / `.pl-cmdk-overlay--no-scrim` classes ordered after the base overlay, so hosts no longer need `!important` to re-declare `.pl-cmdk-overlay` / `.pl-cmdk__panel`. The results list now caps and floors its height from the two CSS variables (unset → the DS defaults: `max-height: 340px`, no floor), so a host can keep the panel from jumping as the match count changes without forking `.pl-cmdk-commands__list`. Defaults are byte-for-byte identical to today; the new rules ship in `plugin-kit.css`, and a Storybook "Launcher" story demonstrates the presentation.
+
+- a3c1ada: ui: add a `height` prop to `Dialog` — `"content"` (default, unchanged: sized to its content, capped by the shared max-height), `"tall"` (a fixed tall dialog, `min(90dvh, 1000px)`), and `"fill"` (grows the dialog to the viewport cap). For `"tall"`/`"fill"` the body becomes a flex column with `min-height: 0` that fills the leftover space and scrolls internally, so the head and footer stay pinned. Uses `dvh` with a `vh` fallback. Retires the `.pl-dialog` / `.pl-dialog__body` height + flex-body override hotspot in protoAgent (docviewer, MCP catalog browse, settings). The Dialog DOM is otherwise unchanged and the default is byte-for-byte identical to today. Tokens only; the new `.pl-dialog--tall` / `.pl-dialog--fill` / `.pl-dialog__body--fill` rules ship in `plugin-kit.css`.
+- 6ce20c5: ui: AppShell/MobileNav — add an optional `moreTab?: boolean` prop (default `true`) that controls the built-in "All surfaces" (More) tab and its overflow `Drawer`. Passing `moreTab={false}` skips rendering both, for hosts that fold "more" into their own chrome (e.g. protoAgent's header drawer, which otherwise hides the DS tab with a CSS override). `AppShell` forwards the prop to its `MobileNav`. Default behaviour is unchanged — omitting the prop renders exactly as before.
+
+### Patch Changes
+
+- 218cc1b: ui: add a `--pl-toast-offset-top` custom-property hook to the toast stack. Top-anchored stacks (`top-right`/`top-left`/`top-center`) now add this variable (default `0`) and the top safe-area inset to the DS top inset, so a host with a fixed header (e.g. protoAgent's 52px mobile app bar) can push toasts clear of it by setting the variable — no more overriding `.pl-toast-stack[data-position="top-right"]`. Unset, both extra terms are `0px`, so the stack computes to today's `--pl-space-4` inset and rendering is byte-for-byte unchanged; bottom-anchored stacks are untouched. Tokens/CSS only; the new rules ship in `plugin-kit.css`, and a Storybook story demonstrates the offset.
+- Updated dependencies [f607d69]
+- Updated dependencies [a3c1ada]
+- Updated dependencies [218cc1b]
+  - @protolabsai/ui-css@0.65.0
+
 ## 0.64.0
 
 ### Minor Changes
