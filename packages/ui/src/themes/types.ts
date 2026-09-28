@@ -17,7 +17,7 @@ export type ThemePreset = {
 };
 
 /** Gallery section a family is listed under. */
-export type ThemeFamilyGroup = "protoLabs" | "Classics" | "Moods" | "Brands";
+export type ThemeFamilyGroup = "protoLabs" | "Classics" | "Moods";
 
 /** A theme family: one look authored for BOTH modes, so the panel's light/dark
  *  toggle moves between the family's own variants instead of layering one mode's
