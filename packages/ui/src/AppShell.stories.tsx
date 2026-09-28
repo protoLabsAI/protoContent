@@ -2,6 +2,8 @@ import type { Meta, StoryObj } from "@storybook/react";
 import { useState } from "react";
 import { Badge, Button } from "./primitives";
 import { PanelHeader, Tabs } from "./navigation";
+import { MobileNav } from "./app-shell";
+import type { MobileItem } from "./app-shell";
 
 const meta: Meta = { title: "Components/Navigation" };
 export default meta;
@@ -55,6 +57,48 @@ export const TabsWithSlots: Story = {
             { id: "billing", label: "Billing", icon: <Glyph />, locked: true, disabled: true },
           ]}
         />
+      );
+    }
+    return <Demo />;
+  },
+};
+
+// The mobile bottom-bar. The default renders a built-in "All surfaces" (More) tab
+// that opens the full surface list in a Drawer. Hosts that fold "more" into their
+// own chrome (e.g. protoAgent's header drawer, which otherwise has to hide the DS
+// tab with a CSS override) pass `moreTab={false}` to drop the tab and its sheet.
+const MOBILE_SURFACES: MobileItem[] = [
+  { id: "chat", label: "Chat", icon: <Glyph /> },
+  { id: "activity", label: "Activity", icon: <Glyph /> },
+  { id: "flows", label: "Flows", icon: <Glyph /> },
+  { id: "inbox", label: "Inbox", icon: <Glyph /> },
+];
+
+export const MobileNavMoreTab: Story = {
+  name: "MobileNav (moreTab default vs off)",
+  render: () => {
+    function Demo() {
+      const [active, setActive] = useState("chat");
+      const quickBarIds = ["chat", "activity", "flows", "inbox"];
+      return (
+        <div style={{ display: "grid", gap: 24, maxWidth: 380 }}>
+          <div>
+            <div style={{ padding: "0 4px 8px", color: "var(--pl-color-fg-muted)", fontSize: 12 }}>
+              Default — built-in “More” tab opens the full list
+            </div>
+            <div style={{ border: "1px solid var(--pl-color-border)", borderRadius: 4 }}>
+              <MobileNav items={MOBILE_SURFACES} activeId={active} onSelect={setActive} quickBarIds={quickBarIds} />
+            </div>
+          </div>
+          <div>
+            <div style={{ padding: "0 4px 8px", color: "var(--pl-color-fg-muted)", fontSize: 12 }}>
+              <code>moreTab=&#123;false&#125;</code> — no “All surfaces” tab (host owns “more”)
+            </div>
+            <div style={{ border: "1px solid var(--pl-color-border)", borderRadius: 4 }}>
+              <MobileNav items={MOBILE_SURFACES} activeId={active} onSelect={setActive} quickBarIds={quickBarIds} moreTab={false} />
+            </div>
+          </div>
+        </div>
       );
     }
     return <Demo />;

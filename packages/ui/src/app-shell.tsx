@@ -200,18 +200,25 @@ function SortableRail({
 export type MobileItem = { id: string; label: string; icon: ReactNode };
 
 /** Mobile shell (<768px): a bottom quick-bar (first 5 pinned surfaces) + a
- *  "More" button that opens the full surface list in a DS `Drawer`. */
+ *  "More" button that opens the full surface list in a DS `Drawer`. Hosts that
+ *  unify "more" into their own chrome can drop the built-in tab with
+ *  `moreTab={false}`. */
 export function MobileNav({
   items,
   activeId,
   onSelect,
   quickBarIds,
+  moreTab = true,
 }: {
   items: MobileItem[];
   activeId: string;
   onSelect: (id: string) => void;
   /** Surfaces pinned to the bottom bar (first 5 used). */
   quickBarIds: string[];
+  /** Render the built-in "All surfaces" (More) tab + its overflow sheet.
+   *  Default true. Set false when the host provides its own "more" affordance
+   *  (e.g. protoAgent's header drawer) instead of the DS one. */
+  moreTab?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const byId = new Map(items.map((i) => [i.id, i] as const));
@@ -239,32 +246,36 @@ export function MobileNav({
             <span>{it.label}</span>
           </button>
         ))}
-        <button type="button" className="pl-mobilenav__tab" onClick={() => setOpen(true)} aria-label="All surfaces">
-          <span className="pl-mobilenav__icon" aria-hidden>
-            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
-              <path d="M3 6h18M3 12h18M3 18h18" />
-            </svg>
-          </span>
-          <span>More</span>
-        </button>
+        {moreTab && (
+          <button type="button" className="pl-mobilenav__tab" onClick={() => setOpen(true)} aria-label="All surfaces">
+            <span className="pl-mobilenav__icon" aria-hidden>
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+                <path d="M3 6h18M3 12h18M3 18h18" />
+              </svg>
+            </span>
+            <span>More</span>
+          </button>
+        )}
       </nav>
-      <Drawer open={open} onClose={() => setOpen(false)} side="right" title="Surfaces" width={280}>
-        <div className="pl-mobilenav__list">
-          {items.map((it) => (
-            <button
-              key={it.id}
-              type="button"
-              className={cx("pl-mobilenav__list-item", it.id === activeId && "pl-mobilenav__list-item--active")}
-              onClick={() => pick(it.id)}
-            >
-              <span className="pl-mobilenav__icon" aria-hidden>
-                {it.icon}
-              </span>
-              <span>{it.label}</span>
-            </button>
-          ))}
-        </div>
-      </Drawer>
+      {moreTab && (
+        <Drawer open={open} onClose={() => setOpen(false)} side="right" title="Surfaces" width={280}>
+          <div className="pl-mobilenav__list">
+            {items.map((it) => (
+              <button
+                key={it.id}
+                type="button"
+                className={cx("pl-mobilenav__list-item", it.id === activeId && "pl-mobilenav__list-item--active")}
+                onClick={() => pick(it.id)}
+              >
+                <span className="pl-mobilenav__icon" aria-hidden>
+                  {it.icon}
+                </span>
+                <span>{it.label}</span>
+              </button>
+            ))}
+          </div>
+        </Drawer>
+      )}
     </>
   );
 }
@@ -332,6 +343,9 @@ export type AppShellProps = {
   onMobileSelect?: (id: string) => void;
   quickBarIds?: string[];
   mobileBreakpoint?: number;
+  /** Render `MobileNav`'s built-in "All surfaces" (More) tab + overflow sheet.
+   *  Default true; set false when the host unifies "more" into its own chrome. */
+  moreTab?: boolean;
   /** Top 48px bar — brand lockup + status/actions. Presentation only; the host
    *  fills it (compose a `Header`). Renders on both desktop and mobile. */
   header?: ReactNode;
@@ -388,6 +402,7 @@ export function AppShell({
   onMobileSelect,
   quickBarIds,
   mobileBreakpoint = 768,
+  moreTab,
   header,
   utilityBar,
   bottomItems = [],
@@ -696,6 +711,7 @@ export function AppShell({
           activeId={mobileActiveId ?? activeLeft}
           onSelect={onMobileSelect}
           quickBarIds={quickBarIds}
+          moreTab={moreTab}
         />
       </div>
     );
