@@ -1,4 +1,4 @@
-import type { ButtonHTMLAttributes, ComponentProps, HTMLAttributes, ReactNode } from "react";
+import type { ButtonHTMLAttributes, ComponentProps, HTMLAttributes, MouseEventHandler, ReactNode } from "react";
 import { cx } from "./internal";
 import type { Status } from "./internal";
 
@@ -253,6 +253,99 @@ export function Tag({
           ×
         </button>
       )}
+    </span>
+  );
+}
+
+/* ── Chip: inline reference chip ──────────────────────────────────────────────
+ * Points AT an object (an artifact, a code location, a scheduled run); activating
+ * it opens / navigates that object. Anatomy: optional icon · required label ·
+ * optional meta, plus an optional note in `block` mode. The rendered element is
+ * chosen by behaviour — `onClick` → <button type="button">, `href` → <a>, neither
+ * → an inert <span>. It replaces the hand-rolled ArtifactRefChip / CodeRefChip /
+ * ScheduledChip copies in protoAgent. NOT a Tag (a removable label you apply),
+ * NOT a Badge (status), NOT a Count (a number). */
+type ChipBase = {
+  /** Required, human-readable. One line, ellipsised. */
+  label: ReactNode;
+  /** Leading glyph; decorative (rendered aria-hidden). */
+  icon?: ReactNode;
+  /** Trailing mono detail (version, timestamp, count…). */
+  meta?: ReactNode;
+  /** Render the label in mono at xs — for code / identifier references. */
+  mono?: boolean;
+  className?: string;
+  /** Only when the caller has a title that differs from the visible text; it is
+   *  NOT defaulted to the label (that would double up the accessible name). */
+  title?: string;
+};
+/** A `tone` REQUIRES a visible `status` word — border colour alone is not an
+ *  accessible signal (B1). */
+type ChipTone =
+  | { tone?: undefined; status?: undefined }
+  | { tone: "success" | "warning" | "error" | "info"; status: string };
+/** `note` only exists in `block` mode (S6). */
+type ChipLayout = { block?: false; note?: undefined } | { block: true; note?: ReactNode };
+/** Behaviour picks the element and the two are mutually exclusive (S6). */
+type ChipAction =
+  | { onClick: MouseEventHandler<HTMLButtonElement>; href?: never }
+  | { href: string; onClick?: never }
+  | { onClick?: never; href?: never };
+export type ChipProps = ChipBase & ChipTone & ChipLayout & ChipAction;
+
+export function Chip({ label, icon, meta, mono, className, title, tone, status, block, note, onClick, href }: ChipProps) {
+  // Dev-only nudge: the prop types already forbid a tone without a status word,
+  // but an untyped JS caller can still slip past — the border tint alone is not
+  // an accessible signal, so warn.
+  const proc = (globalThis as { process?: { env?: { NODE_ENV?: string } } }).process;
+  if (tone && !status && proc?.env?.NODE_ENV !== "production") {
+    console.warn(`Chip: tone="${tone}" was set without a \`status\` word — the tone won't be perceivable on its own.`);
+  }
+
+  const cls = cx(
+    "pl-chip",
+    tone && `pl-chip--${tone}`,
+    block && "pl-chip--block",
+    icon == null && "pl-chip--no-icon",
+    className,
+  );
+  const body = (
+    <>
+      {icon != null && (
+        <span className="pl-chip-icon" aria-hidden="true">
+          {icon}
+        </span>
+      )}
+      <span className={cx("pl-chip-label", mono && "pl-chip-label--mono")}>{label}</span>
+      {(status != null || meta != null) && (
+        <span className="pl-chip-meta">
+          {/* status is the FIRST, visible part of meta; the separator is decorative. */}
+          {status}
+          {status != null && meta != null && <span aria-hidden="true"> · </span>}
+          {meta}
+        </span>
+      )}
+      {block && note != null && <span className="pl-chip-note">{note}</span>}
+    </>
+  );
+
+  if (onClick != null) {
+    return (
+      <button type="button" className={cls} title={title} onClick={onClick}>
+        {body}
+      </button>
+    );
+  }
+  if (href != null) {
+    return (
+      <a className={cls} title={title} href={href}>
+        {body}
+      </a>
+    );
+  }
+  return (
+    <span className={cls} title={title}>
+      {body}
     </span>
   );
 }
