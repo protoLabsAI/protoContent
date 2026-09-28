@@ -64,3 +64,49 @@ describe("overlays.css Dialog body padding variants (#523)", () => {
     });
   }
 });
+
+/* DS-503: an opt-in Dialog `height` variant. `--tall` pins min(90dvh, 1000px); `--fill`
+   grows the dialog to the same viewport cap as the max-height. Both use `dvh` with a `vh`
+   fallback (the fallback line must come first so dvh-capable browsers win the cascade), and
+   both hand the body flex-fill + min-height:0 so it scrolls internally. Checked in the source
+   partial AND the generated plugin-kit.css so the two can't drift. */
+describe("overlays.css Dialog height variants (DS-503)", () => {
+  const files = [
+    { name: "@protolabsai/ui-css/styles/overlays.css", css: readCss("overlays.css") },
+    { name: "@protolabsai/ui/dist/plugin-kit.css", css: readCss("../../ui/dist/plugin-kit.css") },
+  ];
+
+  for (const { name, css } of files) {
+    describe(name, () => {
+      it(".pl-dialog--tall pins min(90dvh, 1000px) with a vh fallback", () => {
+        const body = findRuleBody(css, ".pl-dialog--tall");
+        assert.ok(body, ".pl-dialog--tall rule not found");
+        assert.match(body, /height:\s*min\(90dvh,\s*1000px\)/, "tall must set the dvh height min(90dvh, 1000px)");
+        assert.match(body, /height:\s*min\(90vh,\s*1000px\)/, "tall must carry the vh fallback for browsers without dvh");
+      });
+
+      it(".pl-dialog--fill grows the dialog to the viewport cap with a vh fallback", () => {
+        const body = findRuleBody(css, ".pl-dialog--fill");
+        assert.ok(body, ".pl-dialog--fill rule not found");
+        assert.match(
+          body,
+          /height:\s*calc\(100dvh\s*-\s*2\s*\*\s*var\(--pl-space-4\)\)/,
+          "fill must grow to the dvh viewport cap",
+        );
+        assert.match(
+          body,
+          /height:\s*calc\(100vh\s*-\s*2\s*\*\s*var\(--pl-space-4\)\)/,
+          "fill must carry the vh fallback for browsers without dvh",
+        );
+      });
+
+      it(".pl-dialog__body--fill makes the body a flex column that fills and shrinks", () => {
+        const body = findRuleBody(css, ".pl-dialog__body--fill");
+        assert.ok(body, ".pl-dialog__body--fill rule not found");
+        assert.match(body, /flex:\s*1/, "the fill body must flex to claim leftover height");
+        assert.match(body, /min-height:\s*0/, "the fill body must set min-height:0 so it can shrink and scroll");
+        assert.match(body, /flex-direction:\s*column/, "the fill body must be a flex column");
+      });
+    });
+  }
+});

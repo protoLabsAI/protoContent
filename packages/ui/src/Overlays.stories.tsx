@@ -142,6 +142,66 @@ export const DialogPaddingNone: Story = {
   render: () => <DialogPaddingDemo padding="none" />,
 };
 
+// One focused Dialog height demo — opens on the real component so the fixed height and
+// the flex-filling, internally-scrolling body are directly visible. A tall stack of
+// paragraphs overflows the body so the scroll is obvious; the footer stays pinned.
+function DialogHeightDemo({ height }: { height: "content" | "tall" | "fill" }) {
+  const [open, setOpen] = useState(true);
+  const copy = {
+    content: "sized to its content — today's default, capped by the shared max-height.",
+    tall: "a fixed tall height (min(90dvh, 1000px)); the body flex-fills and scrolls.",
+    fill: "grown to the viewport cap; the body flex-fills and scrolls.",
+  }[height];
+  return (
+    <>
+      <Button variant="primary" onClick={() => setOpen(true)}>
+        Open height=&quot;{height}&quot;
+      </Button>
+      <Dialog
+        open={open}
+        onClose={() => setOpen(false)}
+        title={`height="${height}"`}
+        height={height}
+        footer={
+          <>
+            <Button onClick={() => setOpen(false)}>Cancel</Button>
+            <Button variant="primary" onClick={() => setOpen(false)}>
+              Save
+            </Button>
+          </>
+        }
+      >
+        <p style={{ marginTop: 0 }}>
+          This dialog uses <code>height=&quot;{height}&quot;</code>: {copy}
+        </p>
+        {Array.from({ length: 30 }, (_, i) => (
+          <p key={i}>
+            Row {i + 1} — the head and footer stay pinned while this body scrolls independently.
+          </p>
+        ))}
+      </Dialog>
+    </>
+  );
+}
+
+/** Dialog height — `tall`: a fixed tall dialog (`min(90dvh, 1000px)`) whose body flex-fills and scrolls. */
+export const DialogHeightTall: Story = {
+  name: "Dialog height — tall",
+  render: () => <DialogHeightDemo height="tall" />,
+};
+
+/** Dialog height — `fill`: the dialog grows to the viewport cap; its body flex-fills and scrolls. */
+export const DialogHeightFill: Story = {
+  name: "Dialog height — fill",
+  render: () => <DialogHeightDemo height="fill" />,
+};
+
+/** Dialog height — `content` (default): sized to its content, capped by the shared max-height. */
+export const DialogHeightContent: Story = {
+  name: "Dialog height — content",
+  render: () => <DialogHeightDemo height="content" />,
+};
+
 export const Confirm: Story = {
   render: () => {
     function Demo() {
