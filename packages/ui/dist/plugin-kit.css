@@ -2925,18 +2925,22 @@ a.pl-changelog__version:hover {
   transform: translateX(-50%);
   align-items: center;
 }
+/* Top-anchored stacks add `--pl-toast-offset-top` (default 0) and the top safe-area inset to
+   the DS top inset, so a host can push the stack clear of a fixed header (e.g. a mobile app
+   bar) by setting the variable — no `.pl-toast-stack` override needed. Unset, both extra terms
+   are 0px and the inset computes to the DS default, so rendering is unchanged. */
 .pl-toast-stack[data-position="top-right"] {
-  top: var(--pl-space-4);
+  top: calc(var(--pl-space-4) + var(--pl-toast-offset-top, 0px) + env(safe-area-inset-top, 0px));
   right: var(--pl-space-4);
   flex-direction: column-reverse;
 }
 .pl-toast-stack[data-position="top-left"] {
-  top: var(--pl-space-4);
+  top: calc(var(--pl-space-4) + var(--pl-toast-offset-top, 0px) + env(safe-area-inset-top, 0px));
   left: var(--pl-space-4);
   flex-direction: column-reverse;
 }
 .pl-toast-stack[data-position="top-center"] {
-  top: var(--pl-space-4);
+  top: calc(var(--pl-space-4) + var(--pl-toast-offset-top, 0px) + env(safe-area-inset-top, 0px));
   left: 50%;
   transform: translateX(-50%);
   align-items: center;
