@@ -166,6 +166,50 @@ describe("Dialog padding prop maps to body modifier classes", () => {
   });
 });
 
+// DS-503: an opt-in Dialog `height` prop. The class mapping is the contract — `tall`
+// tags the dialog `pl-dialog--tall`, `fill` tags it `pl-dialog--fill`, and BOTH also tag
+// the body `pl-dialog__body--fill` (the flex-column, min-height:0, scrolling body). The
+// default `content`/omitted adds nothing on either node, so today's dialog is byte-for-byte
+// unchanged. The actual height values (min(90dvh,1000px), the viewport cap) live in the CSS
+// partial + plugin-kit.css and are pinned by ui-css/styles/overlays.test.mjs.
+describe("Dialog height prop maps to root + body modifier classes (DS-503)", () => {
+  it('height="tall" tags the dialog pl-dialog--tall and its body pl-dialog__body--fill', async () => {
+    await render(h(Dialog, { open: true, title: "Tall", height: "tall" }, "body"));
+    const dialog = document.querySelector(".pl-dialog");
+    const body = document.querySelector(".pl-dialog__body");
+    assert.ok(dialog, "dialog should render");
+    assert.equal(dialog.classList.contains("pl-dialog--tall"), true, "tall should add the --tall modifier");
+    assert.equal(dialog.classList.contains("pl-dialog--fill"), false, "tall must not add --fill");
+    assert.equal(body.classList.contains("pl-dialog__body--fill"), true, "tall should give the body the --fill modifier");
+  });
+
+  it('height="fill" tags the dialog pl-dialog--fill and its body pl-dialog__body--fill', async () => {
+    await render(h(Dialog, { open: true, title: "Fill", height: "fill" }, "body"));
+    const dialog = document.querySelector(".pl-dialog");
+    const body = document.querySelector(".pl-dialog__body");
+    assert.equal(dialog.classList.contains("pl-dialog--fill"), true, "fill should add the --fill modifier");
+    assert.equal(dialog.classList.contains("pl-dialog--tall"), false, "fill must not add --tall");
+    assert.equal(body.classList.contains("pl-dialog__body--fill"), true, "fill should give the body the --fill modifier");
+  });
+
+  it('height="content" adds no height modifier on the dialog or its body (markup unchanged)', async () => {
+    await render(h(Dialog, { open: true, title: "Content", height: "content" }, "body"));
+    const dialog = document.querySelector(".pl-dialog");
+    const body = document.querySelector(".pl-dialog__body");
+    assert.equal(dialog.classList.contains("pl-dialog--tall"), false, "content must not add --tall");
+    assert.equal(dialog.classList.contains("pl-dialog--fill"), false, "content must not add --fill");
+    assert.equal(body.className, "pl-dialog__body", "content should leave the body with only the base class");
+  });
+
+  it("omitting height adds no height modifier (default is pixel-identical to today)", async () => {
+    await render(h(Dialog, { open: true, title: "Omitted" }, "body"));
+    const dialog = document.querySelector(".pl-dialog");
+    const body = document.querySelector(".pl-dialog__body");
+    assert.equal(dialog.className, "pl-dialog", "omitting height should leave the dialog with only the base class");
+    assert.equal(body.className, "pl-dialog__body", "omitting height should leave the body with only the base class");
+  });
+});
+
 describe("scoped surface styles no longer reach nested overlays (protoAgent#2019)", () => {
   it("a surface styling .pl-dialog__body does not restyle a dialog opened from within it", async () => {
     // The exact consumer rule that caused the bug: a descendant selector, intended for

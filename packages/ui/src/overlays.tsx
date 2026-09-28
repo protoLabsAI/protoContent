@@ -83,6 +83,7 @@ export function Dialog({
   footer,
   width,
   padding = "default",
+  height = "content",
   className,
 }: {
   open: boolean;
@@ -96,6 +97,12 @@ export function Dialog({
    *  `"roomy"` opts into `--pl-space-6` for airier content dialogs; `"none"` flushes
    *  it to 0 for edge-to-edge bodies. */
   padding?: "default" | "roomy" | "none";
+  /** Dialog height. `"content"` (or omitted) sizes the dialog to its content — today's
+   *  default, capped by the shared max-height. `"tall"` pins a fixed tall height
+   *  (`min(90dvh, 1000px)`); `"fill"` grows the dialog to the viewport cap. For both
+   *  `"tall"` and `"fill"` the body becomes a flex column (`min-height: 0`) that fills
+   *  the leftover space and scrolls internally, keeping the head/foot pinned. */
+  height?: "content" | "tall" | "fill";
   className?: string;
 }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -112,7 +119,12 @@ export function Dialog({
     >
       <div
         ref={ref}
-        className={cx("pl-dialog", className)}
+        className={cx(
+          "pl-dialog",
+          height === "tall" && "pl-dialog--tall",
+          height === "fill" && "pl-dialog--fill",
+          className,
+        )}
         role="dialog"
         aria-modal="true"
         aria-labelledby={title != null ? labelId : undefined}
@@ -137,6 +149,7 @@ export function Dialog({
               "pl-dialog__body",
               padding === "roomy" && "pl-dialog__body--roomy",
               padding === "none" && "pl-dialog__body--flush",
+              (height === "tall" || height === "fill") && "pl-dialog__body--fill",
             )}
           >
             {children}
