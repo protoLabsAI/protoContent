@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react";
+import type { CSSProperties } from "react";
 import { useState } from "react";
 import { Button } from "./primitives";
 import { Field } from "./forms";
@@ -303,6 +304,57 @@ export const Toasts: Story = {
       <ToastProvider>
         <Trigger />
       </ToastProvider>
+    );
+  },
+};
+
+// The `--pl-toast-offset-top` hook. A host with a fixed header sets the variable (here on the
+// wrapper the stack inherits from) and the top-anchored stack drops below the header — no
+// `.pl-toast-stack` restyle. It's added to the DS top inset and the safe-area inset, so unset
+// (default 0) rendering is unchanged. Simulated here with a 52px faux app bar (protoAgent's
+// mobile shell height); the fixed toolbar sits atop it and toasts clear both.
+export const ToastTopOffset: Story = {
+  name: "Toasts — top offset (fixed-header hook)",
+  render: () => {
+    function Trigger() {
+      const toast = useToast();
+      return (
+        <Button variant="primary" onClick={() => toast({ tone: "success", title: "clears the header", message: "Pushed 52px down by --pl-toast-offset-top." })}>
+          Push a top toast
+        </Button>
+      );
+    }
+    return (
+      // The variable inherits down to the ToastProvider's `.pl-toast-stack`, offsetting the
+      // top-anchored stacks by 52px so they clear the faux header above.
+      <div style={{ position: "relative", minHeight: 220, "--pl-toast-offset-top": "52px" } as CSSProperties}>
+        <div
+          style={{
+            position: "sticky",
+            top: 0,
+            height: 52,
+            display: "flex",
+            alignItems: "center",
+            padding: "0 var(--pl-space-4)",
+            background: "var(--pl-color-bg-raised)",
+            borderBottom: "var(--pl-border-width) solid var(--pl-color-border)",
+            color: "var(--pl-color-fg)",
+            fontFamily: "var(--pl-font-mono)",
+            fontSize: 12,
+          }}
+        >
+          fixed 52px header — toasts clear it
+        </div>
+        <ToastProvider position="top-right">
+          <div style={{ padding: "var(--pl-space-4)" }}>
+            <Trigger />
+            <p style={{ marginTop: 12, fontSize: 13, color: "var(--pl-color-fg-muted)" }}>
+              Set <code>--pl-toast-offset-top</code> on any ancestor of the stack (e.g. <code>:root</code>) to move
+              top-positioned toasts down below a fixed header. Unset, it defaults to 0 and rendering is unchanged.
+            </p>
+          </div>
+        </ToastProvider>
+      </div>
     );
   },
 };

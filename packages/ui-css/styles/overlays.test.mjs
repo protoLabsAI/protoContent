@@ -110,3 +110,44 @@ describe("overlays.css Dialog height variants (DS-503)", () => {
     });
   }
 });
+
+/* DS-2TN: a host-offset hook for the toast stack. `--pl-toast-offset-top` (default 0) is ADDED to
+   the DS top inset on the three top-anchored stacks, alongside the top safe-area inset, so a host
+   can push toasts below a fixed header without restyling `.pl-toast-stack`. With the variable unset
+   both extra terms are `0px`, so the inset computes to the DS default and rendering is unchanged.
+   Bottom-anchored stacks never consume the offset. Checked in the source partial AND the generated
+   plugin-kit.css so the two can't drift. */
+describe("overlays.css Toast top-offset hook (DS-2TN)", () => {
+  const files = [
+    { name: "@protolabsai/ui-css/styles/overlays.css", css: readCss("overlays.css") },
+    { name: "@protolabsai/ui/dist/plugin-kit.css", css: readCss("../../ui/dist/plugin-kit.css") },
+  ];
+
+  const TOP = ["top-right", "top-left", "top-center"];
+  const BOTTOM = ["bottom-right", "bottom-left", "bottom-center"];
+
+  for (const { name, css } of files) {
+    describe(name, () => {
+      for (const pos of TOP) {
+        it(`[data-position="${pos}"] adds --pl-toast-offset-top (0 default) + safe-area to the --pl-space-4 inset`, () => {
+          const body = findRuleBody(css, `.pl-toast-stack[data-position="${pos}"]`);
+          assert.ok(body, `.pl-toast-stack[data-position="${pos}"] rule not found`);
+          // top is a calc that keeps the existing DS inset (so unset = unchanged)...
+          assert.match(body, /top:\s*calc\([^;}]*var\(--pl-space-4\)/, "top must still be built on the --pl-space-4 DS inset");
+          // ...adds the host hook, defaulting to 0px so an unset variable is a no-op...
+          assert.match(body, /var\(--pl-toast-offset-top,\s*0px\)/, "top must add --pl-toast-offset-top with a 0px default");
+          // ...and is safe-area aware (0px fallback off notched viewports).
+          assert.match(body, /env\(safe-area-inset-top,\s*0px\)/, "top must add the top safe-area inset with a 0px fallback");
+        });
+      }
+
+      for (const pos of BOTTOM) {
+        it(`[data-position="${pos}"] does not consume the top-offset hook`, () => {
+          const body = findRuleBody(css, `.pl-toast-stack[data-position="${pos}"]`);
+          assert.ok(body, `.pl-toast-stack[data-position="${pos}"] rule not found`);
+          assert.doesNotMatch(body, /--pl-toast-offset-top/, "bottom-anchored stacks must not reference the top offset");
+        });
+      }
+    });
+  }
+});
