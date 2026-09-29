@@ -107,7 +107,14 @@ export const tokens = {
     lineHeightHeading: "1.2",
     weight: { body: "440", medium: "500", semibold: "600" }, // Geist 400 reads thin on dark — a subtle lift, not bold
   },
-  radius: "4px", // reads engineered; never 0, never bubbly
+  // Radius scale — reads engineered; never 0, never bubbly. `radius` is the base
+  // (do NOT nest it into an object — that would rename --pl-radius). The md/lg/xl/pill
+  // steps flatten to --pl-radius-md/-lg/-xl/-pill. Theme-invariant: nothing in `light`.
+  radius: "4px", // base — controls, inputs, chips, most surfaces
+  radiusMd: "6px", // cards and panels needing slightly softer corners
+  radiusLg: "8px", // dialogs, drawers, popovers
+  radiusXl: "12px", // LARGE OVERLAYS ONLY — full-screen sheets, launcher panel
+  radiusPill: "999px", // badges, avatars, pills — never on rectangles
   space: { 1: "4px", 2: "8px", 3: "12px", 4: "16px", 5: "20px", 6: "24px", 8: "32px", 12: "48px" },
   borderWidth: "1px",
   motion: {

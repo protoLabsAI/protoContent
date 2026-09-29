@@ -279,3 +279,72 @@ describe("font size type scale (tailwind preset)", () => {
     assert.equal(fontSize.base, tokens.font.baseSize);
   });
 });
+
+// Theme-invariant radius scale. `--pl-radius` is the locked base (4px, unchanged);
+// the md/lg/xl/pill steps soften progressively. 12px is sanctioned only as
+// --pl-radius-xl on large overlays; pill (999px) is for badges/avatars/pills.
+const RADIUS_VARS = [
+  ["--pl-radius", "4px"],
+  ["--pl-radius-md", "6px"],
+  ["--pl-radius-lg", "8px"],
+  ["--pl-radius-xl", "12px"],
+  ["--pl-radius-pill", "999px"],
+];
+
+describe("radius scale (dist/tokens.css)", () => {
+  it("defines all 5 --pl-radius* vars with the locked values", () => {
+    for (const [name, value] of RADIUS_VARS) {
+      assert.ok(
+        tokensCss.includes(`${name}: ${value};`),
+        `${name} should be ${value}`,
+      );
+    }
+  });
+
+  it("keeps the base --pl-radius at 4px (unchanged)", () => {
+    assert.equal(cssVar(tokensCss, "--pl-radius"), "4px");
+  });
+
+  it("no radius var leaks into the light-theme blocks (scale is theme-invariant)", () => {
+    for (const selector of [
+      "@media (prefers-color-scheme: light)",
+      ':root[data-theme="light"]',
+    ]) {
+      const body = extractBlock(tokensCss, selector);
+      assert.ok(
+        !body.includes("--pl-radius"),
+        `${selector} must not redefine any --pl-radius* var`,
+      );
+    }
+  });
+});
+
+describe("radius scale (dist/tokens.json)", () => {
+  const parsed = JSON.parse(
+    readFileSync(new URL("../dist/tokens.json", import.meta.url), "utf8"),
+  );
+
+  it("exposes radius + radiusMd/radiusLg/radiusXl/radiusPill with locked values", () => {
+    assert.equal(parsed.radius, "4px");
+    assert.equal(parsed.radiusMd, "6px");
+    assert.equal(parsed.radiusLg, "8px");
+    assert.equal(parsed.radiusXl, "12px");
+    assert.equal(parsed.radiusPill, "999px");
+  });
+});
+
+describe("radius scale (tailwind preset)", () => {
+  const borderRadius = preset.theme.extend.borderRadius;
+
+  it("exposes DEFAULT/md/lg/xl/full mapped to 4px/6px/8px/12px/999px", () => {
+    assert.equal(borderRadius.DEFAULT, "4px");
+    assert.equal(borderRadius.md, "6px");
+    assert.equal(borderRadius.lg, "8px");
+    assert.equal(borderRadius.xl, "12px");
+    assert.equal(borderRadius.full, "999px");
+  });
+
+  it("DEFAULT still equals tokens.radius (base unchanged)", () => {
+    assert.equal(borderRadius.DEFAULT, tokens.radius);
+  });
+});

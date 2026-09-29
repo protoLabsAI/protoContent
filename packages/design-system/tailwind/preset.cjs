@@ -53,6 +53,10 @@ module.exports = {
       },
       borderRadius: {
         DEFAULT: tokens.radius,
+        md: tokens.radiusMd,
+        lg: tokens.radiusLg,
+        xl: tokens.radiusXl,
+        full: tokens.radiusPill,
       },
       spacing: tokens.space,
       boxShadow: {
