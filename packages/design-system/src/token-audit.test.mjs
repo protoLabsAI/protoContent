@@ -28,7 +28,8 @@ const vars = Object.keys(flat);
 // "wrote dist/tokens.css (N vars, ...)"). A drift here means the catalog in
 // §A and the counts in the doc's Method section need updating.
 // 67 → 74: added the --pl-font-size-* type scale (3xs..xl, 7 steps).
-const EXPECTED_VAR_COUNT = 74;
+// 74 → 78: added the radius scale --pl-radius-{md,lg,xl,pill} (base --pl-radius unchanged).
+const EXPECTED_VAR_COUNT = 78;
 
 // §A — orphaned at the "no live consumer" level (catalog/dist-only). Locking
 // the names keeps §A truthful; feature ds_tokens_prune_orphans updates this.

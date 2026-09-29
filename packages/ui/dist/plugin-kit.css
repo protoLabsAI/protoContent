@@ -64,6 +64,10 @@
   --pl-font-weight-medium: 500;
   --pl-font-weight-semibold: 600;
   --pl-radius: 4px;
+  --pl-radius-md: 6px;
+  --pl-radius-lg: 8px;
+  --pl-radius-xl: 12px;
+  --pl-radius-pill: 999px;
   --pl-space-1: 4px;
   --pl-space-2: 8px;
   --pl-space-3: 12px;
