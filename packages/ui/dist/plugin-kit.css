@@ -76,6 +76,9 @@
   --pl-space-6: 24px;
   --pl-space-8: 32px;
   --pl-space-12: 48px;
+  --pl-space-0_5: 2px;
+  --pl-space-1_5: 6px;
+  --pl-space-2_5: 10px;
   --pl-border-width: 1px;
   --pl-motion-fast: 120ms;
   --pl-motion-base: 200ms;
