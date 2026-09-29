@@ -2,7 +2,7 @@ import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
-import { tokens, light } from "./tokens.js";
+import { tokens, light, resolveTokenVars } from "./tokens.js";
 
 const require = createRequire(import.meta.url);
 // Preset reads dist/tokens.json; the CSS is the generated var layer. Both are
@@ -440,5 +440,23 @@ describe("spacing half-steps (tailwind preset)", () => {
     for (const [step, value] of SPACE_INTEGER_STEPS) {
       assert.equal(spacing[step], value, `spacing["${step}"] should still be ${value}`);
     }
+  });
+});
+
+describe("resolveTokenVars resolves underscore-bearing var names", () => {
+  // The half-step vars carry `_` (a dot is illegal in a custom-property name).
+  // resolveTokenVars's regex must include `_` in its name class, or a value that
+  // references one would fall through to the cycle guard and throw.
+  it("resolves each --pl-space-{0_5,1_5,2_5} to its literal", () => {
+    for (const [step, value] of SPACE_HALF_STEPS) {
+      assert.equal(resolveTokenVars(`var(--pl-space-${step})`), value);
+    }
+  });
+
+  it("resolves a var() embedded alongside other text", () => {
+    assert.equal(
+      resolveTokenVars("0 var(--pl-space-1_5) 0 var(--pl-space-2_5)"),
+      "0 6px 0 10px",
+    );
   });
 });

@@ -252,7 +252,9 @@ export function resolveTokenVars(value, { theme = "dark" } = {}) {
   // Depth-bounded: each pass resolves one level of indirection. The token tree
   // is shallow, so anything still unresolved after this is a cycle.
   for (let pass = 0; pass < 10 && out.includes("var("); pass++) {
-    out = out.replace(/var\(\s*(--pl-[a-z0-9-]+)\s*(?:,\s*([^()]*))?\)/g, (whole, name, fallback) => {
+    // `_` is in the class so half-step spacing vars (--pl-space-0_5/-1_5/-2_5)
+    // resolve — a dot can't be a custom-property char, so the keys carry `_`.
+    out = out.replace(/var\(\s*(--pl-[a-z0-9_-]+)\s*(?:,\s*([^()]*))?\)/g, (whole, name, fallback) => {
       if (name in map) return map[name];
       if (fallback !== undefined) return fallback.trim();
       throw new Error(`resolveTokenVars: unknown token ${name} in "${value}"`);
