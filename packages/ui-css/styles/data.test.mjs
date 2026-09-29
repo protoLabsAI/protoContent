@@ -60,3 +60,26 @@ describe("data.css interactive-row focus", () => {
     });
   }
 });
+
+/* #525/#547: the fully-rounded progress track moved off the 999px literal onto the
+   --pl-radius-pill token (value-equal — the token IS 999px). Checked in the source
+   partial AND the generated plugin-kit.css so the two can't drift. */
+describe("data.css progress track radius (#525)", () => {
+  const files = [
+    { name: "@protolabsai/ui-css/styles/data.css", css: readCss("data.css") },
+    { name: "@protolabsai/ui/dist/plugin-kit.css", css: readCss("../../ui/dist/plugin-kit.css") },
+  ];
+
+  for (const { name, css } of files) {
+    describe(name, () => {
+      it("the progress track uses the --pl-radius-pill token", () => {
+        const body = findRuleBody(css, ".pl-progress__track");
+        assert.ok(body, ".pl-progress__track rule not found");
+        assert.match(body, /border-radius:\s*var\(--pl-radius-pill\)/,
+          "the pill track must read --pl-radius-pill, not a 999px literal");
+        assert.doesNotMatch(body, /border-radius:\s*999px/,
+          "the 999px literal must be gone");
+      });
+    });
+  }
+});

@@ -3285,7 +3285,7 @@ a.pl-changelog__version:hover {
   height: 6px;
   overflow: hidden;
   background: var(--pl-color-bg-inset);
-  border-radius: 999px;
+  border-radius: var(--pl-radius-pill);
 }
 .pl-progress__fill {
   height: 100%;
@@ -3349,7 +3349,7 @@ a.pl-changelog__version:hover {
   color: var(--pl-color-fg-muted);
 }
 .pl-alert__title + .pl-alert__text {
-  margin-top: 2px;
+  margin-top: var(--pl-space-0_5);
 }
 .pl-alert__action {
   flex-shrink: 0;
@@ -3357,8 +3357,8 @@ a.pl-changelog__version:hover {
 .pl-alert__dismiss {
   flex-shrink: 0;
   display: inline-flex;
-  padding: 2px;
-  margin: -2px -2px 0 0;
+  padding: var(--pl-space-0_5);
+  margin: calc(-1 * var(--pl-space-0_5)) calc(-1 * var(--pl-space-0_5)) 0 0;
   background: none;
   border: none;
   border-radius: var(--pl-radius);
@@ -4142,7 +4142,7 @@ a.pl-changelog__version:hover {
 .pl-cmdk__hint {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--pl-space-1_5);
   font-size: 11px;
   color: var(--pl-color-fg-subtle);
 }
@@ -4158,7 +4158,7 @@ a.pl-changelog__version:hover {
   color: var(--pl-color-fg-muted);
   background: var(--pl-color-bg-inset);
   border: var(--pl-border-width) solid var(--pl-color-border);
-  border-radius: 4px;
+  border-radius: var(--pl-radius);
 }
 
 /* ── Commands view ─────────────────────────────────────────────────────────────── */
@@ -4380,13 +4380,13 @@ a.pl-changelog__version:hover {
 .pl-cmdk__source,
 .pl-cmdk-commands__chip {
   flex-shrink: 0;
-  padding: 1px 6px;
+  padding: 1px var(--pl-space-1_5);
   font-family: var(--pl-font-mono);
   font-size: 10px;
   color: var(--pl-color-fg-muted);
   background: var(--pl-color-bg-inset);
   border: var(--pl-border-width) solid var(--pl-color-border);
-  border-radius: 999px;
+  border-radius: var(--pl-radius-pill);
 }
 
 .pl-cmdk-commands__item--sel .pl-cmdk-commands__chip {
