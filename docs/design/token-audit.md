@@ -10,9 +10,11 @@ and every downstream consumer in `apps/*`, `packages/ui`, and
 `packages/vitepress-theme`.
 
 **Method.** The build's own `flatten()` + `kebab()` logic (`build.mjs:25-34`)
-emits **74** `--pl-*` variables from `tokens` (plus the light overrides) — the
-original 67 plus the 7-step `--pl-font-size-*` type scale (`3xs`..`xl` = 10..18px)
-added in #527 (see the "Not orphaned" note under §A). That set
+emits **78** `--pl-*` variables from `tokens` (plus the light overrides) — the
+original 67, the 7-step `--pl-font-size-*` type scale (`3xs`..`xl` = 10..18px)
+added in #527, and the 4-step radius scale `--pl-radius-{md,lg,xl,pill}`
+(6/8/12/999px, base `--pl-radius` unchanged) added in #525 (see the "Not orphaned"
+note under §A). That set
 was enumerated and cross-referenced against every `--pl-*` and raw-literal
 occurrence in **hand-written** source (`apps`, `packages/ui/src`,
 `packages/ui-css/styles`, `packages/vitepress-theme`, `docs`); generated `dist/` output is excluded because
@@ -73,6 +75,13 @@ or in the Storybook swatch catalog.
 > alone would *not* count. `size.base` re-uses the anchor
 > (`--pl-font-size-base` == `--pl-font-base-size` == `14px`), adding a scale
 > alias rather than a new value. Locked in `token-audit.test.mjs` §C.
+>
+> Also **the 4 radius-scale steps** (`--pl-radius-{md,lg,xl,pill}`, #525): the
+> Tailwind preset maps them to `rounded-md`/`-lg`/`-xl`/`-full` beside the
+> `DEFAULT` (`preset.cjs`), a live consumer by this doc's definition. The base
+> `--pl-radius` (4px) is unchanged; the steps add softer corners for cards,
+> overlays and pills without re-valuing the base. Migrating DS CSS literals onto
+> the scale lands separately (#525 card 3/3).
 
 ---
 
