@@ -115,3 +115,21 @@ describe("command-palette.css overlay align + scrim variants (DS-214)", () => {
     });
   }
 });
+
+/* #525/#547: the fully-rounded key hint (the source/per-row chip pill) moved off the
+   999px literal onto the --pl-radius-pill token (value-equal). Checked in the source
+   partial AND the generated plugin-kit.css so the two can't drift. */
+describe("command-palette.css key-hint radius (#525)", () => {
+  for (const { name, css } of FILES) {
+    describe(name, () => {
+      it("the key hint uses the --pl-radius-pill token", () => {
+        const body = findRuleBody(css, ".pl-cmdk-commands__chip");
+        assert.ok(body, ".pl-cmdk-commands__chip rule not found");
+        assert.match(body, /border-radius:\s*var\(--pl-radius-pill\)/,
+          "the pill chip must read --pl-radius-pill, not a 999px literal");
+        assert.doesNotMatch(body, /border-radius:\s*999px/,
+          "the 999px literal must be gone");
+      });
+    });
+  }
+});
