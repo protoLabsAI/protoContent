@@ -218,7 +218,7 @@
   height: 6px;
   overflow: hidden;
   background: var(--pl-color-bg-inset);
-  border-radius: 999px;
+  border-radius: var(--pl-radius-pill);
 }
 .pl-progress__fill {
   height: 100%;
@@ -282,7 +282,7 @@
   color: var(--pl-color-fg-muted);
 }
 .pl-alert__title + .pl-alert__text {
-  margin-top: 2px;
+  margin-top: var(--pl-space-0_5);
 }
 .pl-alert__action {
   flex-shrink: 0;
@@ -290,8 +290,8 @@
 .pl-alert__dismiss {
   flex-shrink: 0;
   display: inline-flex;
-  padding: 2px;
-  margin: -2px -2px 0 0;
+  padding: var(--pl-space-0_5);
+  margin: calc(-1 * var(--pl-space-0_5)) calc(-1 * var(--pl-space-0_5)) 0 0;
   background: none;
   border: none;
   border-radius: var(--pl-radius);
