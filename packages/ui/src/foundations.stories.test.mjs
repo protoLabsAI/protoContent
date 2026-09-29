@@ -42,7 +42,7 @@ buildSync({
 const React = (await import("react")).default;
 const { act } = await import("react");
 const { createRoot } = await import("react-dom/client");
-const { Typography } = await import(outfile);
+const { Typography, Geometry } = await import(outfile);
 
 // The seven type-scale steps, in ladder order, with their px values.
 const STEPS = [
@@ -106,6 +106,101 @@ describe("Foundations > Typography — Type scale section", () => {
         `font-size "${fs}" must be a var(--pl-*) token, not a literal`,
       );
       assert.doesNotMatch(fs, /\d+px/, `font-size "${fs}" must not be a literal px value`);
+    }
+  });
+});
+
+// ── Geometry story — spacing ladder + radius scale ─────────────────────────────
+// All 11 --pl-space-* steps (half-steps included) rendered as sized swatches, and
+// all 5 --pl-radius* tokens rendered as rounded swatches. Each is labeled with its
+// px value; the xl swatch is flagged large-overlays-only. Every inline style value
+// in the story must be a var(--pl-*) token — no literal px (ds_check clean).
+
+// The 11 spacing steps in ladder order, with their px values.
+const SPACE_STEPS = [
+  ["0_5", "2px"],
+  ["1", "4px"],
+  ["1_5", "6px"],
+  ["2", "8px"],
+  ["2_5", "10px"],
+  ["3", "12px"],
+  ["4", "16px"],
+  ["5", "20px"],
+  ["6", "24px"],
+  ["8", "32px"],
+  ["12", "48px"],
+];
+
+// The 5 radius tokens, base → pill, with their px values.
+const RADIUS_TOKENS = [
+  ["--pl-radius", "4px"],
+  ["--pl-radius-md", "6px"],
+  ["--pl-radius-lg", "8px"],
+  ["--pl-radius-xl", "12px"],
+  ["--pl-radius-pill", "999px"],
+];
+
+let geoRoot;
+let geoContainer;
+
+before(async () => {
+  geoContainer = document.createElement("div");
+  document.body.appendChild(geoContainer);
+  geoRoot = createRoot(geoContainer);
+  await act(async () => geoRoot.render(Geometry.render()));
+});
+
+after(async () => {
+  await act(async () => geoRoot.unmount());
+});
+
+describe("Foundations > Geometry — spacing ladder", () => {
+  it("renders a swatch sized at var(--pl-space-<step>) for all 11 steps", () => {
+    const widths = new Set(
+      [...geoContainer.querySelectorAll("*")].map((el) => el.style && el.style.width).filter(Boolean),
+    );
+    for (const [step] of SPACE_STEPS) {
+      assert.ok(widths.has(`var(--pl-space-${step})`), `a swatch is sized with var(--pl-space-${step})`);
+    }
+  });
+
+  it("labels each step with its var name and px value", () => {
+    const text = geoContainer.textContent;
+    for (const [step, px] of SPACE_STEPS) {
+      assert.ok(text.includes(`--pl-space-${step} · ${px}`), `label shows --pl-space-${step} · ${px}`);
+    }
+  });
+});
+
+describe("Foundations > Geometry — radius scale", () => {
+  it("renders a swatch rounded at each of the 5 --pl-radius* tokens", () => {
+    const radii = new Set(
+      [...geoContainer.querySelectorAll("*")].map((el) => el.style && el.style.borderRadius).filter(Boolean),
+    );
+    for (const [tok] of RADIUS_TOKENS) {
+      assert.ok(radii.has(`var(${tok})`), `a swatch is rounded with var(${tok})`);
+    }
+  });
+
+  it("labels each radius token with its px value", () => {
+    const text = geoContainer.textContent;
+    for (const [tok, px] of RADIUS_TOKENS) {
+      assert.ok(text.includes(`${tok} · ${px}`), `label shows ${tok} · ${px}`);
+    }
+  });
+
+  it("flags the xl swatch as large-overlays-only", () => {
+    assert.match(geoContainer.textContent, /--pl-radius-xl · 12px/);
+    assert.match(geoContainer.textContent, /large overlays only/);
+  });
+});
+
+describe("Foundations > Geometry — tokens only (ds_check)", () => {
+  it("uses no literal px value in any inline style (spacing/radius/etc.)", () => {
+    for (const el of geoContainer.querySelectorAll("*")) {
+      const css = el.style && el.style.cssText;
+      if (!css) continue;
+      assert.doesNotMatch(css, /\d+px/, `inline style "${css}" must not contain a literal px value`);
     }
   });
 });
