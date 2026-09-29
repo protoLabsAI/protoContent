@@ -32,7 +32,7 @@
     "README.md"
   ],
   "scripts": {
-    "test": "node --test styles/ai-spacing.test.mjs styles/markdown.test.mjs styles/navigation.test.mjs styles/data.test.mjs styles/menu.test.mjs styles/overlays.test.mjs styles/command-palette.test.mjs react-free.test.mjs ../ui/src/__tests__/menu-class.test.mjs"
+    "test": "node --test styles/ai-spacing.test.mjs styles/markdown.test.mjs styles/navigation.test.mjs styles/data.test.mjs styles/menu.test.mjs styles/overlays.test.mjs styles/command-palette.test.mjs styles/scale-tokens-e.test.mjs react-free.test.mjs ../ui/src/__tests__/menu-class.test.mjs"
   },
   "dependencies": {
     "@protolabsai/design": "workspace:*"
