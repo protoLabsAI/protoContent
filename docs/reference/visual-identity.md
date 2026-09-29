@@ -133,8 +133,37 @@ Text hierarchy (dark mode):
 
 ## Geometry
 
-- **Border radius:** 4px base. Reads as engineered. Never 0 (harsh), never 12+ (bubbly).
-- **Spacing:** 4px grid — 4, 8, 12, 16, 24, 32, 48.
+### Border radius
+
+The radius scale reads engineered — small, deliberate steps, nothing bubbly. Ships as `--pl-radius*` custom properties (theme-invariant).
+
+| Token | Value | Use |
+|---|---|---|
+| `--pl-radius` | 4px | Base — controls, inputs, chips, most surfaces. |
+| `--pl-radius-md` | 6px | Cards and panels needing slightly softer corners. |
+| `--pl-radius-lg` | 8px | Dialogs, drawers, popovers. |
+| `--pl-radius-xl` | 12px | **Large overlays only** — full-screen sheets, the launcher panel. |
+| `--pl-radius-pill` | 999px | Badges, avatars, pills. Never on rectangles. |
+
+**Locked rule:** never 0 (harsh); 12px only as `--pl-radius-xl` on large overlays; nothing above 12px except the pill.
+
+Off-scale radii snap to the nearest token — don't invent a value:
+
+| Wanted | Snap to |
+|---|---|
+| 2px / 3px / 5px | `--pl-radius` |
+| 7px | `--pl-radius-md` or `--pl-radius-lg` |
+| 9px / 10px | `--pl-radius-lg` |
+| 999px | `--pl-radius-pill` |
+
+### Spacing
+
+4px grid with three half-steps that fill the gaps that kept forcing off-scale one-offs: 2 (`--pl-space-0_5`), 4, 6 (`--pl-space-1_5`), 8, 10 (`--pl-space-2_5`), 12, 16, 20, 24, 32, 48.
+
+3/5/7/9/14px are ruled out — snap to the nearest step (3→2|4, 5→4|6, 7→6|8, 9→8|10, 14→12|16).
+
+### Borders & density
+
 - **Borders:** 1px solid, low contrast. Shadows reserved for popovers, command palette, toasts.
 - **Density:** compact — rows 32-36px, card padding 12-16px. Power-user tooling.
 
@@ -170,7 +199,7 @@ The brand palette carries a light / base / deep step per anchor — `--pl-color-
 - No decorative shadows on flat content.
 - No emoji as decoration (the brand has banned this at the lexicon level — see [reference/foundation.md §8](foundation.md)).
 - No mascots in brand surfaces (P6 — de-center the founder; mascots are anti-de-centering).
-- No rounded-full on rectangles — pills are for badges and avatars only.
+- No rounded-full on rectangles — `--pl-radius-pill` (999px) is for badges and avatars only.
 
 ## When in doubt
 
