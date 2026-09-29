@@ -3,14 +3,14 @@
 /* ── Tabs ──────────────────────────────────────────────────────────────────── */
 .pl-tabs {
   display: flex;
-  gap: 2px;
+  gap: var(--pl-space-0_5);
   border-bottom: var(--pl-border-width) solid var(--pl-color-border);
 }
 
 .pl-tab {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--pl-space-1_5);
   background: none;
   border: none;
   border-bottom: 2px solid transparent;
@@ -66,7 +66,7 @@
 .pl-tabs__select {
   display: none;
   width: 100%;
-  padding: 6px 10px;
+  padding: var(--pl-space-1_5) var(--pl-space-2_5);
   font: inherit;
   color: var(--pl-color-fg);
   background: var(--pl-color-bg-inset);
@@ -105,7 +105,7 @@
    visually a single pill with a sliding active indicator. */
 .pl-tabs--segmented {
   display: inline-flex;
-  gap: 2px;
+  gap: var(--pl-space-0_5);
   padding: 3px;
   background: var(--pl-color-bg-inset);
   border: var(--pl-border-width) solid var(--pl-color-border);
@@ -139,7 +139,7 @@
   font-family: var(--pl-font-sans);
   font-size: 0.8125rem;
   font-weight: var(--pl-font-weight-medium);
-  padding: 4px 10px;
+  padding: var(--pl-space-1) var(--pl-space-2_5);
   cursor: pointer;
   border-radius: var(--pl-radius);
   transition: color var(--pl-motion-fast) var(--pl-motion-ease),
@@ -215,7 +215,7 @@
   align-items: center;
   gap: 9px;
   width: 100%;
-  padding: 7px 10px;
+  padding: 7px var(--pl-space-2_5);
   background: none;
   border: none;
   border-radius: var(--pl-radius);
@@ -283,7 +283,7 @@
 .pl-sidenav__select {
   display: none;
   width: 100%;
-  padding: 6px 10px;
+  padding: var(--pl-space-1_5) var(--pl-space-2_5);
   font: inherit;
   color: var(--pl-color-fg);
   background: var(--pl-color-bg-inset);
@@ -321,7 +321,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 10px 12px;
+  padding: var(--pl-space-2_5) var(--pl-space-3);
   font-size: 12px;
   font-weight: 600;
   border-bottom: var(--pl-border-width) solid var(--pl-color-border);
@@ -346,11 +346,11 @@
   border: var(--pl-border-width) solid var(--pl-color-border);
   border-radius: var(--pl-radius);
   color: var(--pl-color-fg);
-  padding: 10px 12px;
+  padding: var(--pl-space-2_5) var(--pl-space-3);
   cursor: pointer;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: var(--pl-space-1_5);
   font: inherit;
 }
 
@@ -374,7 +374,7 @@
   text-transform: uppercase;
   letter-spacing: 0.06em;
   color: var(--pl-color-fg-muted);
-  margin-bottom: 2px;
+  margin-bottom: var(--pl-space-0_5);
 }
 
 .pl-panel-header__title {
@@ -466,7 +466,7 @@
 .pl-tabbar {
   display: flex;
   align-items: stretch;
-  gap: 2px;
+  gap: var(--pl-space-0_5);
   overflow-x: auto;
   scrollbar-width: thin;
   border-bottom: var(--pl-border-width) solid var(--pl-color-border);
@@ -478,7 +478,7 @@
   flex: 0 1 auto;
   min-width: 92px;
   max-width: 220px;
-  padding: 7px 10px 7px 12px;
+  padding: 7px var(--pl-space-2_5) 7px var(--pl-space-3);
   background: none;
   border: none;
   border-bottom: 2px solid transparent;
@@ -545,7 +545,7 @@
 .pl-tabbar__add {
   width: 28px;
   flex-shrink: 0;
-  margin-left: 2px;
+  margin-left: var(--pl-space-0_5);
 }
 /* `addDisabled` — adding is a no-op right now (see the prop docs). Matches the muted
    treatment other disabled DS controls use, so it reads as unavailable rather than broken. */
@@ -562,12 +562,12 @@
 .pl-tabbar__collapsed {
   display: none;
   align-items: center;
-  gap: 6px;
+  gap: var(--pl-space-1_5);
 }
 .pl-tabbar__select {
   flex: 1;
   min-width: 0;
-  padding: 6px 10px;
+  padding: var(--pl-space-1_5) var(--pl-space-2_5);
   font: inherit;
   color: var(--pl-color-fg);
   background: var(--pl-color-bg-inset);

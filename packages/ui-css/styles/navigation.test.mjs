@@ -104,3 +104,129 @@ describe("navigation.css attached-tabs fused surface", () => {
     });
   }
 });
+
+/* #525 radius scale + #547 spacing half-steps (wave D): navigation.css and
+   app-shell.css swap their radius/spacing px literals onto the scale tokens
+   (value-preserving). The source partials and the flattened plugin-kit.css bundle
+   must both carry the token forms. Border widths (border-bottom: 2px), sizes
+   (width/height), box-shadow offsets (inset 2px), the additive radius offset
+   (calc(var(--pl-radius) + 3px)) and the ruled-out one-offs (3/5/7/9/14px) stay. */
+
+// Layout-spacing properties only — border widths, width/height, box-shadow and
+// outline live elsewhere and this wave never touches them.
+const SPACING_PROP =
+  /^(padding|padding-[a-z]+|margin|margin-[a-z]+|gap|row-gap|column-gap|inset|top|right|bottom|left)$/;
+
+/** Every top-level `prop: value` declaration, comments stripped. */
+function declarations(css) {
+  const out = [];
+  for (const chunk of css.replace(/\/\*[\s\S]*?\*\//g, "").split(/[;{}]/)) {
+    const m = chunk.match(/^\s*([a-z-]+)\s*:\s*([\s\S]+)$/);
+    if (m) out.push({ prop: m[1].toLowerCase(), value: m[2].trim() });
+  }
+  return out;
+}
+
+/** 2/6/10px still sitting in a spacing declaration (calc() operands excepted). */
+function forbiddenSpacing(css) {
+  return declarations(css)
+    .filter((d) => SPACING_PROP.test(d.prop))
+    .filter((d) => /\b(?:2|6|10)px\b/.test(d.value.replace(/calc\([^)]*\)/g, "")))
+    .map((d) => `${d.prop}: ${d.value}`);
+}
+
+/** Bare radius literals the scale replaces (999/100/4/3/2px) — calc/50%/var fine. */
+function forbiddenRadius(css) {
+  return declarations(css)
+    .filter((d) => d.prop === "border-radius")
+    .filter((d) => /^(?:999|100|4|3|2)px$/.test(d.value))
+    .map((d) => `border-radius: ${d.value}`);
+}
+
+describe("navigation.css + app-shell.css radius/half-step token migration (#525/#547)", () => {
+  const sources = {
+    "navigation.css": readCss("navigation.css"),
+    "app-shell.css": readCss("app-shell.css"),
+  };
+
+  for (const [name, css] of Object.entries(sources)) {
+    describe(name, () => {
+      it("carries no bare radius literal the scale replaces (999/100/4/3/2px)", () => {
+        assert.deepEqual(forbiddenRadius(css), [],
+          "border-radius must be a --pl-radius* token (calc + 50% circles excepted)");
+      });
+      it("carries no 2px/6px/10px padding/margin/gap/inset literal", () => {
+        assert.deepEqual(forbiddenSpacing(css), [],
+          "half-step spacing must use --pl-space-0_5 / -1_5 / -2_5");
+      });
+    });
+  }
+
+  it("navigation.css: tabs/seg/board/tabbar rules use scale tokens", () => {
+    const css = sources["navigation.css"];
+    assert.match(findRuleBody(css, ".pl-tabs"), /gap:\s*var\(--pl-space-0_5\)/);
+    assert.match(findRuleBody(css, ".pl-tabs__select"),
+      /padding:\s*var\(--pl-space-1_5\) var\(--pl-space-2_5\)/);
+    assert.match(findRuleBody(css, ".pl-seg"),
+      /padding:\s*var\(--pl-space-1\) var\(--pl-space-2_5\)/);
+    assert.match(findRuleBody(css, ".pl-board-col__head"),
+      /padding:\s*var\(--pl-space-2_5\) var\(--pl-space-3\)/);
+    const card = findRuleBody(css, ".pl-board-card");
+    assert.match(card, /padding:\s*var\(--pl-space-2_5\) var\(--pl-space-3\)/);
+    assert.match(card, /gap:\s*var\(--pl-space-1_5\)/);
+    assert.match(findRuleBody(css, ".pl-panel-header__kicker"),
+      /margin-bottom:\s*var\(--pl-space-0_5\)/);
+    assert.match(findRuleBody(css, ".pl-tabbar"), /gap:\s*var\(--pl-space-0_5\)/);
+    // Mixed declarations: the target 10px/12px tokenize; the ruled-out 7px stays literal.
+    assert.match(findRuleBody(css, ".pl-sidenav__item"),
+      /padding:\s*7px var\(--pl-space-2_5\)/);
+    assert.match(findRuleBody(css, ".pl-tabbar__tab"),
+      /padding:\s*7px var\(--pl-space-2_5\) 7px var\(--pl-space-3\)/);
+  });
+
+  it("app-shell.css: rail/mobilenav/grip rules use scale tokens", () => {
+    const css = sources["app-shell.css"];
+    const rail = findRuleBody(css, ".pl-rail");
+    assert.match(rail, /gap:\s*var\(--pl-space-0_5\)/);
+    assert.match(rail, /padding:\s*var\(--pl-space-1_5\)/);
+    assert.match(findRuleBody(css, ".pl-rail__btn--overlay"),
+      /padding:\s*var\(--pl-space-2\) var\(--pl-space-0_5\)/);
+    const item = findRuleBody(css, ".pl-mobilenav__list-item");
+    assert.match(item, /gap:\s*var\(--pl-space-2_5\)/);
+    assert.match(item, /padding:\s*var\(--pl-space-2_5\) var\(--pl-space-2\)/);
+    assert.match(findRuleBody(css, ".pl-appshell__bgrip"),
+      /border-radius:\s*var\(--pl-radius\)/);
+  });
+
+  it("ruled-out and non-spacing literals are left untouched (value-equal swaps only)", () => {
+    const nav = sources["navigation.css"];
+    assert.match(nav, /border-bottom: 2px solid transparent/); // tab underline — border width
+    assert.match(nav, /box-shadow: inset 2px 0 0 var\(--pl-color-accent\)/); // shadow offset
+    assert.match(nav, /calc\(var\(--pl-radius\) \+ 3px\)/); // segmented outer radius offset
+    assert.match(nav, /padding: 8px 14px/); // .pl-tab — 14px ruled out
+    assert.match(nav, /gap: 5px/); // .pl-seg — 5px ruled out
+    assert.match(nav, /gap: 9px/); // .pl-sidenav__item — 9px ruled out
+    const shell = sources["app-shell.css"];
+    assert.match(shell, /gap: 4px/); // .pl-rail--bottom — 4px, not a half-step target
+    assert.match(shell, /border-radius: 50%/); // .pl-rail__dot circle
+    assert.match(shell, /width: 2px/); // reopen grip — a size, not spacing
+  });
+});
+
+describe("plugin-kit.css bundle tracks the wave-D tokenized partials", () => {
+  const kit = readCss("../../ui/dist/plugin-kit.css");
+
+  it("bundles the tokenized navigation + app-shell declarations, not the old px", () => {
+    const head = findRuleBody(kit, ".pl-board-col__head");
+    assert.match(head, /padding:\s*var\(--pl-space-2_5\) var\(--pl-space-3\)/);
+    assert.doesNotMatch(head, /padding:\s*10px/);
+    assert.match(findRuleBody(kit, ".pl-tabs"), /gap:\s*var\(--pl-space-0_5\)/);
+    assert.match(findRuleBody(kit, ".pl-panel-header__kicker"),
+      /margin-bottom:\s*var\(--pl-space-0_5\)/);
+    const rail = findRuleBody(kit, ".pl-rail");
+    assert.match(rail, /gap:\s*var\(--pl-space-0_5\)/);
+    assert.match(rail, /padding:\s*var\(--pl-space-1_5\)/);
+    assert.match(findRuleBody(kit, ".pl-appshell__bgrip"),
+      /border-radius:\s*var\(--pl-radius\)/);
+  });
+});

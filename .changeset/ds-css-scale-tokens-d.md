@@ -1,0 +1,5 @@
+---
+"@protolabsai/ui-css": patch
+---
+
+ui-css navigation + app-shell: swap radius/spacing literals onto the #525 radius and #547 half-step tokens (value-preserving). `navigation.css`: tab/segmented/tabbar gaps and the tabs/sidenav `<select>`, segmented pill, board-column/board-card and mobile-list paddings move onto `var(--pl-space-0_5)` (2px), `var(--pl-space-1_5)` (6px) and `var(--pl-space-2_5)` (10px) — the co-moved 4/8/12px land on `--pl-space-1`/`-2`/`-3`; mixed rows keep their ruled-out 7px literal (`.pl-sidenav__item`, `.pl-tabbar__tab`) while their 10px/12px tokenize. `app-shell.css`: the two 2px `border-radius`es become `var(--pl-radius)`, and the rail/mobile-nav gaps, paddings and badge offsets move onto the half-steps. Border widths, sizes, box-shadow offsets, the `calc(var(--pl-radius) + 3px)` segmented offset, and the ruled-out one-offs (3/5/7/9/14px) are untouched. `packages/ui/dist/plugin-kit.css` is regenerated so its bundled partials track the tokens (`@protolabsai/ui` moves with it via the `fixed` version group).
