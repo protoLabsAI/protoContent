@@ -1,5 +1,13 @@
 # @protolabsai/vitepress-theme
 
+## 0.3.15
+
+### Patch Changes
+
+- Updated dependencies [e840ba5]
+- Updated dependencies [5835ac6]
+  - @protolabsai/design@0.11.0
+
 ## 0.3.14
 
 ### Patch Changes

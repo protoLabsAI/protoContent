@@ -1,5 +1,29 @@
 # @protolabsai/ui
 
+## 0.66.0
+
+### Minor Changes
+
+- 5835ac6: Add three spacing half-steps beside the unchanged integer ladder (1..12): `--pl-space-0_5` (2px, hairline/nudge — icon-to-text offsets, tight chip padding), `--pl-space-1_5` (6px, dense gaps), and `--pl-space-2_5` (10px, the rung between 8 and 12). The `_` in the var name is intentional — a custom-property name can't contain a dot. The Tailwind preset exposes these under the conventional dotted keys `0.5`/`1.5`/`2.5` (so `p-0.5`, `gap-1.5`, `mt-2.5` resolve), and every existing spacing key is preserved. Spacing is theme-invariant — none of these vars appear in the light / `[data-theme]` blocks.
+
+  Deliberately NOT added: 3px, 5px, 7px, 9px, 14px. Snap to a neighbour instead — 3→2|4, 5→4|6, 7→6|8, 9→8|10, 14→12|16.
+
+  `@protolabsai/ui` bumps because its committed no-build bundle `packages/ui/dist/plugin-kit.css` is regenerated to track the tokens, so consumers of that bundle gain the same three `--pl-space-*` vars (`@protolabsai/ui-css` moves with it via the `fixed` version group).
+
+### Patch Changes
+
+- dd53054: ui/Button: document the raw-`<button>` rule as Storybook docs on the Button story meta (`parameters.docs.description.component`). Per [protoContent#551](https://github.com/protoLabsAI/protoContent/issues/551): action buttons — a label or icon that does one thing — use the DS `Button`; a raw `<button>` is sanctioned only for composite row/trigger elements (a whole-row drawer item with icon + label + trailing meta, an agent-switcher trigger, a history-row toggle), which must carry `type="button"`, use the DS focus-visible ring and the DS color/spacing/type tokens with no literals, and have multi-element children. Docs-only: Button's API, styles and existing stories are unchanged.
+- c6ec20e: Move the AI/chat + ThemePanel literals onto the #525 radius scale and #547 spacing half-steps (value-preserving swaps; the only snaps are the sanctioned #525 radius snaps). In `ai.css` the system-message and suggestion pills go from `100px` to `var(--pl-radius-pill)`, the message-bubble corners and `.pl-prompt` move to `var(--pl-radius-lg)` (the bubble keeps its asymmetric shape: three corners `--pl-radius-lg`, one `--pl-radius`), the chip-thumb's `3px` snaps to `var(--pl-radius)`, and every exact `2/6/10px` gap/padding/margin becomes `var(--pl-space-0_5 | 1_5 | 2_5)` (with `4/8/12px` neighbours in the same declarations moving to `--pl-space-1 | 2 | 3`). In `theming.css` the two `2px` tile radii snap to `var(--pl-radius)` and the `2px`/`6px`/`3px 6px` paddings move to the half-steps. `theming.tsx`'s inline `gap: 6` becomes `"var(--pl-space-1_5)"`. Border widths, sizes, outlines, `0`, `50%` circles, `1px` hairlines and ruled-out one-offs (`14px`, `5px`, `3px`, `28px`) are untouched. `packages/ui/dist/plugin-kit.css` is regenerated so its bundled partials track the tokens (`@protolabsai/ui` moves with it via the `fixed` version group).
+- Updated dependencies [20a3082]
+- Updated dependencies [2876bdd]
+- Updated dependencies [c6ec20e]
+- Updated dependencies [e5311b0]
+- Updated dependencies [33992a7]
+- Updated dependencies [e840ba5]
+- Updated dependencies [5835ac6]
+  - @protolabsai/ui-css@0.66.0
+  - @protolabsai/design@0.11.0
+
 ## 0.65.0
 
 ### Minor Changes
