@@ -770,7 +770,7 @@ export function ThemePanel({
                 className={cx("pl-theme-contrast", level === "FAIL" && "pl-theme-contrast--fail")}
                 title={`${p.fg} on ${p.bg}`}
                 aria-label={`${p.name}: ${ratio == null ? "contrast not computable" : `contrast ${ratio.toFixed(2)} to 1`}, ${level ?? "no rating"}`}
-                style={{ display: "inline-flex", alignItems: "center", gap: 6 }}
+                style={{ display: "inline-flex", alignItems: "center", gap: "var(--pl-space-1_5)" }}
               >
                 <span aria-hidden style={{ fontSize: 12, color: "var(--pl-color-fg-muted)" }}>
                   {p.label}

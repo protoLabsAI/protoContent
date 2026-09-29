@@ -29,7 +29,7 @@
 /* segmented light/dark control */
 .pl-segmented {
   display: inline-flex;
-  padding: 2px;
+  padding: var(--pl-space-0_5);
   background: var(--pl-color-bg-inset);
   border: var(--pl-border-width) solid var(--pl-color-border);
   border-radius: var(--pl-radius);
@@ -123,7 +123,7 @@
   justify-content: space-between;
   gap: var(--pl-space-1);
   height: 52px;
-  padding: 6px;
+  padding: var(--pl-space-1_5);
   border: var(--pl-border-width) solid transparent;
   border-radius: calc(var(--pl-radius) - 1px);
 }
@@ -133,7 +133,7 @@
   gap: 3px;
   width: 72%;
   padding: 4px 5px;
-  border-radius: 2px;
+  border-radius: var(--pl-radius);
 }
 .pl-theme-tile__line {
   display: block;
@@ -152,7 +152,7 @@
   display: block;
   width: 26px;
   height: 7px;
-  border-radius: 2px;
+  border-radius: var(--pl-radius);
 }
 .pl-theme-tile__dots {
   display: flex;
@@ -237,7 +237,7 @@
 .pl-theme-row__value {
   flex-shrink: 0;
   width: 116px;
-  padding: 3px 6px;
+  padding: 3px var(--pl-space-1_5);
   font-family: var(--pl-font-mono);
   font-size: 11px;
   color: var(--pl-color-fg);
