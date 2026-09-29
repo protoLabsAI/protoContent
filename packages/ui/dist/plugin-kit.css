@@ -1583,14 +1583,14 @@ a.pl-changelog__version:hover {
 /* ── Tabs ──────────────────────────────────────────────────────────────────── */
 .pl-tabs {
   display: flex;
-  gap: 2px;
+  gap: var(--pl-space-0_5);
   border-bottom: var(--pl-border-width) solid var(--pl-color-border);
 }
 
 .pl-tab {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--pl-space-1_5);
   background: none;
   border: none;
   border-bottom: 2px solid transparent;
@@ -1646,7 +1646,7 @@ a.pl-changelog__version:hover {
 .pl-tabs__select {
   display: none;
   width: 100%;
-  padding: 6px 10px;
+  padding: var(--pl-space-1_5) var(--pl-space-2_5);
   font: inherit;
   color: var(--pl-color-fg);
   background: var(--pl-color-bg-inset);
@@ -1685,7 +1685,7 @@ a.pl-changelog__version:hover {
    visually a single pill with a sliding active indicator. */
 .pl-tabs--segmented {
   display: inline-flex;
-  gap: 2px;
+  gap: var(--pl-space-0_5);
   padding: 3px;
   background: var(--pl-color-bg-inset);
   border: var(--pl-border-width) solid var(--pl-color-border);
@@ -1719,7 +1719,7 @@ a.pl-changelog__version:hover {
   font-family: var(--pl-font-sans);
   font-size: 0.8125rem;
   font-weight: var(--pl-font-weight-medium);
-  padding: 4px 10px;
+  padding: var(--pl-space-1) var(--pl-space-2_5);
   cursor: pointer;
   border-radius: var(--pl-radius);
   transition: color var(--pl-motion-fast) var(--pl-motion-ease),
@@ -1795,7 +1795,7 @@ a.pl-changelog__version:hover {
   align-items: center;
   gap: 9px;
   width: 100%;
-  padding: 7px 10px;
+  padding: 7px var(--pl-space-2_5);
   background: none;
   border: none;
   border-radius: var(--pl-radius);
@@ -1863,7 +1863,7 @@ a.pl-changelog__version:hover {
 .pl-sidenav__select {
   display: none;
   width: 100%;
-  padding: 6px 10px;
+  padding: var(--pl-space-1_5) var(--pl-space-2_5);
   font: inherit;
   color: var(--pl-color-fg);
   background: var(--pl-color-bg-inset);
@@ -1901,7 +1901,7 @@ a.pl-changelog__version:hover {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 10px 12px;
+  padding: var(--pl-space-2_5) var(--pl-space-3);
   font-size: 12px;
   font-weight: 600;
   border-bottom: var(--pl-border-width) solid var(--pl-color-border);
@@ -1926,11 +1926,11 @@ a.pl-changelog__version:hover {
   border: var(--pl-border-width) solid var(--pl-color-border);
   border-radius: var(--pl-radius);
   color: var(--pl-color-fg);
-  padding: 10px 12px;
+  padding: var(--pl-space-2_5) var(--pl-space-3);
   cursor: pointer;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: var(--pl-space-1_5);
   font: inherit;
 }
 
@@ -1954,7 +1954,7 @@ a.pl-changelog__version:hover {
   text-transform: uppercase;
   letter-spacing: 0.06em;
   color: var(--pl-color-fg-muted);
-  margin-bottom: 2px;
+  margin-bottom: var(--pl-space-0_5);
 }
 
 .pl-panel-header__title {
@@ -2046,7 +2046,7 @@ a.pl-changelog__version:hover {
 .pl-tabbar {
   display: flex;
   align-items: stretch;
-  gap: 2px;
+  gap: var(--pl-space-0_5);
   overflow-x: auto;
   scrollbar-width: thin;
   border-bottom: var(--pl-border-width) solid var(--pl-color-border);
@@ -2058,7 +2058,7 @@ a.pl-changelog__version:hover {
   flex: 0 1 auto;
   min-width: 92px;
   max-width: 220px;
-  padding: 7px 10px 7px 12px;
+  padding: 7px var(--pl-space-2_5) 7px var(--pl-space-3);
   background: none;
   border: none;
   border-bottom: 2px solid transparent;
@@ -2125,7 +2125,7 @@ a.pl-changelog__version:hover {
 .pl-tabbar__add {
   width: 28px;
   flex-shrink: 0;
-  margin-left: 2px;
+  margin-left: var(--pl-space-0_5);
 }
 /* `addDisabled` — adding is a no-op right now (see the prop docs). Matches the muted
    treatment other disabled DS controls use, so it reads as unavailable rather than broken. */
@@ -2142,12 +2142,12 @@ a.pl-changelog__version:hover {
 .pl-tabbar__collapsed {
   display: none;
   align-items: center;
-  gap: 6px;
+  gap: var(--pl-space-1_5);
 }
 .pl-tabbar__select {
   flex: 1;
   min-width: 0;
-  padding: 6px 10px;
+  padding: var(--pl-space-1_5) var(--pl-space-2_5);
   font: inherit;
   color: var(--pl-color-fg);
   background: var(--pl-color-bg-inset);
@@ -3537,7 +3537,7 @@ a.pl-changelog__version:hover {
   display: flex;
   flex-direction: column;
   align-items: stretch;
-  gap: 2px;
+  gap: var(--pl-space-0_5);
   width: 64px;
   flex-shrink: 0;
   /* Clip/scroll the icon column within the (possibly short) content row — otherwise,
@@ -3546,7 +3546,7 @@ a.pl-changelog__version:hover {
   min-height: 0;
   overflow-y: auto;
   overflow-x: hidden;
-  padding: 6px;
+  padding: var(--pl-space-1_5);
   background: var(--pl-color-bg-raised);
   border-right: var(--pl-border-width) solid var(--pl-color-border);
 }
@@ -3571,7 +3571,7 @@ a.pl-changelog__version:hover {
 }
 /* Icon-only on the bottom rail (the button's `title` still gives the name on hover). */
 .pl-rail--bottom .pl-rail__btn {
-  padding: 6px;
+  padding: var(--pl-space-1_5);
 }
 .pl-rail--bottom .pl-rail__label {
   display: none;
@@ -3579,8 +3579,8 @@ a.pl-changelog__version:hover {
 /* Corner-anchor the badge/dot — the side-rail `right` offsets are tuned for the wide
    button and land mid-left on the narrow icon-only bottom button. */
 .pl-rail--bottom .pl-count--rail {
-  top: 2px;
-  right: 2px;
+  top: var(--pl-space-0_5);
+  right: var(--pl-space-0_5);
 }
 .pl-rail--bottom .pl-rail__dot {
   top: 3px;
@@ -3599,7 +3599,7 @@ a.pl-changelog__version:hover {
   flex-direction: column;
   align-items: center;
   gap: 3px;
-  padding: 8px 2px;
+  padding: var(--pl-space-2) var(--pl-space-0_5);
   background: none;
   border: none;
   border-radius: var(--pl-radius);
@@ -3655,7 +3655,7 @@ a.pl-changelog__version:hover {
 
 .pl-rail__dot {
   position: absolute;
-  top: 6px;
+  top: var(--pl-space-1_5);
   right: 14px;
   width: 7px;
   height: 7px;
@@ -3678,7 +3678,7 @@ a.pl-changelog__version:hover {
   flex-direction: column;
   align-items: center;
   gap: 3px;
-  padding: 8px 2px;
+  padding: var(--pl-space-2) var(--pl-space-0_5);
   background: none;
   border: none;
   color: var(--pl-color-fg-muted);
@@ -3702,15 +3702,15 @@ a.pl-changelog__version:hover {
 
 .pl-mobilenav__list {
   display: grid;
-  gap: 2px;
+  gap: var(--pl-space-0_5);
 }
 
 .pl-mobilenav__list-item {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: var(--pl-space-2_5);
   width: 100%;
-  padding: 10px 8px;
+  padding: var(--pl-space-2_5) var(--pl-space-2);
   background: none;
   border: none;
   border-radius: var(--pl-radius);
@@ -3857,7 +3857,7 @@ a.pl-changelog__version:hover {
 .pl-appshell__bgrip {
   width: 34px;
   height: 3px;
-  border-radius: 2px;
+  border-radius: var(--pl-radius);
   background: var(--pl-color-border-strong);
 }
 .pl-appshell__bhandle:hover .pl-appshell__bgrip { background: var(--pl-color-fg-muted); }
@@ -3907,7 +3907,7 @@ a.pl-changelog__version:hover {
   width: 2px;
   height: 24px;
   transform: translate(-50%, -50%);
-  border-radius: 2px;
+  border-radius: var(--pl-radius);
   background: var(--pl-color-border-strong);
   opacity: 0;
   transition: opacity var(--pl-motion-fast) var(--pl-motion-ease);
@@ -3969,7 +3969,7 @@ a.pl-changelog__version:hover {
   align-items: center;
   gap: 3px;
   width: 56px;
-  padding: 8px 2px;
+  padding: var(--pl-space-2) var(--pl-space-0_5);
   color: var(--pl-color-fg);
   background: var(--pl-color-bg-raised);
   border: var(--pl-border-width) solid var(--pl-color-border-strong);

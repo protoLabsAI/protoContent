@@ -5,7 +5,7 @@
   display: flex;
   flex-direction: column;
   align-items: stretch;
-  gap: 2px;
+  gap: var(--pl-space-0_5);
   width: 64px;
   flex-shrink: 0;
   /* Clip/scroll the icon column within the (possibly short) content row — otherwise,
@@ -14,7 +14,7 @@
   min-height: 0;
   overflow-y: auto;
   overflow-x: hidden;
-  padding: 6px;
+  padding: var(--pl-space-1_5);
   background: var(--pl-color-bg-raised);
   border-right: var(--pl-border-width) solid var(--pl-color-border);
 }
@@ -39,7 +39,7 @@
 }
 /* Icon-only on the bottom rail (the button's `title` still gives the name on hover). */
 .pl-rail--bottom .pl-rail__btn {
-  padding: 6px;
+  padding: var(--pl-space-1_5);
 }
 .pl-rail--bottom .pl-rail__label {
   display: none;
@@ -47,8 +47,8 @@
 /* Corner-anchor the badge/dot — the side-rail `right` offsets are tuned for the wide
    button and land mid-left on the narrow icon-only bottom button. */
 .pl-rail--bottom .pl-count--rail {
-  top: 2px;
-  right: 2px;
+  top: var(--pl-space-0_5);
+  right: var(--pl-space-0_5);
 }
 .pl-rail--bottom .pl-rail__dot {
   top: 3px;
@@ -67,7 +67,7 @@
   flex-direction: column;
   align-items: center;
   gap: 3px;
-  padding: 8px 2px;
+  padding: var(--pl-space-2) var(--pl-space-0_5);
   background: none;
   border: none;
   border-radius: var(--pl-radius);
@@ -123,7 +123,7 @@
 
 .pl-rail__dot {
   position: absolute;
-  top: 6px;
+  top: var(--pl-space-1_5);
   right: 14px;
   width: 7px;
   height: 7px;
@@ -146,7 +146,7 @@
   flex-direction: column;
   align-items: center;
   gap: 3px;
-  padding: 8px 2px;
+  padding: var(--pl-space-2) var(--pl-space-0_5);
   background: none;
   border: none;
   color: var(--pl-color-fg-muted);
@@ -170,15 +170,15 @@
 
 .pl-mobilenav__list {
   display: grid;
-  gap: 2px;
+  gap: var(--pl-space-0_5);
 }
 
 .pl-mobilenav__list-item {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: var(--pl-space-2_5);
   width: 100%;
-  padding: 10px 8px;
+  padding: var(--pl-space-2_5) var(--pl-space-2);
   background: none;
   border: none;
   border-radius: var(--pl-radius);
@@ -325,7 +325,7 @@
 .pl-appshell__bgrip {
   width: 34px;
   height: 3px;
-  border-radius: 2px;
+  border-radius: var(--pl-radius);
   background: var(--pl-color-border-strong);
 }
 .pl-appshell__bhandle:hover .pl-appshell__bgrip { background: var(--pl-color-fg-muted); }
@@ -375,7 +375,7 @@
   width: 2px;
   height: 24px;
   transform: translate(-50%, -50%);
-  border-radius: 2px;
+  border-radius: var(--pl-radius);
   background: var(--pl-color-border-strong);
   opacity: 0;
   transition: opacity var(--pl-motion-fast) var(--pl-motion-ease);
@@ -437,7 +437,7 @@
   align-items: center;
   gap: 3px;
   width: 56px;
-  padding: 8px 2px;
+  padding: var(--pl-space-2) var(--pl-space-0_5);
   color: var(--pl-color-fg);
   background: var(--pl-color-bg-raised);
   border: var(--pl-border-width) solid var(--pl-color-border-strong);
