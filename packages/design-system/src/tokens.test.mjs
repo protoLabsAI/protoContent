@@ -348,3 +348,97 @@ describe("radius scale (tailwind preset)", () => {
     assert.equal(borderRadius.DEFAULT, tokens.radius);
   });
 });
+
+// Spacing half-steps. The three additions sit between the existing integer
+// rungs; the `_` in the var name is intentional (a custom property can't hold a
+// dot). They are theme-invariant — nothing about spacing lives in `light`.
+const SPACE_HALF_STEPS = [
+  ["0_5", "2px"], // hairline/nudge
+  ["1_5", "6px"], // dense gaps
+  ["2_5", "10px"], // between 8 and 12
+];
+
+// The existing integer ladder — must survive the additions unchanged.
+const SPACE_INTEGER_STEPS = [
+  ["1", "4px"],
+  ["2", "8px"],
+  ["3", "12px"],
+  ["4", "16px"],
+  ["5", "20px"],
+  ["6", "24px"],
+  ["8", "32px"],
+  ["12", "48px"],
+];
+
+// Sizes that were deliberately ruled out — no --pl-space-* may carry them.
+const RULED_OUT_SPACE = ["3px", "5px", "7px", "9px", "14px"];
+
+describe("spacing half-steps (dist/tokens.css)", () => {
+  it("declares --pl-space-0_5/1_5/2_5 in :root with 2px/6px/10px", () => {
+    for (const [step, value] of SPACE_HALF_STEPS) {
+      assert.ok(
+        tokensCss.includes(`--pl-space-${step}: ${value};`),
+        `--pl-space-${step} should be ${value}`,
+      );
+    }
+  });
+
+  it("keeps every existing --pl-space-* integer var at its current value", () => {
+    for (const [step, value] of SPACE_INTEGER_STEPS) {
+      assert.equal(
+        cssVar(tokensCss, `--pl-space-${step}`),
+        value,
+        `--pl-space-${step} should still be ${value}`,
+      );
+    }
+  });
+
+  it("declares no --pl-space-* var for a ruled-out size (3/5/7/9/14px)", () => {
+    const declared = [...tokensCss.matchAll(/--pl-space-[\w]+:\s*([^;]+);/g)].map(
+      (m) => m[1].trim(),
+    );
+    for (const ruledOut of RULED_OUT_SPACE) {
+      assert.ok(
+        !declared.includes(ruledOut),
+        `no --pl-space-* var may carry the ruled-out value ${ruledOut}`,
+      );
+    }
+  });
+
+  it("no space var leaks into the light-theme blocks (scale is theme-invariant)", () => {
+    for (const selector of [
+      "@media (prefers-color-scheme: light)",
+      ':root[data-theme="light"]',
+    ]) {
+      const body = extractBlock(tokensCss, selector);
+      for (const [step] of SPACE_HALF_STEPS) {
+        assert.ok(
+          !body.includes(`--pl-space-${step}`),
+          `${selector} must not redefine --pl-space-${step}`,
+        );
+      }
+    }
+  });
+});
+
+describe("spacing half-steps (tailwind preset)", () => {
+  const spacing = preset.theme.extend.spacing;
+
+  it("exposes the half-steps under Tailwind's dotted keys 0.5/1.5/2.5 = 2px/6px/10px", () => {
+    assert.equal(spacing["0.5"], "2px");
+    assert.equal(spacing["1.5"], "6px");
+    assert.equal(spacing["2.5"], "10px");
+  });
+
+  it("does NOT also expose the token's `_` spellings", () => {
+    for (const key of ["0_5", "1_5", "2_5"]) {
+      assert.ok(!(key in spacing), `preset must not expose spacing key "${key}"`);
+    }
+  });
+
+  it("keeps every existing integer spacing key at its current value", () => {
+    for (const [step, value] of SPACE_INTEGER_STEPS) {
+      assert.equal(spacing[step], value, `spacing["${step}"] should still be ${value}`);
+    }
+  });
+});

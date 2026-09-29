@@ -115,7 +115,28 @@ export const tokens = {
   radiusLg: "8px", // dialogs, drawers, popovers
   radiusXl: "12px", // LARGE OVERLAYS ONLY — full-screen sheets, launcher panel
   radiusPill: "999px", // badges, avatars, pills — never on rectangles
-  space: { 1: "4px", 2: "8px", 3: "12px", 4: "16px", 5: "20px", 6: "24px", 8: "32px", 12: "48px" },
+  // Spacing scale. The integer steps are the backbone (1=4px … 12=48px); the
+  // three half-steps fill the gaps that kept forcing off-scale one-offs. Keys
+  // carry `_` not `.` because a custom-property name can't contain a dot —
+  // flatten() emits --pl-space-0_5 / -1_5 / -2_5. JS lists integer-like keys
+  // first, so these three sort AFTER 12 in Object.keys order.
+  //   0_5 (2px)  — hairline/nudge: icon-to-text offsets, tight chip padding.
+  //   1_5 (6px)  — dense gaps between closely-set controls.
+  //   2_5 (10px) — the rung between 8 and 12.
+  // Deliberately NOT added: 3/5/7/9/14px (snap 3→2|4, 5→4|6, 7→6|8, 9→8|10, 14→12|16).
+  space: {
+    1: "4px",
+    2: "8px",
+    3: "12px",
+    4: "16px",
+    5: "20px",
+    6: "24px",
+    8: "32px",
+    12: "48px",
+    "0_5": "2px",
+    "1_5": "6px",
+    "2_5": "10px",
+  },
   borderWidth: "1px",
   motion: {
     fast: "120ms", // hover (shipped)
