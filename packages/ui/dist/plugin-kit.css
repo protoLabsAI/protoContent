@@ -1468,7 +1468,7 @@ a.pl-row:hover {
   justify-content: center;
   width: 25px;
   height: 25px;
-  margin-top: 2px;
+  margin-top: var(--pl-space-0_5);
   border-radius: 50%;
   background: var(--pl-color-bg-raised);
   border: var(--pl-border-width) solid var(--pl-color-border);
@@ -1500,7 +1500,7 @@ a.pl-row:hover {
   margin-bottom: 12px;
 }
 .pl-changelog__version {
-  padding: 2px 8px;
+  padding: var(--pl-space-0_5) var(--pl-space-2);
   font-family: var(--pl-font-mono);
   font-size: 13px;
   color: var(--pl-color-fg-muted);
@@ -1523,7 +1523,7 @@ a.pl-changelog__version:hover {
   color: var(--pl-color-fg-subtle);
 }
 .pl-changelog__latest {
-  padding: 1px 6px;
+  padding: 1px var(--pl-space-1_5);
   font-family: var(--pl-font-mono);
   font-size: 11px;
   color: var(--pl-color-accent-fg);
@@ -1533,7 +1533,7 @@ a.pl-changelog__version:hover {
 }
 .pl-changelog__changes {
   display: grid;
-  gap: 6px;
+  gap: var(--pl-space-1_5);
 }
 .pl-changelog__change {
   display: flex;
@@ -1551,7 +1551,7 @@ a.pl-changelog__version:hover {
 .pl-changelog__tag {
   flex-shrink: 0;
   min-width: 52px;
-  padding: 0 6px;
+  padding: 0 var(--pl-space-1_5);
   font-family: var(--pl-font-mono);
   font-size: 10px;
   line-height: 18px;
@@ -3431,7 +3431,7 @@ a.pl-changelog__version:hover {
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 6px 8px;
+  padding: var(--pl-space-1_5) var(--pl-space-2);
   font-size: 13px;
   color: var(--pl-color-fg);
   border-radius: calc(var(--pl-radius) - 1px);
@@ -3484,7 +3484,7 @@ a.pl-changelog__version:hover {
   display: inline-flex;
   align-items: center;
   margin-left: 4px;
-  padding: 2px;
+  padding: var(--pl-space-0_5);
   border-radius: var(--pl-radius);
   color: var(--pl-color-fg-muted);
   cursor: pointer;
@@ -4439,7 +4439,7 @@ a.pl-changelog__version:hover {
 .pl-toolcard-group {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: var(--pl-space-1_5);
   min-width: 0;
 }
 
@@ -4462,7 +4462,7 @@ a.pl-changelog__version:hover {
   display: flex;
   align-items: center;
   gap: 7px;
-  padding: 6px 9px;
+  padding: var(--pl-space-1_5) 9px;
   background: none;
   border: none;
   color: var(--pl-color-fg-muted);
@@ -4475,8 +4475,8 @@ a.pl-changelog__version:hover {
   flex: none;
   display: inline-flex;
   align-items: center;
-  gap: 2px;
-  padding-right: 6px;
+  gap: var(--pl-space-0_5);
+  padding-right: var(--pl-space-1_5);
   color: var(--pl-color-fg-muted);
 }
 .pl-toolcard__head:disabled {
@@ -4592,17 +4592,17 @@ a.pl-changelog__version:hover {
   display: flex;
   flex-direction: column;
   gap: var(--pl-space-2);
-  margin-top: 6px;
+  margin-top: var(--pl-space-1_5);
 }
 
 /* subagent `task` nesting — indented rail of child cards */
 .pl-toolcard__children {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: var(--pl-space-1_5);
   min-width: 0;
   margin-left: 14px;
-  padding-left: 10px;
+  padding-left: var(--pl-space-2_5);
   border-left: 2px solid var(--pl-color-border);
 }
 
@@ -4628,7 +4628,7 @@ a.pl-changelog__version:hover {
 }
 /* extends the shared .pl-iconbtn (primitives.css) — delta only */
 .pl-toolcard__copy {
-  padding: 2px;
+  padding: var(--pl-space-0_5);
 }
 
 /* ── ui component: splash.css ──────────────────────────────────────────────── */
@@ -5850,7 +5850,7 @@ a.pl-changelog__version:hover {
   display: inline-flex;
   align-items: center;
   gap: 1px;
-  padding: 2px;
+  padding: var(--pl-space-0_5);
   border: var(--pl-border-width) solid var(--pl-color-border);
   border-radius: var(--pl-radius);
   background: var(--pl-color-bg-raised);
@@ -5902,7 +5902,7 @@ a.pl-changelog__version:hover {
   display: inline-flex;
   align-items: center;
   gap: 1px;
-  padding: 2px;
+  padding: var(--pl-space-0_5);
   border: var(--pl-border-width) solid var(--pl-color-border);
   border-radius: var(--pl-radius);
   background: var(--pl-color-bg-raised);
@@ -5959,7 +5959,7 @@ a.pl-changelog__version:hover {
 @container pl-mdtable (min-width: 30rem) {
   .pl-markdown [data-streamdown="table"] { font-size: 0.85em; }
   .pl-markdown [data-streamdown="table-header-cell"],
-  .pl-markdown [data-streamdown="table-cell"] { padding: 5px 10px; }
+  .pl-markdown [data-streamdown="table-cell"] { padding: 5px var(--pl-space-2_5); }
 }
 @container pl-mdtable (min-width: 48rem) {
   .pl-markdown [data-streamdown="table-header-cell"],
@@ -5987,7 +5987,7 @@ a.pl-changelog__version:hover {
   align-items: center;
   min-height: 30px;
   /* right padding leaves room for the absolutely-pinned action cluster */
-  padding: 0 76px 0 10px;
+  padding: 0 76px 0 var(--pl-space-2_5);
   border-bottom: var(--pl-border-width) solid var(--pl-color-border);
   background: var(--pl-color-bg-raised);
   font-family: var(--pl-font-mono);
@@ -6000,11 +6000,11 @@ a.pl-changelog__version:hover {
 .pl-markdown [data-streamdown="code-block-actions"] {
   position: absolute;
   top: 3px;
-  right: 6px;
+  right: var(--pl-space-1_5);
   z-index: 10;
   display: inline-flex;
   align-items: center;
-  gap: 2px;
+  gap: var(--pl-space-0_5);
 }
 .pl-markdown [data-streamdown="code-block-body"] {
   margin: 0;
@@ -6094,7 +6094,7 @@ a.pl-changelog__version:hover {
   display: inline-flex;
   align-items: center;
   gap: 1px;
-  padding: 2px;
+  padding: var(--pl-space-0_5);
   border: var(--pl-border-width) solid var(--pl-color-border);
   border-radius: var(--pl-radius);
   background: var(--pl-color-bg-raised);

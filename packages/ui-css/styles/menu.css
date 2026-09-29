@@ -27,7 +27,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 6px 8px;
+  padding: var(--pl-space-1_5) var(--pl-space-2);
   font-size: 13px;
   color: var(--pl-color-fg);
   border-radius: calc(var(--pl-radius) - 1px);
@@ -80,7 +80,7 @@
   display: inline-flex;
   align-items: center;
   margin-left: 4px;
-  padding: 2px;
+  padding: var(--pl-space-0_5);
   border-radius: var(--pl-radius);
   color: var(--pl-color-fg-muted);
   cursor: pointer;

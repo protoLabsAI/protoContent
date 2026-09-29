@@ -139,7 +139,7 @@
   display: inline-flex;
   align-items: center;
   gap: 1px;
-  padding: 2px;
+  padding: var(--pl-space-0_5);
   border: var(--pl-border-width) solid var(--pl-color-border);
   border-radius: var(--pl-radius);
   background: var(--pl-color-bg-raised);
@@ -191,7 +191,7 @@
   display: inline-flex;
   align-items: center;
   gap: 1px;
-  padding: 2px;
+  padding: var(--pl-space-0_5);
   border: var(--pl-border-width) solid var(--pl-color-border);
   border-radius: var(--pl-radius);
   background: var(--pl-color-bg-raised);
@@ -248,7 +248,7 @@
 @container pl-mdtable (min-width: 30rem) {
   .pl-markdown [data-streamdown="table"] { font-size: 0.85em; }
   .pl-markdown [data-streamdown="table-header-cell"],
-  .pl-markdown [data-streamdown="table-cell"] { padding: 5px 10px; }
+  .pl-markdown [data-streamdown="table-cell"] { padding: 5px var(--pl-space-2_5); }
 }
 @container pl-mdtable (min-width: 48rem) {
   .pl-markdown [data-streamdown="table-header-cell"],
@@ -276,7 +276,7 @@
   align-items: center;
   min-height: 30px;
   /* right padding leaves room for the absolutely-pinned action cluster */
-  padding: 0 76px 0 10px;
+  padding: 0 76px 0 var(--pl-space-2_5);
   border-bottom: var(--pl-border-width) solid var(--pl-color-border);
   background: var(--pl-color-bg-raised);
   font-family: var(--pl-font-mono);
@@ -289,11 +289,11 @@
 .pl-markdown [data-streamdown="code-block-actions"] {
   position: absolute;
   top: 3px;
-  right: 6px;
+  right: var(--pl-space-1_5);
   z-index: 10;
   display: inline-flex;
   align-items: center;
-  gap: 2px;
+  gap: var(--pl-space-0_5);
 }
 .pl-markdown [data-streamdown="code-block-body"] {
   margin: 0;
@@ -383,7 +383,7 @@
   display: inline-flex;
   align-items: center;
   gap: 1px;
-  padding: 2px;
+  padding: var(--pl-space-0_5);
   border: var(--pl-border-width) solid var(--pl-color-border);
   border-radius: var(--pl-radius);
   background: var(--pl-color-bg-raised);

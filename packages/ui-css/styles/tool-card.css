@@ -11,7 +11,7 @@
 .pl-toolcard-group {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: var(--pl-space-1_5);
   min-width: 0;
 }
 
@@ -34,7 +34,7 @@
   display: flex;
   align-items: center;
   gap: 7px;
-  padding: 6px 9px;
+  padding: var(--pl-space-1_5) 9px;
   background: none;
   border: none;
   color: var(--pl-color-fg-muted);
@@ -47,8 +47,8 @@
   flex: none;
   display: inline-flex;
   align-items: center;
-  gap: 2px;
-  padding-right: 6px;
+  gap: var(--pl-space-0_5);
+  padding-right: var(--pl-space-1_5);
   color: var(--pl-color-fg-muted);
 }
 .pl-toolcard__head:disabled {
@@ -164,17 +164,17 @@
   display: flex;
   flex-direction: column;
   gap: var(--pl-space-2);
-  margin-top: 6px;
+  margin-top: var(--pl-space-1_5);
 }
 
 /* subagent `task` nesting — indented rail of child cards */
 .pl-toolcard__children {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: var(--pl-space-1_5);
   min-width: 0;
   margin-left: 14px;
-  padding-left: 10px;
+  padding-left: var(--pl-space-2_5);
   border-left: 2px solid var(--pl-color-border);
 }
 
@@ -200,5 +200,5 @@
 }
 /* extends the shared .pl-iconbtn (primitives.css) — delta only */
 .pl-toolcard__copy {
-  padding: 2px;
+  padding: var(--pl-space-0_5);
 }
