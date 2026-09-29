@@ -29,7 +29,8 @@ const vars = Object.keys(flat);
 // §A and the counts in the doc's Method section need updating.
 // 67 → 74: added the --pl-font-size-* type scale (3xs..xl, 7 steps).
 // 74 → 78: added the radius scale --pl-radius-{md,lg,xl,pill} (base --pl-radius unchanged).
-const EXPECTED_VAR_COUNT = 78;
+// 78 → 81: added the space half-steps --pl-space-{0_5,1_5,2_5}.
+const EXPECTED_VAR_COUNT = 81;
 
 // §A — orphaned at the "no live consumer" level (catalog/dist-only). Locking
 // the names keeps §A truthful; feature ds_tokens_prune_orphans updates this.
@@ -88,8 +89,30 @@ describe("token vocabulary — audit invariants", () => {
   });
 
   describe("§B shape invariants", () => {
-    it("space scale is the non-contiguous ladder 1,2,3,4,5,6,8,12", () => {
-      assert.deepEqual(Object.keys(tokens.space), ["1", "2", "3", "4", "5", "6", "8", "12"]);
+    it("space scale is the integer ladder 1..12 followed by the 0_5/1_5/2_5 half-steps", () => {
+      // JS orders integer-like keys first (ascending), so the three half-step
+      // keys — plain strings — sort after 12 in insertion order.
+      assert.deepEqual(Object.keys(tokens.space), [
+        "1", "2", "3", "4", "5", "6", "8", "12", "0_5", "1_5", "2_5",
+      ]);
+    });
+
+    it("emits the three space half-steps as --pl-space-0_5/1_5/2_5 (2/6/10px)", () => {
+      assert.equal(flat["--pl-space-0_5"], "2px");
+      assert.equal(flat["--pl-space-1_5"], "6px");
+      assert.equal(flat["--pl-space-2_5"], "10px");
+    });
+
+    it("does NOT emit a space var for any ruled-out size (3/5/7/9/14px)", () => {
+      const spaceValues = Object.entries(flat)
+        .filter(([name]) => name.startsWith("--pl-space-"))
+        .map(([, v]) => v);
+      for (const ruledOut of ["3px", "5px", "7px", "9px", "14px"]) {
+        assert.ok(
+          !spaceValues.includes(ruledOut),
+          `--pl-space-* must not carry the ruled-out value ${ruledOut}`,
+        );
+      }
     });
 
     it("every light override maps to a real default token (no light-only orphan var)", () => {

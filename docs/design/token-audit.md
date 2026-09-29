@@ -10,11 +10,12 @@ and every downstream consumer in `apps/*`, `packages/ui`, and
 `packages/vitepress-theme`.
 
 **Method.** The build's own `flatten()` + `kebab()` logic (`build.mjs:25-34`)
-emits **78** `--pl-*` variables from `tokens` (plus the light overrides) — the
+emits **81** `--pl-*` variables from `tokens` (plus the light overrides) — the
 original 67, the 7-step `--pl-font-size-*` type scale (`3xs`..`xl` = 10..18px)
-added in #527, and the 4-step radius scale `--pl-radius-{md,lg,xl,pill}`
+added in #527, the 4-step radius scale `--pl-radius-{md,lg,xl,pill}`
 (6/8/12/999px, base `--pl-radius` unchanged) added in #525 (see the "Not orphaned"
-note under §A). That set
+note under §A), and the 3 space half-steps `--pl-space-{0_5,1_5,2_5}`
+(2/6/10px) added in #547. That set
 was enumerated and cross-referenced against every `--pl-*` and raw-literal
 occurrence in **hand-written** source (`apps`, `packages/ui/src`,
 `packages/ui-css/styles`, `packages/vitepress-theme`, `docs`); generated `dist/` output is excluded because

@@ -12,6 +12,13 @@
 const tokens = require("../dist/tokens.json");
 const c = tokens.color;
 
+// Spacing: every existing key passes through unchanged; the half-steps are
+// re-keyed from the token's `_` spellings (0_5/1_5/2_5 — a custom-property name
+// can't hold a dot) to Tailwind's conventional dotted keys (0.5/1.5/2.5), so
+// `p-0.5`, `gap-1.5`, `mt-2.5` resolve. The `_` spellings are NOT exposed.
+const { "0_5": space05, "1_5": space15, "2_5": space25, ...spaceInteger } = tokens.space;
+const spacing = { ...spaceInteger, 0.5: space05, 1.5: space15, 2.5: space25 };
+
 module.exports = {
   theme: {
     extend: {
@@ -58,7 +65,7 @@ module.exports = {
         xl: tokens.radiusXl,
         full: tokens.radiusPill,
       },
-      spacing: tokens.space,
+      spacing,
       boxShadow: {
         glow: tokens.shadow.glow,
       },
