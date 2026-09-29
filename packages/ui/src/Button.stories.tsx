@@ -6,6 +6,19 @@ const meta: Meta<typeof Button> = {
   component: Button,
   args: { children: "Breakdowns" },
   argTypes: { variant: { control: "inline-radio", options: ["default", "primary", "ghost", "danger"] } },
+  parameters: {
+    docs: {
+      description: {
+        component: [
+          "Reach for the DS `Button` for **action buttons** — a label or icon that does one thing.",
+          "",
+          "A raw `<button>` is **sanctioned only for composite row/trigger elements**: a whole-row drawer item (icon + label + trailing meta), an agent-switcher trigger, a history-row toggle. Such a sanctioned raw `<button>` **must** carry `type=\"button\"`, use the DS focus-visible ring, and use the DS color/spacing/type tokens with no literals — and it has multi-element children (it lays out slots, not a label).",
+          "",
+          "See [protoContent#551](https://github.com/protoLabsAI/protoContent/issues/551).",
+        ].join("\n"),
+      },
+    },
+  },
 };
 export default meta;
 type Story = StoryObj<typeof Button>;
