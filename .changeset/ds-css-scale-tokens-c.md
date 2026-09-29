@@ -1,0 +1,6 @@
+---
+"@protolabsai/ui-css": patch
+"@protolabsai/ui": patch
+---
+
+Move the AI/chat + ThemePanel literals onto the #525 radius scale and #547 spacing half-steps (value-preserving swaps; the only snaps are the sanctioned #525 radius snaps). In `ai.css` the system-message and suggestion pills go from `100px` to `var(--pl-radius-pill)`, the message-bubble corners and `.pl-prompt` move to `var(--pl-radius-lg)` (the bubble keeps its asymmetric shape: three corners `--pl-radius-lg`, one `--pl-radius`), the chip-thumb's `3px` snaps to `var(--pl-radius)`, and every exact `2/6/10px` gap/padding/margin becomes `var(--pl-space-0_5 | 1_5 | 2_5)` (with `4/8/12px` neighbours in the same declarations moving to `--pl-space-1 | 2 | 3`). In `theming.css` the two `2px` tile radii snap to `var(--pl-radius)` and the `2px`/`6px`/`3px 6px` paddings move to the half-steps. `theming.tsx`'s inline `gap: 6` becomes `"var(--pl-space-1_5)"`. Border widths, sizes, outlines, `0`, `50%` circles, `1px` hairlines and ruled-out one-offs (`14px`, `5px`, `3px`, `28px`) are untouched. `packages/ui/dist/plugin-kit.css` is regenerated so its bundled partials track the tokens (`@protolabsai/ui` moves with it via the `fixed` version group).
