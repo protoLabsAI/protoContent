@@ -95,15 +95,72 @@ export const Typography: Story = {
   ),
 };
 
+// Spacing ladder — one entry per --pl-space-<step> (see @protolabsai/design
+// tokens.space). Integer backbone (1=4px … 12=48px) plus the three half-steps
+// (0_5=2px, 1_5=6px, 2_5=10px). Rendered as a square at var() size; the label
+// carries the var name + px value. Keep in ascending-px order.
+const SPACE_SCALE: Array<[string, string]> = [
+  ["0_5", "2px"],
+  ["1", "4px"],
+  ["1_5", "6px"],
+  ["2", "8px"],
+  ["2_5", "10px"],
+  ["3", "12px"],
+  ["4", "16px"],
+  ["5", "20px"],
+  ["6", "24px"],
+  ["8", "32px"],
+  ["12", "48px"],
+];
+
+// Radius scale — one swatch per --pl-radius* token (see tokens.radius*). Labeled
+// with its px value and its use; xl is flagged large-overlays-only, pill is 999px
+// (never on rectangles). Order: base → md → lg → xl → pill.
+const RADIUS_SCALE: Array<[string, string, string]> = [
+  ["--pl-radius", "4px", "controls, inputs, chips"],
+  ["--pl-radius-md", "6px", "cards, panels"],
+  ["--pl-radius-lg", "8px", "dialogs, drawers, popovers"],
+  ["--pl-radius-xl", "12px", "large overlays only"],
+  ["--pl-radius-pill", "999px", "badges, avatars, pills"],
+];
+
 export const Geometry: Story = {
   render: () => (
-    <div style={{ display: "flex", gap: 16, alignItems: "flex-end", color: "var(--pl-color-fg-muted)", fontFamily: "var(--pl-font-mono)", fontSize: 11 }}>
-      {["1", "2", "3", "4", "6", "8", "12"].map((s) => (
-        <div key={s} style={{ textAlign: "center" }}>
-          <div style={{ width: `var(--pl-space-${s})`, height: `var(--pl-space-${s})`, background: "var(--pl-color-brand-lavender)", borderRadius: "var(--pl-radius)" }} />
-          <div style={{ marginTop: 6 }}>space-{s}</div>
+    <div style={{ display: "grid", gap: "var(--pl-space-8)", color: "var(--pl-color-fg-muted)", fontFamily: "var(--pl-font-mono)", fontSize: "var(--pl-font-size-2xs)" }}>
+      <section data-scale="spacing" style={{ display: "grid", gap: "var(--pl-space-3)" }}>
+        <div style={{ color: "var(--pl-color-fg-subtle)" }}>Spacing — var(--pl-space-*)</div>
+        <div style={{ display: "flex", gap: "var(--pl-space-4)", alignItems: "flex-end", flexWrap: "wrap" }}>
+          {SPACE_SCALE.map(([step, px]) => (
+            <div key={step} style={{ textAlign: "center" }}>
+              <div style={{ width: `var(--pl-space-${step})`, height: `var(--pl-space-${step})`, background: "var(--pl-color-brand-lavender)", borderRadius: "var(--pl-radius)" }} />
+              <div style={{ marginTop: "var(--pl-space-1_5)" }}>--pl-space-{step} · {px}</div>
+            </div>
+          ))}
         </div>
-      ))}
+      </section>
+
+      <section data-scale="radius" style={{ display: "grid", gap: "var(--pl-space-3)" }}>
+        <div style={{ color: "var(--pl-color-fg-subtle)" }}>Radius — var(--pl-radius*)</div>
+        <div style={{ display: "flex", gap: "var(--pl-space-4)", alignItems: "flex-end", flexWrap: "wrap" }}>
+          {RADIUS_SCALE.map(([v, px, use]) => (
+            <div key={v} style={{ textAlign: "center" }}>
+              <div
+                style={{
+                  width: "var(--pl-space-12)",
+                  height: "var(--pl-space-12)",
+                  background: "var(--pl-color-bg-raised)",
+                  borderWidth: "var(--pl-border-width)",
+                  borderStyle: "solid",
+                  borderColor: "var(--pl-color-border-strong)",
+                  borderRadius: `var(${v})`,
+                }}
+              />
+              <div style={{ marginTop: "var(--pl-space-1_5)", color: "var(--pl-color-fg)" }}>{v} · {px}</div>
+              <div>{use}</div>
+            </div>
+          ))}
+        </div>
+      </section>
     </div>
   ),
 };

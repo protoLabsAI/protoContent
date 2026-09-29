@@ -394,8 +394,8 @@ Dark mode first. Light mode is a fully-designed alternative, not an afterthought
 Primary foreground is `oklch(0.93 0 0)`, never pure white (eye strain).
 
 ### Geometry `[locked]`
-- **Border radius:** 4px base (`--radius: 4px`). Reads as "engineered." Never 0 (harsh), never 12px+ (bubbly).
-- **Spacing:** 4px grid — 4, 8, 12, 16, 24, 32, 48.
+- **Border radius:** 4px base (`--radius: 4px`). Reads as "engineered." Never 0 (harsh); 12px only as `--pl-radius-xl` on large overlays, nothing above except the pill — see the [radius scale](visual-identity.md#border-radius).
+- **Spacing:** 4px grid with half-steps — 2, 4, 6, 8, 10, 12, 16, 20, 24, 32, 48 — see the [spacing scale](visual-identity.md#spacing).
 - **Borders:** 1px solid, low contrast (`oklch(0.22 0.005 260)`). Borders for structure; shadows reserved for popovers, command palette, toasts.
 - **Density target:** compact — rows 32–36px, card padding 12–16px. We build tools for power users.
 
