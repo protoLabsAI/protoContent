@@ -115,6 +115,7 @@ export type MessageRole = "user" | "assistant" | "system";
 export function Message({
   role = "assistant",
   avatar,
+  origin,
   timestamp,
   streaming = false,
   queued = false,
@@ -126,6 +127,13 @@ export function Message({
   role?: MessageRole;
   /** Leading avatar — icon, initials, or image. */
   avatar?: ReactNode;
+  /** Provenance for a message sent on the user's behalf — a "from ‹source›" line
+   *  rendered as its OWN block above the content (never inline, so it can't run into
+   *  the text). A frame proposes a message, the user confirms it through `ConfirmChip`,
+   *  and this says who originated it (ADR 0118 D4, #575). Works for every role; the
+   *  user role is the main use. With `onClick` it's a button (e.g. jump to the source
+   *  frame); without, a non-interactive div. `icon` is decorative (aria-hidden). */
+  origin?: { label: ReactNode; icon?: ReactNode; onClick?: () => void };
   /** Trailing timestamp / metadata line. */
   timestamp?: ReactNode;
   /** True while the message content is still streaming in. */
@@ -155,6 +163,7 @@ export function Message({
         </div>
       )}
       <div className="pl-message__body">
+        {origin != null && <MessageOrigin {...origin} />}
         <div className="pl-message__content">{children}</div>
         {queued && (
           <div className="pl-message__queued">
@@ -178,6 +187,30 @@ export function Message({
         {timestamp != null && <div className="pl-message__ts">{timestamp}</div>}
       </div>
     </div>
+  );
+}
+
+/** The message's `origin` slot — a "from ‹source›" provenance line. Its OWN block
+ *  line (CSS is `display:flex`, NEVER inline-flex) so it sits above the content
+ *  rather than running into it. A button when `onClick` is set, an inert div
+ *  otherwise; the icon is decorative. Internal to Message. */
+function MessageOrigin({ label, icon, onClick }: { label: ReactNode; icon?: ReactNode; onClick?: () => void }) {
+  const inner = (
+    <>
+      {icon != null && (
+        <span className="pl-message__origin-icon" aria-hidden>
+          {icon}
+        </span>
+      )}
+      <span className="pl-message__origin-label">{label}</span>
+    </>
+  );
+  return onClick ? (
+    <button type="button" className="pl-message__origin" onClick={onClick}>
+      {inner}
+    </button>
+  ) : (
+    <div className="pl-message__origin">{inner}</div>
   );
 }
 
