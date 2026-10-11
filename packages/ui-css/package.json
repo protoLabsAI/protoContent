@@ -1,6 +1,6 @@
 {
   "name": "@protolabsai/ui-css",
-  "version": "0.66.1",
+  "version": "0.67.0",
   "publishConfig": {
     "access": "public",
     "registry": "https://registry.npmjs.org/"
