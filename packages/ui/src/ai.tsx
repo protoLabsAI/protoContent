@@ -5,8 +5,10 @@ import type {
   ReactNode,
   Ref,
 } from "react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { cx } from "./internal";
+import { Button } from "./primitives";
+import { Checkbox } from "./forms";
 
 // ToolCard lives in tool-card.tsx — re-exported here so the ai module is the
 // single import surface for chat/AI UIs.
@@ -699,5 +701,171 @@ export function Suggestion({
       {icon != null && <span className="pl-suggestion__icon" aria-hidden>{icon}</span>}
       <span className="pl-suggestion__label">{children}</span>
     </button>
+  );
+}
+
+// ── ConfirmChip ─────────────────────────────────────────────────────────────────
+
+export type ConfirmChipTone = "neutral" | "warning";
+
+/** Inline, NON-modal confirm attached to proposed content — ADR 0118 S19's "the
+ *  frame proposes; the user decides". A frame or card proposes an action (e.g.
+ *  `Send to chat: "…"`) and the user approves it in place or dismisses it. It is a
+ *  SECURITY control, so the component — not the consumer — owns its invariants:
+ *
+ *   • `role="alertdialog"` + `aria-modal="false"`: assistive tech announces it, but
+ *     it is NOT modal. No portal, no focus trap, no autoFocus, and nothing calls
+ *     `.focus()` — the user may be mid-sentence in a composer and the chip must
+ *     never steal focus. Escape dismisses only when focus is already inside it.
+ *   • TRUST RESET — the "Always allow" box (rendered only when `trustLabel` is set)
+ *     is internal state that resets to UNCHECKED whenever `proposalKey` changes, so
+ *     trust ticked for one proposal never carries to the next. Driven by keying the
+ *     inner body on `proposalKey`; the consumer does NOT pass a React `key`.
+ *   • ONE-SHOT LATCH — after the first confirm OR dismiss, every further activation
+ *     (including Escape) is ignored until `proposalKey` changes, which re-arms it.
+ *     The chip never stacks: the consumer replaces the proposal with a new key.
+ *
+ *  DOM / tab order is content → trust box → Dismiss → Confirm, so a keyboard user
+ *  reads the trust scope before reaching Confirm. Lives in `@protolabsai/ui/ai`
+ *  beside Message — it is host UI, not an overlay. */
+export function ConfirmChip({
+  proposalKey,
+  ...rest
+}: {
+  /** The title line, e.g. "Send to chat:" — wired to `aria-labelledby`. */
+  title: ReactNode;
+  /** The proposed content — wired to `aria-describedby`, rendered inside `<q>`. */
+  children: ReactNode;
+  /** Identity of the CURRENT proposal. Changing it resets the trust box and re-arms
+   *  the latch. REQUIRED whenever `trustLabel` is set so trust can't leak across
+   *  proposals. */
+  proposalKey: string | number;
+  /** Confirm button label (default "Send"). */
+  confirmLabel?: ReactNode;
+  /** Dismiss button label (default "Dismiss"). */
+  dismissLabel?: ReactNode;
+  /** When set, renders an "Always allow …" checkbox; omit for no checkbox. */
+  trustLabel?: ReactNode;
+  /** `"warning"` tints the chip with `--pl-color-status-warning` (default "neutral"). */
+  tone?: ConfirmChipTone;
+  /** Called once on confirm; `alwaysAllow` is true only if the trust box was ticked
+   *  for the current `proposalKey`. */
+  onConfirm: (alwaysAllow: boolean) => void;
+  onDismiss: () => void;
+  className?: string;
+}) {
+  // Keying the body on proposalKey REMOUNTS it when the proposal changes, which is
+  // what clears the trust box + re-arms the latch — so the consumer never has to
+  // pass a React `key`, and no consumer can forget to (ADR 0118 S19).
+  return <ConfirmChipBody key={proposalKey} {...rest} />;
+}
+
+function ConfirmChipBody({
+  title,
+  children,
+  confirmLabel = "Send",
+  dismissLabel = "Dismiss",
+  trustLabel,
+  tone = "neutral",
+  onConfirm,
+  onDismiss,
+  className,
+}: {
+  title: ReactNode;
+  children: ReactNode;
+  confirmLabel?: ReactNode;
+  dismissLabel?: ReactNode;
+  trustLabel?: ReactNode;
+  tone?: ConfirmChipTone;
+  onConfirm: (alwaysAllow: boolean) => void;
+  onDismiss: () => void;
+  className?: string;
+}) {
+  const [alwaysAllow, setAlwaysAllow] = useState(false);
+  // One-shot latch: flips on the first confirm/dismiss and blocks every later
+  // activation until this body remounts (proposalKey change) and clears it.
+  const [latched, setLatched] = useState(false);
+  const titleId = useId();
+  const contentId = useId();
+
+  const confirm = () => {
+    if (latched) return;
+    setLatched(true);
+    onConfirm(alwaysAllow);
+  };
+  const dismiss = () => {
+    if (latched) return;
+    setLatched(true);
+    onDismiss();
+  };
+
+  return (
+    <div
+      className={cx("pl-confirm-chip", tone === "warning" && "pl-confirm-chip--warning", className)}
+      role="alertdialog"
+      aria-modal="false"
+      aria-labelledby={titleId}
+      aria-describedby={contentId}
+      onKeyDown={(e) => {
+        // Root-level handler, never a document/window listener: it fires only for
+        // keydowns that bubble up from the chip's own controls, so Escape dismisses
+        // only when focus is already inside the chip. Latch is honoured via dismiss().
+        if (e.key === "Escape") {
+          e.stopPropagation();
+          dismiss();
+        }
+      }}
+    >
+      <div className="pl-confirm-chip__prompt">
+        <span id={titleId} className="pl-confirm-chip__title">
+          {title}
+        </span>{" "}
+        <q id={contentId} className="pl-confirm-chip__content">
+          {children}
+        </q>
+      </div>
+      <div className="pl-confirm-chip__controls">
+        {trustLabel != null && (
+          <Checkbox
+            className="pl-confirm-chip__trust"
+            checked={alwaysAllow}
+            onCheckedChange={setAlwaysAllow}
+            disabled={latched}
+            label={trustLabel}
+          />
+        )}
+        <Button className="pl-confirm-chip__dismiss" size="sm" onClick={dismiss} disabled={latched}>
+          {dismissLabel}
+        </Button>
+        <Button className="pl-confirm-chip__confirm" size="sm" variant="primary" onClick={confirm} disabled={latched}>
+          {confirmLabel}
+        </Button>
+      </div>
+    </div>
+  );
+}
+
+/** The rejected counterpart of {@link ConfirmChip}: shown in place when a proposal
+ *  was refused (the agent is busy, a blocked link, a failed gate). `role="status"`
+ *  so the reason is announced politely; a single Dismiss button clears it. */
+export function ConfirmChipRejected({
+  children,
+  dismissLabel = "Dismiss",
+  onDismiss,
+  className,
+}: {
+  /** The rejection reason — shown and announced. */
+  children: ReactNode;
+  dismissLabel?: ReactNode;
+  onDismiss: () => void;
+  className?: string;
+}) {
+  return (
+    <div className={cx("pl-confirm-chip", "pl-confirm-chip--rejected", className)} role="status">
+      <span className="pl-confirm-chip__reason">{children}</span>
+      <Button className="pl-confirm-chip__dismiss" size="sm" onClick={onDismiss}>
+        {dismissLabel}
+      </Button>
+    </div>
   );
 }
