@@ -33,9 +33,9 @@
 :where(input, select, textarea) {
   font: inherit;
   color: var(--pl-color-fg);
-  background: var(--pl-color-bg-inset, transparent);
+  background: var(--pl-color-bg-inset, transparent); /* ds-audit-ignore stale-fallback — no-snapshot frames inherit the page ground */
   border: 1px solid var(--pl-color-border);
-  border-radius: var(--pl-radius, 6px);
+  border-radius: var(--pl-radius, 4px);
   padding: var(--pl-space-1_5) var(--pl-space-2);
 }
 
@@ -47,9 +47,9 @@
 :where(button) {
   font: inherit;
   color: var(--pl-color-fg);
-  background: var(--pl-color-bg-raised, transparent);
+  background: var(--pl-color-bg-raised, transparent); /* ds-audit-ignore stale-fallback — no-snapshot frames inherit the page ground */
   border: 1px solid var(--pl-color-border);
-  border-radius: var(--pl-radius, 6px);
+  border-radius: var(--pl-radius, 4px);
   padding: var(--pl-space-1_5) var(--pl-space-3);
   cursor: pointer;
 }
