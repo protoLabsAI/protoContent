@@ -926,6 +926,20 @@ export function InlineFrameCard({
 }) {
   // ── Compact chips: NOT the card (no shared root/body) ──
   if (state === "superseded") {
+    // Render each number only when it's set, so a missing version / supersededBy never
+    // leaks a literal "vundefined":
+    //   both set        → " · v2 → superseded by v6"
+    //   only supersededBy → " → superseded by v6"
+    //   only version    → " · v2 · superseded"
+    //   neither         → " · superseded"
+    const supersededMeta =
+      version != null && supersededBy != null
+        ? ` · v${version} → superseded by v${supersededBy}`
+        : supersededBy != null
+          ? ` → superseded by v${supersededBy}`
+          : version != null
+            ? ` · v${version} · superseded`
+            : " · superseded";
     return (
       <span className={cx("pl-frame-chip", "pl-frame-chip--superseded", className)}>
         {icon != null && (
@@ -935,7 +949,7 @@ export function InlineFrameCard({
         )}
         <span className="pl-frame-chip__label">
           <span className="pl-frame-chip__title">{title}</span>
-          <span className="pl-frame-chip__meta">{` · v${version} → superseded by v${supersededBy}`}</span>
+          <span className="pl-frame-chip__meta">{supersededMeta}</span>
         </span>
       </span>
     );

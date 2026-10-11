@@ -198,6 +198,41 @@ describe("r4 — superseded chip", () => {
       `exact text format (got "${chip.textContent}")`,
     );
   });
+
+  // Guard against "vundefined": each number renders only when it's set.
+  it("renders ' → superseded by v6' when only supersededBy is set", async () => {
+    const { container } = await mount(
+      h(InlineFrameCard, base({ state: "superseded", supersededBy: 6 })),
+    );
+    const chip = container.querySelector(".pl-frame-chip--superseded");
+    assert.ok(
+      chip.textContent.includes("Q3 revenue dashboard → superseded by v6"),
+      `no leading version (got "${chip.textContent}")`,
+    );
+    assert.doesNotMatch(chip.textContent, /vundefined/, "no vundefined leaks");
+  });
+
+  it("renders ' · v2 · superseded' when only version is set", async () => {
+    const { container } = await mount(
+      h(InlineFrameCard, base({ state: "superseded", version: 2 })),
+    );
+    const chip = container.querySelector(".pl-frame-chip--superseded");
+    assert.ok(
+      chip.textContent.includes("Q3 revenue dashboard · v2 · superseded"),
+      `version then superseded (got "${chip.textContent}")`,
+    );
+    assert.doesNotMatch(chip.textContent, /vundefined/, "no vundefined leaks");
+  });
+
+  it("renders ' · superseded' when neither number is set", async () => {
+    const { container } = await mount(h(InlineFrameCard, base({ state: "superseded" })));
+    const chip = container.querySelector(".pl-frame-chip--superseded");
+    assert.ok(
+      chip.textContent.includes("Q3 revenue dashboard · superseded"),
+      `bare superseded (got "${chip.textContent}")`,
+    );
+    assert.doesNotMatch(chip.textContent, /vundefined/, "no vundefined leaks");
+  });
 });
 
 // ── r5 ────────────────────────────────────────────────────────────────────────

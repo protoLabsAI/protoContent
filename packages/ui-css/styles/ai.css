@@ -857,7 +857,7 @@
   background: var(--pl-color-bg-hover);
 }
 .pl-frame-card__resume:focus-visible {
-  outline: var(--pl-border-width) solid var(--pl-color-accent);
+  outline: var(--pl-border-width) solid var(--pl-color-focus, var(--pl-color-accent));
   outline-offset: calc(-1 * var(--pl-space-0_5));
 }
 
