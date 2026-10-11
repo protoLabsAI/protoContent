@@ -1,5 +1,36 @@
 # @protolabsai/ui-css
 
+## 0.67.0
+
+### Minor Changes
+
+- e5a987c: Add `ConfirmChip` and `ConfirmChipRejected` to `@protolabsai/ui/ai` — an inline, non-modal confirm (Send / Dismiss / optional "Always allow") that attaches to proposed content (ADR 0118 S19: "the frame proposes; the user decides").
+
+  The component owns the security invariants so no consumer can get them wrong: `role="alertdialog"` + `aria-modal="false"` with no portal, no focus trap, no autoFocus and no `.focus()` call (it never steals focus from a composer); a per-proposal trust reset keyed on `proposalKey`; and a one-shot latch that drops every confirm/dismiss/Escape after the first until `proposalKey` changes. Styled by new token-only `.pl-confirm-chip*` rules in `@protolabsai/ui-css/styles/ai.css`, with a `warning` tone.
+
+- 3f5ff78: Add `@protolabsai/ui-css/styles/embed.css` — zero-specificity themed defaults for the UNSTYLED elements inside a sandboxed frame (html/body, input/select/textarea + :focus-visible, button + :hover, a, table/th/td), ported from the protoAgent artifact shell's `DEFAULTS`. Every selector is wrapped in `:where()` so any author rule in the frame outscores it, and every value is a `--pl-*` token (no literal colours), so the frame's live `--pl-*` snapshot from `@protolabsai/design/embed` drives the whole look in either theme. It also sets `:where(:root){color-scheme:light dark}`, which a `[data-theme]` force or the snapshot's own `color-scheme` overrides.
+
+  It is OPT-IN — `styles.css` deliberately does NOT `@import` it, so its element defaults never leak into a host app that only wants the `.pl-*` classes. Consumers embed it on purpose via `@protolabsai/ui-css/styles/embed.css` (the existing `./styles/*` export). Paired with a new `Foundations/Embedded frames` Storybook story that renders plain markup in a sandboxed `srcdoc` iframe themed by `themeTokenSnapshot` + `snapshotToCss` + embed.css, beside the same form built with DS classes.
+
+- 7f95d12: Add `InlineFrameCard` (+ `InlineFrameCardState`) to `@protolabsai/ui/ai` — a live embedded frame hosted inline in a transcript, the shared surface behind protoAgent's ArtifactRefChip and FrameComponentHost (ADR 0118 D2/D5). It folds the former streaming/BuildingCard placeholder in as a `state` (#574) so the build hands over to the live frame in the same box.
+
+  Its central invariant is **no layout jump**: `live`, `loading`, `building` and `resume` share one root `<section>` and one body box held at the same height, so switching states never resizes the outer box. `loading` overlays the mounted frame with a Skeleton; `building` shows a Skeleton plus a status line in an `aria-live="polite"` region (and a determinate Progress when `progress` is set); `resume` makes the whole body one keyboard-reachable button. `superseded` and `unavailable` are compact inline chips instead of the card. It reuses the DS `Skeleton`, `Progress` and `Button` rather than inventing chrome, and is styled by new token-only `.pl-frame-card*` / `.pl-frame-chip*` rules in `@protolabsai/ui-css/styles/ai.css`.
+
+- e959b5b: Message: add an `origin` slot — a "from ‹source›" provenance line for a message sent on the user's behalf (ADR 0118 D4, #575). It renders as its own block line above the message content (never inline, so the label can't run into the text). Pass `origin={{ label, icon?, onClick? }}`: with `onClick` it renders a `<button>` (e.g. jump to the frame that proposed the message), otherwise a non-interactive `<div>`; the icon is decorative. Works for every role; the user role is the main use.
+- a9589d0: Add optional `caption`, `source` and `sourceLabel` props to `Table` in `@protolabsai/ui/data` (ADR 0118 S1). When either `caption` or `source` is set, the Table renders a single native `<caption class="pl-table__caption">` as its first child — the table's accessible name, with the provenance pinned under the data via `caption-side: bottom`. The caption text lands in `.pl-table__caption-title` and the source in `.pl-table__source` behind a visible "Source:" prefix (override with `sourceLabel`). There is no wrapper element, so when both props are absent the markup is byte-identical to before.
+
+  Provenance now belongs to the DS Table rather than consumer CSS, so every table renders attribution the same way. Styled by new token-only `.pl-table__caption*` rules in `@protolabsai/ui-css/styles/data.css` (`--pl-font-size-xs` + `--pl-color-fg-muted` for the source, `--pl-color-fg` for the title), with a long source wrapping via `overflow-wrap: anywhere`.
+
+### Patch Changes
+
+- d1e59dd: Fix stale `var()` fallbacks in `@protolabsai/ui-css/styles/embed.css` (ds_drift / ADR 0118). These fallbacks only apply to a sandboxed frame with no host `--pl-*` snapshot, and were off the DS: the `border-radius` fallback on the input and button rules was `6px` (that's `--pl-radius-md`) where the DS base `--pl-radius` is `4px`, so both now fall back to `4px`.
+
+  The `background` fallbacks on those same two rules keep `transparent` deliberately — a hardcoded colour would be wrong in one of the two themes, so a no-snapshot frame inherits the page ground instead — and carry a `ds-audit-ignore stale-fallback` comment to mark the keep. No selector or specificity change: every rule stays inside `:where()` at (0,0,0).
+
+- Updated dependencies [aabf6d3]
+- Updated dependencies [2af1a9d]
+  - @protolabsai/design@0.12.0
+
 ## 0.66.1
 
 ## 0.66.0

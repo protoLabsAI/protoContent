@@ -1,5 +1,12 @@
 # @protolabsai/design
 
+## 0.12.0
+
+### Minor Changes
+
+- aabf6d3: Add `@protolabsai/design/embed` — the base layer for handing the host theme into a sandboxed frame as literal values. `EMBED_TOKENS` is the frozen, sorted list of `--pl-*` names (colour palette, type scale, radius and spacing scales, chart._ included) generated from the token tree via `flatten()` — a superset of the protoAgent artifact shell's hand-rolled `THEME_TOKENS`. `themeTokenSnapshot(el, names)` reads the live computed values off an element via `el.ownerDocument.defaultView` (no DOM at import time, SSR-safe), omitting empties and adding a `color-scheme` key. `snapshotToCss(snapshot, selector)` serialises a snapshot to a CSS rule, dropping any value containing `<`, `{`, `}` or `;` and any name that isn't a well-formed `--pl-_` custom property (frame-injection guard).
+- 2af1a9d: Add `@protolabsai/design/vega` — a pure Vega-Lite chart theme derived from the DS tokens. `vegaTheme(snapshot, { mode })` returns a Vega-Lite `config`; `vegaTooltipTheme(snapshot)` picks the tooltip's dark/light skin from the ground's luminance (no DOM); `buildVegaConfig(tok)` is the self-contained core a CSP-locked sandbox can vendor via `toString()`; `VEGA_THEME_TOKENS` lists the `--pl-*` names it reads. Sequential/diverging ramps are emitted as sRGB hex so Vega's d3-color interpolator can read them.
+
 ## 0.11.0
 
 ### Minor Changes

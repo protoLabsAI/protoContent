@@ -1,5 +1,35 @@
 # @protolabsai/ui
 
+## 0.67.0
+
+### Minor Changes
+
+- e5a987c: Add `ConfirmChip` and `ConfirmChipRejected` to `@protolabsai/ui/ai` — an inline, non-modal confirm (Send / Dismiss / optional "Always allow") that attaches to proposed content (ADR 0118 S19: "the frame proposes; the user decides").
+
+  The component owns the security invariants so no consumer can get them wrong: `role="alertdialog"` + `aria-modal="false"` with no portal, no focus trap, no autoFocus and no `.focus()` call (it never steals focus from a composer); a per-proposal trust reset keyed on `proposalKey`; and a one-shot latch that drops every confirm/dismiss/Escape after the first until `proposalKey` changes. Styled by new token-only `.pl-confirm-chip*` rules in `@protolabsai/ui-css/styles/ai.css`, with a `warning` tone.
+
+- 7f95d12: Add `InlineFrameCard` (+ `InlineFrameCardState`) to `@protolabsai/ui/ai` — a live embedded frame hosted inline in a transcript, the shared surface behind protoAgent's ArtifactRefChip and FrameComponentHost (ADR 0118 D2/D5). It folds the former streaming/BuildingCard placeholder in as a `state` (#574) so the build hands over to the live frame in the same box.
+
+  Its central invariant is **no layout jump**: `live`, `loading`, `building` and `resume` share one root `<section>` and one body box held at the same height, so switching states never resizes the outer box. `loading` overlays the mounted frame with a Skeleton; `building` shows a Skeleton plus a status line in an `aria-live="polite"` region (and a determinate Progress when `progress` is set); `resume` makes the whole body one keyboard-reachable button. `superseded` and `unavailable` are compact inline chips instead of the card. It reuses the DS `Skeleton`, `Progress` and `Button` rather than inventing chrome, and is styled by new token-only `.pl-frame-card*` / `.pl-frame-chip*` rules in `@protolabsai/ui-css/styles/ai.css`.
+
+- e959b5b: Message: add an `origin` slot — a "from ‹source›" provenance line for a message sent on the user's behalf (ADR 0118 D4, #575). It renders as its own block line above the message content (never inline, so the label can't run into the text). Pass `origin={{ label, icon?, onClick? }}`: with `onClick` it renders a `<button>` (e.g. jump to the frame that proposed the message), otherwise a non-interactive `<div>`; the icon is decorative. Works for every role; the user role is the main use.
+- a9589d0: Add optional `caption`, `source` and `sourceLabel` props to `Table` in `@protolabsai/ui/data` (ADR 0118 S1). When either `caption` or `source` is set, the Table renders a single native `<caption class="pl-table__caption">` as its first child — the table's accessible name, with the provenance pinned under the data via `caption-side: bottom`. The caption text lands in `.pl-table__caption-title` and the source in `.pl-table__source` behind a visible "Source:" prefix (override with `sourceLabel`). There is no wrapper element, so when both props are absent the markup is byte-identical to before.
+
+  Provenance now belongs to the DS Table rather than consumer CSS, so every table renders attribution the same way. Styled by new token-only `.pl-table__caption*` rules in `@protolabsai/ui-css/styles/data.css` (`--pl-font-size-xs` + `--pl-color-fg-muted` for the source, `--pl-color-fg` for the title), with a long source wrapping via `overflow-wrap: anywhere`.
+
+### Patch Changes
+
+- Updated dependencies [e5a987c]
+- Updated dependencies [3f5ff78]
+- Updated dependencies [d1e59dd]
+- Updated dependencies [aabf6d3]
+- Updated dependencies [7f95d12]
+- Updated dependencies [e959b5b]
+- Updated dependencies [a9589d0]
+- Updated dependencies [2af1a9d]
+  - @protolabsai/ui-css@0.67.0
+  - @protolabsai/design@0.12.0
+
 ## 0.66.1
 
 ### Patch Changes
