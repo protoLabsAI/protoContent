@@ -17,11 +17,12 @@
 //  r9  ConfirmChipRejected is role=status with the reason + a Dismiss that fires onDismiss
 //  r10 .pl-confirm-chip* CSS is token-only (no literal colors)
 //  r11 the Components/AI/ConfirmChip stories all ship
-//  r12 this file is registered + the changeset bumps both packages minor
+//  r12 this file is registered + the ConfirmChip minor is queued as a changeset
+//      (pre-release) or already consumed into both CHANGELOGs (post-release)
 
 import { describe, it, beforeEach, afterEach } from "node:test";
 import assert from "node:assert/strict";
-import { mkdirSync, readFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { buildSync } from "esbuild";
@@ -351,9 +352,33 @@ describe("r12 — registration + changeset", () => {
     assert.match(pkg, /__tests__\/confirm-chip\.test\.mjs/, "the test script runs this file");
   });
 
-  it("ships a changeset with a minor bump for both packages", () => {
-    const cs = readFileSync(resolve(srcDir, "../../../.changeset/confirm-chip.md"), "utf8");
-    assert.match(cs, /"@protolabsai\/ui":\s*minor/, "@protolabsai/ui minor");
-    assert.match(cs, /"@protolabsai\/ui-css":\s*minor/, "@protolabsai/ui-css minor");
+  it("ships a changeset with a minor bump for both packages (or has released one)", () => {
+    const changesetPath = resolve(srcDir, "../../../.changeset/confirm-chip.md");
+    const uiChangelog = resolve(srcDir, "../CHANGELOG.md");
+    const cssChangelog = resolve(srcDir, "../../ui-css/CHANGELOG.md");
+
+    if (existsSync(changesetPath)) {
+      // Pre-release: the changeset is still queued — assert it bumps both minor.
+      const cs = readFileSync(changesetPath, "utf8");
+      assert.match(cs, /"@protolabsai\/ui":\s*minor/, "@protolabsai/ui minor");
+      assert.match(cs, /"@protolabsai\/ui-css":\s*minor/, "@protolabsai/ui-css minor");
+      return;
+    }
+
+    // Post-release: on a "chore: release packages" PR (and on main afterwards) the
+    // changesets action consumes .changeset/confirm-chip.md into CHANGELOG entries +
+    // version bumps, so the file is gone. Assert the change shipped instead: each
+    // CHANGELOG must carry a `## <version>` block holding both "### Minor Changes"
+    // and "ConfirmChip" before the next `## ` heading.
+    const releasedMinorConfirmChip = (changelogPath) =>
+      readFileSync(changelogPath, "utf8")
+        .split(/\n(?=## )/)
+        .some((block) => block.includes("### Minor Changes") && block.includes("ConfirmChip"));
+
+    assert.ok(
+      releasedMinorConfirmChip(uiChangelog) && releasedMinorConfirmChip(cssChangelog),
+      `ConfirmChip is neither queued nor released as a minor change: no changeset at ${changesetPath}, ` +
+        `and no "### Minor Changes" block mentioning ConfirmChip in ${uiChangelog} or ${cssChangelog}`,
+    );
   });
 });
