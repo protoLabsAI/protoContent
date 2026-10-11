@@ -8,6 +8,7 @@ import type {
 import { useEffect, useId, useRef, useState } from "react";
 import { cx } from "./internal";
 import { Button } from "./primitives";
+import { Progress, Skeleton } from "./data";
 import { Checkbox } from "./forms";
 
 // ToolCard lives in tool-card.tsx — re-exported here so the ai module is the
@@ -842,6 +843,184 @@ function ConfirmChipBody({
         </Button>
       </div>
     </div>
+  );
+}
+
+// ── InlineFrameCard ──────────────────────────────────────────────────────────────
+
+export type InlineFrameCardState =
+  | "live"
+  | "loading"
+  | "building"
+  | "resume"
+  | "superseded"
+  | "unavailable";
+
+/** A live embedded frame hosted inline in a transcript (ADR 0118 D2/D5) — the shared
+ *  surface behind protoAgent's ArtifactRefChip and FrameComponentHost. It carries a
+ *  model-authored artifact's own `<iframe>` right in the message stream, and folds the
+ *  former BuildingCard / streaming placeholder in as a `state` (#574) so the build hands
+ *  over to the live frame in the SAME box.
+ *
+ *  Compact, not hero-sized — it reuses the DS `Skeleton`, `Progress` and `Button` rather
+ *  than inventing chrome. The whole design turns on ONE invariant: **no layout jump**.
+ *  `live`, `loading`, `building` and `resume` share one root `<section>` and one body box
+ *  whose height is `height` (a token-based CSS min-height when unset), so switching between
+ *  them never resizes the outer box:
+ *   • `live` — the body is the `<iframe>` passed as `children`.
+ *   • `loading` — that same frame stays mounted under a `Skeleton` overlay; `aria-busy`.
+ *   • `building` — a `Skeleton` fill plus a status line in an `aria-live="polite"` region
+ *     (and a determinate `Progress` when `progress` is set); `aria-busy`.
+ *   • `resume` — the body becomes one full-size, keyboard-reachable button (an evicted
+ *     frame past the live-frame cap), keeping the last height.
+ *
+ *  `superseded` and `unavailable` are NOT the card — they are COMPACT inline chips: a muted
+ *  one-liner "title · v{version} → superseded by v{supersededBy}", and an inert chip (no
+ *  button or link) carrying `unavailableLabel`. */
+export function InlineFrameCard({
+  title,
+  version,
+  icon,
+  state = "live",
+  height,
+  onOpen,
+  openLabel = "Open in panel",
+  onResume,
+  resumeLabel = "Click to resume",
+  supersededBy,
+  status,
+  progress,
+  unavailableLabel = "Artifact no longer available",
+  children,
+  className,
+}: {
+  title: ReactNode;
+  /** Version number — renders a `v{n}` badge in the header / the chip. */
+  version?: number;
+  /** Leading glyph; decorative (rendered aria-hidden). */
+  icon?: ReactNode;
+  /** Which state to render (default "live"). */
+  state?: InlineFrameCardState;
+  /** Body height in px (the consumer has already clamped it). The body box keeps this
+   *  across live/loading/building/resume. Falls back to a token-based CSS min-height. */
+  height?: number;
+  /** When set, renders an "Open in panel" action as a DS Button in the header. */
+  onOpen?: () => void;
+  /** Open action label (default "Open in panel"). */
+  openLabel?: ReactNode;
+  /** Called when the resume body is activated (state="resume"). */
+  onResume?: () => void;
+  /** Resume button label (default "Click to resume"). */
+  resumeLabel?: ReactNode;
+  /** The newest version that replaced this one (state="superseded"). */
+  supersededBy?: number;
+  /** Status line shown while building — announced via aria-live="polite". */
+  status?: ReactNode;
+  /** 0..1 determinate build progress; renders a DS Progress bar when set (building only). */
+  progress?: number;
+  /** Label for the inert unavailable chip (default "Artifact no longer available"). */
+  unavailableLabel?: ReactNode;
+  /** The `<iframe>` — rendered only in "live" (and kept mounted under the loading overlay). */
+  children?: ReactNode;
+  className?: string;
+}) {
+  // ── Compact chips: NOT the card (no shared root/body) ──
+  if (state === "superseded") {
+    return (
+      <span className={cx("pl-frame-chip", "pl-frame-chip--superseded", className)}>
+        {icon != null && (
+          <span className="pl-frame-chip__icon" aria-hidden>
+            {icon}
+          </span>
+        )}
+        <span className="pl-frame-chip__label">
+          <span className="pl-frame-chip__title">{title}</span>
+          <span className="pl-frame-chip__meta">{` · v${version} → superseded by v${supersededBy}`}</span>
+        </span>
+      </span>
+    );
+  }
+  if (state === "unavailable") {
+    // Inert — no button, no link, nothing focusable (the artifact is gone).
+    return (
+      <span className={cx("pl-frame-chip", "pl-frame-chip--unavailable", className)}>
+        {icon != null && (
+          <span className="pl-frame-chip__icon" aria-hidden>
+            {icon}
+          </span>
+        )}
+        <span className="pl-frame-chip__label">
+          <span className="pl-frame-chip__title">{title}</span>
+          <span className="pl-frame-chip__meta pl-frame-chip__unavailable">{unavailableLabel}</span>
+        </span>
+      </span>
+    );
+  }
+
+  // ── Card states: ONE root + ONE body box, held at the same height → no layout jump ──
+  const busy = state === "loading" || state === "building";
+  // The body box keeps `height` across every card state; the CSS min-height is the fallback.
+  const heightStyle = height != null ? { height } : undefined;
+  // children is the frame — present in live, and kept mounted under the loading overlay.
+  const showChildren = state === "live" || state === "loading";
+  // aria-label must be a real string; a non-string title just goes unlabeled.
+  const ariaLabel = typeof title === "string" ? title : undefined;
+
+  return (
+    <section
+      className={cx("pl-frame-card", `pl-frame-card--${state}`, className)}
+      aria-label={ariaLabel}
+      aria-busy={busy || undefined}
+    >
+      <header className="pl-frame-card__head">
+        {icon != null && (
+          <span className="pl-frame-card__icon" aria-hidden>
+            {icon}
+          </span>
+        )}
+        <span className="pl-frame-card__title">{title}</span>
+        {version != null && <span className="pl-frame-card__version">{`v${version}`}</span>}
+        {onOpen && (
+          <Button className="pl-frame-card__open" size="sm" variant="ghost" onClick={onOpen}>
+            {openLabel}
+          </Button>
+        )}
+      </header>
+      {state === "resume" ? (
+        // The WHOLE body is the click target — one keyboard-reachable button at the box height.
+        <button
+          type="button"
+          className="pl-frame-card__body pl-frame-card__resume"
+          style={heightStyle}
+          onClick={onResume}
+        >
+          <span className="pl-frame-card__resume-label">{resumeLabel}</span>
+        </button>
+      ) : (
+        <div className="pl-frame-card__body" style={heightStyle}>
+          {showChildren && children}
+          {state === "loading" && (
+            // Overlay the live frame (kept mounted beneath) with a shimmer.
+            <div className="pl-frame-card__overlay">
+              <Skeleton className="pl-frame-card__fill" height="100%" />
+            </div>
+          )}
+          {state === "building" && (
+            <>
+              <Skeleton className="pl-frame-card__fill" height="100%" />
+              <div className="pl-frame-card__building">
+                <div className="pl-frame-card__status" aria-live="polite">
+                  {status}
+                </div>
+                {progress != null && (
+                  <Progress className="pl-frame-card__progress" value={progress} max={1} />
+                )}
+              </div>
+            </>
+          )}
+        </div>
+      )}
+    </section>
   );
 }
 

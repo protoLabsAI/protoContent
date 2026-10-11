@@ -719,3 +719,180 @@
   overflow-wrap: anywhere;
   color: var(--pl-color-fg-muted);
 }
+
+/* ── InlineFrameCard ────────────────────────────────────────────────────────────
+   A live embedded frame hosted inline in a transcript (ADR 0118 D2/D5) — the surface
+   behind protoAgent's ArtifactRefChip + FrameComponentHost. live / loading / building /
+   resume share ONE root and ONE body box; the body's height is set by the consumer (or
+   this token min-height), so switching between those states never resizes the outer box —
+   no layout jump. superseded + unavailable are the two COMPACT chips, not the card. All
+   --pl-* tokens; no literal colors/sizes beyond structural layout. */
+.pl-frame-card {
+  /* The token-based body floor, used when the consumer sets no explicit height (= 80px,
+     the inline-frame height clamp floor in protoAgent). */
+  --pl-frame-card-min-h: calc(var(--pl-space-12) + var(--pl-space-8));
+  display: flex;
+  flex-direction: column;
+  max-width: 100%;
+  overflow: hidden;
+  background: var(--pl-color-bg-raised);
+  border: var(--pl-border-width) solid var(--pl-color-border);
+  border-radius: var(--pl-radius-lg);
+  color: var(--pl-color-fg);
+}
+
+.pl-frame-card__head {
+  display: flex;
+  align-items: center;
+  gap: var(--pl-space-2);
+  padding: var(--pl-space-1_5) var(--pl-space-2_5);
+  border-bottom: var(--pl-border-width) solid var(--pl-color-border);
+  font-size: var(--pl-font-size-sm);
+}
+
+.pl-frame-card__icon {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  color: var(--pl-color-fg-muted);
+}
+.pl-frame-card__icon svg {
+  width: 14px;
+  height: 14px;
+}
+
+.pl-frame-card__title {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: var(--pl-font-weight-medium);
+  color: var(--pl-color-fg);
+}
+
+.pl-frame-card__version {
+  flex-shrink: 0;
+  font-family: var(--pl-font-mono);
+  font-size: var(--pl-font-size-xs);
+  color: var(--pl-color-fg-muted);
+}
+
+/* The header Open action rides the trailing edge. */
+.pl-frame-card__open {
+  margin-left: auto;
+  flex-shrink: 0;
+}
+
+/* The ONE body box — its height is held identical across live/loading/building/resume so
+   the outer box never changes size. positioning context for the loading/building overlays. */
+.pl-frame-card__body {
+  position: relative;
+  width: 100%;
+  min-height: var(--pl-frame-card-min-h);
+  overflow: hidden;
+  background: var(--pl-color-bg-inset);
+}
+
+/* The live frame fills the body box. */
+.pl-frame-card__body iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: transparent;
+}
+
+/* loading: a shimmer OVER the live frame, which stays mounted beneath it. */
+.pl-frame-card__overlay {
+  position: absolute;
+  inset: 0;
+}
+
+/* The fill skeleton (the loading overlay + the building backdrop) covers the whole box. */
+.pl-frame-card__fill {
+  position: absolute;
+  inset: 0;
+  border-radius: 0;
+}
+
+/* building: the status line + optional Progress sit centered over the skeleton. */
+.pl-frame-card__building {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--pl-space-2);
+  padding: var(--pl-space-4);
+}
+.pl-frame-card__status {
+  font-size: var(--pl-font-size-sm);
+  color: var(--pl-color-fg-muted);
+  text-align: center;
+}
+.pl-frame-card__progress {
+  width: 100%;
+  max-width: calc(var(--pl-space-12) * 4);
+}
+
+/* resume: the whole body is ONE keyboard-reachable button, keeping the box height. */
+.pl-frame-card__resume {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: var(--pl-frame-card-min-h);
+  border: 0;
+  background: var(--pl-color-bg-inset);
+  color: var(--pl-color-fg-muted);
+  font: inherit;
+  font-size: var(--pl-font-size-sm);
+  cursor: pointer;
+  transition: color var(--pl-motion-fast) var(--pl-motion-ease),
+              background var(--pl-motion-fast) var(--pl-motion-ease);
+}
+.pl-frame-card__resume:hover {
+  color: var(--pl-color-fg);
+  background: var(--pl-color-bg-hover);
+}
+.pl-frame-card__resume:focus-visible {
+  outline: var(--pl-border-width) solid var(--pl-color-accent);
+  outline-offset: calc(-1 * var(--pl-space-0_5));
+}
+
+/* ── superseded / unavailable — the two COMPACT chips (NOT the card) ── */
+.pl-frame-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--pl-space-1_5);
+  max-width: 100%;
+  padding: var(--pl-space-1) var(--pl-space-2);
+  background: var(--pl-color-bg-raised);
+  border: var(--pl-border-width) solid var(--pl-color-border);
+  border-radius: var(--pl-radius);
+  font-size: var(--pl-font-size-sm);
+  color: var(--pl-color-fg-muted);
+}
+.pl-frame-chip__icon {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  color: var(--pl-color-fg-subtle);
+}
+.pl-frame-chip__icon svg {
+  width: 13px;
+  height: 13px;
+}
+.pl-frame-chip__label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pl-frame-chip__title {
+  color: var(--pl-color-fg);
+}
+.pl-frame-chip__meta {
+  color: var(--pl-color-fg-muted);
+}
