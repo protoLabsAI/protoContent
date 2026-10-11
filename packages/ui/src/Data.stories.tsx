@@ -47,6 +47,68 @@ export const DataTable: Story = {
   },
 };
 
+// Shared header + body so the caption/source stories differ only by the caption.
+function Rows() {
+  return (
+    <>
+      <THead>
+        <Tr>
+          <Th>agent</Th>
+          <Th>status</Th>
+          <Th>calls</Th>
+          <Th>p95</Th>
+        </Tr>
+      </THead>
+      <TBody>
+        {ROWS.map((r) => (
+          <Tr key={r.agent}>
+            <Td style={{ fontFamily: "var(--pl-font-mono)" }}>{r.agent}</Td>
+            <Td>
+              <Badge status={r.status}>{r.status}</Badge>
+            </Td>
+            <Td>{r.calls.toLocaleString()}</Td>
+            <Td>{r.p95}</Td>
+          </Tr>
+        ))}
+      </TBody>
+    </>
+  );
+}
+
+export const TableWithCaption: Story = {
+  render: () => (
+    <Table caption="Agent gateway — last 24h">
+      <Rows />
+    </Table>
+  ),
+};
+
+export const TableWithSource: Story = {
+  render: () => (
+    <Table source="gateway.metrics, scraped 2026-10-11 09:00 UTC">
+      <Rows />
+    </Table>
+  ),
+};
+
+export const TableLongSourceWraps: Story = {
+  render: () => (
+    <div style={{ maxWidth: 280 }}>
+      <Table source="Aggregated from the gateway.metrics warehouse table (region us-east-1, 5-min rollups) joined against the agent registry snapshot taken at 2026-10-11T09:00:00Z; excludes synthetic health-check traffic.">
+        <Rows />
+      </Table>
+    </div>
+  ),
+};
+
+export const TableCaptionAndSource: Story = {
+  render: () => (
+    <Table caption="Agent gateway — last 24h" source="gateway.metrics, scraped 2026-10-11 09:00 UTC">
+      <Rows />
+    </Table>
+  ),
+};
+
 export const StatusDots: Story = {
   render: () => (
     <div style={{ display: "grid", gap: 12 }}>

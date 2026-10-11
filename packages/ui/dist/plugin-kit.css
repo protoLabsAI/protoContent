@@ -3116,6 +3116,25 @@ a.pl-changelog__version:hover {
   background: var(--pl-color-bg-subtle);
 }
 
+/* Caption + provenance (ADR 0118). The native <caption> is the table's accessible
+   name; caption-side:bottom pins the attribution under the data. Title and source
+   stack as blocks and a long source wraps rather than widening the table. */
+.pl-table__caption {
+  caption-side: bottom;
+  padding-top: var(--pl-space-2);
+  text-align: start;
+}
+.pl-table__caption-title {
+  display: block;
+  color: var(--pl-color-fg);
+}
+.pl-table__source {
+  display: block;
+  font-size: var(--pl-font-size-xs);
+  color: var(--pl-color-fg-muted);
+  overflow-wrap: anywhere;
+}
+
 /* ── Status dot ──────────────────────────────────────────────────────────────── */
 .pl-dot {
   display: inline-block;
