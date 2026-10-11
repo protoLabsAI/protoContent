@@ -5708,6 +5708,82 @@ a.pl-changelog__version:hover {
   height: 13px;
 }
 
+/* ── ConfirmChip ──────────────────────────────────────────────────────────────
+   Inline, NON-modal confirm attached to proposed content (ADR 0118 S19: "the frame
+   proposes; the user decides"). A compact raised card that wraps on narrow widths;
+   the proposal always stays readable — it scrolls, never clips or ellipsises. All
+   --pl-* tokens so it tracks every theme (no literal colors/sizes). */
+.pl-confirm-chip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--pl-space-1_5) var(--pl-space-3);
+  padding: var(--pl-space-2) var(--pl-space-2_5);
+  background: var(--pl-color-bg-raised);
+  border: var(--pl-border-width) solid var(--pl-color-border);
+  border-radius: var(--pl-radius);
+  color: var(--pl-color-fg);
+  font-size: var(--pl-font-size-sm);
+  line-height: 1.5;
+}
+
+/* Proposal text column — takes the row; the controls wrap beneath it when space
+   runs out. min-width:0 lets the scroll region actually bound its width. */
+.pl-confirm-chip__prompt {
+  flex: 1 1 var(--pl-space-12);
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--pl-space-0_5);
+}
+
+.pl-confirm-chip__title {
+  color: var(--pl-color-fg-muted);
+  font-weight: var(--pl-font-weight-medium);
+}
+
+/* The proposed content, inside a <q>. Bounded height with scroll so the WHOLE
+   proposal is always reachable — never clipped, never ellipsised — and long
+   unbroken tokens (URLs, hashes) wrap instead of forcing a sideways scrollbar. */
+.pl-confirm-chip__content {
+  display: block;
+  max-height: calc(var(--pl-space-12) * 3);
+  overflow: auto;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  color: var(--pl-color-fg);
+}
+
+.pl-confirm-chip__controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--pl-space-1_5);
+  margin-left: auto;
+}
+
+/* The trust checkbox reads at the chip's own compact size. */
+.pl-confirm-chip__trust {
+  font-size: var(--pl-font-size-sm);
+}
+
+/* Warning tone — a left accent + border in the warning status color. */
+.pl-confirm-chip--warning {
+  border-color: var(--pl-color-status-warning);
+  border-left-width: calc(var(--pl-border-width) * 3);
+}
+
+/* Rejected notice (role="status") — a quiet, de-emphasized reason + Dismiss. */
+.pl-confirm-chip--rejected {
+  color: var(--pl-color-fg-muted);
+}
+.pl-confirm-chip__reason {
+  flex: 1 1 var(--pl-space-12);
+  min-width: 0;
+  overflow-wrap: anywhere;
+  color: var(--pl-color-fg-muted);
+}
+
 /* ── ui component: markdown.css ────────────────────────────────────────────── */
 /* @protolabsai/ui — Markdown renderer (the <Markdown> component over streamdown).
    Themes BOTH the rendered prose AND streamdown's interactive chrome (code / table /
