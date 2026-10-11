@@ -30,7 +30,8 @@ export function themeTokenSnapshot(el: Element, names?: readonly string[]): Them
 /**
  * Serialise a snapshot to a CSS rule `selector{--pl-x:v;…;color-scheme:…}`. Frame-injection
  * guard: a value containing `<`, `{`, `}` or `;` is dropped (never escaped), and only names
- * matching `/^--pl-[a-z0-9-]+$/` (plus the well-known `color-scheme`) are emitted.
+ * matching `/^--pl-[a-z0-9_-]+$/` (underscore included, so the spacing half-steps survive; plus
+ * the well-known `color-scheme`) are emitted.
  *
  * @param snapshot  the token snapshot to serialise
  * @param selector  the rule selector; defaults to `":root"`

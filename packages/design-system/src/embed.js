@@ -34,11 +34,13 @@ export const EMBED_TOKENS = Object.freeze(
     .sort(),
 );
 
-// A well-formed `--pl-*` custom-property name, the frame-injection guard snapshotToCss applies
-// to each key. Intentionally strict (no `_`): it drops anything that isn't a plain kebab `--pl-*`
-// name — which also drops the three underscore-bearing spacing half-steps (--pl-space-0_5/-1_5/
-// -2_5) from emitted CSS. That's an accepted, documented consequence of the guard, not an escape.
-const PL_VAR_NAME = /^--pl-[a-z0-9-]+$/;
+// A well-formed `--pl-*` custom-property name, the name guard snapshotToCss applies to each key.
+// `_` is a valid, inert character in a custom-property name, so the three spacing half-steps
+// (--pl-space-0_5 / -1_5 / -2_5) are accepted and round-trip intact — EMBED_TOKENS publishes
+// them, so the serializer must emit them. The frame-injection guard is the VALUE check
+// (CSS_VALUE_HOSTILE, `<{};`) below, not the name charset: a hostile key like `--pl-x;}` still
+// fails this pattern and is dropped.
+const PL_VAR_NAME = /^--pl-[a-z0-9_-]+$/;
 
 // Characters that would let a value break out of its declaration or the rule and inject more
 // CSS. A value carrying any of them is dropped wholesale — never escaped.
@@ -91,8 +93,9 @@ export function themeTokenSnapshot(el, names) {
  * Serialise a snapshot to a single CSS rule `selector{--pl-x:v;…;color-scheme:…}` the frame can
  * inject. The frame-injection guard runs per declaration:
  *   - a value containing `<`, `{`, `}` or `;` is DROPPED (never escaped);
- *   - every emitted name must match `/^--pl-[a-z0-9-]+$/` — the sole non-`--pl-` exception is the
- *     well-known `color-scheme` property, forwarded for native-control theming.
+ *   - every emitted name must match `/^--pl-[a-z0-9_-]+$/` (underscore included, so the spacing
+ *     half-steps survive) — the sole non-`--pl-` exception is the well-known `color-scheme`
+ *     property, forwarded for native-control theming.
  * Snapshot key order is preserved, so a snapshot from themeTokenSnapshot lands with its tokens
  * first and `color-scheme` last.
  *

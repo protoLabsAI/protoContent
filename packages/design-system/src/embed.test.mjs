@@ -68,9 +68,34 @@ test("EMBED_TOKENS is frozen, sorted, and every name is a valid --pl-* custom pr
   assert.ok(Array.isArray(EMBED_TOKENS));
   assert.deepEqual([...EMBED_TOKENS], [...EMBED_TOKENS].sort());
   // `_` is permitted because the spacing half-steps are --pl-space-0_5 / -1_5 / -2_5 (a dot can't
-  // be a custom-property char), matching the valid-name regex tokens.js's resolveTokenVars uses.
-  // snapshotToCss applies the STRICTER /^--pl-[a-z0-9-]+$/ guard (verified below).
+  // be a custom-property char). snapshotToCss's name guard accepts the SAME charset, so every
+  // published token round-trips through the serializer — none is silently dropped (verified below).
   for (const name of EMBED_TOKENS) assert.match(name, /^--pl-[a-z0-9_-]+$/);
+});
+
+// ── every published token is actually emittable (the regression this fix closes) ──────────────
+// snapshotToCss's name guard must accept EVERY name EMBED_TOKENS publishes. If the guard were
+// stricter (e.g. the old no-`_` pattern), the underscore half-steps would vanish and the list
+// would promise tokens the serializer never emits — a frame using var(--pl-space-1_5) would fall
+// back to the kit default instead of the host value. Round-trip the WHOLE list through the guard.
+test("snapshotToCss emits every EMBED_TOKENS name (no published token is silently dropped)", () => {
+  const snapshot = {};
+  for (const name of EMBED_TOKENS) snapshot[name] = "1px"; // benign value survives the value guard
+  const css = snapshotToCss(snapshot, ":root");
+  for (const name of EMBED_TOKENS) {
+    assert.ok(css.includes(name + ":1px"), `snapshotToCss dropped published token ${name}`);
+  }
+});
+
+// ── the underscore spacing half-steps round-trip intact ───────────────────────────────────────
+test("snapshotToCss keeps the underscore spacing half-steps (--pl-space-0_5 / -1_5 / -2_5)", () => {
+  const css = snapshotToCss(
+    { "--pl-space-0_5": "2px", "--pl-space-1_5": "6px", "--pl-space-2_5": "10px" },
+    ":root",
+  );
+  assert.match(css, /--pl-space-0_5:2px/);
+  assert.match(css, /--pl-space-1_5:6px/);
+  assert.match(css, /--pl-space-2_5:10px/);
 });
 
 // ── themeTokenSnapshot: computed reads, empties omitted, color-scheme ─────────────────────────
@@ -117,24 +142,26 @@ test("snapshotToCss emits --pl-* + color-scheme and drops hostile values / non -
   const css = snapshotToCss(
     {
       "--pl-color-bg": "#0a0a0c",
-      "--pl-color-fg": "red;}</style><script>alert(1)", // ; } < -> dropped
-      "--pl-color-accent": "url({})", // { } -> dropped
-      "--pl-space-0_5": "2px", // underscore name -> dropped by the strict guard
+      "--pl-space-1_5": "6px", // underscore half-step -> KEPT (valid custom-property name)
+      "--pl-color-fg": "red;}</style><script>alert(1)", // ; } < in value -> dropped
+      "--pl-color-accent": "url({})", // { } in value -> dropped
       "evil": "anything", // not a --pl- name -> dropped
       "--pl-bad name": "x", // space in name -> dropped
+      "--pl-x;}": "0", // ; } in the KEY (injection via the name) -> dropped by the name guard
       "color-scheme": "dark", // well-known property -> kept
     },
     ":root",
   );
   assert.ok(css.startsWith(":root{") && css.endsWith("}"));
   assert.match(css, /--pl-color-bg:#0a0a0c/);
+  assert.match(css, /--pl-space-1_5:6px/); // the half-step round-trips, not dropped
   assert.match(css, /color-scheme:dark/);
   assert.doesNotMatch(css, /red/);
   assert.doesNotMatch(css, /<script>/);
   assert.doesNotMatch(css, /url\(/);
   assert.doesNotMatch(css, /evil/);
-  assert.doesNotMatch(css, /space-0_5/);
   assert.doesNotMatch(css, /bad name/);
+  assert.doesNotMatch(css, /--pl-x/); // hostile key never reaches output
 });
 
 test("snapshotToCss defaults the selector to :root and returns '' when nothing survives", () => {
