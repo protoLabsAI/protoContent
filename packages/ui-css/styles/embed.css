@@ -1,0 +1,69 @@
+/* @protolabsai/ui-css — embed.css: themed defaults for UNSTYLED elements in a sandboxed frame.
+ *
+ * OPT-IN, and deliberately NOT @imported by styles.css: these are ELEMENT defaults
+ * (html/body/input/select/textarea/button/a/table), so dropping them into a host app that only
+ * wants the .pl-* classes would restyle its own markup. A frame embeds them on purpose —
+ *
+ *     import "@protolabsai/ui-css/styles/embed.css";   // the existing ./styles/* export covers it
+ *
+ * paired with a live `--pl-*` snapshot from @protolabsai/design/embed (themeTokenSnapshot +
+ * snapshotToCss), so the plain markup an artifact writes still looks like the console in either
+ * theme. Ported from the protoAgent artifact shell's DEFAULTS (plugins/artifact/shell.js).
+ *
+ * Every selector is wrapped in :where() → zero specificity, so ANY author rule in the frame wins
+ * outright. Every value is a --pl-* token (the frame defines them from the host snapshot); the
+ * only literals are structural (border/outline widths, the color-scheme keyword) plus the px
+ * fallbacks the shell carried inside var(). No literal colours. */
+
+/* Native controls (scrollbars, date pickers, form widgets) follow this. A [data-theme] force or
+ * the snapshot's own `color-scheme:` declaration — both higher specificity — override it. */
+:where(:root) {
+  color-scheme: light dark;
+}
+
+:where(html, body) {
+  font-family: var(--pl-font-sans, system-ui, sans-serif);
+  line-height: var(--pl-font-line-height-body);
+}
+
+:where(input, select, textarea) {
+  font: inherit;
+  color: var(--pl-color-fg);
+  background: var(--pl-color-bg-inset, transparent);
+  border: 1px solid var(--pl-color-border);
+  border-radius: var(--pl-radius, 6px);
+  padding: var(--pl-space-1_5) var(--pl-space-2);
+}
+
+:where(input, select, textarea):focus-visible {
+  outline: 2px solid var(--pl-color-accent);
+  outline-offset: 1px;
+}
+
+:where(button) {
+  font: inherit;
+  color: var(--pl-color-fg);
+  background: var(--pl-color-bg-raised, transparent);
+  border: 1px solid var(--pl-color-border);
+  border-radius: var(--pl-radius, 6px);
+  padding: var(--pl-space-1_5) var(--pl-space-3);
+  cursor: pointer;
+}
+
+:where(button):hover {
+  background: var(--pl-color-bg-hover, var(--pl-color-bg-raised));
+}
+
+:where(a) {
+  color: var(--pl-color-accent);
+}
+
+:where(table) {
+  border-collapse: collapse;
+}
+
+:where(th, td) {
+  border-bottom: 1px solid var(--pl-color-border);
+  padding: var(--pl-space-1_5) var(--pl-space-2);
+  text-align: left;
+}
