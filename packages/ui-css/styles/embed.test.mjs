@@ -46,13 +46,30 @@ function rules(css) {
 
 const EMBED_RULES = rules(stripComments(EMBED));
 
+// The WHOLE selector must live inside ONE outer :where(): it has to start with `:where(` AND the
+// paren that closes that `:where(` has to be the last character — nothing may trail it. A
+// pseudo-class left OUTSIDE, as in `:where(button):hover`, scores (0,1,0) and beats an author's
+// bare `button{…}` at (0,0,1); `startsWith(":where(")` alone would wave it through, so we scan to
+// the matching close paren and require the selector to end there.
+function whereWrapsEntireSelector(selector) {
+  if (!selector.startsWith(":where(")) return false;
+  let depth = 0;
+  for (let i = ":where".length; i < selector.length; i++) {
+    const ch = selector[i];
+    if (ch === "(") depth++;
+    else if (ch === ")" && --depth === 0) return i === selector.length - 1;
+  }
+  return false;
+}
+
 // ── every selector is wrapped in :where() → zero specificity ──────────────────────────────────
-test("every rule's selector is wrapped in :where()", () => {
+test("every rule's selector is fully wrapped in :where() (pseudo-classes included)", () => {
   assert.ok(EMBED_RULES.length > 0, "expected embed.css to contain rules");
   for (const { selector } of EMBED_RULES) {
     assert.ok(
-      selector.startsWith(":where("),
-      `selector must start inside :where() for zero specificity, got "${selector}"`,
+      whereWrapsEntireSelector(selector),
+      `the entire selector must be inside one :where() for zero specificity — a trailing ` +
+        `pseudo-class like ":where(button):hover" scores (0,1,0) and overrides author rules; got "${selector}"`,
     );
   }
 });
