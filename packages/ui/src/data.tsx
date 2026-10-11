@@ -8,9 +8,39 @@ import type {
 import { cx } from "./internal";
 import type { Status } from "./internal";
 
-/** Dense data table on the 4px grid. Compose with THead/TBody/Tr/Th/Td. */
-export function Table({ className, ...rest }: TableHTMLAttributes<HTMLTableElement>) {
-  return <table className={cx("pl-table", className)} {...rest} />;
+/** Dense data table on the 4px grid. Compose with THead/TBody/Tr/Th/Td.
+ *  Pass `caption` and/or `source` to render the data's provenance in a native
+ *  `<caption>` (an accessible name for the table, pinned under it via
+ *  caption-side:bottom) — the caption is the table's first child and there is NO
+ *  wrapper element, so markup/layout are unchanged when both are absent.
+ *  `sourceLabel` overrides the visible "Source:" prefix. ADR 0118. */
+export function Table({
+  className,
+  caption,
+  source,
+  sourceLabel = "Source:",
+  children,
+  ...rest
+}: TableHTMLAttributes<HTMLTableElement> & {
+  caption?: ReactNode;
+  source?: ReactNode;
+  sourceLabel?: ReactNode;
+}) {
+  return (
+    <table className={cx("pl-table", className)} {...rest}>
+      {(caption != null || source != null) && (
+        <caption className="pl-table__caption">
+          {caption != null && <span className="pl-table__caption-title">{caption}</span>}
+          {source != null && (
+            <span className="pl-table__source">
+              {sourceLabel} {source}
+            </span>
+          )}
+        </caption>
+      )}
+      {children}
+    </table>
+  );
 }
 export function THead(props: HTMLAttributes<HTMLTableSectionElement>) {
   return <thead {...props} />;
