@@ -44,6 +44,40 @@ import { tokens } from "@protolabsai/design/tokens";
 tokens.color.brand.lavender; // "#9b87f2"
 ```
 
+## Vega-Lite theme
+
+`@protolabsai/design/vega` renders [Vega-Lite](https://vega.github.io/vega-lite/) charts in the brand palette, from the same tokens — so a chart in chat, in the console, and in an OG image all read identically. It's a **pure** module: no DOM, no `getComputedStyle`. Live values come from the caller's `--pl-*` token snapshot; the defaults come from `tokens.js`.
+
+```js
+import { vegaTheme, vegaTooltipTheme } from "@protolabsai/design/vega";
+import vegaEmbed from "vega-embed";
+
+// `snapshot` is a flat { "--pl-color-bg": "...", ... } map of the live theme.
+vegaEmbed(el, spec, {
+  config: vegaTheme(snapshot, { mode }),         // mode: "dark" | "light"
+  tooltip: { theme: vegaTooltipTheme(snapshot) }, // "dark" | "light" from the ground
+});
+```
+
+Exports:
+
+| Export | What |
+|---|---|
+| `vegaTheme(tokens?, { mode? })` | The wrapper most callers want. Builds the DS defaults for `mode` (`"dark"` default), overlays your snapshot, returns a Vega-Lite `config`. |
+| `buildVegaConfig(tok)` | The self-contained core: a flat `--pl-*` map in, a `config` out. |
+| `vegaTooltipTheme(tok)` | `"dark"` \| `"light"` from the luminance of `--pl-color-bg` (parses hex / `rgb()` / `oklch()`); `"dark"` if unparseable. |
+| `VEGA_THEME_TOKENS` | Frozen list of the `--pl-*` names the config reads — the snapshot's input contract. |
+
+**Vendoring into a sandbox.** `buildVegaConfig` is written to be fully self-contained — no imports, no module-scope references, plain ES2017. A CSP-locked sandbox with no module loader (the artifact shell) can inline it verbatim with `buildVegaConfig.toString()` and call it on a token snapshot pushed in by message. Keep it that way: don't reach out to module scope from inside it.
+
+**oklch → hex for ramps.** Categorical colours stay as token strings (`oklch()` paints fine in SVG). But Vega interpolates sequential/diverging scales with d3-color, which can't parse `oklch()` — so `range.ramp` / `heatmap` / `diverging` stops are converted to sRGB `#rrggbb` inside `buildVegaConfig`. (These ramps are derived for now, operator decision (a) on #571; designed ramp tokens land in #579.)
+
+**What a spec must NOT set** — so it inherits the theme instead of fighting it, leave these out of your Vega-Lite spec:
+
+- colour / fill / stroke values on marks, encodings, or conditions;
+- `scale.range` or `scale.scheme` on a colour encoding (the theme supplies `category` / `ramp` / `diverging`);
+- `font`, `background`, or a top-level `config` block (vega-embed merges a spec's `config` *over* this one, so any key you set there wins — and drifts from the brand).
+
 **Assets** — logos, icon treatments, banner, favicon:
 
 ```

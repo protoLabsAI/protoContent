@@ -34,6 +34,7 @@
   },
   "exports": {
     "./tokens": "./src/tokens.js",
+    "./vega": "./src/vega.js",
     "./tokens.json": "./dist/tokens.json",
     "./css": "./css/index.css",
     "./css/tokens": "./dist/tokens.css",
@@ -44,7 +45,7 @@
   },
   "scripts": {
     "build": "node scripts/build.mjs",
-    "test": "node --test src/tokens.test.mjs src/token-audit.test.mjs src/package-exports.test.mjs",
+    "test": "node --test src/tokens.test.mjs src/token-audit.test.mjs src/package-exports.test.mjs src/vega.test.mjs",
     "prepublishOnly": "node scripts/build.mjs"
   }
 }
