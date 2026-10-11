@@ -5167,6 +5167,55 @@ a.pl-changelog__version:hover {
   color: var(--pl-color-fg);
 }
 
+/* ── Message origin ("from ‹source›") ────────────────────────────────────────────
+   Provenance for a message sent on the user's behalf (ADR 0118 D4, #575): a frame
+   proposes a message, the user confirms it, and this says who originated it. It is
+   its OWN block line above the content — display:flex, NEVER inline-flex, so the
+   label can't run into the message text ("from Bill SplitterI am…"). All --pl-*
+   tokens. The button form (origin.onClick) jumps to the source frame. */
+.pl-message__origin {
+  display: flex;
+  align-items: center;
+  gap: var(--pl-space-1);
+  font-size: var(--pl-font-size-xs);
+  color: var(--pl-color-fg-muted);
+}
+/* On a user message the content aligns to the trailing edge; the origin keeps to
+   the leading edge above it and wraps there rather than stretching the row. */
+.pl-message--user .pl-message__origin {
+  align-self: flex-start;
+}
+.pl-message__origin-icon {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+.pl-message__origin-icon svg {
+  width: 13px;
+  height: 13px;
+}
+/* Button form — a jump-to-source control. Strips native button chrome so it reads
+   as the same quiet label until hover, with a focus-visible ring matching the DS
+   buttons (see .pl-frame-card__resume / .pl-prompt__stop). */
+button.pl-message__origin {
+  padding: 0;
+  border: none;
+  background: none;
+  font: inherit;
+  font-size: var(--pl-font-size-xs);
+  cursor: pointer;
+  text-align: left;
+  transition: color var(--pl-motion-fast) var(--pl-motion-ease);
+}
+button.pl-message__origin:hover {
+  color: var(--pl-color-fg);
+}
+button.pl-message__origin:focus-visible {
+  outline: var(--pl-border-width) solid var(--pl-color-focus, var(--pl-color-accent));
+  outline-offset: var(--pl-space-0_5);
+  border-radius: var(--pl-radius);
+}
+
 /* User bubble */
 .pl-message--user .pl-message__content {
   background: var(--pl-color-bg-subtle);

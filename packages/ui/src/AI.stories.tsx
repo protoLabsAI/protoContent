@@ -550,3 +550,77 @@ export const Suggestions: Story = {
     </div>
   ),
 };
+
+// ── Message origin ("from ‹source›") ──────────────────────────────────────────
+// A small sparkle to mark a message a frame originated (mirrors protoAgent's chip).
+const SparkIcon = () => (
+  <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" width="12" height="12" aria-hidden>
+    <path d="M8 2.5l1.1 3.4L12.5 7l-3.4 1.1L8 11.5 6.9 8.1 3.5 7l3.4-1.1zM12.5 11l.4 1.1 1.1.4-1.1.4-.4 1.1-.4-1.1-1.1-.4 1.1-.4z" />
+  </svg>
+);
+
+/** `origin` — a "from ‹source›" provenance line above a message sent on the user's
+ *  behalf (ADR 0118 D4, #575): a frame proposed it, the user confirmed it, and this
+ *  says who originated it. It is its OWN block line above the content, never inline,
+ *  so it can't run into the message text. Reads in dark and light (toolbar toggle). */
+export const UserMessageWithOrigin: Story = {
+  render: () => (
+    <div style={{ maxWidth: 560, padding: 16 }}>
+      <Conversation autoScroll={false}>
+        <Message role="user" avatar={<UserAvatar />} origin={{ label: "from Bill Splitter", icon: <SparkIcon /> }}>
+          Split $120 four ways and send everyone their share.
+        </Message>
+        <Message role="assistant" avatar={<BotAvatar />}>
+          Done — each person owes $30. I've drafted the requests.
+        </Message>
+      </Conversation>
+    </div>
+  ),
+};
+
+/** With `origin.onClick` the line becomes a `<button>` — e.g. "jump to the frame
+ *  that proposed this". It reads as the same quiet label until hover/focus. */
+export const OriginClickable: Story = {
+  render: () => {
+    function Demo() {
+      const [jumps, setJumps] = useState(0);
+      return (
+        <div style={{ maxWidth: 560, padding: 16 }}>
+          <Conversation autoScroll={false}>
+            <Message
+              role="user"
+              avatar={<UserAvatar />}
+              origin={{ label: "from Budget Planner", icon: <SparkIcon />, onClick: () => setJumps((n) => n + 1) }}
+            >
+              Add a line item for Q3 travel at $4,200.
+            </Message>
+          </Conversation>
+          <p style={{ fontSize: "0.78rem", color: "var(--pl-color-fg-muted)" }}>jumped to source: {jumps}×</p>
+        </div>
+      );
+    }
+    return <Demo />;
+  },
+};
+
+/** A long origin label wraps on its own block line (the layout is `display:flex`,
+ *  never inline-flex) — it never runs into the message text or forces a sideways
+ *  scroll. Narrow frame to force the wrap. */
+export const OriginLongLabel: Story = {
+  render: () => (
+    <div style={{ maxWidth: 420, padding: 16 }}>
+      <Conversation autoScroll={false}>
+        <Message
+          role="user"
+          avatar={<UserAvatar />}
+          origin={{
+            label: "from Quarterly Revenue Reconciliation & Forecast Planner (shared workspace)",
+            icon: <SparkIcon />,
+          }}
+        >
+          Looks right — go ahead and post it to the thread.
+        </Message>
+      </Conversation>
+    </div>
+  ),
+};
