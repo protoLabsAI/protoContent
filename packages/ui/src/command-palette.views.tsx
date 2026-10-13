@@ -88,12 +88,12 @@ function CommandsBody({ ctx, config }: { ctx: PaletteContext; config: CommandsVi
   }, [registry, regVersion, staticList]);
 
   // Async provider results for the live query (debounced + cancellable).
-  const [dynamic, setDynamic] = useState<Command[]>([]);
+  const [dynamic, setDynamic] = useState<{ q: string; cmds: Command[] }>({ q: "", cmds: [] });
   const [loading, setLoading] = useState(false);
   useEffect(() => {
     const providers = registry?.getProviders().filter((p) => p.getCommands) ?? [];
     if (providers.length === 0) {
-      setDynamic([]);
+      setDynamic({ q, cmds: [] });
       setLoading(false);
       return;
     }
@@ -110,7 +110,7 @@ function CommandsBody({ ctx, config }: { ctx: PaletteContext; config: CommandsVi
           ? r.value.map((c) => (providers[i].source ? { source: providers[i].source, ...c } : c))
           : [],
       );
-      setDynamic(cmds);
+      setDynamic({ q, cmds });
       setLoading(false);
     }, 120);
     return () => {
@@ -125,7 +125,8 @@ function CommandsBody({ ctx, config }: { ctx: PaletteContext; config: CommandsVi
   const filtered = useMemo(() => {
     const seen = new Set<string>();
     const out: Command[] = [];
-    for (const c of [...baseCommands.filter((c) => matchCommand(c, q)), ...dynamic]) {
+    const currentDynamic = dynamic.q === q ? dynamic.cmds : [];
+    for (const c of [...baseCommands.filter((c) => matchCommand(c, q)), ...currentDynamic]) {
       if (seen.has(c.id)) continue;
       seen.add(c.id);
       out.push(c);
@@ -133,12 +134,14 @@ function CommandsBody({ ctx, config }: { ctx: PaletteContext; config: CommandsVi
     return out;
   }, [baseCommands, dynamic, q]);
 
-  useEffect(() => setSel(0), [filtered.length]);
+  useEffect(() => setSel(0), [q, filtered.length]);
   useEffect(() => {
     listRef.current?.querySelector<HTMLElement>('[data-sel="true"]')?.scrollIntoView({ block: "nearest" });
   }, [sel]);
 
   const run = (c: Command | undefined) => {
+    // Reject an event from a rendered query that no longer matches the input.
+    if (inputRef.current?.value !== q) return;
     if (c && !c.disabled) c.run(ctx);
   };
 
