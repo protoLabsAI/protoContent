@@ -20,23 +20,24 @@ const outfile = resolve(srcDir, "../node_modules/.cache/pl-ui-tests/command-prov
 mkdirSync(dirname(outfile), { recursive: true });
 buildSync({
   stdin: {
-    contents: 'export { createPaletteRegistry, commandsView } from "./command-palette";',
+    contents: 'export { createPaletteRegistry, commandsView, matchCommand } from "./command-palette";',
     resolveDir: srcDir,
     loader: "ts",
   },
   bundle: true, packages: "external", format: "esm", jsx: "automatic", outfile,
 });
-const { act } = await import("react");
+const { createElement, act } = await import("react");
 const { createRoot } = await import("react-dom/client");
-const { createPaletteRegistry, commandsView } = await import(outfile);
+const { createPaletteRegistry, commandsView, matchCommand } = await import(outfile);
 
-async function mount(t, commands) {
+async function mount(t, commands, config = {}, source) {
   t.mock.timers.enable({ apis: ["setTimeout"] });
   const requests = [];
   const registry = createPaletteRegistry({
     commands,
     providers: [{
       id: "remote",
+      source,
       getCommands: (q, { signal }) => new Promise((resolve) => requests.push({ q, signal, resolve })),
     }],
   });
@@ -48,12 +49,15 @@ async function mount(t, commands) {
     container.remove();
     t.mock.timers.reset();
   });
-  await act(async () => root.render(commandsView({ registry }).render({
+  const render = async (next) => act(async () => root.render(commandsView({ registry, ...next }).render({
     enter() {}, back() {}, close() {}, props: undefined,
   })));
+  await render(config);
   const input = container.querySelector('[role="combobox"]');
   return {
     requests,
+    container,
+    render,
     rows: () => [...container.querySelectorAll('[role="option"]')].map((el) => el.textContent),
     selected: () => container.querySelector('[aria-selected="true"]')?.textContent,
     loading: () => !!container.querySelector('[aria-label="Searching…"]'),
@@ -119,4 +123,87 @@ test("query changes reset an arrowed selection even when the row count is unchan
   assert.equal(ui.selected(), "shared first");
   await ui.press("Enter");
   assert.deepEqual(ran, ["first"]);
+});
+
+const command = (id, run = () => {}) => ({ id, label: id, run });
+
+test("shortcut string and arrays render Kbd without entering default search", async (t) => {
+  const a = { ...command("Alpha"), shortcut: "⌘K" };
+  assert.equal(matchCommand(a, "k"), false);
+  assert.equal(matchCommand({ ...a, shortcut: ["⌘", "K"] }, "k"), false);
+  assert.equal(matchCommand({ ...a, keywords: ["known"] }, "k"), true);
+  const ui = await mount(t, [a, { ...command("Beta"), shortcut: ["⌘", "B"] }]);
+  assert.deepEqual([...ui.container.querySelectorAll("kbd.pl-kbd")].map(el => el.textContent), ["⌘K", "⌘", "B"]);
+  await ui.query("k");
+  assert.deepEqual(ui.rows(), []);
+});
+
+for (const filterProviderRows of [false, true]) {
+  test(`custom filter applies to remote rows only when opted in: ${filterProviderRows}`, async (t) => {
+    const ui = await mount(t, [command("local")], {
+      filter: (c, q) => c.label.includes(q), filterProviderRows,
+    });
+    await ui.query("local");
+    await ui.tick(120);
+    await ui.settle(ui.requests[0], [command("Unrelated remote label")]);
+    assert.deepEqual(ui.rows(), filterProviderRows ? ["local"] : ["local", "Unrelated remote label"]);
+  });
+}
+
+test("empty query filter shows only recents; typing exposes the full set", async (t) => {
+  const ui = await mount(t, [command("recent"), command("other")], {
+    filter: (c, q) => !!q || c.id === "recent",
+  });
+  assert.deepEqual(ui.rows(), ["recent"]);
+  await ui.query("anything");
+  assert.deepEqual(ui.rows(), ["recent", "other"]);
+});
+
+test("rank receives deduped static and remote matches with live query; Enter runs ranked first", async (t) => {
+  const ran = [];
+  const a = { ...command("a", () => ran.push("a")), group: "One" };
+  const b = { ...command("b", () => ran.push("b")), group: "Two" };
+  const c = { ...command("c", () => ran.push("c")), group: "One" };
+  let seen;
+  const ui = await mount(t, [a, b], { filter: () => true, rank: (cmds, q) => {
+    seen = [cmds.map(c => c.id), q]; return [...cmds].reverse();
+  } });
+  await ui.query("live");
+  assert.equal(ui.selected(), "b");
+  await ui.press("Enter");
+  assert.deepEqual(ran, ["b"]);
+  await ui.tick(120);
+  await ui.settle(ui.requests[0], [a, c]);
+  assert.deepEqual(seen, [["a", "b", "c"], "live"]);
+  assert.deepEqual(ui.rows(), ["c", "b", "a"]);
+  assert.deepEqual([...ui.container.querySelectorAll(".pl-cmdk-commands__group")].map(el => el.textContent), ["One", "Two", "One"]);
+});
+
+test("source icon appears inside provider source chip next to its label", async (t) => {
+  const ui = await mount(t, [], {}, { id: "remote", label: "Remote", icon: createElement("svg", { "data-testid": "source-icon" }) });
+  await ui.tick(120);
+  await ui.settle(ui.requests[0], [command("result")]);
+  const chip = ui.container.querySelector(".pl-cmdk-commands__chip");
+  assert.equal(chip.textContent, "Remote");
+  assert.ok(chip.querySelector('[data-testid="source-icon"]'));
+});
+
+test("same-length rerank preserves selected identity; removal resets to first; query resets too", async (t) => {
+  const ran = [];
+  const ui = await mount(t, ["a", "b", "c"].map(id => command(id, () => ran.push(id))), { filter: () => true });
+  await ui.press("ArrowDown");
+  assert.equal(ui.selected(), "b");
+  await ui.render({ filter: () => true, rank: cmds => [cmds[1], cmds[2], cmds[0]] });
+  assert.deepEqual(ui.rows(), ["b", "c", "a"]);
+  assert.equal(ui.selected(), "b");
+  await ui.press("Enter");
+  assert.deepEqual(ran, ["b"]);
+  await ui.press("ArrowDown");
+  assert.equal(ui.selected(), "c");
+  await ui.query("new");
+  assert.equal(ui.selected(), "b");
+  await ui.render({ filter: c => c.id !== "b" });
+  assert.equal(ui.selected(), "a");
+  await ui.press("Enter");
+  assert.deepEqual(ran, ["b", "a"]);
 });

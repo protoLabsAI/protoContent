@@ -39,6 +39,8 @@ export type Command = {
   id: string;
   label: string;
   hint?: string;
+  /** Display-only keycaps; excluded from default matching. */
+  shortcut?: string | string[];
   icon?: ReactNode;
   keywords?: string[];
   /** Section header — contiguous same-group commands render under one heading. */
@@ -534,7 +536,7 @@ export function CommandPalette({
 }
 
 // ── Built-in views + the chat transport seam ────────────────────────────────────
-export { commandsView, chatView, notepadView, mockTransport } from "./command-palette.views";
+export { matchCommand, commandsView, chatView, notepadView, mockTransport } from "./command-palette.views";
 export type {
   CommandsViewConfig,
   ChatViewProps,

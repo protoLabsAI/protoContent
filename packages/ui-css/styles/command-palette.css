@@ -341,7 +341,17 @@
 
 /* ── Source attribution (header chip + per-row chip) ───────────────────────────── */
 .pl-cmdk__source,
+.pl-cmdk-commands__shortcut {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--pl-space-1);
+  flex-shrink: 0;
+}
+
 .pl-cmdk-commands__chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--pl-space-1);
   flex-shrink: 0;
   padding: 1px var(--pl-space-1_5);
   font-family: var(--pl-font-mono);
