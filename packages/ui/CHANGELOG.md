@@ -1,5 +1,30 @@
 # @protolabsai/ui
 
+## 0.68.0
+
+### Minor Changes
+
+- fb89382: Add command palette filter and rank callbacks, display-only shortcut keycaps, public matchCommand, and source icons. Preserve selection by command identity through reranking and keep remote results unfiltered unless explicitly opted in.
+- 178677b: Add a RadioCard action slot as a sibling of the selectable label inside the card border. Actions keep independent focus and activation, while cards without an action retain their existing markup.
+
+### Patch Changes
+
+- f940b07: Drop stale command-palette provider results immediately when the query changes and reset keyboard selection. Static matches remain runnable while providers are loading.
+- ed4c907: Add the static 28px display font-size token and text-ui-display Tailwind utility for single-value readouts. Document its restricted usage and show a monospace pairing-code example in Foundations.
+- 90dc121: Keep Vega-Lite story charts inside their cards and shorten three Bar labels so only one demonstrates truncation.
+- 1a5fb28: Dismiss only the top-most modal overlay on Escape, leaving dialogs open when an interactive popover or menu consumes the key. Preserve body scroll lock until the last overlay closes, including out-of-order removal.
+
+  Honor child Escape handlers that prevent default or stop propagation. An open tooltip now takes one Escape before its dialog, preserving tooltip dismissal without moving focus.
+
+  Escape inside a modal palette nested in a Dialog or Drawer now pops only its top view or closes only the palette. Modal palettes share the overlay scroll lock; inline palettes claim focused Escape without locking the page.
+
+- Updated dependencies [243fdcc]
+- Updated dependencies [fb89382]
+- Updated dependencies [178677b]
+- Updated dependencies [ed4c907]
+  - @protolabsai/design@0.13.0
+  - @protolabsai/ui-css@0.68.0
+
 ## 0.67.0
 
 ### Minor Changes
