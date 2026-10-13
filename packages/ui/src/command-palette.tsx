@@ -15,6 +15,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore
 import { createPortal } from "react-dom";
 import { AnimatePresence, MotionConfig, motion } from "framer-motion";
 import { cx } from "./internal";
+import { useOverlayLayer } from "./overlay-layer";
 import { commandsView } from "./command-palette.views";
 
 // ── Attribution ──────────────────────────────────────────────────────────────────
@@ -377,16 +378,6 @@ export function CommandPalette({
     if (open) setStack([{ viewId: rootView }]);
   }, [open, rootView]);
 
-  // Scroll-lock the body while open (overlay / fullscreen only).
-  useEffect(() => {
-    if (!open || !isOverlay) return;
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    return () => {
-      document.body.style.overflow = prev;
-    };
-  }, [open, isOverlay]);
-
   const close = useCallback(() => onOpenChange(false), [onOpenChange]);
   const enter = useCallback((viewId: string, props?: unknown) => {
     setStack((s) => [...s, { viewId, props }]);
@@ -396,23 +387,21 @@ export function CommandPalette({
     else close();
   }, [stack.length, close]);
 
-  // Escape pops the view stack (closing at the root) — a WINDOW listener, not just the
-  // panel's onKeyDown, so it fires when focus has fallen to the body (e.g. after a morph)
-  // or anywhere in the parent document. (Escape pressed inside an iframe view is handled
-  // by that view — see pluginView.)
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") back();
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [open, back]);
+  // Modal palettes share Escape ownership and scroll lock with Dialog/Drawer.
+  // Wait for the portal mount so a palette initially open inside a Dialog joins
+  // above its parent. Same-origin iframe keys still route through escFromFrame.
+  useOverlayLayer(open && mounted && isOverlay, back, panelRef);
 
   const onPanelKeyDown = useCallback(
     (e: ReactKeyboardEvent<HTMLDivElement>) => {
-      // Tab-trap only matters for the modal presentations. (Escape is handled by the
-      // window-level listener above, so it works regardless of where focus is.)
+      // Inline palettes claim Escape only from inside their own panel, after
+      // children have first refusal. React portal events also bubble here, but a
+      // portalled modal owns its own Escape even when this is its React parent.
+      if (!isOverlay && e.key === "Escape" && !e.defaultPrevented && panelRef.current?.contains(e.target as Node)) {
+        e.preventDefault();
+        back();
+      }
+      // Modal Escape also works when focus has fallen to the document body.
       if (e.key === "Tab" && isOverlay) {
         const node = panelRef.current;
         if (!node) return;
@@ -429,7 +418,7 @@ export function CommandPalette({
         }
       }
     },
-    [isOverlay],
+    [isOverlay, back],
   );
 
   const active = stack[stack.length - 1];

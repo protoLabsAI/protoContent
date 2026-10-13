@@ -7,22 +7,7 @@ import { cx } from "./internal";
 import type { Status } from "./internal";
 import { Button } from "./primitives";
 
-/** Esc-to-close + body scroll-lock while `open`. Shared by Dialog + Drawer. */
-function useOverlayDismiss(open: boolean, onClose?: () => void) {
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose?.();
-    };
-    document.addEventListener("keydown", onKey);
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    return () => {
-      document.removeEventListener("keydown", onKey);
-      document.body.style.overflow = prev;
-    };
-  }, [open, onClose]);
-}
+import { useOverlayLayer as useOverlayDismiss } from "./overlay-layer";
 
 /** Render `node` into `<body>`, or `null` when closed / server-side.
  *
@@ -107,7 +92,7 @@ export function Dialog({
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const labelId = useId();
-  useOverlayDismiss(open, onClose);
+  useOverlayDismiss(open, onClose, ref);
   useFocusTrap(ref, open);
   return overlayPortal(
     open,
@@ -236,7 +221,7 @@ export function Drawer({
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const labelId = useId();
-  useOverlayDismiss(open, onClose);
+  useOverlayDismiss(open, onClose, ref);
   useFocusTrap(ref, open);
   const vertical = side === "top" || side === "bottom";
   const extent = size ?? width;
@@ -303,7 +288,7 @@ export function Lightbox({
   className?: string;
 }) {
   const ref = useRef<HTMLDivElement>(null);
-  useOverlayDismiss(open, onClose);
+  useOverlayDismiss(open, onClose, ref);
   useFocusTrap(ref, open);
   return overlayPortal(
     open,
