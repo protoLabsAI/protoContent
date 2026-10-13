@@ -122,6 +122,7 @@ Theme-invariant steps — size doesn't change between light and dark, so the sca
 | `--pl-font-size-base` | 14px | Body / prose (= `--pl-font-base-size`). |
 | `--pl-font-size-lg` | 16px | Section titles. |
 | `--pl-font-size-xl` | 18px | Panel / page headings. |
+| `--pl-font-size-display` | 28px | Single-value readouts only (pairing codes, big metrics). Never body text or headings. Pair with `--pl-font-mono` for codes. |
 
 Text hierarchy (dark mode):
 

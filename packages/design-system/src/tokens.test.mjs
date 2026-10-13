@@ -170,7 +170,7 @@ describe("chart hue distinctiveness", () => {
   });
 });
 
-// Theme-invariant type scale. Steps 3xs→xl, ascending. `base` is the anchor and
+// Theme-invariant type scale. Steps 3xs→xl plus opt-in display, ascending. `base` is the anchor and
 // must equal the pre-existing --pl-font-base-size / tokens.font.baseSize.
 const FONT_SIZE_STEPS = [
   ["3xs", "10px"],
@@ -180,6 +180,7 @@ const FONT_SIZE_STEPS = [
   ["base", "14px"],
   ["lg", "16px"],
   ["xl", "18px"],
+  ["display", "28px"],
 ];
 
 /** Read a single `--pl-*: value;` declaration's value from the generated CSS. */
@@ -206,7 +207,7 @@ function extractBlock(css, selector) {
 }
 
 describe("font size type scale (dist/tokens.css)", () => {
-  it("defines all 7 --pl-font-size-* vars with the locked values", () => {
+  it("defines all 8 --pl-font-size-* vars with the locked values", () => {
     for (const [step, value] of FONT_SIZE_STEPS) {
       assert.ok(
         tokensCss.includes(`--pl-font-size-${step}: ${value};`),
@@ -215,7 +216,7 @@ describe("font size type scale (dist/tokens.css)", () => {
     }
   });
 
-  it("values increase strictly 3xs → xl", () => {
+  it("values increase strictly 3xs → display", () => {
     const pxs = FONT_SIZE_STEPS.map(([step]) =>
       parseFloat(cssVar(tokensCss, `--pl-font-size-${step}`)),
     );
@@ -251,10 +252,10 @@ describe("font size type scale (dist/tokens.css)", () => {
 describe("font size type scale (tailwind preset)", () => {
   const fontSize = preset.theme.extend.fontSize;
 
-  it("exposes exactly base + the 7 ui-* keys (no default key overridden)", () => {
+  it("exposes exactly base + the 8 ui-* keys (no default key overridden)", () => {
     assert.deepEqual(
       Object.keys(fontSize).sort(),
-      ["base", "ui-2xs", "ui-3xs", "ui-base", "ui-lg", "ui-sm", "ui-xl", "ui-xs"].sort(),
+      ["base", "ui-2xs", "ui-3xs", "ui-base", "ui-display", "ui-lg", "ui-sm", "ui-xl", "ui-xs"].sort(),
     );
     // Guard the intent explicitly: bare xs/sm/lg/xl/2xl must stay Tailwind's.
     for (const bare of ["xs", "sm", "lg", "xl", "2xl", "3xs", "2xs"]) {
