@@ -60,3 +60,9 @@ test("Node exports resolution reaches package.json (no ERR_PACKAGE_PATH_NOT_EXPO
   });
   assert.ok(resolved.endsWith("/package.json"), `resolved to ${resolved}`);
 });
+
+test("public palette subpath exposes matchCommand through the existing exports entry", () => {
+  const target = import.meta.resolve("@protolabsai/ui/command-palette");
+  assert.ok(target.endsWith("/src/command-palette.tsx"));
+  assert.match(readFileSync(fileURLToPath(target), "utf8"), /export \{ matchCommand, commandsView/);
+});

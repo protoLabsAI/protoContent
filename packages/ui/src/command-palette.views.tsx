@@ -7,6 +7,7 @@
 // running async providers (live plugin search) against the query.
 import type { ReactNode } from "react";
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { Kbd } from "./primitives";
 import { cx } from "./internal";
 import type { Command, PaletteContext, PaletteRegistry, PaletteView } from "./command-palette";
 import {
@@ -21,6 +22,12 @@ import {
 // ── Commands view ────────────────────────────────────────────────────────────────
 
 type CommandsViewBase = {
+  /** Static matching, including empty-query recents. Defaults to matchCommand. */
+  filter?: (cmd: Command, q: string) => boolean;
+  /** Opt remote results into filter; false preserves remote search semantics. */
+  filterProviderRows?: boolean;
+  /** Order/filter the deduplicated visible list for the live query. */
+  rank?: (cmds: Command[], q: string) => Command[];
   placeholder?: string;
   emptyLabel?: string;
   /** Shown while async providers resolve (default "Searching…"). */
@@ -45,7 +52,7 @@ const SearchIcon = () => (
   </svg>
 );
 
-function matchCommand(c: Command, q: string): boolean {
+export function matchCommand(c: Command, q: string): boolean {
   const query = q.trim().toLowerCase();
   if (!query) return true;
   const hay = [c.label, c.hint, c.group, c.source?.label, ...(c.keywords ?? [])]
@@ -61,7 +68,7 @@ function CommandsBody({ ctx, config }: { ctx: PaletteContext; config: CommandsVi
   const { placeholder = "Type a command or search…", emptyLabel = "No matches", loadingLabel = "Searching…" } = config;
 
   const [q, setQ] = useState("");
-  const [sel, setSel] = useState(0);
+  const [selection, setSelection] = useState<{ q: string; id?: string }>({ q: "" });
   const inputRef = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
 
@@ -121,23 +128,33 @@ function CommandsBody({ ctx, config }: { ctx: PaletteContext; config: CommandsVi
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [registry, regVersion, q]);
 
+  const { filter = matchCommand, filterProviderRows = false, rank } = config;
+
   // Static matches (client-filtered) + dynamic results (already query-specific), deduped.
   const filtered = useMemo(() => {
     const seen = new Set<string>();
     const out: Command[] = [];
     const currentDynamic = dynamic.q === q ? dynamic.cmds : [];
-    for (const c of [...baseCommands.filter((c) => matchCommand(c, q)), ...currentDynamic]) {
+    for (const c of [...baseCommands.filter((c) => filter(c, q)),
+      ...currentDynamic.filter((c) => !filterProviderRows || filter(c, q))]) {
       if (seen.has(c.id)) continue;
       seen.add(c.id);
       out.push(c);
     }
-    return out;
-  }, [baseCommands, dynamic, q]);
+    return rank ? rank(out, q) : out;
+  }, [baseCommands, dynamic, q, filter, filterProviderRows, rank]);
 
-  useEffect(() => setSel(0), [q, filtered.length]);
+  // Resolve before rendering/handling Enter, including same-length reorders.
+  const selectedIndex = selection.q === q ? filtered.findIndex((c) => c.id === selection.id) : -1;
+  const sel = selectedIndex < 0 ? 0 : selectedIndex;
+  const selectedId = filtered[sel]?.id;
+  const signature = JSON.stringify(filtered.map((c) => c.id));
+  useEffect(() => {
+    setSelection({ q, id: selectedId });
+  }, [q, selectedId]);
   useEffect(() => {
     listRef.current?.querySelector<HTMLElement>('[data-sel="true"]')?.scrollIntoView({ block: "nearest" });
-  }, [sel]);
+  }, [sel, signature]);
 
   const run = (c: Command | undefined) => {
     // Reject an event from a rendered query that no longer matches the input.
@@ -148,10 +165,10 @@ function CommandsBody({ ctx, config }: { ctx: PaletteContext; config: CommandsVi
   const onKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
     if (e.key === "ArrowDown") {
       e.preventDefault();
-      setSel((s) => (filtered.length ? (s + 1) % filtered.length : 0));
+      setSelection({ q, id: filtered[(sel + 1) % filtered.length]?.id });
     } else if (e.key === "ArrowUp") {
       e.preventDefault();
-      setSel((s) => (filtered.length ? (s - 1 + filtered.length) % filtered.length : 0));
+      setSelection({ q, id: filtered[(sel - 1 + filtered.length) % filtered.length]?.id });
     } else if (e.key === "Enter") {
       e.preventDefault();
       run(filtered[sel]);
@@ -208,7 +225,7 @@ function CommandsBody({ ctx, config }: { ctx: PaletteContext; config: CommandsVi
                     c.disabled && "pl-cmdk-commands__item--disabled",
                   )}
                   disabled={c.disabled}
-                  onMouseMove={() => setSel(i)}
+                  onMouseMove={() => setSelection({ q, id: c.id })}
                   onClick={() => run(c)}
                 >
                   {c.icon != null && (
@@ -217,8 +234,18 @@ function CommandsBody({ ctx, config }: { ctx: PaletteContext; config: CommandsVi
                     </span>
                   )}
                   <span className="pl-cmdk-commands__label">{c.label}</span>
-                  {c.source?.label != null && <span className="pl-cmdk-commands__chip">{c.source.label}</span>}
+                  {c.source && (c.source.label != null || c.source.icon != null) && (
+                    <span className="pl-cmdk-commands__chip">
+                      {c.source.icon != null && <span aria-hidden>{c.source.icon}</span>}
+                      {c.source.label}
+                    </span>
+                  )}
                   {c.hint != null && <span className="pl-cmdk-commands__hint">{c.hint}</span>}
+                  {c.shortcut != null && (
+                    <span className="pl-cmdk-commands__shortcut">
+                      {(Array.isArray(c.shortcut) ? c.shortcut : [c.shortcut]).map((key, index) => <Kbd key={index}>{key}</Kbd>)}
+                    </span>
+                  )}
                 </button>
               </div>
             );

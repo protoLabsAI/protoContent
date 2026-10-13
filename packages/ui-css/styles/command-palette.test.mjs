@@ -133,3 +133,19 @@ describe("command-palette.css key-hint radius (#525)", () => {
     });
   }
 });
+
+
+describe("header source chip retains shared chip chrome (#503)", () => {
+  for (const { name, css } of FILES) {
+    it(name, () => {
+      const rule = [...stripComments(css).matchAll(/([^{}]+)\{([^{}]*)\}/g)]
+        .find(([, selectors]) => selectors.split(",").some(selector => selector.trim() === ".pl-cmdk__source"));
+      assert.ok(rule, "header source chip rule exists");
+      assert.ok(rule[1].split(",").some(selector => selector.trim() === ".pl-cmdk-commands__chip"),
+        "header and row chips share one full rule");
+      assert.match(rule[2], /padding:\s*1px var\(--pl-space-1_5\)/);
+      assert.match(rule[2], /border:\s*var\(--pl-border-width\) solid var\(--pl-color-border\)/);
+      assert.match(rule[2], /border-radius:\s*var\(--pl-radius-pill\)/);
+    });
+  }
+});
