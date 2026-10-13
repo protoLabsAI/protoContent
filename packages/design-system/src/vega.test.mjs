@@ -9,6 +9,8 @@ import vm from "node:vm";
 import { readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { compile } from "vega-lite";
+import * as vega from "vega";
 
 import { buildVegaConfig, vegaTooltipTheme, vegaTheme, VEGA_THEME_TOKENS } from "./vega.js";
 import { tokens, light, flatten } from "./tokens.js";
@@ -97,8 +99,76 @@ test("r6: legend + axis limit knobs are set", () => {
   assert.equal(cfg.legend.orient, "bottom");
   assert.equal(cfg.legend.direction, "horizontal");
   assert.equal(cfg.legend.labelLimit, 200);
-  assert.equal(cfg.axis.labelLimit, 180);
+  assert.equal(cfg.axis.labelLimit, 120);
 });
+
+// The 280px Bar story fixture, kept local so design tests do not depend on UI.
+const bar = {
+  width: 280,
+  height: 200,
+  data: {
+    values: [
+      { segment: "Quarterly revenue from the EMEA enterprise segment", value: 128 },
+      { segment: "Self-serve subscriptions", value: 54 },
+      { segment: "Professional services", value: -37 },
+      { segment: "Legacy licenses", value: -82 },
+    ],
+  },
+  mark: "bar",
+  encoding: {
+    x: { field: "value", type: "quantitative", title: "Net change" },
+    y: { field: "segment", type: "nominal", title: "Segment", sort: "-x" },
+  },
+};
+const { data: barData, mark: barMark, ...barView } = bar;
+const compositions = {
+  single: bar,
+  layered: { ...barView, data: barData, layer: [{ mark: barMark }, { mark: barMark }] },
+  hconcat: { hconcat: [bar, { ...bar, width: 140 }] },
+  facet: {
+    data: barData,
+    facet: { field: "segment", type: "nominal" },
+    spec: { ...barView, mark: barMark },
+  },
+  repeat: {
+    data: { values: barData.values.map((row) => ({ ...row, previous: row.value / 2 })) },
+    repeat: { column: ["value", "previous"] },
+    spec: {
+      ...barView,
+      mark: barMark,
+      encoding: { ...bar.encoding, x: { field: { repeat: "column" }, type: "quantitative" } },
+    },
+  },
+};
+
+for (const [name, spec] of Object.entries(compositions)) {
+  test(`axis label budget compiles and runs in a ${name} view`, async () => {
+    for (const mode of ["dark", "light"]) {
+      const compiled = compile(spec, { config: vegaTheme({}, { mode }) }).spec;
+      const errors = [];
+      // Vega can log dataflow errors without rejecting runAsync; capture those too.
+      const logger = vega.logger();
+      logger.error = (...args) => { errors.push(args); return logger; };
+      const view = new vega.View(vega.parse(compiled), { renderer: "none", logger });
+      try {
+        await view.runAsync();
+        assert.deepEqual(errors, [], `${name}/${mode} runtime errors`);
+        const limits = [];
+        function visit(node) {
+          if (node.role === "axis-label") {
+            limits.push(...node.items.map((item) => item.limit));
+          }
+          for (const item of node.items || []) visit(item);
+        }
+        visit(view.scenegraph().root);
+        assert.ok(limits.length > 0, `${name}/${mode} must render axis labels`);
+        assert.ok(limits.every((limit) => limit === 120), `${name}/${mode} label limits`);
+      } finally {
+        view.finalize();
+      }
+    }
+  });
+}
 
 // ── r7: token fallbacks, no throw ─────────────────────────────────────────────────────
 test("r7: absent tokens fall back without throwing (series→accent, grid→border, axis→fg-muted)", () => {
