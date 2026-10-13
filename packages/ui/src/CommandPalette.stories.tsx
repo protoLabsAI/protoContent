@@ -4,6 +4,8 @@ import { Button } from "./primitives";
 import {
   CommandPalette,
   chatView,
+  commandsView,
+  matchCommand,
   createPaletteRegistry,
   mockTransport,
   notepadView,
@@ -137,7 +139,7 @@ export const Playground: Story = { render: () => <Demo /> };
 
 // ── Story 2: plugin extensibility (the protoAgent shape) ───────────────────────
 const CORE: PaletteSource = { id: "core", label: "core" };
-const FILES: PaletteSource = { id: "plugin:files", label: "Files" };
+const FILES: PaletteSource = { id: "plugin:files", label: "Files", icon: <Folder /> };
 
 const FAKE_FILES = [
   "src/app-shell.tsx",
@@ -297,20 +299,27 @@ function LauncherDemo() {
     () =>
       createPaletteRegistry({
         commands: [
-          { id: "new-doc", label: "New document", hint: "⌘N", icon: <Note />, group: "Create", run: (ctx) => { setLastAction("New document"); ctx.close(); } },
+          { id: "new-doc", label: "New document", shortcut: ["⌘", "N"], icon: <Note />, group: "Create", run: (ctx) => { setLastAction("New document"); ctx.close(); } },
           { id: "new-folder", label: "New folder", icon: <Folder />, group: "Create", run: (ctx) => { setLastAction("New folder"); ctx.close(); } },
           { id: "copy-link", label: "Copy share link", icon: <Copy />, group: "Create", run: (ctx) => { setLastAction("Copied link"); ctx.close(); } },
-          { id: "open-recent-1", label: "src/command-palette.tsx", hint: "recent", group: "Jump to", run: (ctx) => { setLastAction("Opened command-palette.tsx"); ctx.close(); } },
+          { id: "open-recent-1", source: FILES, shortcut: ["⌘", "1"], label: "src/command-palette.tsx", hint: "recent", group: "Jump to", run: (ctx) => { setLastAction("Opened command-palette.tsx"); ctx.close(); } },
           { id: "open-recent-2", label: "docs/decisions/0026-console-views.md", hint: "recent", group: "Jump to", run: (ctx) => { setLastAction("Opened ADR 0026"); ctx.close(); } },
           { id: "open-recent-3", label: "packages/ui-css/styles/command-palette.css", hint: "recent", group: "Jump to", run: (ctx) => { setLastAction("Opened command-palette.css"); ctx.close(); } },
-          { id: "settings", label: "Open settings", hint: "⌘,", group: "App", run: (ctx) => { setLastAction("Opened settings"); ctx.close(); } },
+          { id: "settings", label: "Open settings", shortcut: "⌘,", group: "App", run: (ctx) => { setLastAction("Opened settings"); ctx.close(); } },
           { id: "theme", label: "Toggle theme", group: "App", run: (ctx) => { setLastAction("Toggled theme"); ctx.close(); } },
           { id: "reload", label: "Reload launcher", group: "App", run: (ctx) => { setLastAction("Reloaded"); ctx.close(); } },
-          { id: "quit", label: "Quit", hint: "⌘Q", group: "App", run: (ctx) => { setLastAction("Quit"); ctx.close(); } },
+          { id: "quit", label: "Quit", shortcut: ["⌘", "Q"], group: "App", run: (ctx) => { setLastAction("Quit"); ctx.close(); } },
         ],
       }),
     [],
   );
+
+  useEffect(() => registry.registerViews([commandsView({
+    registry,
+    filter: (cmd, q) => q.trim() ? matchCommand(cmd, q) : cmd.hint === "recent",
+    rank: (cmds, q) => [...cmds].sort((a, b) =>
+      Number(b.label.toLowerCase().startsWith(q.toLowerCase())) - Number(a.label.toLowerCase().startsWith(q.toLowerCase()))),
+  })]), [registry]);
 
   return (
     <div style={{ minHeight: 560, display: "grid", placeItems: "center", gap: 16, background: "var(--pl-color-bg)" }}>
@@ -321,7 +330,7 @@ function LauncherDemo() {
         </Button>
         <div style={{ fontSize: 13, color: "var(--pl-color-fg-muted)", maxWidth: 420, lineHeight: 1.6 }}>
           <code>align="center"</code> + <code>scrim={"{false}"}</code> — centered, no backdrop. The list is capped at
-          260px and floored at 96px via the CSS hooks, so the panel height is steady as you filter.
+          260px and floored at 96px via the CSS hooks, so the panel height is steady as you filter. Empty search shows recents; typing searches every command, with prefix matches first.
         </div>
         {lastAction && <div style={{ fontSize: 12, color: "var(--pl-color-accent)" }}>{lastAction}</div>}
       </div>
