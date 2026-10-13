@@ -1,5 +1,15 @@
 # @protolabsai/design
 
+## 0.13.0
+
+### Minor Changes
+
+- ed4c907: Add the static 28px display font-size token and text-ui-display Tailwind utility for single-value readouts. Document its restricted usage and show a monospace pairing-code example in Foundations.
+
+### Patch Changes
+
+- 243fdcc: Lower the Vega axis label limit to 120 pixels so category labels take less space in narrow charts. Keep a static limit for consistent behavior across single and composed views.
+
 ## 0.12.0
 
 ### Minor Changes
