@@ -2587,6 +2587,27 @@ a.pl-changelog__version:hover {
   font-family: var(--pl-font-sans);
   transition: border-color var(--pl-motion-fast) var(--pl-motion-ease);
 }
+/* Independent action: keep card chrome on the wrapper and the full selectable
+ * area on its label. Actions retain their own focus and disabled behavior. */
+.pl-radiocard--with-action {
+  padding: 0;
+  gap: 0;
+  cursor: default;
+}
+.pl-radiocard__hit {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--pl-space-1);
+  padding: var(--pl-space-3);
+  cursor: pointer;
+}
+.pl-radiocard--disabled .pl-radiocard__hit {
+  cursor: not-allowed;
+}
+.pl-radiocard__action {
+  padding: 0 var(--pl-space-3) var(--pl-space-3);
+}
 .pl-radiocard:hover:not(.pl-radiocard--disabled) {
   border-color: var(--pl-color-border-strong);
 }

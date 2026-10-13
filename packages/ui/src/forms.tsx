@@ -474,6 +474,7 @@ export function RadioCard({
   icon,
   title,
   blurb,
+  action,
   disabled,
   className,
 }: {
@@ -481,6 +482,8 @@ export function RadioCard({
   icon?: ReactNode;
   title?: ReactNode;
   blurb?: ReactNode;
+  /** Independent action outside the radio label. The caller owns its disabled state. */
+  action?: ReactNode;
   disabled?: boolean;
   className?: string;
 }) {
@@ -489,8 +492,9 @@ export function RadioCard({
   const selected = ctx?.value === value;
   // A real radio input (visually hidden) drives the card — native arrow-key navigation,
   // roving focus, and form submission via the group's `name`. The card is its label.
-  return (
-    <label className={cx("pl-radiocard", selected && "pl-radiocard--selected", isDisabled && "pl-radiocard--disabled", className)}>
+  const cardClass = cx("pl-radiocard", selected && "pl-radiocard--selected", isDisabled && "pl-radiocard--disabled", className);
+  const content = (
+    <>
       <input
         type="radio"
         className="pl-radiocard__input"
@@ -503,7 +507,15 @@ export function RadioCard({
       {icon != null && <span className="pl-radiocard__icon">{icon}</span>}
       {title != null && <span className="pl-radiocard__title">{title}</span>}
       {blurb != null && <span className="pl-radiocard__blurb">{blurb}</span>}
-    </label>
+    </>
+  );
+  // Preserve the original label-only DOM when no independent action is supplied.
+  if (action == null) return <label className={cardClass}>{content}</label>;
+  return (
+    <div className={cx(cardClass, "pl-radiocard--with-action")}>
+      <label className="pl-radiocard__hit">{content}</label>
+      <div className="pl-radiocard__action">{action}</div>
+    </div>
   );
 }
 
