@@ -30,7 +30,8 @@ const vars = Object.keys(flat);
 // 67 → 74: added the --pl-font-size-* type scale (3xs..xl, 7 steps).
 // 74 → 78: added the radius scale --pl-radius-{md,lg,xl,pill} (base --pl-radius unchanged).
 // 78 → 81: added the space half-steps --pl-space-{0_5,1_5,2_5}.
-const EXPECTED_VAR_COUNT = 81;
+// 81 → 82: added the opt-in display size for single-value readouts.
+const EXPECTED_VAR_COUNT = 82;
 
 // §A — orphaned at the "no live consumer" level (catalog/dist-only). Locking
 // the names keeps §A truthful; feature ds_tokens_prune_orphans updates this.
@@ -135,6 +136,7 @@ describe("token vocabulary — audit invariants", () => {
       "--pl-font-size-base": "14px",
       "--pl-font-size-lg": "16px",
       "--pl-font-size-xl": "18px",
+      "--pl-font-size-display": "28px",
     };
 
     for (const [name, value] of Object.entries(EXPECTED_SIZE)) {
