@@ -48,5 +48,9 @@
     "build": "node scripts/build.mjs",
     "test": "node --test src/tokens.test.mjs src/token-audit.test.mjs src/package-exports.test.mjs src/vega.test.mjs src/embed.test.mjs",
     "prepublishOnly": "node scripts/build.mjs"
+  },
+  "devDependencies": {
+    "vega": "^6.4.0",
+    "vega-lite": "^6.5.0"
   }
 }
