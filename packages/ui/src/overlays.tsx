@@ -14,9 +14,10 @@ type OverlayEntry = {
 };
 const overlayStack: OverlayEntry[] = [];
 let bodyOverflow = "";
+const escapeSamples = new WeakMap<KeyboardEvent, { top: OverlayEntry; interactiveAbove: boolean }>();
 
-function onOverlayEscape(event: KeyboardEvent) {
-  if (event.key !== "Escape" || event.defaultPrevented) return;
+function sampleOverlayEscape(event: KeyboardEvent) {
+  if (event.key !== "Escape") return;
   // Sample once, before Radix or an onClose can synchronously unmount a layer.
   const top = overlayStack[overlayStack.length - 1];
   if (!top) return;
@@ -24,16 +25,26 @@ function onOverlayEscape(event: KeyboardEvent) {
     '[data-radix-popper-content-wrapper] > [data-state="open"], [role="menu"][data-state="open"], [role="listbox"][data-state="open"]',
   );
   const interactiveAbove = Array.from(poppers).some((popper) => {
+    // Tooltip dismissal is respected through defaultPrevented, not this DOM backstop.
     if (popper.matches('[role="tooltip"]') || popper.querySelector('[role="tooltip"]')) return false;
     // Portals later in body are above this overlay; an older popper underneath a
     // newly opened dialog must not prevent that dialog from closing.
     const node = top.node.current;
     return !node || !!(node.compareDocumentPosition(popper) & Node.DOCUMENT_POSITION_FOLLOWING);
   });
-  if (!interactiveAbove) {
-    event.preventDefault();
-    top.close();
-  }
+  escapeSamples.set(event, { top, interactiveAbove });
+}
+
+function onOverlayEscape(event: KeyboardEvent) {
+  const sample = escapeSamples.get(event);
+  escapeSamples.delete(event);
+  // React children and Radix get first refusal. A stopped event never reaches
+  // this window bubble listener; a prevented event must not dismiss an overlay.
+  if (!sample || event.defaultPrevented || sample.interactiveAbove) return;
+  // Never fall through to another layer if the sampled one already unmounted.
+  if (!overlayStack.includes(sample.top)) return;
+  event.preventDefault();
+  sample.top.close();
 }
 
 /** One Escape owner + shared body scroll-lock for Dialog, Drawer and Lightbox. */
@@ -46,14 +57,16 @@ function useOverlayDismiss(open: boolean, onClose: (() => void) | undefined, nod
     if (overlayStack.length === 0) {
       bodyOverflow = document.body.style.overflow;
       document.body.style.overflow = "hidden";
-      window.addEventListener("keydown", onOverlayEscape, true);
+      window.addEventListener("keydown", sampleOverlayEscape, true);
+      window.addEventListener("keydown", onOverlayEscape);
     }
     overlayStack.push(entry);
     return () => {
       const index = overlayStack.findIndex((layer) => layer.token === entry.token);
       if (index !== -1) overlayStack.splice(index, 1);
       if (overlayStack.length === 0) {
-        window.removeEventListener("keydown", onOverlayEscape, true);
+        window.removeEventListener("keydown", sampleOverlayEscape, true);
+        window.removeEventListener("keydown", onOverlayEscape);
         document.body.style.overflow = bodyOverflow;
       }
     };

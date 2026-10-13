@@ -19,11 +19,11 @@ globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 const srcDir = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const outfile = resolve(srcDir, "../node_modules/.cache/pl-ui-tests/overlay-dismiss.bundle.mjs");
 mkdirSync(dirname(outfile), { recursive: true });
-buildSync({ stdin: { contents: 'export { Dialog, Drawer, Lightbox, Popover, Tooltip } from "./overlays"; export { Menu, MenuItem } from "./menu";', resolveDir: srcDir, loader: "ts" }, bundle: true, packages: "external", format: "esm", jsx: "automatic", outfile });
+buildSync({ stdin: { contents: 'export { Dialog, Drawer, Lightbox, Popover, Tooltip } from "./overlays"; export { Menu, MenuItem } from "./menu"; export { ConfirmChip } from "./ai"; export { EditableText } from "./forms";', resolveDir: srcDir, loader: "ts" }, bundle: true, packages: "external", format: "esm", jsx: "automatic", outfile });
 const { createElement: h, act, useState } = await import("react");
 const { createRoot } = await import("react-dom/client");
 const { flushSync } = await import("react-dom");
-const { Dialog, Drawer, Lightbox, Popover, Tooltip, Menu, MenuItem } = await import(outfile);
+const { Dialog, Drawer, Lightbox, Popover, Tooltip, Menu, MenuItem, ConfirmChip, EditableText } = await import(outfile);
 
 async function mount(t, Component, props = {}, children) {
   const container = document.createElement("div");
@@ -38,7 +38,7 @@ async function mount(t, Component, props = {}, children) {
   }
   await act(async () => root.render(h(App)));
   t.after(async () => { await act(async () => root.unmount()); container.remove(); });
-  return { calls, close: async () => act(async () => setOpen(false)) };
+  return { calls, close: async () => act(async () => setOpen(false)), closeSync: () => flushSync(() => setOpen(false)) };
 }
 async function escape() {
   await act(async () => (document.activeElement ?? document.body).dispatchEvent(new window.KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true })));
@@ -103,10 +103,14 @@ for (const kind of ["Popover", "Menu"]) {
   });
 }
 
-test("an open tooltip does not block dialog Escape", async (t) => {
+test("an open tooltip consumes first Escape; second Escape closes its Dialog", async (t) => {
   const dialog = await mount(t, Dialog, {}, h(Tooltip, {label:"Help", delayDuration:0}, h("button", {id:"help"}, "Help")));
   await act(async () => document.getElementById("help").focus());
   assert.ok(document.querySelector('[role="tooltip"]'));
+  await escape();
+  assert.deepEqual(dialog.calls, []);
+  assert.equal(document.querySelector('[role="tooltip"]'), null);
+  assert.equal(document.activeElement === document.getElementById("help"), true, "tooltip dismissal keeps focus on its trigger");
   await escape();
   assert.deepEqual(dialog.calls, ["close"]);
 });
@@ -136,4 +140,73 @@ test("changing a bottom callback does not reorder open overlays", async (t) => {
   await escape();
   assert.equal(newCalls, 1);
   assert.equal(oldCalls, 0);
+});
+
+test("ConfirmChip consumes first Escape; second Escape closes its Dialog", async (t) => {
+  let dismissed = 0;
+  function Chip() {
+    const [open, setOpen] = useState(true);
+    return open ? h(ConfirmChip, {
+      proposalKey: "test", title: "Confirm", onConfirm() {},
+      onDismiss: () => { dismissed++; setOpen(false); },
+    }, "Proposal") : null;
+  }
+  const dialog = await mount(t, Dialog, {}, h(Chip));
+  await act(async () => document.querySelector('.pl-confirm-chip__dismiss').focus());
+  await escape();
+  assert.deepEqual(dialog.calls, [], "ConfirmChip Escape must not close its Dialog");
+  assert.equal(dismissed, 1);
+  assert.equal(document.querySelector('.pl-confirm-chip'), null);
+  await act(async () => document.querySelector('.pl-dialog').focus());
+  await escape();
+  assert.deepEqual(dialog.calls, ["close"]);
+});
+
+test("EditableText Escape cancels editing without dismissing its Dialog", async (t) => {
+  let cancelled = 0;
+  function Editor() {
+    const [editing, setEditing] = useState(true);
+    return h(EditableText, { value: "Name", editing, onEditingChange: setEditing, onCommit() {}, onCancel: () => cancelled++ });
+  }
+  const dialog = await mount(t, Dialog, {}, h(Editor));
+  await act(async () => document.querySelector('.pl-editable__input').focus());
+  await escape();
+  assert.deepEqual(dialog.calls, []);
+  assert.equal(cancelled, 1);
+  assert.equal(document.querySelector('.pl-editable__input'), null);
+  assert.ok(document.querySelector('.pl-editable'));
+});
+
+test("a React child can preventDefault on Escape to keep its Dialog open", async (t) => {
+  const dialog = await mount(t, Dialog, {}, h("button", {
+    id: "prevent-escape", onKeyDown: (e) => { if (e.key === "Escape") e.preventDefault(); },
+  }, "Child"));
+  await act(async () => document.getElementById("prevent-escape").focus());
+  await escape();
+  assert.deepEqual(dialog.calls, []);
+});
+
+test("a sampled top layer removed by a child handler never falls through to the bottom", async (t) => {
+  const bottom = await mount(t, Dialog);
+  const top = await mount(t, Dialog, {}, h("button", {
+    id: "remove-top", onKeyDown: (e) => { if (e.key === "Escape") top.closeSync(); },
+  }, "Remove top"));
+  await act(async () => document.getElementById("remove-top").focus());
+  await escape();
+  assert.deepEqual(bottom.calls, []);
+  assert.deepEqual(top.calls, [], "already removed top must not receive another close");
+  assert.equal(document.querySelectorAll('.pl-dialog').length, 1);
+  await act(async () => document.querySelector('.pl-dialog').focus());
+  await escape();
+  assert.deepEqual(bottom.calls, ["close"]);
+});
+
+
+test("a React child can stopPropagation on Escape to keep its Dialog open", async (t) => {
+  const dialog = await mount(t, Dialog, {}, h("button", {
+    id: "stop-escape", onKeyDown: (e) => { if (e.key === "Escape") e.stopPropagation(); },
+  }, "Child"));
+  await act(async () => document.getElementById("stop-escape").focus());
+  await escape();
+  assert.deepEqual(dialog.calls, []);
 });
