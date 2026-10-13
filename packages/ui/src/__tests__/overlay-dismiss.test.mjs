@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { mkdirSync } from "node:fs";
+import { mkdirSync, readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { buildSync } from "esbuild";
@@ -10,7 +10,7 @@ const window = new Window({ url: "https://ds.test/" });
 globalThis.window = window;
 globalThis.document = window.document;
 Object.defineProperty(globalThis, "navigator", { value: window.navigator, configurable: true });
-for (const key of ["HTMLElement", "HTMLInputElement", "Element", "Node", "NodeFilter", "DocumentFragment", "Event", "CustomEvent", "MouseEvent", "KeyboardEvent", "MutationObserver", "ResizeObserver"])
+for (const key of ["SVGElement", "HTMLElement", "HTMLInputElement", "Element", "Node", "NodeFilter", "DocumentFragment", "Event", "CustomEvent", "MouseEvent", "KeyboardEvent", "MutationObserver", "ResizeObserver"])
   globalThis[key] = window[key];
 globalThis.getComputedStyle = window.getComputedStyle.bind(window);
 globalThis.requestAnimationFrame = window.requestAnimationFrame.bind(window);
@@ -19,11 +19,11 @@ globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 const srcDir = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const outfile = resolve(srcDir, "../node_modules/.cache/pl-ui-tests/overlay-dismiss.bundle.mjs");
 mkdirSync(dirname(outfile), { recursive: true });
-buildSync({ stdin: { contents: 'export { Dialog, Drawer, Lightbox, Popover, Tooltip } from "./overlays"; export { Menu, MenuItem } from "./menu"; export { ConfirmChip } from "./ai"; export { EditableText } from "./forms";', resolveDir: srcDir, loader: "ts" }, bundle: true, packages: "external", format: "esm", jsx: "automatic", outfile });
+buildSync({ stdin: { contents: 'export * as overlayExports from "./overlays"; export * as paletteExports from "./command-palette"; export { CommandPalette, createPaletteRegistry, pluginView } from "./command-palette"; export { Dialog, Drawer, Lightbox, Popover, Tooltip } from "./overlays"; export { Menu, MenuItem } from "./menu"; export { ConfirmChip } from "./ai"; export { EditableText } from "./forms";', resolveDir: srcDir, loader: "ts" }, bundle: true, packages: "external", format: "esm", jsx: "automatic", outfile });
 const { createElement: h, act, useState } = await import("react");
 const { createRoot } = await import("react-dom/client");
 const { flushSync } = await import("react-dom");
-const { Dialog, Drawer, Lightbox, Popover, Tooltip, Menu, MenuItem, ConfirmChip, EditableText } = await import(outfile);
+const { Dialog, Drawer, Lightbox, Popover, Tooltip, Menu, MenuItem, ConfirmChip, EditableText, CommandPalette, createPaletteRegistry, pluginView, overlayExports, paletteExports } = await import(outfile);
 
 async function mount(t, Component, props = {}, children) {
   const container = document.createElement("div");
@@ -209,4 +209,145 @@ test("a React child can stopPropagation on Escape to keep its Dialog open", asyn
   await act(async () => document.getElementById("stop-escape").focus());
   await escape();
   assert.deepEqual(dialog.calls, []);
+});
+
+
+async function paletteHost(t, { Parent = Dialog, presentation = "overlay", sibling = false, claim, initiallyOpen = false } = {}) {
+  const container = document.createElement("div");
+  document.body.appendChild(container);
+  const root = createRoot(container);
+  const calls = [];
+  let updateParent, updatePalette, state;
+  const registry = createPaletteRegistry({ views: [
+    { id: "commands", render: ctx => h("button", { id: "push-view", onClick: () => ctx.enter("detail") }, "Push view") },
+    { id: "detail", title: "Detail", render: () => h("button", { id: "view-child", onKeyDown: e => {
+      if (e.key === "Escape" && claim) e[claim]();
+    } }, "Detail child") },
+    pluginView({ id: "frame", title: "Frame", srcDoc: "<button>Frame child</button>" }),
+  ], commands: [] });
+  function App() {
+    const [parent, setParent] = useState(true);
+    const [palette, setPalette] = useState(initiallyOpen);
+    updateParent = setParent; updatePalette = setPalette; state = { parent, palette };
+    const child = h(CommandPalette, { registry, presentation, open: palette, onOpenChange: value => { calls.push("palette:" + value); setPalette(value); } });
+    return Parent ? h("div", null,
+      h(Parent, { open: parent, title: "Host", onClose: () => { calls.push("parent"); flushSync(() => setParent(false)); } }, sibling ? null : child),
+      sibling ? child : null) : child;
+  }
+  await act(async () => root.render(h(App)));
+  t.after(async () => { await act(async () => root.unmount()); container.remove(); });
+  await act(async () => updatePalette(true));
+  await act(async () => document.getElementById("push-view").focus());
+  return { calls, state: () => state, registry,
+    parent: async value => act(async () => updateParent(value)),
+    palette: async value => act(async () => updatePalette(value)),
+    push: async () => { await click(document.getElementById("push-view")); await act(async () => document.getElementById("view-child").focus()); },
+  };
+}
+
+for (const Parent of [Dialog, Drawer]) {
+  for (const presentation of ["overlay", "fullscreen"]) {
+    test(`modal palette ${presentation} in ${Parent.name} consumes Escape and clears host open state`, async t => {
+      const ui = await paletteHost(t, { Parent, presentation });
+      await escape();
+      assert.deepEqual({ calls: ui.calls, state: ui.state() }, { calls: ["palette:false"], state: { parent: true, palette: false } });
+      assert.equal(document.body.style.overflow, "hidden");
+      await act(async () => document.body.focus());
+      await escape();
+      assert.deepEqual(ui.calls, ["palette:false", "parent"]);
+    });
+  }
+}
+
+test("pushed palette view pops once while palette and Dialog stay open", async t => {
+  const ui = await paletteHost(t); await ui.push(); await escape();
+  assert.ok(document.getElementById("push-view"));
+  assert.deepEqual(ui.calls, []);
+  assert.deepEqual(ui.state(), { parent: true, palette: true });
+});
+
+for (const presentation of ["overlay", "inline"]) {
+  for (const claim of ["preventDefault", "stopPropagation"]) {
+    test(`${presentation} palette child ${claim} keeps its view and Dialog open`, async t => {
+      const ui = await paletteHost(t, { presentation, claim }); await ui.push(); await escape();
+      assert.ok(document.getElementById("view-child"));
+      assert.deepEqual(ui.calls, []);
+      assert.deepEqual(ui.state(), { parent: true, palette: true });
+    });
+  }
+}
+
+for (const presentation of ["overlay", "fullscreen", "inline"]) {
+  test(`standalone ${presentation} palette pops then closes`, async t => {
+    const ui = await paletteHost(t, { Parent: null, presentation }); await ui.push(); await escape();
+    assert.ok(document.getElementById("push-view"));
+    await act(async () => document.getElementById("push-view").focus()); await escape();
+    assert.deepEqual(ui.calls, ["palette:false"]);
+  });
+}
+
+test("inline palette claims focused Escape before Dialog without owning scroll lock", async t => {
+  const ui = await paletteHost(t, { presentation: "inline" }); await ui.push(); await escape();
+  assert.deepEqual(ui.calls, []);
+  await act(async () => document.getElementById("push-view").focus()); await escape();
+  assert.deepEqual(ui.calls, ["palette:false"]);
+  assert.equal(document.body.style.overflow, "hidden");
+  await act(async () => document.body.focus()); await escape();
+  assert.deepEqual(ui.calls, ["palette:false", "parent"]);
+});
+
+for (const first of ["parent", "palette"]) {
+  test(`shared scroll lock restores only after last close: ${first} first`, async t => {
+    document.body.style.overflow = "scroll";
+    t.after(() => { document.body.style.overflow = ""; });
+    const ui = await paletteHost(t, { sibling: true });
+    await ui[first](false);
+    assert.equal(document.body.style.overflow, "hidden");
+    await ui[first === "parent" ? "palette" : "parent"](false);
+    assert.equal(document.body.style.overflow, "scroll");
+  });
+}
+
+test("same-origin iframe Escape still pops its palette view without closing Dialog", async t => {
+  const ui = await paletteHost(t);
+  // Swap the root view for a button that enters the real pluginView iframe.
+  await act(async () => ui.registry.registerViews([{ id: "commands", render: ctx => h("button", { id: "enter-frame", onClick: () => ctx.enter("frame") }, "Frame") }]));
+  await click(document.getElementById("enter-frame"));
+  const frame = document.querySelector("iframe");
+  await act(async () => frame.dispatchEvent(new window.Event("load")));
+  await act(async () => frame.contentWindow.document.dispatchEvent(new frame.contentWindow.KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true })));
+  assert.ok(document.getElementById("enter-frame"));
+  assert.deepEqual(ui.calls, []);
+});
+
+test("shared overlay hook is not part of any public export", () => {
+  assert.equal("useOverlayLayer" in overlayExports, false);
+  assert.equal("useOverlayLayer" in paletteExports, false);
+  const pkg = JSON.parse(readFileSync(resolve(srcDir, "../package.json"), "utf8"));
+  assert.ok(!Object.values(pkg.exports).some(path => path.includes("overlay-layer")));
+});
+
+
+test("initially open nested palette joins above its Dialog", async t => {
+  const ui = await paletteHost(t, { initiallyOpen: true });
+  await escape();
+  assert.deepEqual(ui.calls, ["palette:false"]);
+  assert.equal(ui.state().parent, true);
+});
+
+test("modal palette still owns Escape when focus falls to body", async t => {
+  const ui = await paletteHost(t);
+  await act(async () => document.activeElement.blur());
+  await escape();
+  assert.deepEqual(ui.calls, ["palette:false"]);
+});
+
+test("inline palette does not claim Escape outside its panel or lock body scroll", async t => {
+  const before = document.body.style.overflow;
+  const ui = await paletteHost(t, { Parent: null, presentation: "inline" });
+  assert.equal(document.body.style.overflow, before);
+  await act(async () => document.activeElement.blur());
+  await escape();
+  assert.deepEqual(ui.calls, []);
+  assert.equal(ui.state().palette, true);
 });

@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react";
 import type { CSSProperties } from "react";
-import { useState } from "react";
+import { useMemo, useState } from "react";
+import { CommandPalette, createPaletteRegistry, pluginView } from "./command-palette";
 import { Button } from "./primitives";
 import { Field } from "./forms";
 import { ConfirmDialog, Dialog, Drawer, Lightbox, Popover, PopoverClose, Tooltip, ToastProvider, useToast } from "./overlays";
@@ -397,6 +398,38 @@ export const StackedEscape: Story = {
           </Dialog>
         </>
       );
+    }
+    return <Demo />;
+  },
+};
+
+
+/** Modal palette Escape participates in the same layer stack as its parent. */
+export const PaletteInDialog: Story = {
+  render: () => {
+    function Demo() {
+      const [dialog, setDialog] = useState(false);
+      const [palette, setPalette] = useState(false);
+      const registry = useMemo(() => createPaletteRegistry({
+        commands: [
+          { id: "detail", label: "Open detail", run: ctx => ctx.enter("detail") },
+          { id: "frame", label: "Open iframe", run: ctx => ctx.enter("frame") },
+        ],
+        views: [
+          { id: "detail", title: "Detail", render: () => <Button onKeyDown={e => {
+            if (e.key === "Escape") e.preventDefault();
+          }}>Child claims Escape</Button> },
+          pluginView({ id: "frame", title: "Frame", srcDoc: "<button>Frame action</button>" }),
+        ],
+      }), []);
+      return <>
+        <Button onClick={() => setDialog(true)}>Open host dialog</Button>
+        <output aria-label="Layer state">{JSON.stringify({ dialog, palette })}</output>
+        <Dialog open={dialog} onClose={() => setDialog(false)} title="Palette host">
+          <Button onClick={() => setPalette(true)}>Open nested palette</Button>
+          <CommandPalette open={palette} onOpenChange={setPalette} registry={registry} />
+        </Dialog>
+      </>;
     }
     return <Demo />;
   },
