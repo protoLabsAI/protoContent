@@ -57,6 +57,7 @@ module.exports = {
         "ui-base": tokens.font.size.base,
         "ui-lg": tokens.font.size.lg,
         "ui-xl": tokens.font.size.xl,
+        "ui-display": tokens.font.size.display,
       },
       borderRadius: {
         DEFAULT: tokens.radius,

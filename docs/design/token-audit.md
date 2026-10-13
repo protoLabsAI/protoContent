@@ -10,9 +10,9 @@ and every downstream consumer in `apps/*`, `packages/ui`, and
 `packages/vitepress-theme`.
 
 **Method.** The build's own `flatten()` + `kebab()` logic (`build.mjs:25-34`)
-emits **81** `--pl-*` variables from `tokens` (plus the light overrides) — the
+emits **82** `--pl-*` variables from `tokens` (plus the light overrides) — the
 original 67, the 7-step `--pl-font-size-*` type scale (`3xs`..`xl` = 10..18px)
-added in #527, the 4-step radius scale `--pl-radius-{md,lg,xl,pill}`
+added in #527 plus the opt-in `display` readout step (28px, #534), the 4-step radius scale `--pl-radius-{md,lg,xl,pill}`
 (6/8/12/999px, base `--pl-radius` unchanged) added in #525 (see the "Not orphaned"
 note under §A), and the 3 space half-steps `--pl-space-{0_5,1_5,2_5}`
 (2/6/10px) added in #547. That set
@@ -69,8 +69,8 @@ or in the Storybook swatch catalog.
 > **Not orphaned (checked):** `color.brand.indigoDeep`, `color.brand.indigoBright`,
 > every `bg*` / `fg*` surface, `shadow.glow` (via the `--pl-gradient-brand` /
 > glow path documented in `vitepress-theme/CHANGELOG.md:85`), and all
-> `motion.*` except `theme`. Also **the 7 `--pl-font-size-*` type-scale steps**
-> (`3xs`..`xl`, #527): the Tailwind preset (#529) maps them to `text-*`
+> `motion.*` except `theme`. Also **the 8 `--pl-font-size-*` steps (including display)**
+> (`3xs`..`xl`, #527, plus `display`, #534): the Tailwind preset (#529) maps them to `text-*`
 > utilities, which is a live consumer by this doc's definition, so the scale is
 > live in addition to the Storybook Foundations catalog (#530) — and the catalog
 > alone would *not* count. `size.base` re-uses the anchor

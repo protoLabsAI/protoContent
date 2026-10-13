@@ -61,6 +61,7 @@ const TYPE_SCALE: Array<[string, string]> = [
   ["base", "14px"],
   ["lg", "16px"],
   ["xl", "18px"],
+  ["display", "28px"],
 ];
 
 export const Typography: Story = {
@@ -85,9 +86,14 @@ export const Typography: Story = {
             <code style={{ fontFamily: "var(--pl-font-mono)", fontSize: "var(--pl-font-size-2xs)", color: "var(--pl-color-fg-muted)", minWidth: "20ch" }}>
               --pl-font-size-{step} · {px}
             </code>
-            <span style={{ fontSize: `var(--pl-font-size-${step})` }}>
-              We build systems that build themselves.
+            <span style={{ fontSize: `var(--pl-font-size-${step})`, fontFamily: step === "display" ? "var(--pl-font-mono)" : undefined }}>
+              {step === "display" ? "482 913" : "We build systems that build themselves."}
             </span>
+            {step === "display" && (
+              <span style={{ fontSize: "var(--pl-font-size-xs)", color: "var(--pl-color-fg-muted)" }}>
+                Single-value readouts only (pairing codes, big metrics). Never body text or headings. Pair with <code>--pl-font-mono</code> for codes.
+              </span>
+            )}
           </div>
         ))}
       </section>
