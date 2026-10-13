@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react";
 import { useState } from "react";
+import { Button } from "./primitives";
 import { Checkbox, Combobox, DropdownSelect, Field, FormField, Input, Radio, RadioCard, RadioCardGroup, RadioGroup, SecretInput, Select, Switch, Textarea } from "./forms";
 
 // Inline demo glyph — the DS is icon-agnostic, so stories don't pull an icon lib.
@@ -216,6 +217,7 @@ export const RadioCards: Story = {
   render: () => {
     function Demo() {
       const [runtime, setRuntime] = useState("native");
+      const [preview, setPreview] = useState("");
       return (
         <div style={{ display: "grid", gap: 16, maxWidth: 460 }}>
           {/* Plain title + blurb (a 2-up choice). */}
@@ -229,6 +231,14 @@ export const RadioCards: Story = {
             <RadioCard value="acp" icon={<Glyph d={botIcon} />} title="ACP" blurb="CLI agent" />
             <RadioCard value="managed" icon={<Glyph d={cpuIcon} />} title="Managed" blurb="Disabled" disabled />
           </RadioCardGroup>
+          {/* Actions are independent controls inside the card border. */}
+          <RadioCardGroup value={runtime} onValueChange={setRuntime} name="runtime-actions">
+            <RadioCard value="native" title="Native model" blurb="Gateway loop"
+              action={<Button size="sm" variant="ghost" onClick={() => setPreview("Native includes the gateway loop.")}>What's included →</Button>} />
+            <RadioCard value="acp" title="Coding agent" blurb="CLI agent"
+              action={<Button size="sm" variant="ghost" onClick={() => setPreview("Coding agent includes CLI integration.")}>What's included →</Button>} />
+          </RadioCardGroup>
+          <p role="status" style={{ margin: 0, fontSize: "var(--pl-font-size-sm)", color: "var(--pl-color-fg-muted)" }}>{preview}</p>
         </div>
       );
     }
