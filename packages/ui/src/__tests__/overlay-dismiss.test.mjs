@@ -351,3 +351,33 @@ test("inline palette does not claim Escape outside its panel or lock body scroll
   assert.deepEqual(ui.calls, []);
   assert.equal(ui.state().palette, true);
 });
+
+test("inline palette leaves Escape from a portalled Dialog to that modal layer", async t => {
+  const container = document.createElement("div");
+  document.body.appendChild(container);
+  const root = createRoot(container);
+  t.after(async () => { await act(async () => root.unmount()); container.remove(); });
+  const calls = [];
+  function View() {
+    const [open, setOpen] = useState(false);
+    return h("div", null,
+      h("button", { id: "open-portal-dialog", onClick: () => setOpen(true) }, "Open dialog"),
+      h(Dialog, { open, title: "Portal dialog", onClose: () => { calls.push("dialog"); setOpen(false); } },
+        h("button", { id: "portal-dialog-child" }, "Dialog action")),
+    );
+  }
+  const registry = createPaletteRegistry({ views: [{ id: "commands", render: () => h(View) }], commands: [] });
+  await act(async () => root.render(h(CommandPalette, {
+    registry, open: true, presentation: "inline", onOpenChange: () => calls.push("palette"),
+  })));
+  await click(document.getElementById("open-portal-dialog"));
+  await act(async () => document.getElementById("portal-dialog-child").focus());
+  assert.equal(document.querySelector(".pl-cmdk__panel").contains(document.activeElement), false);
+  await escape();
+  assert.deepEqual(calls, ["dialog"], "React portal bubbling must not let the inline host consume Escape");
+  assert.equal(document.querySelector(".pl-dialog"), null);
+  assert.ok(document.querySelector(".pl-cmdk__panel"));
+  await act(async () => document.getElementById("open-portal-dialog").focus());
+  await escape();
+  assert.deepEqual(calls, ["dialog", "palette"], "focused inline content still owns its next Escape");
+});

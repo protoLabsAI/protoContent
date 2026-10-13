@@ -395,8 +395,9 @@ export function CommandPalette({
   const onPanelKeyDown = useCallback(
     (e: ReactKeyboardEvent<HTMLDivElement>) => {
       // Inline palettes claim Escape only from inside their own panel, after
-      // children have first refusal. They neither lock scroll nor own global keys.
-      if (!isOverlay && e.key === "Escape" && !e.defaultPrevented) {
+      // children have first refusal. React portal events also bubble here, but a
+      // portalled modal owns its own Escape even when this is its React parent.
+      if (!isOverlay && e.key === "Escape" && !e.defaultPrevented && panelRef.current?.contains(e.target as Node)) {
         e.preventDefault();
         back();
       }
