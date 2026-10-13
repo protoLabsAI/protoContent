@@ -122,7 +122,8 @@ export function buildVegaConfig(tok) {
     axis: guide({
       domainColor: axis, tickColor: axis, gridColor: grid,
       labelFontSize: 11, titleFontSize: 12, titleFontWeight: 500,
-      labelLimit: 180,
+      // A fixed budget works across single and composed views with different width signals.
+      labelLimit: 120,
     }),
     legend: guide({
       labelFontSize: 11, titleFontSize: 12, titleFontWeight: 500,
