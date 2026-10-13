@@ -1,5 +1,18 @@
 # @protolabsai/ui-css
 
+## 0.68.0
+
+### Minor Changes
+
+- fb89382: Add command palette filter and rank callbacks, display-only shortcut keycaps, public matchCommand, and source icons. Preserve selection by command identity through reranking and keep remote results unfiltered unless explicitly opted in.
+- 178677b: Add a RadioCard action slot as a sibling of the selectable label inside the card border. Actions keep independent focus and activation, while cards without an action retain their existing markup.
+
+### Patch Changes
+
+- Updated dependencies [243fdcc]
+- Updated dependencies [ed4c907]
+  - @protolabsai/design@0.13.0
+
 ## 0.67.0
 
 ### Minor Changes
