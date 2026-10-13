@@ -57,7 +57,7 @@ const pointValues = POINT_TIERS.flatMap((tier, t) =>
 );
 
 export const SPECS = {
-  // Horizontal bars with long category labels (>40 chars, to prove `labelLimit`) and
+  // Horizontal bars with one deliberately long label (>40 chars) to show truncation and
   // negative values (a wind-down segment runs past zero).
   Bar: {
     title: "Net change by segment",
@@ -67,9 +67,9 @@ export const SPECS = {
       data: {
         values: [
           { segment: "Quarterly revenue from the EMEA enterprise segment", value: 128 },
-          { segment: "Self-serve monthly subscriptions across every region", value: 54 },
-          { segment: "Professional services and onboarding engagements", value: -37 },
-          { segment: "Legacy perpetual licenses being wound down this year", value: -82 },
+          { segment: "Self-serve subscriptions", value: 54 },
+          { segment: "Professional services", value: -37 },
+          { segment: "Legacy licenses", value: -82 },
         ],
       },
       mark: "bar",

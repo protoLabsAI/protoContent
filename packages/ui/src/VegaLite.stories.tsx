@@ -71,8 +71,9 @@ function VegaChart({ spec, mode }: { spec: TopLevelSpec; mode: Mode }) {
       style={{
         ...vars,
         margin: 0,
-        flex: "1 1 300px",
-        minWidth: 300,
+        flex: "0 1 auto",
+        maxWidth: "100%",
+        minWidth: 0,
         padding: "var(--pl-space-4)",
         background: "var(--pl-color-bg)",
         color: "var(--pl-color-fg)",
@@ -85,7 +86,7 @@ function VegaChart({ spec, mode }: { spec: TopLevelSpec; mode: Mode }) {
       >
         {mode}
       </figcaption>
-      <div ref={hostRef} />
+      <div ref={hostRef} style={{ overflowX: "auto", maxWidth: "100%" }} />
     </figure>
   );
 }
@@ -93,7 +94,7 @@ function VegaChart({ spec, mode }: { spec: TopLevelSpec; mode: Mode }) {
 // The same spec, dark | light, side by side — so the ground always matches the chart.
 function Pair({ spec }: { spec: TopLevelSpec }) {
   return (
-    <div style={{ display: "flex", flexWrap: "wrap", gap: "var(--pl-space-3)" }}>
+    <div style={{ display: "flex", flexWrap: "wrap", gap: "var(--pl-space-3)", maxWidth: "100%", minWidth: 0 }}>
       <VegaChart spec={spec} mode="dark" />
       <VegaChart spec={spec} mode="light" />
     </div>
