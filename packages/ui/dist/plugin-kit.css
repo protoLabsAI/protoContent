@@ -4396,7 +4396,6 @@ a.pl-changelog__version:hover {
 }
 
 /* ── Source attribution (header chip + per-row chip) ───────────────────────────── */
-.pl-cmdk__source,
 .pl-cmdk-commands__shortcut {
   display: inline-flex;
   align-items: center;
@@ -4404,6 +4403,7 @@ a.pl-changelog__version:hover {
   flex-shrink: 0;
 }
 
+.pl-cmdk__source,
 .pl-cmdk-commands__chip {
   display: inline-flex;
   align-items: center;
