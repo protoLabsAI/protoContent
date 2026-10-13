@@ -1,5 +1,5 @@
 // Behavioral test for the Foundations > Typography story's "Type scale" section.
-// It must render one sample line per --pl-font-size-<step> (3xs..xl), each labeled
+// It must render one sample line per --pl-font-size-<step> (3xs..xl plus display), each labeled
 // with its var name + px value, and every rendered font-size in that section must be
 // a var(--pl-font-size-*) token — no literal px. Same harness shape as
 // markdown-image.test.mjs / overlays.test.mjs: compile the .tsx with esbuild
@@ -44,7 +44,7 @@ const { act } = await import("react");
 const { createRoot } = await import("react-dom/client");
 const { Typography, Geometry } = await import(outfile);
 
-// The seven type-scale steps, in ladder order, with their px values.
+// The eight type-scale steps, in ladder order, with their px values.
 const STEPS = [
   ["3xs", "10px"],
   ["2xs", "11px"],
@@ -53,6 +53,7 @@ const STEPS = [
   ["base", "14px"],
   ["lg", "16px"],
   ["xl", "18px"],
+  ["display", "28px"],
 ];
 
 let root;
@@ -95,6 +96,14 @@ describe("Foundations > Typography — Type scale section", () => {
       assert.match(text, new RegExp(`--pl-font-size-${step}`), `label names --pl-font-size-${step}`);
       assert.ok(text.includes(px), `label shows ${px}`);
     }
+  });
+
+  it("shows display as a monospace readout with its usage restriction", () => {
+    const sample = [...section.querySelectorAll("span")].find((el) => el.style.fontSize === "var(--pl-font-size-display)");
+    assert.ok(sample);
+    assert.equal(sample.textContent, "482 913");
+    assert.equal(sample.style.fontFamily, "var(--pl-font-mono)");
+    assert.match(sample.parentElement.textContent, /Single-value readouts only \(pairing codes, big metrics\). Never body text or headings. Pair with --pl-font-mono for codes\./);
   });
 
   it("uses no literal px font-size anywhere in the section (tokens only)", () => {

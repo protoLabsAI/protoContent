@@ -130,6 +130,7 @@ A theme-invariant type scale (size doesn't vary by theme, so it lives in `tokens
 | `--pl-font-size-base` | 14px | Body / prose — the anchor, equal to `--pl-font-base-size`. |
 | `--pl-font-size-lg` | 16px | Section titles. |
 | `--pl-font-size-xl` | 18px | Panel / page headings. |
+| `--pl-font-size-display` | 28px | Single-value readouts only (pairing codes, big metrics). Never body text or headings. Pair with `--pl-font-mono` for codes. |
 
 ```css
 .metric-tag { font-size: var(--pl-font-size-3xs); }
