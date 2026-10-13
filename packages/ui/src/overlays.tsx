@@ -7,21 +7,57 @@ import { cx } from "./internal";
 import type { Status } from "./internal";
 import { Button } from "./primitives";
 
-/** Esc-to-close + body scroll-lock while `open`. Shared by Dialog + Drawer. */
-function useOverlayDismiss(open: boolean, onClose?: () => void) {
+type OverlayEntry = {
+  token: symbol;
+  node: RefObject<HTMLElement | null>;
+  close: () => void;
+};
+const overlayStack: OverlayEntry[] = [];
+let bodyOverflow = "";
+
+function onOverlayEscape(event: KeyboardEvent) {
+  if (event.key !== "Escape" || event.defaultPrevented) return;
+  // Sample once, before Radix or an onClose can synchronously unmount a layer.
+  const top = overlayStack[overlayStack.length - 1];
+  if (!top) return;
+  const poppers = document.querySelectorAll<HTMLElement>(
+    '[data-radix-popper-content-wrapper] > [data-state="open"], [role="menu"][data-state="open"], [role="listbox"][data-state="open"]',
+  );
+  const interactiveAbove = Array.from(poppers).some((popper) => {
+    if (popper.matches('[role="tooltip"]') || popper.querySelector('[role="tooltip"]')) return false;
+    // Portals later in body are above this overlay; an older popper underneath a
+    // newly opened dialog must not prevent that dialog from closing.
+    const node = top.node.current;
+    return !node || !!(node.compareDocumentPosition(popper) & Node.DOCUMENT_POSITION_FOLLOWING);
+  });
+  if (!interactiveAbove) {
+    event.preventDefault();
+    top.close();
+  }
+}
+
+/** One Escape owner + shared body scroll-lock for Dialog, Drawer and Lightbox. */
+function useOverlayDismiss(open: boolean, onClose: (() => void) | undefined, node: RefObject<HTMLElement | null>) {
+  const closeRef = useRef(onClose);
+  closeRef.current = onClose;
   useEffect(() => {
     if (!open) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose?.();
-    };
-    document.addEventListener("keydown", onKey);
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
+    const entry: OverlayEntry = { token: Symbol("overlay"), node, close: () => closeRef.current?.() };
+    if (overlayStack.length === 0) {
+      bodyOverflow = document.body.style.overflow;
+      document.body.style.overflow = "hidden";
+      window.addEventListener("keydown", onOverlayEscape, true);
+    }
+    overlayStack.push(entry);
     return () => {
-      document.removeEventListener("keydown", onKey);
-      document.body.style.overflow = prev;
+      const index = overlayStack.findIndex((layer) => layer.token === entry.token);
+      if (index !== -1) overlayStack.splice(index, 1);
+      if (overlayStack.length === 0) {
+        window.removeEventListener("keydown", onOverlayEscape, true);
+        document.body.style.overflow = bodyOverflow;
+      }
     };
-  }, [open, onClose]);
+  }, [open, node]);
 }
 
 /** Render `node` into `<body>`, or `null` when closed / server-side.
@@ -107,7 +143,7 @@ export function Dialog({
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const labelId = useId();
-  useOverlayDismiss(open, onClose);
+  useOverlayDismiss(open, onClose, ref);
   useFocusTrap(ref, open);
   return overlayPortal(
     open,
@@ -236,7 +272,7 @@ export function Drawer({
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const labelId = useId();
-  useOverlayDismiss(open, onClose);
+  useOverlayDismiss(open, onClose, ref);
   useFocusTrap(ref, open);
   const vertical = side === "top" || side === "bottom";
   const extent = size ?? width;
@@ -303,7 +339,7 @@ export function Lightbox({
   className?: string;
 }) {
   const ref = useRef<HTMLDivElement>(null);
-  useOverlayDismiss(open, onClose);
+  useOverlayDismiss(open, onClose, ref);
   useFocusTrap(ref, open);
   return overlayPortal(
     open,

@@ -377,3 +377,27 @@ export const Tooltips: Story = {
     </div>
   ),
 };
+
+/** Escape peels off the popover, then the nested dialog, then the parent. */
+export const StackedEscape: Story = {
+  render: () => {
+    function Demo() {
+      const [outer, setOuter] = useState(false);
+      const [inner, setInner] = useState(false);
+      return (
+        <>
+          <Button onClick={() => setOuter(true)}>Open parent dialog</Button>
+          <Dialog open={outer} onClose={() => setOuter(false)} title="Parent dialog">
+            <Button onClick={() => setInner(true)}>Open nested dialog</Button>
+            <Dialog open={inner} onClose={() => setInner(false)} title="Nested dialog">
+              <Popover trigger={<Button>Open popover</Button>}>
+                <Button>Popover action</Button>
+              </Popover>
+            </Dialog>
+          </Dialog>
+        </>
+      );
+    }
+    return <Demo />;
+  },
+};
