@@ -1,0 +1,879 @@
+{
+  "type": "evidence-368px-dpr2-composite-620",
+  "pr617": "4ae7174bd9c5928d74039bef4f914c476993adb1",
+  "pr620menuCSS": "d5b2ec11a7a26534316bedf493655c9bf4880fa4",
+  "pr620menuFile": "packages/ui-css/styles/menu.css",
+  "pr620menuSHA256": "0a25752ff4ff624be5022f876ab866849660c9d4754b1f82e913fdb7b2ae3a6a",
+  "base": "2522ee78bdb0a809025bf3076634f69f6f9509f8",
+  "candidateState": true,
+  "note": "Composite candidate: PR617 nav/TabBar@4ae7174 + PR620 menu.css@d5b2ec1. Neither SHA merged. Lead merges 620 then verifies 617 merged-state.",
+  "target": {
+    "cssPx": 368,
+    "devicePx": 736,
+    "dpr": 2,
+    "description": "user-approved: 737 device px ÷ DPR 2 = 368.5 → 368 CSS px; real Chat rail beside Board at 100% zoom"
+  },
+  "viewport": {
+    "cssW": 900,
+    "cssH": 920,
+    "deviceScaleFactor": 2
+  },
+  "measuredContainerCssPx": 368,
+  "pageScale": 1,
+  "provenance": "Composite candidate: PR617@4ae7174 + PR620 menu.css@d5b2ec1 injected via Puppeteer addStyleTag. Puppeteer headless Chrome, file:///tmp/qa-pr617/index.html — NOT actual Chat geometry; fixture screenshots only",
+  "total": 79,
+  "passed": 78,
+  "failed": 1,
+  "requiredAccessibilityFailures": 0,
+  "verdict": "PASS",
+  "publicationVerdict": "AUTHORIZED — 78/79 required checks pass; 1 accepted-observation per lead (A11Y-23b)",
+  "acceptedObservations": [
+    {
+      "check": "A11Y-23b: pointer-hover item has no :focus-visible ring (bg-change only, design intent)",
+      "rawDetail": "outlineStyle=solid isFocused=true",
+      "disposition": "ACCEPTED — native :focus-visible behavior (Chrome 107+ fires :fv on programmatic focus(); Radix calls item.focus() on all highlights); not a WCAG failure; spec/acceptance amended per lead review",
+      "leadApprovalRef": "https://github.com/protoLabsAI/protoContent/pull/620#pullrequestreview-5559711150"
+    }
+  ],
+  "screenshots": [
+    {
+      "name": "368-dark-closed",
+      "path": "/tmp/qa-pr617/results/screenshots-620/368-dark-closed.png",
+      "description": "368px collapsed CLOSED, dark — switcher shows active tab label",
+      "state": "closed",
+      "sectionId": "section-c",
+      "viewport": {
+        "cssW": 900,
+        "cssH": 920
+      },
+      "devicePixelRatio": 2,
+      "containerMeasuredCssPx": 368,
+      "pageScale": 1,
+      "sourceHeadSHA_617": "4ae7174bd9c5928d74039bef4f914c476993adb1",
+      "menuCSS_PR620": "d5b2ec11a7a26534316bedf493655c9bf4880fa4",
+      "candidateState": true,
+      "provenance": "Composite candidate: PR617@4ae7174 + PR620 menu.css@d5b2ec1 injected. Puppeteer headless Chrome, file:///tmp/qa-pr617/index.html — NOT actual Chat geometry; fixture screenshots only"
+    },
+    {
+      "name": "368-dark-open",
+      "path": "/tmp/qa-pr617/results/screenshots-620/368-dark-open.png",
+      "description": "368px menu OPEN, dark — radio items, aria-checked on active",
+      "state": "open",
+      "sectionId": "section-c",
+      "viewport": {
+        "cssW": 900,
+        "cssH": 920
+      },
+      "devicePixelRatio": 2,
+      "containerMeasuredCssPx": 368,
+      "pageScale": 1,
+      "sourceHeadSHA_617": "4ae7174bd9c5928d74039bef4f914c476993adb1",
+      "menuCSS_PR620": "d5b2ec11a7a26534316bedf493655c9bf4880fa4",
+      "candidateState": true,
+      "provenance": "Composite candidate: PR617@4ae7174 + PR620 menu.css@d5b2ec1 injected. Puppeteer headless Chrome, file:///tmp/qa-pr617/index.html — NOT actual Chat geometry; fixture screenshots only"
+    },
+    {
+      "name": "368-dark-actions",
+      "path": "/tmp/qa-pr617/results/screenshots-620/368-dark-actions.png",
+      "description": "368px management submenu (Rename/Close), dark",
+      "state": "actions",
+      "sectionId": "section-c",
+      "viewport": {
+        "cssW": 900,
+        "cssH": 920
+      },
+      "devicePixelRatio": 2,
+      "containerMeasuredCssPx": 368,
+      "pageScale": 1,
+      "sourceHeadSHA_617": "4ae7174bd9c5928d74039bef4f914c476993adb1",
+      "menuCSS_PR620": "d5b2ec11a7a26534316bedf493655c9bf4880fa4",
+      "candidateState": true,
+      "provenance": "Composite candidate: PR617@4ae7174 + PR620 menu.css@d5b2ec1 injected. Puppeteer headless Chrome, file:///tmp/qa-pr617/index.html — NOT actual Chat geometry; fixture screenshots only"
+    },
+    {
+      "name": "368-dark-rename",
+      "path": "/tmp/qa-pr617/results/screenshots-620/368-dark-rename.png",
+      "description": "368px rename editor focused, dark",
+      "state": "rename",
+      "sectionId": "section-c",
+      "viewport": {
+        "cssW": 900,
+        "cssH": 920
+      },
+      "devicePixelRatio": 2,
+      "containerMeasuredCssPx": 368,
+      "pageScale": 1,
+      "sourceHeadSHA_617": "4ae7174bd9c5928d74039bef4f914c476993adb1",
+      "menuCSS_PR620": "d5b2ec11a7a26534316bedf493655c9bf4880fa4",
+      "candidateState": true,
+      "provenance": "Composite candidate: PR617@4ae7174 + PR620 menu.css@d5b2ec1 injected. Puppeteer headless Chrome, file:///tmp/qa-pr617/index.html — NOT actual Chat geometry; fixture screenshots only"
+    },
+    {
+      "name": "368-light-closed",
+      "path": "/tmp/qa-pr617/results/screenshots-620/368-light-closed.png",
+      "description": "368px collapsed CLOSED, light — switcher shows active tab label",
+      "state": "closed",
+      "sectionId": "section-c",
+      "viewport": {
+        "cssW": 900,
+        "cssH": 920
+      },
+      "devicePixelRatio": 2,
+      "containerMeasuredCssPx": 368,
+      "pageScale": 1,
+      "sourceHeadSHA_617": "4ae7174bd9c5928d74039bef4f914c476993adb1",
+      "menuCSS_PR620": "d5b2ec11a7a26534316bedf493655c9bf4880fa4",
+      "candidateState": true,
+      "provenance": "Composite candidate: PR617@4ae7174 + PR620 menu.css@d5b2ec1 injected. Puppeteer headless Chrome, file:///tmp/qa-pr617/index.html — NOT actual Chat geometry; fixture screenshots only"
+    },
+    {
+      "name": "368-light-open",
+      "path": "/tmp/qa-pr617/results/screenshots-620/368-light-open.png",
+      "description": "368px menu OPEN, light — radio items, aria-checked on active",
+      "state": "open",
+      "sectionId": "section-c",
+      "viewport": {
+        "cssW": 900,
+        "cssH": 920
+      },
+      "devicePixelRatio": 2,
+      "containerMeasuredCssPx": 368,
+      "pageScale": 1,
+      "sourceHeadSHA_617": "4ae7174bd9c5928d74039bef4f914c476993adb1",
+      "menuCSS_PR620": "d5b2ec11a7a26534316bedf493655c9bf4880fa4",
+      "candidateState": true,
+      "provenance": "Composite candidate: PR617@4ae7174 + PR620 menu.css@d5b2ec1 injected. Puppeteer headless Chrome, file:///tmp/qa-pr617/index.html — NOT actual Chat geometry; fixture screenshots only"
+    },
+    {
+      "name": "368-light-actions",
+      "path": "/tmp/qa-pr617/results/screenshots-620/368-light-actions.png",
+      "description": "368px management submenu (Rename/Close), light",
+      "state": "actions",
+      "sectionId": "section-c",
+      "viewport": {
+        "cssW": 900,
+        "cssH": 920
+      },
+      "devicePixelRatio": 2,
+      "containerMeasuredCssPx": 368,
+      "pageScale": 1,
+      "sourceHeadSHA_617": "4ae7174bd9c5928d74039bef4f914c476993adb1",
+      "menuCSS_PR620": "d5b2ec11a7a26534316bedf493655c9bf4880fa4",
+      "candidateState": true,
+      "provenance": "Composite candidate: PR617@4ae7174 + PR620 menu.css@d5b2ec1 injected. Puppeteer headless Chrome, file:///tmp/qa-pr617/index.html — NOT actual Chat geometry; fixture screenshots only"
+    },
+    {
+      "name": "368-light-rename",
+      "path": "/tmp/qa-pr617/results/screenshots-620/368-light-rename.png",
+      "description": "368px rename editor focused, light",
+      "state": "rename",
+      "sectionId": "section-c",
+      "viewport": {
+        "cssW": 900,
+        "cssH": 920
+      },
+      "devicePixelRatio": 2,
+      "containerMeasuredCssPx": 368,
+      "pageScale": 1,
+      "sourceHeadSHA_617": "4ae7174bd9c5928d74039bef4f914c476993adb1",
+      "menuCSS_PR620": "d5b2ec11a7a26534316bedf493655c9bf4880fa4",
+      "candidateState": true,
+      "provenance": "Composite candidate: PR617@4ae7174 + PR620 menu.css@d5b2ec1 injected. Puppeteer headless Chrome, file:///tmp/qa-pr617/index.html — NOT actual Chat geometry; fixture screenshots only"
+    },
+    {
+      "name": "368-dark-longlabel-closed",
+      "path": "/tmp/qa-pr617/results/screenshots-620/368-dark-longlabel-closed.png",
+      "description": "368px long-label + badge=12 CLOSED, dark — truncated label in trigger",
+      "state": "closed",
+      "sectionId": "section-f",
+      "viewport": {
+        "cssW": 900,
+        "cssH": 920
+      },
+      "devicePixelRatio": 2,
+      "containerMeasuredCssPx": 368,
+      "pageScale": 1,
+      "sourceHeadSHA_617": "4ae7174bd9c5928d74039bef4f914c476993adb1",
+      "menuCSS_PR620": "d5b2ec11a7a26534316bedf493655c9bf4880fa4",
+      "candidateState": true,
+      "provenance": "Composite candidate: PR617@4ae7174 + PR620 menu.css@d5b2ec1 injected. Puppeteer headless Chrome, file:///tmp/qa-pr617/index.html — NOT actual Chat geometry; fixture screenshots only"
+    },
+    {
+      "name": "368-dark-badges-open",
+      "path": "/tmp/qa-pr617/results/screenshots-620/368-dark-badges-open.png",
+      "description": "368px menu OPEN, dark — badge:12 visible on first item",
+      "state": "open",
+      "sectionId": "section-f",
+      "viewport": {
+        "cssW": 900,
+        "cssH": 920
+      },
+      "devicePixelRatio": 2,
+      "containerMeasuredCssPx": 368,
+      "pageScale": 1,
+      "sourceHeadSHA_617": "4ae7174bd9c5928d74039bef4f914c476993adb1",
+      "menuCSS_PR620": "d5b2ec11a7a26534316bedf493655c9bf4880fa4",
+      "candidateState": true,
+      "provenance": "Composite candidate: PR617@4ae7174 + PR620 menu.css@d5b2ec1 injected. Puppeteer headless Chrome, file:///tmp/qa-pr617/index.html — NOT actual Chat geometry; fixture screenshots only"
+    },
+    {
+      "name": "368-light-longlabel-closed",
+      "path": "/tmp/qa-pr617/results/screenshots-620/368-light-longlabel-closed.png",
+      "description": "368px long-label + badge=12 CLOSED, light — truncated label in trigger",
+      "state": "closed",
+      "sectionId": "section-f",
+      "viewport": {
+        "cssW": 900,
+        "cssH": 920
+      },
+      "devicePixelRatio": 2,
+      "containerMeasuredCssPx": 368,
+      "pageScale": 1,
+      "sourceHeadSHA_617": "4ae7174bd9c5928d74039bef4f914c476993adb1",
+      "menuCSS_PR620": "d5b2ec11a7a26534316bedf493655c9bf4880fa4",
+      "candidateState": true,
+      "provenance": "Composite candidate: PR617@4ae7174 + PR620 menu.css@d5b2ec1 injected. Puppeteer headless Chrome, file:///tmp/qa-pr617/index.html — NOT actual Chat geometry; fixture screenshots only"
+    },
+    {
+      "name": "368-light-badges-open",
+      "path": "/tmp/qa-pr617/results/screenshots-620/368-light-badges-open.png",
+      "description": "368px menu OPEN, light — badge:12 visible on first item",
+      "state": "open",
+      "sectionId": "section-f",
+      "viewport": {
+        "cssW": 900,
+        "cssH": 920
+      },
+      "devicePixelRatio": 2,
+      "containerMeasuredCssPx": 368,
+      "pageScale": 1,
+      "sourceHeadSHA_617": "4ae7174bd9c5928d74039bef4f914c476993adb1",
+      "menuCSS_PR620": "d5b2ec11a7a26534316bedf493655c9bf4880fa4",
+      "candidateState": true,
+      "provenance": "Composite candidate: PR617@4ae7174 + PR620 menu.css@d5b2ec1 injected. Puppeteer headless Chrome, file:///tmp/qa-pr617/index.html — NOT actual Chat geometry; fixture screenshots only"
+    },
+    {
+      "name": "keyboard-focus-dark",
+      "path": "/tmp/qa-pr617/results/screenshots-620/keyboard-focus-dark.png",
+      "description": "368px menu item keyboard-focused, dark — :focus-visible ring (PR620 menu.css@e6d934fb)",
+      "state": "kb-focus",
+      "sectionId": "section-c",
+      "viewport": {
+        "cssW": 900,
+        "cssH": 920
+      },
+      "devicePixelRatio": 2,
+      "containerMeasuredCssPx": 368,
+      "pageScale": 1,
+      "sourceHeadSHA_617": "4ae7174bd9c5928d74039bef4f914c476993adb1",
+      "menuCSS_PR620": "d5b2ec11a7a26534316bedf493655c9bf4880fa4",
+      "candidateState": true,
+      "provenance": "Composite candidate: PR617@4ae7174 + PR620 menu.css@d5b2ec1 injected. Puppeteer headless Chrome, file:///tmp/qa-pr617/index.html — NOT actual Chat geometry; fixture screenshots only"
+    },
+    {
+      "name": "keyboard-focus-light",
+      "path": "/tmp/qa-pr617/results/screenshots-620/keyboard-focus-light.png",
+      "description": "368px menu item keyboard-focused, light — :focus-visible ring (PR620 menu.css@e6d934fb)",
+      "state": "kb-focus",
+      "sectionId": "section-c",
+      "viewport": {
+        "cssW": 900,
+        "cssH": 920
+      },
+      "devicePixelRatio": 2,
+      "containerMeasuredCssPx": 368,
+      "pageScale": 1,
+      "sourceHeadSHA_617": "4ae7174bd9c5928d74039bef4f914c476993adb1",
+      "menuCSS_PR620": "d5b2ec11a7a26534316bedf493655c9bf4880fa4",
+      "candidateState": true,
+      "provenance": "Composite candidate: PR617@4ae7174 + PR620 menu.css@d5b2ec1 injected. Puppeteer headless Chrome, file:///tmp/qa-pr617/index.html — NOT actual Chat geometry; fixture screenshots only"
+    },
+    {
+      "name": "bounds-320px-collapsed-dark",
+      "path": "/tmp/qa-pr617/results/screenshots-620/bounds-320px-collapsed-dark.png",
+      "description": "320px (below 26rem=416px) — collapsed",
+      "state": "closed",
+      "sectionId": "section-l",
+      "viewport": {
+        "cssW": 900,
+        "cssH": 920
+      },
+      "devicePixelRatio": 2,
+      "containerMeasuredCssPx": 368,
+      "pageScale": 1,
+      "sourceHeadSHA_617": "4ae7174bd9c5928d74039bef4f914c476993adb1",
+      "menuCSS_PR620": "d5b2ec11a7a26534316bedf493655c9bf4880fa4",
+      "candidateState": true,
+      "provenance": "Composite candidate: PR617@4ae7174 + PR620 menu.css@d5b2ec1 injected. Puppeteer headless Chrome, file:///tmp/qa-pr617/index.html — NOT actual Chat geometry; fixture screenshots only"
+    },
+    {
+      "name": "bounds-415px-collapsed-dark",
+      "path": "/tmp/qa-pr617/results/screenshots-620/bounds-415px-collapsed-dark.png",
+      "description": "415px (1px below threshold) — collapsed",
+      "state": "closed",
+      "sectionId": "section-l",
+      "viewport": {
+        "cssW": 900,
+        "cssH": 920
+      },
+      "devicePixelRatio": 2,
+      "containerMeasuredCssPx": 368,
+      "pageScale": 1,
+      "sourceHeadSHA_617": "4ae7174bd9c5928d74039bef4f914c476993adb1",
+      "menuCSS_PR620": "d5b2ec11a7a26534316bedf493655c9bf4880fa4",
+      "candidateState": true,
+      "provenance": "Composite candidate: PR617@4ae7174 + PR620 menu.css@d5b2ec1 injected. Puppeteer headless Chrome, file:///tmp/qa-pr617/index.html — NOT actual Chat geometry; fixture screenshots only"
+    },
+    {
+      "name": "bounds-416px-collapsed-dark",
+      "path": "/tmp/qa-pr617/results/screenshots-620/bounds-416px-collapsed-dark.png",
+      "description": "416px (at threshold, max-width includes equal) — collapsed",
+      "state": "closed",
+      "sectionId": "section-l",
+      "viewport": {
+        "cssW": 900,
+        "cssH": 920
+      },
+      "devicePixelRatio": 2,
+      "containerMeasuredCssPx": 368,
+      "pageScale": 1,
+      "sourceHeadSHA_617": "4ae7174bd9c5928d74039bef4f914c476993adb1",
+      "menuCSS_PR620": "d5b2ec11a7a26534316bedf493655c9bf4880fa4",
+      "candidateState": true,
+      "provenance": "Composite candidate: PR617@4ae7174 + PR620 menu.css@d5b2ec1 injected. Puppeteer headless Chrome, file:///tmp/qa-pr617/index.html — NOT actual Chat geometry; fixture screenshots only"
+    },
+    {
+      "name": "bounds-417px-expanded-dark",
+      "path": "/tmp/qa-pr617/results/screenshots-620/bounds-417px-expanded-dark.png",
+      "description": "417px (1px above threshold — strip visible) — expanded",
+      "state": "closed",
+      "sectionId": "section-l",
+      "viewport": {
+        "cssW": 900,
+        "cssH": 920
+      },
+      "devicePixelRatio": 2,
+      "containerMeasuredCssPx": 368,
+      "pageScale": 1,
+      "sourceHeadSHA_617": "4ae7174bd9c5928d74039bef4f914c476993adb1",
+      "menuCSS_PR620": "d5b2ec11a7a26534316bedf493655c9bf4880fa4",
+      "candidateState": true,
+      "provenance": "Composite candidate: PR617@4ae7174 + PR620 menu.css@d5b2ec1 injected. Puppeteer headless Chrome, file:///tmp/qa-pr617/index.html — NOT actual Chat geometry; fixture screenshots only"
+    },
+    {
+      "name": "bounds-480px-expanded-dark",
+      "path": "/tmp/qa-pr617/results/screenshots-620/bounds-480px-expanded-dark.png",
+      "description": "480px (above 26rem — expanded strip) — expanded",
+      "state": "closed",
+      "sectionId": "section-l",
+      "viewport": {
+        "cssW": 900,
+        "cssH": 920
+      },
+      "devicePixelRatio": 2,
+      "containerMeasuredCssPx": 368,
+      "pageScale": 1,
+      "sourceHeadSHA_617": "4ae7174bd9c5928d74039bef4f914c476993adb1",
+      "menuCSS_PR620": "d5b2ec11a7a26534316bedf493655c9bf4880fa4",
+      "candidateState": true,
+      "provenance": "Composite candidate: PR617@4ae7174 + PR620 menu.css@d5b2ec1 injected. Puppeteer headless Chrome, file:///tmp/qa-pr617/index.html — NOT actual Chat geometry; fixture screenshots only"
+    }
+  ],
+  "contrast": {
+    "dark": {
+      "closedC": {
+        "trigBg": "rgb(10, 10, 12)",
+        "trigFg": "rgb(237, 237, 237)",
+        "triggerLabel": 16.9,
+        "chevron": 7.72,
+        "raw": {
+          "trigFg": "rgb(237, 237, 237)",
+          "chevFg": "rgb(161, 161, 170)",
+          "trigBg": "rgb(10, 10, 12)"
+        }
+      },
+      "openC": {
+        "menuBg": "rgb(19, 19, 22)",
+        "inactiveLabel": 15.84,
+        "activeLabel": 15.84,
+        "checkIndicator": 6.31,
+        "raw": {
+          "inactiveFg": "rgb(237, 237, 237)",
+          "activeFg": "rgb(237, 237, 237)",
+          "checkFg": "rgb(155, 135, 242)",
+          "menuBg": "rgb(19, 19, 22)"
+        }
+      },
+      "focusC": {
+        "mechanism": "outline",
+        "outlineStyle": "solid",
+        "outlineWidth": "2px",
+        "outlineColor": "rgb(155, 135, 242)",
+        "boxShadow": "none",
+        "itemBg": "rgb(25, 25, 29)",
+        "menuBg": "rgb(19, 19, 22)",
+        "bgContrast": 1.06,
+        "outlineVsItemBg": 5.96,
+        "outlineVsMenuBg": 6.31,
+        "hasDataHighlighted": true,
+        "raw": {
+          "outlineStyle": "solid",
+          "outlineWidth": "2px",
+          "boxShadow": "none"
+        }
+      },
+      "renameC": {
+        "borderColor": "rgb(155, 135, 242)",
+        "inputBg": "rgb(6, 6, 8)",
+        "borderW": 1,
+        "borderVsInputBg": 6.88
+      }
+    },
+    "light": {
+      "closedC": {
+        "trigBg": "rgb(246, 247, 249)",
+        "trigFg": "rgb(24, 24, 27)",
+        "triggerLabel": 16.53,
+        "chevron": 7.21,
+        "raw": {
+          "trigFg": "rgb(24, 24, 27)",
+          "chevFg": "rgb(82, 82, 91)",
+          "trigBg": "rgb(246, 247, 249)"
+        }
+      },
+      "openC": {
+        "menuBg": "rgb(255, 255, 255)",
+        "inactiveLabel": 17.72,
+        "activeLabel": 17.72,
+        "checkIndicator": 4.59,
+        "raw": {
+          "inactiveFg": "rgb(24, 24, 27)",
+          "activeFg": "rgb(24, 24, 27)",
+          "checkFg": "rgb(97, 100, 239)",
+          "menuBg": "rgb(255, 255, 255)"
+        }
+      },
+      "focusC": {
+        "mechanism": "outline",
+        "outlineStyle": "solid",
+        "outlineWidth": "2px",
+        "outlineColor": "rgb(97, 100, 239)",
+        "boxShadow": "none",
+        "itemBg": "rgb(228, 231, 236)",
+        "menuBg": "rgb(255, 255, 255)",
+        "bgContrast": 1.24,
+        "outlineVsItemBg": 3.7,
+        "outlineVsMenuBg": 4.59,
+        "hasDataHighlighted": true,
+        "raw": {
+          "outlineStyle": "solid",
+          "outlineWidth": "2px",
+          "boxShadow": "none"
+        }
+      },
+      "renameC": {
+        "borderColor": "rgb(97, 100, 239)",
+        "inputBg": "rgb(238, 240, 244)",
+        "borderW": 1,
+        "borderVsInputBg": 4.02
+      }
+    }
+  },
+  "results": [
+    {
+      "label": "SETUP-1: scope-c container at 368 CSS px",
+      "ok": true,
+      "detail": "measured=368px"
+    },
+    {
+      "label": "SETUP-2: collapsed switcher visible at 368px (container query ≤26rem fired)",
+      "ok": true,
+      "detail": "switcher found"
+    },
+    {
+      "label": "SCR: 368-dark-closed",
+      "ok": true,
+      "detail": "900×98css → 1800×196device px"
+    },
+    {
+      "label": "SCR-dark-open: switcher opens menu",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "label": "SCR: 368-dark-open",
+      "ok": true,
+      "detail": "820×578css → 1640×1156device px"
+    },
+    {
+      "label": "SCR-dark-actions: management submenu opens",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "label": "SCR: 368-dark-actions",
+      "ok": true,
+      "detail": "820×578css → 1640×1156device px"
+    },
+    {
+      "label": "SCR-dark-rename: rename editor opens",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "label": "SCR: 368-dark-rename",
+      "ok": true,
+      "detail": "900×172css → 1800×344device px"
+    },
+    {
+      "label": "SCR: 368-light-closed",
+      "ok": true,
+      "detail": "900×98css → 1800×196device px"
+    },
+    {
+      "label": "SCR-light-open: switcher opens menu",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "label": "SCR: 368-light-open",
+      "ok": true,
+      "detail": "820×578css → 1640×1156device px"
+    },
+    {
+      "label": "SCR-light-actions: management submenu opens",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "label": "SCR: 368-light-actions",
+      "ok": true,
+      "detail": "820×578css → 1640×1156device px"
+    },
+    {
+      "label": "SCR-light-rename: rename editor opens",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "label": "SCR: 368-light-rename",
+      "ok": true,
+      "detail": "900×172css → 1800×344device px"
+    },
+    {
+      "label": "SCR: 368-dark-longlabel-closed",
+      "ok": true,
+      "detail": "900×141css → 1800×282device px"
+    },
+    {
+      "label": "SCR: 368-dark-badges-open",
+      "ok": true,
+      "detail": "820×621css → 1640×1242device px"
+    },
+    {
+      "label": "SCR: 368-light-longlabel-closed",
+      "ok": true,
+      "detail": "900×141css → 1800×282device px"
+    },
+    {
+      "label": "SCR: 368-light-badges-open",
+      "ok": true,
+      "detail": "820×621css → 1640×1242device px"
+    },
+    {
+      "label": "SCR: keyboard-focus-dark",
+      "ok": true,
+      "detail": "820×578css → 1640×1156device px"
+    },
+    {
+      "label": "SCR: keyboard-focus-light",
+      "ok": true,
+      "detail": "820×578css → 1640×1156device px"
+    },
+    {
+      "label": "SCR: bounds-320px-collapsed-dark",
+      "ok": true,
+      "detail": "900×121css → 1800×242device px"
+    },
+    {
+      "label": "BOUNDS-320px: state=collapsed",
+      "ok": true,
+      "detail": "collapsed=true expanded=true measured=320px"
+    },
+    {
+      "label": "SCR: bounds-415px-collapsed-dark",
+      "ok": true,
+      "detail": "900×121css → 1800×242device px"
+    },
+    {
+      "label": "BOUNDS-415px: state=collapsed",
+      "ok": true,
+      "detail": "collapsed=true expanded=true measured=415px"
+    },
+    {
+      "label": "SCR: bounds-416px-collapsed-dark",
+      "ok": true,
+      "detail": "900×121css → 1800×242device px"
+    },
+    {
+      "label": "BOUNDS-416px: state=collapsed",
+      "ok": true,
+      "detail": "collapsed=true expanded=true measured=416px"
+    },
+    {
+      "label": "SCR: bounds-417px-expanded-dark",
+      "ok": true,
+      "detail": "900×124css → 1800×248device px"
+    },
+    {
+      "label": "BOUNDS-417px: state=expanded",
+      "ok": true,
+      "detail": "collapsed=true expanded=true measured=417px"
+    },
+    {
+      "label": "SCR: bounds-480px-expanded-dark",
+      "ok": true,
+      "detail": "900×124css → 1800×248device px"
+    },
+    {
+      "label": "BOUNDS-480px: state=expanded",
+      "ok": true,
+      "detail": "collapsed=true expanded=true measured=480px"
+    },
+    {
+      "label": "A11Y-1: switcher trigger found",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "label": "A11Y-2: trigger is <button>",
+      "ok": true,
+      "detail": "tagName=button"
+    },
+    {
+      "label": "A11Y-3: trigger has aria-label",
+      "ok": true,
+      "detail": "\"Alpha session, C tabs\""
+    },
+    {
+      "label": "A11Y-4: aria-label contains visible label text (WCAG 2.5.3 Label-in-Name)",
+      "ok": true,
+      "detail": "\"Alpha session, C tabs\" — must contain \"Alpha session\""
+    },
+    {
+      "label": "A11Y-5: menu opens for a11y checks",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "label": "A11Y-6: ≥4 menuitemradio items present (4 tabs in section C)",
+      "ok": true,
+      "detail": "4 items"
+    },
+    {
+      "label": "A11Y-7: exactly one item has aria-checked=true",
+      "ok": true,
+      "detail": "checked: [\"Alpha session\"]"
+    },
+    {
+      "label": "A11Y-8: active item is Alpha session",
+      "ok": true,
+      "detail": "\"Alpha session\""
+    },
+    {
+      "label": "A11Y-9: .pl-menu__radio-check present on radio items",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "label": "A11Y-10: .pl-menu__radio-check has aria-hidden=true",
+      "ok": true,
+      "detail": "values: [\"true\",\"true\",\"true\",\"true\"]"
+    },
+    {
+      "label": "A11Y-11: management submenu triggers present (aria-haspopup)",
+      "ok": true,
+      "detail": "4: [\"Alpha session›\",\"Beta session›\",\"Gamma session›\",\"Delta session›\"]"
+    },
+    {
+      "label": "A11Y-12: trigger width ≥ 24 CSS px (WCAG 2.5.8)",
+      "ok": true,
+      "detail": "332px"
+    },
+    {
+      "label": "A11Y-13: trigger height ≥ 24 CSS px (WCAG 2.5.8)",
+      "ok": true,
+      "detail": "30px"
+    },
+    {
+      "label": "A11Y-14: all radio items ≥ 24×24 CSS px (WCAG 2.5.8)",
+      "ok": true,
+      "detail": "smallest: {\"w\":180,\"h\":28}"
+    },
+    {
+      "label": "A11Y-15: trigger has visible focus ring (outline-width > 0)",
+      "ok": true,
+      "detail": "outline: \"rgb(155, 135, 242) solid 2px\""
+    },
+    {
+      "label": "A11Y-16: Enter opens menu from focused trigger",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "label": "A11Y-17: ArrowDown focuses menuitemradio",
+      "ok": true,
+      "detail": "role=\"menuitemradio\""
+    },
+    {
+      "label": "A11Y-18: second ArrowDown advances to next item",
+      "ok": true,
+      "detail": "\"Gamma session\""
+    },
+    {
+      "label": "A11Y-19: Home jumps to first radio item",
+      "ok": true,
+      "detail": "\"Alpha session\""
+    },
+    {
+      "label": "A11Y-20: End jumps to last item",
+      "ok": true,
+      "detail": "\"Delta session\""
+    },
+    {
+      "label": "A11Y-21: Escape closes menu",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "label": "A11Y-22: focus returns to trigger after Escape",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "label": "A11Y-22b: Space activates radio item and closes menu",
+      "ok": true,
+      "detail": "activated: \"Gamma session\" menu-closed=true"
+    },
+    {
+      "label": "A11Y-22c: typeahead 'G' jumps to Gamma session",
+      "ok": true,
+      "detail": "\"Gamma session\""
+    },
+    {
+      "label": "A11Y-23: focused menu item focus indicator ≥3:1 UI (WCAG 1.4.11)",
+      "ok": true,
+      "detail": "mechanism=outline outlineColor=rgb(155, 135, 242) vs bgHover=rgb(25, 25, 29) = 5.96:1 (threshold 3:1) — PR620 menu.css@d5b2ec1"
+    },
+    {
+      "label": "A11Y-23b: pointer-hover item has no :focus-visible ring (bg-change only, design intent)",
+      "ok": false,
+      "detail": "outlineStyle=solid isFocused=true"
+    },
+    {
+      "label": "A11Y-23c: subtrigger (menuitem[aria-haspopup]) has :focus-visible ring ≥2px",
+      "ok": true,
+      "detail": "outline=2px solid rgb(155, 135, 242) vs-bg=5.96:1"
+    },
+    {
+      "label": "A11Y-24: rename editor opens successfully",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "label": "A11Y-25: rename input is text input",
+      "ok": true,
+      "detail": "type=text"
+    },
+    {
+      "label": "A11Y-26: rename input has accent border as edit-state indicator (outline:none by design)",
+      "ok": true,
+      "detail": "borderW=1px borderColor=rgb(155, 135, 242)"
+    },
+    {
+      "label": "A11Y-26b: accent border ≥3:1 UI vs input bg (WCAG 1.4.11)",
+      "ok": true,
+      "detail": "6.88:1"
+    },
+    {
+      "label": "A11Y-27: badge elements present in section-f menu",
+      "ok": true,
+      "detail": "1 badges: [{\"text\":\"12\",\"ariaHidden\":\"true\"}]"
+    },
+    {
+      "label": "A11Y-28: badge elements are aria-hidden (decorative count)",
+      "ok": true,
+      "detail": "values: [\"true\"]"
+    },
+    {
+      "label": "CON-dark-1: trigger label text ≥4.5:1 AA (WCAG 1.4.3)",
+      "ok": true,
+      "detail": "16.9:1"
+    },
+    {
+      "label": "CON-dark-2: trigger chevron icon ≥3:1 UI (WCAG 1.4.11)",
+      "ok": true,
+      "detail": "7.72:1"
+    },
+    {
+      "label": "CON-dark-3: inactive item text ≥4.5:1 AA",
+      "ok": true,
+      "detail": "15.84:1"
+    },
+    {
+      "label": "CON-dark-4: active item text ≥4.5:1 AA",
+      "ok": true,
+      "detail": "15.84:1"
+    },
+    {
+      "label": "CON-dark-5: check indicator ≥3:1 UI",
+      "ok": true,
+      "detail": "6.31:1"
+    },
+    {
+      "label": "CON-dark-6: focus ring ≥3:1 UI vs bg-hover (WCAG 1.4.11; mechanism: outline)",
+      "ok": true,
+      "detail": "5.96:1 rgb(155, 135, 242) vs bgHover=rgb(25, 25, 29) — PR620 menu.css@d5b2ec1"
+    },
+    {
+      "label": "CON-dark-7: rename input accent border ≥3:1 UI vs input bg (WCAG 1.4.11)",
+      "ok": true,
+      "detail": "6.88:1 rgb(155, 135, 242) vs inputBg=rgb(6, 6, 8)"
+    },
+    {
+      "label": "CON-light-1: trigger label text ≥4.5:1 AA (WCAG 1.4.3)",
+      "ok": true,
+      "detail": "16.53:1"
+    },
+    {
+      "label": "CON-light-2: trigger chevron icon ≥3:1 UI (WCAG 1.4.11)",
+      "ok": true,
+      "detail": "7.21:1"
+    },
+    {
+      "label": "CON-light-3: inactive item text ≥4.5:1 AA",
+      "ok": true,
+      "detail": "17.72:1"
+    },
+    {
+      "label": "CON-light-4: active item text ≥4.5:1 AA",
+      "ok": true,
+      "detail": "17.72:1"
+    },
+    {
+      "label": "CON-light-5: check indicator ≥3:1 UI",
+      "ok": true,
+      "detail": "4.59:1"
+    },
+    {
+      "label": "CON-light-6: focus ring ≥3:1 UI vs bg-hover (WCAG 1.4.11; mechanism: outline)",
+      "ok": true,
+      "detail": "3.7:1 rgb(97, 100, 239) vs bgHover=rgb(228, 231, 236) — PR620 menu.css@d5b2ec1"
+    },
+    {
+      "label": "CON-light-7: rename input accent border ≥3:1 UI vs input bg (WCAG 1.4.11)",
+      "ok": true,
+      "detail": "4.02:1 rgb(97, 100, 239) vs inputBg=rgb(238, 240, 244)"
+    }
+  ]
+}

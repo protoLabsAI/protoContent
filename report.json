@@ -1,0 +1,543 @@
+{
+  "pr": 617,
+  "head": "4ae7174bd9c5928d74039bef4f914c476993adb1",
+  "branch": "feat/ds-z33-609-tabbar-responsive-ghost-menu-switche",
+  "source": "browserQA from file:///tmp/qa-pr617/index.html — fixture built from exact head 4ae7174bd9c5928d74039bef4f914c476993adb1",
+  "date": "2026-10-17T14:42:15.245Z",
+  "total": 106,
+  "passed": 106,
+  "failed": 0,
+  "verdict": "PASS",
+  "results": [
+    {
+      "label": "J1: renderToStaticMarkup does not crash",
+      "ok": true,
+      "detail": "ok"
+    },
+    {
+      "label": "J2: output contains tab label text",
+      "ok": true,
+      "detail": "length=354"
+    },
+    {
+      "label": "J3: output has role=tablist (non-responsive strip)",
+      "ok": true,
+      "detail": "strip markup present"
+    },
+    {
+      "label": "J4: no aria-selected=true on non-active tab (x2 not selected)",
+      "ok": true,
+      "detail": "x2 not selected in markup"
+    },
+    {
+      "label": "J5: active tab has aria-selected=true",
+      "ok": true,
+      "detail": "x1 selected"
+    },
+    {
+      "label": "FIXTURE: page title contains PR #617 marker",
+      "ok": true,
+      "detail": "PR #617 TabBar QA — 4ae7174bd9c5"
+    },
+    {
+      "label": "A1: 3 tabs in tablist",
+      "ok": true,
+      "detail": "found 3"
+    },
+    {
+      "label": "A2: active tab aria-selected=true (Alpha)",
+      "ok": true,
+      "detail": "Alpha"
+    },
+    {
+      "label": "A3: clicking tab fires onSelect",
+      "ok": true,
+      "detail": "counter 0→1"
+    },
+    {
+      "label": "A4: close fires onClose",
+      "ok": true,
+      "detail": "counter 0→1"
+    },
+    {
+      "label": "A5: tab removed from DOM after close",
+      "ok": true,
+      "detail": "was 3, now 2"
+    },
+    {
+      "label": "A6: add button fires onAdd",
+      "ok": true,
+      "detail": "counter 0→1"
+    },
+    {
+      "label": "B1: tablist renders in dark scope",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "label": "B2: active tab aria-selected in dark scope",
+      "ok": true,
+      "detail": "Session 1"
+    },
+    {
+      "label": "C1: collapsed branch visible at 200px (display:flex)",
+      "ok": true,
+      "detail": "flex"
+    },
+    {
+      "label": "C2: strip hidden at 200px (display:none)",
+      "ok": true,
+      "detail": "none"
+    },
+    {
+      "label": "C3: .pl-tabbar__switcher button present",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "label": "C4: trigger aria-label = active+menuLabel (WCAG 2.5.3)",
+      "ok": true,
+      "detail": "\"Alpha session, C tabs\""
+    },
+    {
+      "label": "C5: switcher-label DOM text is full untruncated active label",
+      "ok": true,
+      "detail": "\"Alpha session\""
+    },
+    {
+      "label": "C6: clicking switcher opens menu",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "label": "C7: opened element has role=menu",
+      "ok": true,
+      "detail": "menu"
+    },
+    {
+      "label": "C8: RadioGroup (role=group) present in menu",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "label": "C9: 4 menuitemradio items (one per tab)",
+      "ok": true,
+      "detail": "found 4"
+    },
+    {
+      "label": "C10: active tab radio item aria-checked=true",
+      "ok": true,
+      "detail": "Alpha session"
+    },
+    {
+      "label": "C10a: checked item text matches active tab",
+      "ok": true,
+      "detail": "Alpha session"
+    },
+    {
+      "label": "C11: management 'Manage' label in menu",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "label": "C12: one MenuSub per tab (4 subtriggers)",
+      "ok": true,
+      "detail": "found 4"
+    },
+    {
+      "label": "C-K1: Enter opens menu when switcher focused",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "label": "C-K2: first menu item focused on keyboard open",
+      "ok": true,
+      "detail": "menuitemradio"
+    },
+    {
+      "label": "C-K3: ArrowDown moves focus to next item",
+      "ok": true,
+      "detail": "Alpha session → Beta session"
+    },
+    {
+      "label": "C-K4: ArrowUp moves focus back",
+      "ok": true,
+      "detail": "expected \"Alpha session\", got \"Alpha session\""
+    },
+    {
+      "label": "C-K5: End moves to last item",
+      "ok": true,
+      "detail": "\"Delta session\""
+    },
+    {
+      "label": "C-K6: Home moves to first item",
+      "ok": true,
+      "detail": "\"Alpha session\""
+    },
+    {
+      "label": "C-K7: typeahead 'G' focuses 'Gamma session'",
+      "ok": true,
+      "detail": "\"Gamma session\""
+    },
+    {
+      "label": "C-K8: Enter activates item and closes menu",
+      "ok": true,
+      "detail": "menu closed"
+    },
+    {
+      "label": "C-K9: Enter fires onSelect",
+      "ok": true,
+      "detail": "counter 0→1"
+    },
+    {
+      "label": "C-K10: trigger aria-label updated to new active session",
+      "ok": true,
+      "detail": "\"Gamma session, C tabs\""
+    },
+    {
+      "label": "C-K11: Escape closes menu",
+      "ok": true,
+      "detail": "closed"
+    },
+    {
+      "label": "C-K12: Escape returns focus to switcher trigger",
+      "ok": true,
+      "detail": "switcher focused"
+    },
+    {
+      "label": "C-R1: rename editor (input) appears after clicking Rename",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "label": "C-R2: menu closes after selecting Rename",
+      "ok": true,
+      "detail": "closed"
+    },
+    {
+      "label": "C-R3: focus lands on editor input after rename handoff",
+      "ok": true,
+      "detail": "input focused"
+    },
+    {
+      "label": "C-R4: Enter commits rename (onRename fires)",
+      "ok": true,
+      "detail": "counter 0→1"
+    },
+    {
+      "label": "C-R5: editor unmounts after commit",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "label": "C-R6: focus restored to switcher after rename commit (Enter)",
+      "ok": true,
+      "detail": "switcher area focused"
+    },
+    {
+      "label": "C-RE1: Escape cancels rename (editor unmounts)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "label": "C-RE2: focus restored to switcher after Escape-cancel",
+      "ok": true,
+      "detail": "switcher focused"
+    },
+    {
+      "label": "C-NFS1: deliberate blur does NOT steal focus back to switcher",
+      "ok": true,
+      "detail": "focus on switcher: false, focus: pl-editable__input"
+    },
+    {
+      "label": "D1: at 416px collapsed is visible (max-width includes equal)",
+      "ok": true,
+      "detail": "flex"
+    },
+    {
+      "label": "D2: at 416px strip is hidden",
+      "ok": true,
+      "detail": "none"
+    },
+    {
+      "label": "D3: trigger aria-label at threshold = 'Tab one, D tabs'",
+      "ok": true,
+      "detail": "\"Tab one, D tabs\""
+    },
+    {
+      "label": "E1: at 520px collapsed is hidden (display:none)",
+      "ok": true,
+      "detail": "none"
+    },
+    {
+      "label": "E2: at 520px strip is visible",
+      "ok": true,
+      "detail": "flex"
+    },
+    {
+      "label": "E3: expanded strip has 2 tabs",
+      "ok": true,
+      "detail": "found 2"
+    },
+    {
+      "label": "F1: full long label text in switcher-label DOM (not CSS-truncated)",
+      "ok": true,
+      "detail": "\"This is a very long session name that should trunc...\""
+    },
+    {
+      "label": "F2: trigger aria-label contains full label text (Label in Name)",
+      "ok": true,
+      "detail": "\"This is a very long session name that should truncate properly, F tabs...\""
+    },
+    {
+      "label": "F3: switcher shows active tab's icon",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "label": "F4: Section F menu opens",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "label": "F5: radio item has .pl-menu__icon (icon in menu item)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "label": "F6: radio item badge shows '12'",
+      "ok": true,
+      "detail": "\"12\""
+    },
+    {
+      "label": "F7: radio item .pl-menu__label has full text",
+      "ok": true,
+      "detail": "\"This is a very long session name that should trunc...\""
+    },
+    {
+      "label": "F8: wide variant (520px) shows strip (collapsed hidden)",
+      "ok": true,
+      "detail": "none"
+    },
+    {
+      "label": "F9: wide strip tab has .pl-tabbar__icon (icon in expanded tab)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "label": "G1: initial active is g1",
+      "ok": true,
+      "detail": "active: g1"
+    },
+    {
+      "label": "G2: Section G menu opens",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "label": "G3: Background A submenu opens",
+      "ok": true,
+      "detail": "triggered: Background A›"
+    },
+    {
+      "label": "G4: renaming inactive tab does NOT change active selection",
+      "ok": true,
+      "detail": "active: g1"
+    },
+    {
+      "label": "G5: onSelect counter still 0 after rename of inactive tab",
+      "ok": true,
+      "detail": "select=0"
+    },
+    {
+      "label": "G6: rename editor appears for inactive tab",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "label": "G7: rename commit fires onRename",
+      "ok": true,
+      "detail": "counter 0→1"
+    },
+    {
+      "label": "G8: active still g1 after rename commit",
+      "ok": true,
+      "detail": "active: g1"
+    },
+    {
+      "label": "G9: Close on inactive tab fires onClose",
+      "ok": true,
+      "detail": "close counter=1"
+    },
+    {
+      "label": "G10: active still g1 after closing inactive tab",
+      "ok": true,
+      "detail": "active: g1"
+    },
+    {
+      "label": "G11: onSelect counter still 0 after close",
+      "ok": true,
+      "detail": "select=0"
+    },
+    {
+      "label": "H1: add button enabled (H1 normal)",
+      "ok": true,
+      "detail": "disabled=false"
+    },
+    {
+      "label": "H1a: add button aria-label set",
+      "ok": true,
+      "detail": "\"New session\""
+    },
+    {
+      "label": "H2: clicking enabled add fires onAdd",
+      "ok": true,
+      "detail": "counter 0→1"
+    },
+    {
+      "label": "H3: disabled add button present (addDisabled prop)",
+      "ok": true,
+      "detail": "title=\"A blank tab already exists\""
+    },
+    {
+      "label": "H3a: disabled button has title with reason",
+      "ok": true,
+      "detail": "\"A blank tab already exists\""
+    },
+    {
+      "label": "H4: no add button when onAdd prop absent",
+      "ok": true,
+      "detail": "no-add=true"
+    },
+    {
+      "label": "I1: section I renders without crash",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "label": "I2: no tab aria-selected=true with empty activeId",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "label": "I3: responsive variant of I renders",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "label": "I4: trigger aria-label fallback to menuLabel when no activeId",
+      "ok": true,
+      "detail": "\"I responsive tabs\""
+    },
+    {
+      "label": "I5: no radio item checked when activeId empty",
+      "ok": true,
+      "detail": "found 0 checked items"
+    },
+    {
+      "label": "K1: section K renders",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "label": "K2: scoped theme menu opens without crash",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "label": "K3: menu opens (background-color readable)",
+      "ok": true,
+      "detail": "rgb(232, 224, 255)"
+    },
+    {
+      "label": "K4: 2 radio items in scoped menu",
+      "ok": true,
+      "detail": "found 2"
+    },
+    {
+      "label": "L1: section L menu opens at 200px",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "label": "L2: one editor present at 200px (collapsed)",
+      "ok": true,
+      "detail": "found 1"
+    },
+    {
+      "label": "L3: still exactly ONE editor after resize to 520px",
+      "ok": true,
+      "detail": "found 1"
+    },
+    {
+      "label": "L4: exactly ONE input in editor (no duplication)",
+      "ok": true,
+      "detail": "found 1"
+    },
+    {
+      "label": "L5: still ONE editor after resize back to 200px",
+      "ok": true,
+      "detail": "found 1"
+    },
+    {
+      "label": "L6: rename commits after resize (onRename fires)",
+      "ok": true,
+      "detail": "counter 0→1"
+    },
+    {
+      "label": "L7: editor unmounts after commit",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "label": "M1: section M menu opens",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "label": "M2: rename editor present for m1 (Removable)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "label": "M3: editor unmounts when renamed tab is removed",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "label": "M4: focus NOT on body after removal (restored to nav control)",
+      "ok": true,
+      "detail": "focused: pl-tabbar__switcher"
+    },
+    {
+      "label": "M5: focus restored to switcher after removal-during-rename",
+      "ok": true,
+      "detail": "switcher focused"
+    },
+    {
+      "label": "M6: editor NOT resurrected after re-adding previously-renamed tab",
+      "ok": true,
+      "detail": "ok"
+    },
+    {
+      "label": "SCREENSHOT: dark root overview",
+      "ok": true,
+      "detail": "/tmp/qa-pr617/results/dark-root-overview.png"
+    },
+    {
+      "label": "SCREENSHOT: light root overview",
+      "ok": true,
+      "detail": "/tmp/qa-pr617/results/light-root-overview.png"
+    },
+    {
+      "label": "SCREENSHOT: section C menu open (dark)",
+      "ok": true,
+      "detail": "/tmp/qa-pr617/results/section-c-menu-open-dark.png"
+    },
+    {
+      "label": "SCREENSHOT: section K scoped token menu (light)",
+      "ok": true,
+      "detail": "/tmp/qa-pr617/results/section-k-scoped-token-menu-light.png"
+    }
+  ]
+}

@@ -1,0 +1,53 @@
+{
+  "type": "pr-evidence-manifest",
+  "pr": 617,
+  "title": "PR #617 + PR #620 composite candidate — 368px DPR2 visual/a11y/contrast evidence",
+  "sourceSHAs": {
+    "pr617_nav_tabbar": "4ae7174bd9c5928d74039bef4f914c476993adb1",
+    "pr620_menu_css": "d5b2ec11a7a26534316bedf493655c9bf4880fa4",
+    "pr617_base": "2522ee78bdb0a809025bf3076634f69f6f9509f8",
+    "note": "Composite candidate: neither SHA merged at time of capture. PR620 menu.css injected via Puppeteer addStyleTag; all other DS CSS from PR617 live source. pr620 d5b2ec1 is doc-only update to e6d934f — CSS rule unchanged."
+  },
+  "menuCSS": {
+    "fetchedFrom": "git show d5b2ec11:packages/ui-css/styles/menu.css",
+    "sha256": "0a25752ff4ff624be5022f876ab866849660c9d4754b1f82e913fdb7b2ae3a6a",
+    "rule": ".pl-menu__item:focus-visible { outline: 2px solid var(--pl-color-focus); outline-offset: -2px; }"
+  },
+  "target": {
+    "cssPx": 368,
+    "devicePx": 736,
+    "dpr": 2,
+    "description": "user-approved: 737 device px / DPR 2 = 368.5 → 368 CSS px; real Chat rail beside Board at 100% zoom"
+  },
+  "viewport": { "cssW": 900, "cssH": 920, "deviceScaleFactor": 2 },
+  "provenance": "Puppeteer headless Chrome, file:///tmp/qa-pr617/index.html — NOT actual Chat geometry; fixture screenshots only",
+  "qaResults": {
+    "main_106_106": "report.json",
+    "supplement_63_63": "supplement-report.json",
+    "evidence_78_79": "evidence-report-620.json",
+    "requiredAccessibilityFailures": 0,
+    "acceptedObservations": 1,
+    "publicationVerdict": "AUTHORIZED — lead clearance per https://github.com/protoLabsAI/protoContent/pull/620#pullrequestreview-5559711150"
+  },
+  "screenshots": [
+    { "file": "368-dark-closed.png",         "theme": "dark",  "state": "closed",    "width": 368 },
+    { "file": "368-dark-open.png",            "theme": "dark",  "state": "open",      "width": 368 },
+    { "file": "368-dark-actions.png",         "theme": "dark",  "state": "actions",   "width": 368 },
+    { "file": "368-dark-rename.png",          "theme": "dark",  "state": "rename",    "width": 368 },
+    { "file": "368-dark-longlabel-closed.png","theme": "dark",  "state": "closed",    "width": 368 },
+    { "file": "368-dark-badges-open.png",     "theme": "dark",  "state": "open",      "width": 368 },
+    { "file": "keyboard-focus-dark.png",      "theme": "dark",  "state": "kb-focus",  "width": 368 },
+    { "file": "368-light-closed.png",         "theme": "light", "state": "closed",    "width": 368 },
+    { "file": "368-light-open.png",           "theme": "light", "state": "open",      "width": 368 },
+    { "file": "368-light-actions.png",        "theme": "light", "state": "actions",   "width": 368 },
+    { "file": "368-light-rename.png",         "theme": "light", "state": "rename",    "width": 368 },
+    { "file": "368-light-longlabel-closed.png","theme": "light","state": "closed",    "width": 368 },
+    { "file": "368-light-badges-open.png",    "theme": "light", "state": "open",      "width": 368 },
+    { "file": "keyboard-focus-light.png",     "theme": "light", "state": "kb-focus",  "width": 368 },
+    { "file": "bounds-320px-collapsed-dark.png","theme": "dark","state": "collapsed", "width": 320 },
+    { "file": "bounds-415px-collapsed-dark.png","theme": "dark","state": "collapsed", "width": 415 },
+    { "file": "bounds-416px-collapsed-dark.png","theme": "dark","state": "collapsed", "width": 416 },
+    { "file": "bounds-417px-expanded-dark.png", "theme": "dark","state": "expanded",  "width": 417 },
+    { "file": "bounds-480px-expanded-dark.png", "theme": "dark","state": "expanded",  "width": 480 }
+  ]
+}

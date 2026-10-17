@@ -1,0 +1,802 @@
+{
+  "supplement": true,
+  "pr": 617,
+  "head": "4ae7174bd9c5928d74039bef4f914c476993adb1",
+  "base": "2522ee78bdb0a809025bf3076634f69f6f9509f8",
+  "source": "supplemental browserQA + SSR byte-compare — fixture file:///tmp/qa-pr617/index.html",
+  "date": "2026-10-17T15:00:52.886Z",
+  "total": 63,
+  "passed": 63,
+  "failed": 0,
+  "verdict": "PASS",
+  "screenshotMeta": {
+    "viewport": {
+      "width": 1280,
+      "height": 900
+    },
+    "devicePixelRatio": 1,
+    "scale": "100%",
+    "provenance": "Puppeteer headless Chrome, local fixture file:///tmp/qa-pr617/index.html — NOT actual Chat geometry"
+  },
+  "ssr": {
+    "fixtures": [
+      {
+        "fixture": "basic",
+        "identical": true,
+        "baseLen": 434,
+        "headLen": 434,
+        "baseErr": null,
+        "headErr": null
+      },
+      {
+        "fixture": "active-mid",
+        "identical": true,
+        "baseLen": 434,
+        "headLen": 434,
+        "baseErr": null,
+        "headErr": null
+      },
+      {
+        "fixture": "with-close",
+        "identical": true,
+        "baseLen": 830,
+        "headLen": 830,
+        "baseErr": null,
+        "headErr": null
+      },
+      {
+        "fixture": "with-rename",
+        "identical": true,
+        "baseLen": 311,
+        "headLen": 311,
+        "baseErr": null,
+        "headErr": null
+      },
+      {
+        "fixture": "all-handlers",
+        "identical": true,
+        "baseLen": 1479,
+        "headLen": 1479,
+        "baseErr": null,
+        "headErr": null
+      },
+      {
+        "fixture": "add-disabled",
+        "identical": true,
+        "baseLen": 486,
+        "headLen": 486,
+        "baseErr": null,
+        "headErr": null
+      },
+      {
+        "fixture": "with-reorder",
+        "identical": true,
+        "baseLen": 454,
+        "headLen": 454,
+        "baseErr": null,
+        "headErr": null
+      },
+      {
+        "fixture": "aria-label",
+        "identical": true,
+        "baseLen": 338,
+        "headLen": 338,
+        "baseErr": null,
+        "headErr": null
+      },
+      {
+        "fixture": "empty-items",
+        "identical": true,
+        "baseLen": 44,
+        "headLen": 44,
+        "baseErr": null,
+        "headErr": null
+      },
+      {
+        "fixture": "missing-active",
+        "identical": true,
+        "baseLen": 289,
+        "headLen": 289,
+        "baseErr": null,
+        "headErr": null
+      },
+      {
+        "fixture": "add-label",
+        "identical": true,
+        "baseLen": 463,
+        "headLen": 463,
+        "baseErr": null,
+        "headErr": null
+      }
+    ],
+    "allIdentical": true,
+    "firstDiff": null
+  },
+  "contrast": {
+    "dark": {
+      "bodyBg": "rgb(10, 10, 12)",
+      "containerBg": "rgba(0, 0, 0, 0)",
+      "inactiveLabel": "rgb(161, 161, 170)",
+      "inactiveBg": "rgb(10, 10, 12)",
+      "activeLabelColor": "rgb(237, 237, 237)",
+      "activeBg": "rgb(28, 28, 34)",
+      "activeTabBorderColor": "rgb(155, 135, 242)",
+      "contrasts": {
+        "inactiveLabel_vs_bg": 7.72,
+        "activeLabel_vs_activeBg": 14.48,
+        "activeLabel_vs_bodyBg": 16.9,
+        "activeIndicator_vs_bg": 6.73,
+        "activeIndicator_vs_activeBg": 5.77,
+        "focusRing_vs_bg": null,
+        "fgMuted_vs_bg": null,
+        "fg_vs_bg": null,
+        "disabledAdd_vs_bg_EXEMPT": 7.72
+      },
+      "cssVars": {
+        "accentColor": "#9b87f2",
+        "bgColor": "#0a0a0c",
+        "bgSubtle": "#1c1c22",
+        "fgMuted": "#a1a1aa",
+        "fg": "#ededed"
+      }
+    },
+    "light": {
+      "bodyBg": "rgb(246, 247, 249)",
+      "containerBg": "rgba(0, 0, 0, 0)",
+      "inactiveLabel": "rgb(82, 82, 91)",
+      "inactiveBg": "rgb(246, 247, 249)",
+      "activeLabelColor": "rgb(24, 24, 27)",
+      "activeBg": "rgb(236, 238, 242)",
+      "activeTabBorderColor": "rgb(97, 100, 239)",
+      "contrasts": {
+        "inactiveLabel_vs_bg": 7.21,
+        "activeLabel_vs_activeBg": 15.25,
+        "activeLabel_vs_bodyBg": 16.53,
+        "activeIndicator_vs_bg": 4.28,
+        "activeIndicator_vs_activeBg": 3.95,
+        "focusRing_vs_bg": null,
+        "fgMuted_vs_bg": null,
+        "fg_vs_bg": null,
+        "disabledAdd_vs_bg_EXEMPT": 7.21
+      },
+      "cssVars": {
+        "accentColor": "#6164ef",
+        "bgColor": "#f6f7f9",
+        "bgSubtle": "#eceef2",
+        "fgMuted": "#52525b",
+        "fg": "#18181b"
+      }
+    }
+  },
+  "screenshots": [
+    {
+      "name": "overview-dark",
+      "path": "/tmp/qa-pr617/results/screenshots/overview-dark.png",
+      "description": "Full-page overview, dark theme",
+      "viewport": {
+        "width": 1280,
+        "height": 900
+      },
+      "devicePixelRatio": 1,
+      "scale": "100%",
+      "provenance": "Puppeteer headless Chrome, local fixture file:///tmp/qa-pr617/index.html — NOT actual Chat geometry"
+    },
+    {
+      "name": "overview-light",
+      "path": "/tmp/qa-pr617/results/screenshots/overview-light.png",
+      "description": "Full-page overview, light theme",
+      "viewport": {
+        "width": 1280,
+        "height": 900
+      },
+      "devicePixelRatio": 1,
+      "scale": "100%",
+      "provenance": "Puppeteer headless Chrome, local fixture file:///tmp/qa-pr617/index.html — NOT actual Chat geometry"
+    },
+    {
+      "name": "c-200px-closed-dark",
+      "path": "/tmp/qa-pr617/results/screenshots/c-200px-closed-dark.png",
+      "description": "Section C 200px collapsed CLOSED dark",
+      "viewport": {
+        "width": 1280,
+        "height": 900
+      },
+      "devicePixelRatio": 1,
+      "scale": "100%",
+      "provenance": "Puppeteer headless Chrome, local fixture file:///tmp/qa-pr617/index.html — NOT actual Chat geometry"
+    },
+    {
+      "name": "c-200px-open-menu-dark",
+      "path": "/tmp/qa-pr617/results/screenshots/c-200px-open-menu-dark.png",
+      "description": "Section C 200px collapsed OPEN menu dark",
+      "viewport": {
+        "width": 1280,
+        "height": 900
+      },
+      "devicePixelRatio": 1,
+      "scale": "100%",
+      "provenance": "Puppeteer headless Chrome, local fixture file:///tmp/qa-pr617/index.html — NOT actual Chat geometry"
+    },
+    {
+      "name": "c-200px-actions-dark",
+      "path": "/tmp/qa-pr617/results/screenshots/c-200px-actions-dark.png",
+      "description": "Section C management submenu (Rename/Close) dark",
+      "viewport": {
+        "width": 1280,
+        "height": 900
+      },
+      "devicePixelRatio": 1,
+      "scale": "100%",
+      "provenance": "Puppeteer headless Chrome, local fixture file:///tmp/qa-pr617/index.html — NOT actual Chat geometry"
+    },
+    {
+      "name": "c-200px-closed-light",
+      "path": "/tmp/qa-pr617/results/screenshots/c-200px-closed-light.png",
+      "description": "Section C 200px collapsed CLOSED light",
+      "viewport": {
+        "width": 1280,
+        "height": 900
+      },
+      "devicePixelRatio": 1,
+      "scale": "100%",
+      "provenance": "Puppeteer headless Chrome, local fixture file:///tmp/qa-pr617/index.html — NOT actual Chat geometry"
+    },
+    {
+      "name": "c-200px-open-menu-light",
+      "path": "/tmp/qa-pr617/results/screenshots/c-200px-open-menu-light.png",
+      "description": "Section C 200px collapsed OPEN menu light",
+      "viewport": {
+        "width": 1280,
+        "height": 900
+      },
+      "devicePixelRatio": 1,
+      "scale": "100%",
+      "provenance": "Puppeteer headless Chrome, local fixture file:///tmp/qa-pr617/index.html — NOT actual Chat geometry"
+    },
+    {
+      "name": "c-200px-actions-light",
+      "path": "/tmp/qa-pr617/results/screenshots/c-200px-actions-light.png",
+      "description": "Section C management submenu (Rename/Close) light",
+      "viewport": {
+        "width": 1280,
+        "height": 900
+      },
+      "devicePixelRatio": 1,
+      "scale": "100%",
+      "provenance": "Puppeteer headless Chrome, local fixture file:///tmp/qa-pr617/index.html — NOT actual Chat geometry"
+    },
+    {
+      "name": "f-longlabel-closed-dark",
+      "path": "/tmp/qa-pr617/results/screenshots/f-longlabel-closed-dark.png",
+      "description": "Section F long label+icons 200px CLOSED dark",
+      "viewport": {
+        "width": 1280,
+        "height": 900
+      },
+      "devicePixelRatio": 1,
+      "scale": "100%",
+      "provenance": "Puppeteer headless Chrome, local fixture file:///tmp/qa-pr617/index.html — NOT actual Chat geometry"
+    },
+    {
+      "name": "f-longlabel-open-dark",
+      "path": "/tmp/qa-pr617/results/screenshots/f-longlabel-open-dark.png",
+      "description": "Section F long label menu open dark",
+      "viewport": {
+        "width": 1280,
+        "height": 900
+      },
+      "devicePixelRatio": 1,
+      "scale": "100%",
+      "provenance": "Puppeteer headless Chrome, local fixture file:///tmp/qa-pr617/index.html — NOT actual Chat geometry"
+    },
+    {
+      "name": "f-longlabel-closed-light",
+      "path": "/tmp/qa-pr617/results/screenshots/f-longlabel-closed-light.png",
+      "description": "Section F long label+icons 200px CLOSED light",
+      "viewport": {
+        "width": 1280,
+        "height": 900
+      },
+      "devicePixelRatio": 1,
+      "scale": "100%",
+      "provenance": "Puppeteer headless Chrome, local fixture file:///tmp/qa-pr617/index.html — NOT actual Chat geometry"
+    },
+    {
+      "name": "f-longlabel-open-light",
+      "path": "/tmp/qa-pr617/results/screenshots/f-longlabel-open-light.png",
+      "description": "Section F long label menu open light",
+      "viewport": {
+        "width": 1280,
+        "height": 900
+      },
+      "devicePixelRatio": 1,
+      "scale": "100%",
+      "provenance": "Puppeteer headless Chrome, local fixture file:///tmp/qa-pr617/index.html — NOT actual Chat geometry"
+    },
+    {
+      "name": "l-200px-closed-dark",
+      "path": "/tmp/qa-pr617/results/screenshots/l-200px-closed-dark.png",
+      "description": "Section L 200px CLOSED dark — collapsed",
+      "viewport": {
+        "width": 1280,
+        "height": 900
+      },
+      "devicePixelRatio": 1,
+      "scale": "100%",
+      "provenance": "Puppeteer headless Chrome, local fixture file:///tmp/qa-pr617/index.html — NOT actual Chat geometry"
+    },
+    {
+      "name": "l-288px-closed-dark",
+      "path": "/tmp/qa-pr617/results/screenshots/l-288px-closed-dark.png",
+      "description": "Section L 288px CLOSED dark — collapsed",
+      "viewport": {
+        "width": 1280,
+        "height": 900
+      },
+      "devicePixelRatio": 1,
+      "scale": "100%",
+      "provenance": "Puppeteer headless Chrome, local fixture file:///tmp/qa-pr617/index.html — NOT actual Chat geometry"
+    },
+    {
+      "name": "l-415px-closed-dark",
+      "path": "/tmp/qa-pr617/results/screenshots/l-415px-closed-dark.png",
+      "description": "Section L 415px CLOSED dark — collapsed",
+      "viewport": {
+        "width": 1280,
+        "height": 900
+      },
+      "devicePixelRatio": 1,
+      "scale": "100%",
+      "provenance": "Puppeteer headless Chrome, local fixture file:///tmp/qa-pr617/index.html — NOT actual Chat geometry"
+    },
+    {
+      "name": "l-416px-closed-dark",
+      "path": "/tmp/qa-pr617/results/screenshots/l-416px-closed-dark.png",
+      "description": "Section L 416px CLOSED dark — at-threshold",
+      "viewport": {
+        "width": 1280,
+        "height": 900
+      },
+      "devicePixelRatio": 1,
+      "scale": "100%",
+      "provenance": "Puppeteer headless Chrome, local fixture file:///tmp/qa-pr617/index.html — NOT actual Chat geometry"
+    },
+    {
+      "name": "l-417px-closed-dark",
+      "path": "/tmp/qa-pr617/results/screenshots/l-417px-closed-dark.png",
+      "description": "Section L 417px CLOSED dark — expanded strip",
+      "viewport": {
+        "width": 1280,
+        "height": 900
+      },
+      "devicePixelRatio": 1,
+      "scale": "100%",
+      "provenance": "Puppeteer headless Chrome, local fixture file:///tmp/qa-pr617/index.html — NOT actual Chat geometry"
+    },
+    {
+      "name": "l-520px-closed-dark",
+      "path": "/tmp/qa-pr617/results/screenshots/l-520px-closed-dark.png",
+      "description": "Section L 520px CLOSED dark — expanded strip",
+      "viewport": {
+        "width": 1280,
+        "height": 900
+      },
+      "devicePixelRatio": 1,
+      "scale": "100%",
+      "provenance": "Puppeteer headless Chrome, local fixture file:///tmp/qa-pr617/index.html — NOT actual Chat geometry"
+    },
+    {
+      "name": "l-200px-closed-light",
+      "path": "/tmp/qa-pr617/results/screenshots/l-200px-closed-light.png",
+      "description": "Section L 200px CLOSED light",
+      "viewport": {
+        "width": 1280,
+        "height": 900
+      },
+      "devicePixelRatio": 1,
+      "scale": "100%",
+      "provenance": "Puppeteer headless Chrome, local fixture file:///tmp/qa-pr617/index.html — NOT actual Chat geometry"
+    },
+    {
+      "name": "l-416px-closed-light",
+      "path": "/tmp/qa-pr617/results/screenshots/l-416px-closed-light.png",
+      "description": "Section L 416px CLOSED light",
+      "viewport": {
+        "width": 1280,
+        "height": 900
+      },
+      "devicePixelRatio": 1,
+      "scale": "100%",
+      "provenance": "Puppeteer headless Chrome, local fixture file:///tmp/qa-pr617/index.html — NOT actual Chat geometry"
+    },
+    {
+      "name": "l-520px-closed-light",
+      "path": "/tmp/qa-pr617/results/screenshots/l-520px-closed-light.png",
+      "description": "Section L 520px CLOSED light",
+      "viewport": {
+        "width": 1280,
+        "height": 900
+      },
+      "devicePixelRatio": 1,
+      "scale": "100%",
+      "provenance": "Puppeteer headless Chrome, local fixture file:///tmp/qa-pr617/index.html — NOT actual Chat geometry"
+    },
+    {
+      "name": "l-200px-open-dark",
+      "path": "/tmp/qa-pr617/results/screenshots/l-200px-open-dark.png",
+      "description": "Section L 200px OPEN menu dark",
+      "viewport": {
+        "width": 1280,
+        "height": 900
+      },
+      "devicePixelRatio": 1,
+      "scale": "100%",
+      "provenance": "Puppeteer headless Chrome, local fixture file:///tmp/qa-pr617/index.html — NOT actual Chat geometry"
+    },
+    {
+      "name": "l-200px-open-light",
+      "path": "/tmp/qa-pr617/results/screenshots/l-200px-open-light.png",
+      "description": "Section L 200px OPEN menu light",
+      "viewport": {
+        "width": 1280,
+        "height": 900
+      },
+      "devicePixelRatio": 1,
+      "scale": "100%",
+      "provenance": "Puppeteer headless Chrome, local fixture file:///tmp/qa-pr617/index.html — NOT actual Chat geometry"
+    },
+    {
+      "name": "l-416px-open-dark",
+      "path": "/tmp/qa-pr617/results/screenshots/l-416px-open-dark.png",
+      "description": "Section L 416px OPEN menu dark",
+      "viewport": {
+        "width": 1280,
+        "height": 900
+      },
+      "devicePixelRatio": 1,
+      "scale": "100%",
+      "provenance": "Puppeteer headless Chrome, local fixture file:///tmp/qa-pr617/index.html — NOT actual Chat geometry"
+    },
+    {
+      "name": "l-416px-open-light",
+      "path": "/tmp/qa-pr617/results/screenshots/l-416px-open-light.png",
+      "description": "Section L 416px OPEN menu light",
+      "viewport": {
+        "width": 1280,
+        "height": 900
+      },
+      "devicePixelRatio": 1,
+      "scale": "100%",
+      "provenance": "Puppeteer headless Chrome, local fixture file:///tmp/qa-pr617/index.html — NOT actual Chat geometry"
+    },
+    {
+      "name": "l-200px-rename-dark",
+      "path": "/tmp/qa-pr617/results/screenshots/l-200px-rename-dark.png",
+      "description": "Section L 200px RENAME editor active dark",
+      "viewport": {
+        "width": 1280,
+        "height": 900
+      },
+      "devicePixelRatio": 1,
+      "scale": "100%",
+      "provenance": "Puppeteer headless Chrome, local fixture file:///tmp/qa-pr617/index.html — NOT actual Chat geometry"
+    }
+  ],
+  "results": [
+    {
+      "label": "SSR-BUILD: compare CJS bundle built",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "label": "SSR-RUN: compare bundle executed and output parsed",
+      "ok": true,
+      "detail": "11 fixtures"
+    },
+    {
+      "label": "SSR-basic: base≡head byte-identical",
+      "ok": true,
+      "detail": "434 bytes"
+    },
+    {
+      "label": "SSR-active-mid: base≡head byte-identical",
+      "ok": true,
+      "detail": "434 bytes"
+    },
+    {
+      "label": "SSR-with-close: base≡head byte-identical",
+      "ok": true,
+      "detail": "830 bytes"
+    },
+    {
+      "label": "SSR-with-rename: base≡head byte-identical",
+      "ok": true,
+      "detail": "311 bytes"
+    },
+    {
+      "label": "SSR-all-handlers: base≡head byte-identical",
+      "ok": true,
+      "detail": "1479 bytes"
+    },
+    {
+      "label": "SSR-add-disabled: base≡head byte-identical",
+      "ok": true,
+      "detail": "486 bytes"
+    },
+    {
+      "label": "SSR-with-reorder: base≡head byte-identical",
+      "ok": true,
+      "detail": "454 bytes"
+    },
+    {
+      "label": "SSR-aria-label: base≡head byte-identical",
+      "ok": true,
+      "detail": "338 bytes"
+    },
+    {
+      "label": "SSR-empty-items: base≡head byte-identical",
+      "ok": true,
+      "detail": "44 bytes"
+    },
+    {
+      "label": "SSR-missing-active: base≡head byte-identical",
+      "ok": true,
+      "detail": "289 bytes"
+    },
+    {
+      "label": "SSR-add-label: base≡head byte-identical",
+      "ok": true,
+      "detail": "463 bytes"
+    },
+    {
+      "label": "SSR-VERDICT: ALL non-responsive fixtures byte-identical",
+      "ok": true,
+      "detail": "11/11 identical"
+    },
+    {
+      "label": "IME-1: rename editor ready for IME test",
+      "ok": true,
+      "detail": "input present"
+    },
+    {
+      "label": "IME-2: compositionstart event dispatched",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "label": "IME-3: Enter during composition does NOT commit (editor persists)",
+      "ok": true,
+      "detail": "editor still present"
+    },
+    {
+      "label": "IME-4: compositionend event dispatched",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "label": "IME-5: Enter after compositionend commits (editor unmounts)",
+      "ok": true,
+      "detail": "committed — editor gone"
+    },
+    {
+      "label": "IME-6: no double-commit (editor does not reappear after second Enter)",
+      "ok": true,
+      "detail": "ok — not re-mounted"
+    },
+    {
+      "label": "SPC-1: menu opens via keyboard Enter",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "label": "SPC-2: ArrowDown navigates to second item",
+      "ok": true,
+      "detail": "focused: \"Gamma session\""
+    },
+    {
+      "label": "SPC-3: Space activates item and closes menu",
+      "ok": true,
+      "detail": "menu closed"
+    },
+    {
+      "label": "SPC-4: Space fires onSelect (counter increments)",
+      "ok": true,
+      "detail": "counter 0→1"
+    },
+    {
+      "label": "SPC-5: trigger aria-label updated to Space-selected item",
+      "ok": true,
+      "detail": "\"Gamma session, C tabs\""
+    },
+    {
+      "label": "CON-dark: inactive tab label 4.5:1 AA (13px, normal)",
+      "ok": true,
+      "detail": "7.72:1 (PASS)"
+    },
+    {
+      "label": "CON-dark: active tab label on active-bg 4.5:1 AA",
+      "ok": true,
+      "detail": "14.48:1"
+    },
+    {
+      "label": "CON-dark: active tab label on body-bg 4.5:1 AA (transparent bg path)",
+      "ok": true,
+      "detail": "16.9:1"
+    },
+    {
+      "label": "CON-dark: active indicator (2px accent) 3:1 UI (vs body-bg)",
+      "ok": true,
+      "detail": "6.73:1"
+    },
+    {
+      "label": "CON-dark: active indicator (2px accent) 3:1 UI (vs active-bg)",
+      "ok": true,
+      "detail": "5.77:1"
+    },
+    {
+      "label": "CON-dark: disabled-add EXEMPT per WCAG 1.4.3 Note1 (measured for info)",
+      "ok": true,
+      "detail": "ratio=7.72 — EXEMPT"
+    },
+    {
+      "label": "CON-light: inactive tab label 4.5:1 AA (13px, normal)",
+      "ok": true,
+      "detail": "7.21:1 (PASS)"
+    },
+    {
+      "label": "CON-light: active tab label on active-bg 4.5:1 AA",
+      "ok": true,
+      "detail": "15.25:1"
+    },
+    {
+      "label": "CON-light: active tab label on body-bg 4.5:1 AA (transparent bg path)",
+      "ok": true,
+      "detail": "16.53:1"
+    },
+    {
+      "label": "CON-light: active indicator (2px accent) 3:1 UI (vs body-bg)",
+      "ok": true,
+      "detail": "4.28:1"
+    },
+    {
+      "label": "CON-light: active indicator (2px accent) 3:1 UI (vs active-bg)",
+      "ok": true,
+      "detail": "3.95:1"
+    },
+    {
+      "label": "CON-light: disabled-add EXEMPT per WCAG 1.4.3 Note1 (measured for info)",
+      "ok": true,
+      "detail": "ratio=7.21 — EXEMPT"
+    },
+    {
+      "label": "SCR: overview-dark",
+      "ok": true,
+      "detail": "/tmp/qa-pr617/results/screenshots/overview-dark.png"
+    },
+    {
+      "label": "SCR: overview-light",
+      "ok": true,
+      "detail": "/tmp/qa-pr617/results/screenshots/overview-light.png"
+    },
+    {
+      "label": "SCR: c-200px-closed-dark",
+      "ok": true,
+      "detail": "/tmp/qa-pr617/results/screenshots/c-200px-closed-dark.png"
+    },
+    {
+      "label": "SCR: c-200px-open-menu-dark",
+      "ok": true,
+      "detail": "/tmp/qa-pr617/results/screenshots/c-200px-open-menu-dark.png"
+    },
+    {
+      "label": "SCR: c-200px-actions-dark",
+      "ok": true,
+      "detail": "/tmp/qa-pr617/results/screenshots/c-200px-actions-dark.png"
+    },
+    {
+      "label": "SCR: c-200px-closed-light",
+      "ok": true,
+      "detail": "/tmp/qa-pr617/results/screenshots/c-200px-closed-light.png"
+    },
+    {
+      "label": "SCR: c-200px-open-menu-light",
+      "ok": true,
+      "detail": "/tmp/qa-pr617/results/screenshots/c-200px-open-menu-light.png"
+    },
+    {
+      "label": "SCR: c-200px-actions-light",
+      "ok": true,
+      "detail": "/tmp/qa-pr617/results/screenshots/c-200px-actions-light.png"
+    },
+    {
+      "label": "SCR: f-longlabel-closed-dark",
+      "ok": true,
+      "detail": "/tmp/qa-pr617/results/screenshots/f-longlabel-closed-dark.png"
+    },
+    {
+      "label": "SCR: f-longlabel-open-dark",
+      "ok": true,
+      "detail": "/tmp/qa-pr617/results/screenshots/f-longlabel-open-dark.png"
+    },
+    {
+      "label": "SCR: f-longlabel-closed-light",
+      "ok": true,
+      "detail": "/tmp/qa-pr617/results/screenshots/f-longlabel-closed-light.png"
+    },
+    {
+      "label": "SCR: f-longlabel-open-light",
+      "ok": true,
+      "detail": "/tmp/qa-pr617/results/screenshots/f-longlabel-open-light.png"
+    },
+    {
+      "label": "SCR: l-200px-closed-dark",
+      "ok": true,
+      "detail": "/tmp/qa-pr617/results/screenshots/l-200px-closed-dark.png"
+    },
+    {
+      "label": "SCR: l-288px-closed-dark",
+      "ok": true,
+      "detail": "/tmp/qa-pr617/results/screenshots/l-288px-closed-dark.png"
+    },
+    {
+      "label": "SCR: l-415px-closed-dark",
+      "ok": true,
+      "detail": "/tmp/qa-pr617/results/screenshots/l-415px-closed-dark.png"
+    },
+    {
+      "label": "SCR: l-416px-closed-dark",
+      "ok": true,
+      "detail": "/tmp/qa-pr617/results/screenshots/l-416px-closed-dark.png"
+    },
+    {
+      "label": "SCR: l-417px-closed-dark",
+      "ok": true,
+      "detail": "/tmp/qa-pr617/results/screenshots/l-417px-closed-dark.png"
+    },
+    {
+      "label": "SCR: l-520px-closed-dark",
+      "ok": true,
+      "detail": "/tmp/qa-pr617/results/screenshots/l-520px-closed-dark.png"
+    },
+    {
+      "label": "SCR: l-200px-closed-light",
+      "ok": true,
+      "detail": "/tmp/qa-pr617/results/screenshots/l-200px-closed-light.png"
+    },
+    {
+      "label": "SCR: l-416px-closed-light",
+      "ok": true,
+      "detail": "/tmp/qa-pr617/results/screenshots/l-416px-closed-light.png"
+    },
+    {
+      "label": "SCR: l-520px-closed-light",
+      "ok": true,
+      "detail": "/tmp/qa-pr617/results/screenshots/l-520px-closed-light.png"
+    },
+    {
+      "label": "SCR: l-200px-open-dark",
+      "ok": true,
+      "detail": "/tmp/qa-pr617/results/screenshots/l-200px-open-dark.png"
+    },
+    {
+      "label": "SCR: l-200px-open-light",
+      "ok": true,
+      "detail": "/tmp/qa-pr617/results/screenshots/l-200px-open-light.png"
+    },
+    {
+      "label": "SCR: l-416px-open-dark",
+      "ok": true,
+      "detail": "/tmp/qa-pr617/results/screenshots/l-416px-open-dark.png"
+    },
+    {
+      "label": "SCR: l-416px-open-light",
+      "ok": true,
+      "detail": "/tmp/qa-pr617/results/screenshots/l-416px-open-light.png"
+    },
+    {
+      "label": "SCR: l-200px-rename-dark",
+      "ok": true,
+      "detail": "/tmp/qa-pr617/results/screenshots/l-200px-rename-dark.png"
+    }
+  ]
+}
