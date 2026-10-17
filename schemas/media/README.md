@@ -17,7 +17,7 @@ The archive of **approved media** — the clips, GIFs, stills, cards and montage
 
 ## The catalog contract
 
-- **One entry per approved asset**, upserted by `id` (the asset's id in the agent's campaign database). **Append/update only** — the plugin never removes an entry, even when the asset is later superseded locally.
+- **One entry per approved asset**, upserted by `sha256` (the content identity — `id`, the asset's id in one agent's campaign database, isn't unique across agent instances). **Append/update only** — the plugin never removes an entry, even when the asset is later superseded locally.
 - **`sha256` is the identity.** Release asset names are `<sha256[:12]>-<file name>`, so the same bytes are uploaded once; a collected copy of an asset in another campaign points at the original release asset (`release_tag` says which).
 - **`url`** is the release asset's download URL. The repo is private, so it needs repo access (`gh release download media/<slug> -p <release_asset_name>` works).
 - **Batched PRs.** `main` takes changes only through PRs, so the plugin keeps **one open PR per campaign** on branch `media-catalog/<slug>` and adds each new batch of approvals as a commit. Merge it whenever; the next approval after a merge opens a fresh one. A PR closed unmerged is regenerated in full on the next batch.
