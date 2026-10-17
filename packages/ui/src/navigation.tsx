@@ -1,5 +1,5 @@
 import type { ButtonHTMLAttributes, CSSProperties, HTMLAttributes, MouseEvent as ReactMouseEvent, ReactNode } from "react";
-import { useId, useState } from "react";
+import { useCallback, useEffect, useId, useRef, useState } from "react";
 import {
   DndContext,
   PointerSensor,
@@ -18,6 +18,8 @@ import { CSS } from "@dnd-kit/utilities";
 import { cx } from "./internal";
 import { EditableText } from "./forms";
 import { Count } from "./primitives";
+import { MenuItem, MenuLabel, MenuSeparator, MenuSub } from "./menu";
+import { NavigationMenu, RadioGroup, RadioItem, RenameMenuItem, useEditorHandoff } from "./navigation-menu.internal";
 
 export type TabItem = {
   id: string;
@@ -269,6 +271,21 @@ function SortableTab({
   );
 }
 
+// Is `el` in a currently-VISIBLE branch? The responsive TabBar's collapsed ghost trigger and
+// its expanded tab strip are mutually exclusive — a container query toggles each branch's
+// `display` — so when a rename ends we restore focus to whichever branch is actually on screen
+// now (across a resize that swapped them). Walk ancestors for `display:none` / `visibility:hidden`
+// rather than trusting `offsetParent` (null for position:fixed too). In a layout-less test DOM
+// with no stylesheet attached nothing computes to "none", so the first candidate wins — matching
+// the collapsed state those tests exercise.
+function isNavControlVisible(el: HTMLElement): boolean {
+  for (let n: HTMLElement | null = el; n; n = n.parentElement) {
+    const cs = typeof getComputedStyle === "function" ? getComputedStyle(n) : null;
+    if (cs && (cs.display === "none" || cs.visibility === "hidden")) return false;
+  }
+  return true;
+}
+
 /** Browser-style session tabs: closable, inline-renamable, with an add-new "+".
  *  Every interaction callback is optional — absence hides its affordance, so with
  *  just `items`/`activeId`/`onSelect` it degrades to a plain tab strip. Pass
@@ -313,10 +330,12 @@ export function TabBar({
    *  id-addressed, so no DOM sniffing to recover which tab was clicked. Additive. */
   onTabContextMenu?: (id: string, e: ReactMouseEvent) => void;
   addLabel?: string;
-  /** Collapse the strip to a `<select>` (+ the add "+") when the TabBar's *container*
-   *  is narrow (a CSS container query — its own width, not the viewport, so it works
-   *  in a narrow panel/split). Close/rename degrade away while collapsed; switching
-   *  and adding survive. Opt-in; non-responsive output is unchanged. */
+  /** Collapse the strip to a quiet ghost trigger that opens a themed DS `Menu` (+ the add
+   *  "+") when the TabBar's *container* is narrow (a CSS container query — its own width,
+   *  not the viewport, so it works in a narrow panel/split). The menu's radio rows switch
+   *  the active session; a per-session management section (outside the radio group) keeps
+   *  Rename/Close available wherever their callbacks exist — they no longer degrade away,
+   *  unlike the earlier `<select>` collapse. Opt-in; non-responsive output is unchanged. */
   responsive?: boolean;
   ariaLabel?: string;
 }) {
@@ -331,6 +350,83 @@ export function TabBar({
     const to = items.findIndex((i) => i.id === over.id);
     if (from < 0 || to < 0 || from === to) return;
     onReorder?.(arrayMove(items, from, to));
+  };
+
+  // Close-autofocus handoff shared by the collapsed switcher's rename row and the single
+  // external editor below. On an explicit rename the menu suppresses its return-to-trigger
+  // autofocus for exactly one close and hands focus to the editor once it mounts (the private
+  // navigation-menu composition owns the mechanism). Created unconditionally (hooks rule); it
+  // is only wired up on the responsive path and is an inert no-op otherwise.
+  const handoff = useEditorHandoff();
+  // Exactly ONE rename editor, mounted OUTSIDE the menu and keyed to editingId — never one per
+  // hidden responsive branch (that would double-mount and fight over autofocus). An effect
+  // registers its input as the handoff target so focus lands on it post-mount, deterministically
+  // (no requestAnimationFrame guess); it also survives the expanded↔collapsed resize swap
+  // because it sits outside both branches.
+  const editorWrapRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!responsive) return;
+    if (editingId == null) {
+      handoff.registerTarget(null);
+      return;
+    }
+    const input = editorWrapRef.current?.querySelector("input") ?? null;
+    handoff.registerTarget(input ? { focus: () => input.focus() } : null);
+    return () => handoff.registerTarget(null);
+  }, [responsive, editingId, handoff]);
+
+  // Close-autofocus covers menu→editor; this covers editor→navigation. When an in-progress
+  // rename ends, the editor unmounts — if it still held focus, focus would fall to <body>
+  // (WCAG 2.4.3/2.4.7). We restore it to a surviving, VISIBLE nav control. `restoreFocusRef`
+  // is the one-shot intent: armed only when the editor actually owned focus at the end, so a
+  // deliberate blur to another control is never stolen back.
+  const wrapRef = useRef<HTMLDivElement>(null);
+  const restoreFocusRef = useRef(false);
+  const restoreNavFocus = useCallback(() => {
+    const wrap = wrapRef.current;
+    if (!wrap) return;
+    // Collapsed ghost trigger first, else the active tab in the expanded strip, else its first
+    // tab — whichever branch the container query currently shows (resize-safe). Fall back to the
+    // first present candidate if none reports visible (e.g. a layout-less environment).
+    const candidates = [
+      wrap.querySelector<HTMLElement>(".pl-tabbar__collapsed .pl-tabbar__switcher"),
+      wrap.querySelector<HTMLElement>(".pl-tabbar .pl-tabbar__tab--active"),
+      wrap.querySelector<HTMLElement>(".pl-tabbar .pl-tabbar__tab"),
+    ];
+    const target = candidates.find((el) => el != null && isNavControlVisible(el)) ?? candidates.find((el) => el != null);
+    target?.focus();
+  }, []);
+  useEffect(() => {
+    if (!responsive) return;
+    // The edited session was removed out from under the editor (a reconciliation unmount — no
+    // onEditingChange fires). Clear the stale editingId so re-adding that id can't resurrect the
+    // editor, and arm a restore if the unmount ORPHANED focus — i.e. the focused node is gone
+    // (moved to <body>, or left dangling on the detached input). If the user had deliberately
+    // moved focus to another still-connected control, leave it be (don't steal it back).
+    if (editingId != null && !items.some((t) => t.id === editingId)) {
+      if (typeof document !== "undefined") {
+        const ae = document.activeElement;
+        const orphaned = ae == null || ae === document.body || !document.body.contains(ae);
+        if (orphaned) restoreFocusRef.current = true;
+      }
+      setEditingId(null);
+      return;
+    }
+    // A rename just ended with a restore owed → focus a surviving visible nav control now that
+    // the editor has unmounted. Deterministic (post-commit effect), no requestAnimationFrame.
+    if (editingId == null && restoreFocusRef.current) {
+      restoreFocusRef.current = false;
+      restoreNavFocus();
+    }
+  }, [responsive, editingId, items, restoreNavFocus]);
+  // End an in-progress rename (Enter/Escape/blur via EditableText's onEditingChange). Arm the
+  // focus restore ONLY while focus still rests inside the editor — Enter/Escape keep it there,
+  // whereas a deliberate blur has already moved activeElement onto the clicked/focused control,
+  // which we must not steal back.
+  const endEditing = () => {
+    restoreFocusRef.current =
+      typeof document !== "undefined" && (editorWrapRef.current?.contains(document.activeElement) ?? false);
+    setEditingId(null);
   };
 
   const addButton = onAdd && (
@@ -349,8 +445,11 @@ export function TabBar({
   );
 
   // One tab. `drag` carries the sortable wiring when reorder is enabled (null
-  // otherwise); the markup is identical either way.
-  const renderTab = (t: TabBarItem, drag: SortableTabBits | null) => (
+  // otherwise); the markup is identical either way. `inlineEdit` renders the inline
+  // EditableText in place of the label while this tab is mid-rename — true for the
+  // (non-responsive) strip, false on the responsive path, where the single shared editor
+  // below owns renaming so the collapsed and expanded branches never double-mount it.
+  const renderTab = (t: TabBarItem, drag: SortableTabBits | null, inlineEdit: boolean) => (
     <div
       key={t.id}
       ref={drag?.setNodeRef}
@@ -380,7 +479,7 @@ export function TabBar({
           {t.icon}
         </span>
       )}
-      {editingId === t.id ? (
+      {inlineEdit && editingId === t.id ? (
         <EditableText
           editing
           value={t.label}
@@ -414,48 +513,140 @@ export function TabBar({
     </div>
   );
 
-  const tabEls = onReorder
-    ? items.map((t) => (
-        <SortableTab key={t.id} id={t.id} disabled={editingId === t.id}>
-          {(drag) => renderTab(t, drag)}
-        </SortableTab>
-      ))
-    : items.map((t) => renderTab(t, null));
-
-  const strip = (
-    <div className={cx("pl-tabbar", onReorder && "pl-tabbar--sortable")} role="tablist" aria-label={ariaLabel}>
-      {onReorder ? (
-        <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
-          <SortableContext items={items.map((i) => i.id)} strategy={horizontalListSortingStrategy}>
-            {tabEls}
-          </SortableContext>
-        </DndContext>
-      ) : (
-        tabEls
-      )}
-      {addButton}
-    </div>
-  );
-  if (!responsive) return strip;
-  return (
-    <div className="pl-tabbar-wrap pl-tabbar-wrap--responsive">
-      {strip}
-      <div className="pl-tabbar__collapsed">
-        <select
-          className="pl-tabbar__select"
-          value={activeId}
-          aria-label={ariaLabel ?? "Select tab"}
-          onChange={(e) => onSelect(e.target.value)}
-        >
-          {items.map((t) => (
-            <option key={t.id} value={t.id}>
-              {t.label}
-              {typeof t.badge === "string" || typeof t.badge === "number" ? ` (${t.badge})` : ""}
-            </option>
-          ))}
-        </select>
+  // The horizontal strip. `inlineEdit` is passed straight through to each tab; the
+  // non-responsive strip keeps the inline rename editor, the responsive expanded strip
+  // defers to the shared editor (below) so a rename is never mounted twice.
+  const renderStrip = (inlineEdit: boolean) => {
+    const tabEls = onReorder
+      ? items.map((t) => (
+          <SortableTab key={t.id} id={t.id} disabled={editingId === t.id}>
+            {(drag) => renderTab(t, drag, inlineEdit)}
+          </SortableTab>
+        ))
+      : items.map((t) => renderTab(t, null, inlineEdit));
+    return (
+      <div className={cx("pl-tabbar", onReorder && "pl-tabbar--sortable")} role="tablist" aria-label={ariaLabel}>
+        {onReorder ? (
+          <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
+            <SortableContext items={items.map((i) => i.id)} strategy={horizontalListSortingStrategy}>
+              {tabEls}
+            </SortableContext>
+          </DndContext>
+        ) : (
+          tabEls
+        )}
         {addButton}
       </div>
+    );
+  };
+  if (!responsive) return renderStrip(true);
+
+  // Collapsed branch (container narrower than the 26rem threshold): a quiet ghost trigger
+  // showing the active session — icon, an ellipsized label, and a fixed down chevron — that
+  // opens a themed DS Menu instead of the OS <select>. Radio rows switch the active tab
+  // (Radix owns roving focus / typeahead / Enter-Space-Esc-Home-End and closes on select);
+  // a management section OUTSIDE the radio group renames/closes a session without selecting
+  // it. The existing add "+" stays beside the trigger.
+  const menuLabel = ariaLabel ?? "Select tab";
+  const activeTab = items.find((t) => t.id === activeId);
+  const canManage = Boolean(onRename || onClose);
+  // Accessible name for the ghost trigger. The button visibly shows the active session's label
+  // (CSS-ellipsized, but the FULL string is in the DOM), so the computed name must CONTAIN that
+  // visible text — WCAG 2.5.3 Label in Name — not replace it with the bare menu label. Put the
+  // active label first (so speech input "click <label>" matches the on-screen text), then the
+  // menu's context so the control is self-describing (WCAG 4.1.2). With no active session, fall
+  // back to the context label alone. The menu surface + radio group keep `menuLabel` as their
+  // own name, so that group/menu label stays meaningful and distinct from the trigger's.
+  const triggerName = activeTab ? `${activeTab.label}, ${menuLabel}` : menuLabel;
+  const switcherTrigger = (
+    <button type="button" className="pl-tabbar__switcher" aria-label={triggerName}>
+      {activeTab?.icon != null && (
+        <span className="pl-tabbar__switcher-icon" aria-hidden>
+          {activeTab.icon}
+        </span>
+      )}
+      <span className="pl-tabbar__switcher-label">{activeTab ? activeTab.label : menuLabel}</span>
+      <svg className="pl-tabbar__switcher-caret" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+        <path d="M4 6l4 4 4-4" />
+      </svg>
+    </button>
+  );
+  const switcherMenu = (
+    <NavigationMenu label={menuLabel} trigger={switcherTrigger} handoff={handoff} className="pl-tabbar__menu">
+      <RadioGroup label={menuLabel} value={activeId} onValueChange={onSelect}>
+        {items.map((t) => (
+          <RadioItem key={t.id} value={t.id} textValue={t.label} icon={t.icon} badge={t.badge}>
+            {t.label}
+          </RadioItem>
+        ))}
+      </RadioGroup>
+      {canManage && (
+        <>
+          <MenuSeparator />
+          <MenuLabel>Manage</MenuLabel>
+          {items.map((t) => (
+            // Per-session Actions submenu — ordinary management rows, OUTSIDE the radio
+            // group, so acting on a background session never changes the selection. Each
+            // affordance renders only where its callback exists.
+            <MenuSub key={t.id} label={t.label}>
+              {onRename && (
+                <RenameMenuItem
+                  handoff={handoff}
+                  icon={
+                    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                      <path d="M12 20h9" />
+                      <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" />
+                    </svg>
+                  }
+                  onSelect={() => setEditingId(t.id)}
+                >
+                  Rename…
+                </RenameMenuItem>
+              )}
+              {onClose && (
+                <MenuItem
+                  destructive
+                  icon={
+                    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
+                      <path d="M6 6l12 12M18 6L6 18" />
+                    </svg>
+                  }
+                  onSelect={() => onClose(t.id)}
+                >
+                  Close
+                </MenuItem>
+              )}
+            </MenuSub>
+          ))}
+        </>
+      )}
+    </NavigationMenu>
+  );
+  // One shared rename editor, mounted OUTSIDE the menu and keyed to editingId — present for
+  // whichever branch is visible, so it survives a resize mid-rename and is never double-mounted
+  // across the hidden expanded/collapsed branches. Renders nothing unless a still-present
+  // session is being renamed (safe against item removal while editing).
+  const editingTab = editingId != null ? items.find((t) => t.id === editingId) : undefined;
+  return (
+    <div className="pl-tabbar-wrap pl-tabbar-wrap--responsive" ref={wrapRef}>
+      {renderStrip(false)}
+      <div className="pl-tabbar__collapsed">
+        {switcherMenu}
+        {addButton}
+      </div>
+      {editingTab && (
+        <div className="pl-tabbar__editor" ref={editorWrapRef}>
+          <EditableText
+            editing
+            value={editingTab.label}
+            aria-label="Rename tab"
+            onCommit={(v) => onRename?.(editingTab.id, v)}
+            onEditingChange={(e) => {
+              if (!e) endEditing();
+            }}
+          />
+        </div>
+      )}
     </div>
   );
 }

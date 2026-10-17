@@ -2164,6 +2164,75 @@ a.pl-changelog__version:hover {
   }
 }
 
+/* Collapsed switcher (responsive TabBar, protoContent#609): a quiet ghost trigger showing the
+   active session — icon · ellipsized label · fixed down chevron — that opens a themed DS Menu
+   (radio rows to switch, a management section to rename/close) in place of the OS <select>. The
+   add "+" stays beside it; the shared rename editor sits below, outside the menu. Tokens only. */
+.pl-tabbar__switcher {
+  display: flex;
+  align-items: center;
+  gap: var(--pl-space-1_5);
+  flex: 1;
+  min-width: 0;
+  padding: var(--pl-space-1_5) var(--pl-space-2);
+  background: none;
+  border: var(--pl-border-width) solid transparent;
+  border-radius: var(--pl-radius);
+  color: var(--pl-color-fg);
+  font: inherit;
+  font-family: var(--pl-font-sans);
+  font-size: var(--pl-font-size-sm);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background var(--pl-motion-fast) var(--pl-motion-ease),
+    color var(--pl-motion-fast) var(--pl-motion-ease);
+}
+.pl-tabbar__switcher:hover {
+  background: var(--pl-color-bg-hover);
+}
+/* Radix forwards data-state onto the trigger button; keep the hover tone while open. */
+.pl-tabbar__switcher[data-state="open"] {
+  background: var(--pl-color-bg-hover);
+}
+.pl-tabbar__switcher:focus-visible {
+  outline: 2px solid var(--pl-color-accent);
+  outline-offset: -2px;
+}
+.pl-tabbar__switcher-icon {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  color: var(--pl-color-fg-muted);
+}
+.pl-tabbar__switcher-icon svg {
+  width: 15px;
+  height: 15px;
+}
+.pl-tabbar__switcher-label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pl-tabbar__switcher-caret {
+  flex-shrink: 0;
+  width: 14px;
+  height: 14px;
+  color: var(--pl-color-fg-muted);
+}
+/* The single shared rename editor — one EditableText, mounted outside the menu and keyed to the
+   session being renamed; it is never duplicated across the hidden expanded/collapsed branches. */
+.pl-tabbar__editor {
+  display: flex;
+  margin-top: var(--pl-space-1);
+}
+.pl-tabbar__editor .pl-editable__input {
+  flex: 1;
+  min-width: 0;
+}
+
 /* ── ui component: forms.css ───────────────────────────────────────────────── */
 /* @protolabsai/ui — forms styles (over @protolabsai/design --pl-* tokens). */
 
