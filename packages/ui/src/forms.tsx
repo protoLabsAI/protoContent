@@ -559,6 +559,7 @@ export function EditableText({
     onEditingChange?.(v);
   };
   const [draft, setDraft] = useState(value);
+  const inputRef = useRef<HTMLInputElement>(null);
   // Composition (IME) lifecycle is tracked explicitly — `:focus-within` and a bare
   // keydown are NOT reliable composition guards. `composing` mirrors
   // compositionstart/compositionend; `nativeEvent.isComposing` is the per-event
@@ -584,7 +585,12 @@ export function EditableText({
   const invalid = validate ? !validate(draft.trim()) : false;
   const commit = () => {
     if (finalizedRef.current) return; // session already ended (e.g. Enter, then blur)
-    const next = draft.trim();
+    // Finalize from the input's live DOM value, not the render-captured `draft`.
+    // Some engines fire the final IME `input` event *after* compositionend, so a
+    // blur deferred through compositionend would otherwise commit the pre-final
+    // draft (saving wrong text, or discarding a real rename as "unchanged"). The
+    // DOM node always holds the settled value by finalize time.
+    const next = (inputRef.current?.value ?? draft).trim();
     if (validate && !validate(next)) return; // stay in edit while invalid — session stays live
     finalizedRef.current = true;
     if (next && next !== value) onCommit(next);
@@ -619,6 +625,7 @@ export function EditableText({
   }
   return (
     <input
+      ref={inputRef}
       className={cx("pl-editable__input", invalid && "pl-editable__input--invalid", inputClassName)}
       autoFocus
       value={draft}
@@ -633,7 +640,9 @@ export function EditableText({
       onCompositionEnd={() => {
         composingRef.current = false;
         // A blur that arrived mid-composition was deferred — finalize it now that the
-        // composed text has settled into the draft.
+        // composition has closed. commit() reads the input's live DOM value (which
+        // already holds the final composed text) rather than the `draft` state, whose
+        // final IME `input` event may not have fired yet.
         if (pendingBlurRef.current) {
           pendingBlurRef.current = false;
           if (commitOnBlur) commit();

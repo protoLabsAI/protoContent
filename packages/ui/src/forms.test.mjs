@@ -102,6 +102,17 @@ async function type(el, value) {
   });
 }
 
+// Set the DOM value WITHOUT dispatching an `input` event — React's `draft` state is
+// left stale. Mirrors the browser committing the final composed text into the field
+// while the trailing IME `input` event (which would sync React) fires only after
+// compositionend. Finalization must read this settled DOM value, not the lagging draft.
+async function setDomValue(el, value) {
+  await act(async () => {
+    const desc = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, "value");
+    desc.set.call(el, value);
+  });
+}
+
 // A host that drives EditableText's controlled `editing` state and records the
 // onEditingChange callbacks (so we can assert finalize-exactly-once).
 function Controlled({ initialEditing = false, onEditingChange, ...rest }) {
@@ -322,6 +333,25 @@ describe("EditableText composition-safe, single-finalization editing", () => {
     await composition(input, "compositionend"); // composition settles → deferred blur finalizes
     assert.equal(commits, 1, "the deferred blur commits exactly once when composition ends");
     assert.deepEqual(committed, ["部分"]);
+  });
+
+  it("commits the final composed text (not the stale draft) when the deferred blur finalizes", async () => {
+    let commits = 0;
+    const committed = [];
+    const c = await render(
+      h(EditableText, { value: "Tab", editing: true, onCommit: (v) => (commits += 1, committed.push(v)) }),
+    );
+    const input = editInput(c);
+    await composition(input, "compositionstart");
+    await type(input, "ぶ"); // a pre-final candidate syncs into draft
+    await blur(input); // blur arrives mid-composition → deferred, draft still "ぶ"
+    // The IME settles the FINAL text into the field, but the trailing `input` event
+    // that would sync React's draft has not fired yet (Chrome fires it after
+    // compositionend). The deferred blur must read this DOM value, not the draft.
+    await setDomValue(input, "部分タブ");
+    await composition(input, "compositionend");
+    assert.equal(commits, 1, "the deferred blur commits exactly once");
+    assert.deepEqual(committed, ["部分タブ"], "it commits the final composed text, not the pre-final draft");
   });
 
   it("keeps the session live when validation refuses, then commits a valid value", async () => {
