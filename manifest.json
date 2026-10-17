@@ -6,7 +6,7 @@
     "pr617_nav_tabbar": "4ae7174bd9c5928d74039bef4f914c476993adb1",
     "pr620_menu_css": "d5b2ec11a7a26534316bedf493655c9bf4880fa4",
     "pr617_base": "2522ee78bdb0a809025bf3076634f69f6f9509f8",
-    "note": "Composite candidate: neither SHA merged at time of capture. PR620 menu.css injected via Puppeteer addStyleTag; all other DS CSS from PR617 live source. pr620 d5b2ec1 is doc-only update to e6d934f — CSS rule unchanged."
+    "note": "PR617@4ae7174 was candidate-open at capture time. PR620 menu.css@d5b2ec1 injected via Puppeteer addStyleTag; all other DS CSS from PR617 live source. pr620 d5b2ec1 is doc-only update to e6d934f — CSS rule unchanged. PR620 MERGED post-capture (merge occurred after QA capture timestamp; CSS rule in effect at capture is identical to merged state)."
   },
   "menuCSS": {
     "fetchedFrom": "git show d5b2ec11:packages/ui-css/styles/menu.css",
@@ -20,7 +20,7 @@
     "description": "user-approved: 737 device px / DPR 2 = 368.5 → 368 CSS px; real Chat rail beside Board at 100% zoom"
   },
   "viewport": { "cssW": 900, "cssH": 920, "deviceScaleFactor": 2 },
-  "provenance": "Puppeteer headless Chrome, file:///tmp/qa-pr617/index.html — NOT actual Chat geometry; fixture screenshots only",
+  "provenance": "Puppeteer headless Chrome, file:///tmp/qa-pr617/index.html. Target 368 CSS px is user-APPROVED real-target screenshot-derived geometry rendered by DS fixture (737 device px ÷ DPR 2 = 368.5 → 368 CSS px, real Chat rail beside Board at 100% zoom). NOT live console capture; fixture screenshots only. Geometry ACCEPTED.",
   "qaResults": {
     "main_106_106": "report.json",
     "supplement_63_63": "supplement-report.json",
@@ -48,6 +48,8 @@
     { "file": "bounds-415px-collapsed-dark.png","theme": "dark","state": "collapsed", "width": 415 },
     { "file": "bounds-416px-collapsed-dark.png","theme": "dark","state": "collapsed", "width": 416 },
     { "file": "bounds-417px-expanded-dark.png", "theme": "dark","state": "expanded",  "width": 417 },
-    { "file": "bounds-480px-expanded-dark.png", "theme": "dark","state": "expanded",  "width": 480 }
+    { "file": "bounds-480px-expanded-dark.png",  "theme": "dark",  "state": "expanded",  "width": 480 },
+    { "file": "bounds-320px-collapsed-light.png","theme": "light", "state": "collapsed", "width": 320, "clipCss": "900×121", "clipDevice": "1800×242", "appendedCommit": true },
+    { "file": "bounds-480px-expanded-light.png", "theme": "light", "state": "expanded",  "width": 480, "clipCss": "900×124", "clipDevice": "1800×248", "appendedCommit": true }
   ]
 }

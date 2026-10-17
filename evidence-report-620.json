@@ -31,7 +31,7 @@
     {
       "check": "A11Y-23b: pointer-hover item has no :focus-visible ring (bg-change only, design intent)",
       "rawDetail": "outlineStyle=solid isFocused=true",
-      "disposition": "ACCEPTED — native :focus-visible behavior (Chrome 107+ fires :fv on programmatic focus(); Radix calls item.focus() on all highlights); not a WCAG failure; spec/acceptance amended per lead review",
+      "disposition": "ACCEPTED — native :focus-visible behavior observed in tested Chrome 155 environment; :focus-visible fires on programmatic focus() (Radix calls item.focus() on all highlighted rows, keyboard and pointer alike); not a WCAG failure; spec/acceptance amended per lead review",
       "leadApprovalRef": "https://github.com/protoLabsAI/protoContent/pull/620#pullrequestreview-5559711150"
     }
   ],
@@ -377,6 +377,50 @@
       "menuCSS_PR620": "d5b2ec11a7a26534316bedf493655c9bf4880fa4",
       "candidateState": true,
       "provenance": "Composite candidate: PR617@4ae7174 + PR620 menu.css@d5b2ec1 injected. Puppeteer headless Chrome, file:///tmp/qa-pr617/index.html — NOT actual Chat geometry; fixture screenshots only"
+    },
+    {
+      "name": "bounds-320px-collapsed-light",
+      "path": "/tmp/qa-pr617/results/screenshots-620/bounds-320px-collapsed-light.png",
+      "description": "320px (below 26rem=416px threshold) — collapsed, light theme; assertedCollapsed=true measuredW=320px",
+      "state": "collapsed",
+      "theme": "light",
+      "sectionId": "section-l",
+      "measuredContainerCssPx": 320,
+      "viewport": {
+        "cssW": 900,
+        "cssH": 920
+      },
+      "devicePixelRatio": 2,
+      "clipCss": "900×121",
+      "clipDevice": "1800×242",
+      "pageScale": 1,
+      "sourceHeadSHA_617": "4ae7174bd9c5928d74039bef4f914c476993adb1",
+      "menuCSS_PR620": "d5b2ec11a7a26534316bedf493655c9bf4880fa4",
+      "candidateState": true,
+      "pr620PostCaptureStatus": "PR620 merged post-capture; CSS rule unchanged from capture state",
+      "provenance": "Composite candidate: PR617@4ae7174 + PR620 menu.css@d5b2ec1 injected. Puppeteer headless Chrome, file:///tmp/qa-pr617/index.html — NOT actual Chat geometry; fixture screenshots only. Appended commit."
+    },
+    {
+      "name": "bounds-480px-expanded-light",
+      "path": "/tmp/qa-pr617/results/screenshots-620/bounds-480px-expanded-light.png",
+      "description": "480px (above 26rem=416px threshold — strip visible) — expanded, light theme; assertedExpanded=true measuredW=480px",
+      "state": "expanded",
+      "theme": "light",
+      "sectionId": "section-l",
+      "measuredContainerCssPx": 480,
+      "viewport": {
+        "cssW": 900,
+        "cssH": 920
+      },
+      "devicePixelRatio": 2,
+      "clipCss": "900×124",
+      "clipDevice": "1800×248",
+      "pageScale": 1,
+      "sourceHeadSHA_617": "4ae7174bd9c5928d74039bef4f914c476993adb1",
+      "menuCSS_PR620": "d5b2ec11a7a26534316bedf493655c9bf4880fa4",
+      "candidateState": true,
+      "pr620PostCaptureStatus": "PR620 merged post-capture; CSS rule unchanged from capture state",
+      "provenance": "Composite candidate: PR617@4ae7174 + PR620 menu.css@d5b2ec1 injected. Puppeteer headless Chrome, file:///tmp/qa-pr617/index.html — NOT actual Chat geometry; fixture screenshots only. Appended commit."
     }
   ],
   "contrast": {
