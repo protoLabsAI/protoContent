@@ -23,7 +23,7 @@ Three questions: where the bytes go, where the index goes, and how the index lan
 
 - Approved media survives a desktop wipe or a retention pass, versioned with the repo and behind its access control.
 - The catalog is reviewable in PRs: Josh sees exactly what was approved and when.
-- **Each merged catalog PR triggers `payload-image.yml`** (it builds on any `specs/**` push to `main`). Batching keeps that rare; if it becomes noise, add `!specs/media/**` to that workflow's paths (nothing seeds from `specs/media` yet).
+- **A merged catalog PR doesn't rebuild the Payload image.** `payload-image.yml` builds on `specs/**` pushes to `main` but excludes `!specs/media/**`, since nothing in the image reads the catalog. If the site ever seeds from `specs/media`, drop that exclusion.
 - Release assets are capped at 2 GiB each and don't count toward the git repo size. The catalog's URLs need repo access (private repo).
 - The plugin needs a fine-grained token on this repo only: **Contents: read & write** and **Pull requests: read & write**.
 
