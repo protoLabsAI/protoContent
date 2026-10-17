@@ -1,5 +1,5 @@
 import type { CSSProperties, InputHTMLAttributes, ReactNode, SelectHTMLAttributes, TextareaHTMLAttributes } from "react";
-import { createContext, useContext, useEffect, useId, useState } from "react";
+import { createContext, useContext, useEffect, useId, useRef, useState } from "react";
 import * as RDropdown from "@radix-ui/react-dropdown-menu";
 import { cx } from "./internal";
 
@@ -559,20 +559,46 @@ export function EditableText({
     onEditingChange?.(v);
   };
   const [draft, setDraft] = useState(value);
-  // Reset the draft to the live value each time editing (re)starts.
+  const inputRef = useRef<HTMLInputElement>(null);
+  // Composition (IME) lifecycle is tracked explicitly — `:focus-within` and a bare
+  // keydown are NOT reliable composition guards. `composing` mirrors
+  // compositionstart/compositionend; `nativeEvent.isComposing` is the per-event
+  // authority, and we honor either. `finalized` ends a session exactly once — the
+  // keyboard path *then* a trailing blur must not double-fire onCommit /
+  // onEditingChange. `pendingBlur` defers a blur that lands mid-composition so we
+  // never commit a half-formed IME draft.
+  const composingRef = useRef(false);
+  const finalizedRef = useRef(false);
+  const pendingBlurRef = useRef(false);
+  // Reset the draft (and the per-session guards) each time editing (re)starts, so a
+  // fresh session always commits/cancels normally.
   useEffect(() => {
-    if (editing) setDraft(value);
+    if (editing) {
+      setDraft(value);
+      composingRef.current = false;
+      finalizedRef.current = false;
+      pendingBlurRef.current = false;
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [editing]);
 
   const invalid = validate ? !validate(draft.trim()) : false;
   const commit = () => {
-    const next = draft.trim();
-    if (validate && !validate(next)) return; // stay in edit while invalid
+    if (finalizedRef.current) return; // session already ended (e.g. Enter, then blur)
+    // Finalize from the input's live DOM value, not the render-captured `draft`.
+    // Some engines fire the final IME `input` event *after* compositionend, so a
+    // blur deferred through compositionend would otherwise commit the pre-final
+    // draft (saving wrong text, or discarding a real rename as "unchanged"). The
+    // DOM node always holds the settled value by finalize time.
+    const next = (inputRef.current?.value ?? draft).trim();
+    if (validate && !validate(next)) return; // stay in edit while invalid — session stays live
+    finalizedRef.current = true;
     if (next && next !== value) onCommit(next);
     setEditing(false);
   };
   const cancel = () => {
+    if (finalizedRef.current) return; // session already ended (e.g. Escape, then blur)
+    finalizedRef.current = true;
     setDraft(value);
     onCancel?.();
     setEditing(false);
@@ -599,6 +625,7 @@ export function EditableText({
   }
   return (
     <input
+      ref={inputRef}
       className={cx("pl-editable__input", invalid && "pl-editable__input--invalid", inputClassName)}
       autoFocus
       value={draft}
@@ -607,8 +634,36 @@ export function EditableText({
       aria-invalid={invalid || undefined}
       onChange={(e) => setDraft(e.target.value)}
       onClick={(e) => e.stopPropagation()}
-      onBlur={() => (commitOnBlur ? commit() : cancel())}
+      onCompositionStart={() => {
+        composingRef.current = true;
+      }}
+      onCompositionEnd={() => {
+        composingRef.current = false;
+        // A blur that arrived mid-composition was deferred — finalize it now that the
+        // composition has closed. commit() reads the input's live DOM value (which
+        // already holds the final composed text) rather than the `draft` state, whose
+        // final IME `input` event may not have fired yet.
+        if (pendingBlurRef.current) {
+          pendingBlurRef.current = false;
+          if (commitOnBlur) commit();
+          else cancel();
+        }
+      }}
+      onBlur={() => {
+        // Never commit/cancel off a blur while a composition is open — that would
+        // finalize a partial IME draft. Defer to onCompositionEnd instead.
+        if (composingRef.current) {
+          pendingBlurRef.current = true;
+          return;
+        }
+        if (commitOnBlur) commit();
+        else cancel();
+      }}
       onKeyDown={(e) => {
+        // While composing, Enter/Escape belong to the IME (confirm/cancel the
+        // candidate), not to the edit session. Honor both the per-event flag and the
+        // tracked lifecycle, since some engines fire only one of them.
+        if (e.nativeEvent.isComposing || composingRef.current) return;
         if (e.key === "Enter") {
           e.preventDefault();
           commit();
