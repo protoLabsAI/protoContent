@@ -12,6 +12,9 @@ on:
       - "packages/**"
       - "schemas/**"
       - "specs/**"
+      # the media catalog (ADR 0009) is data for the brandLaunch archive, not the site — nothing in
+      # the Payload image reads it, so a catalog PR merging never rebuilds the image
+      - "!specs/media/**"
       - "package.json"
       - "pnpm-lock.yaml"
       - "pnpm-workspace.yaml"
