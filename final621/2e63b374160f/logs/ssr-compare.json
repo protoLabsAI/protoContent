@@ -1,0 +1,99 @@
+{
+  "base": "200f193209a3300938b78071bb7c00675c08bb8f",
+  "head": "2e63b374160ffc1d95605ae1d04dd7aad354c730",
+  "pass": 13,
+  "fail": 0,
+  "rows": [
+    {
+      "name": "Tabs/default",
+      "equal": true,
+      "bytesBase": 881,
+      "bytesHead": 881,
+      "err": null
+    },
+    {
+      "name": "Tabs/segmented",
+      "equal": true,
+      "bytesBase": 749,
+      "bytesHead": 749,
+      "err": null
+    },
+    {
+      "name": "Tabs/attached",
+      "equal": true,
+      "bytesBase": 899,
+      "bytesHead": 899,
+      "err": null
+    },
+    {
+      "name": "Tabs/fallback-noact",
+      "equal": true,
+      "bytesBase": 867,
+      "bytesHead": 867,
+      "err": null
+    },
+    {
+      "name": "Tabs/empty",
+      "equal": true,
+      "bytesBase": 63,
+      "bytesHead": 63,
+      "err": null
+    },
+    {
+      "name": "Tabs/rich-active",
+      "equal": true,
+      "bytesBase": 881,
+      "bytesHead": 881,
+      "err": null
+    },
+    {
+      "name": "SideNav/flat",
+      "equal": true,
+      "bytesBase": 1046,
+      "bytesHead": 1046,
+      "err": null
+    },
+    {
+      "name": "SideNav/groups",
+      "equal": true,
+      "bytesBase": 1158,
+      "bytesHead": 1158,
+      "err": null
+    },
+    {
+      "name": "SideNav/header",
+      "equal": true,
+      "bytesBase": 1223,
+      "bytesHead": 1223,
+      "err": null
+    },
+    {
+      "name": "SideNav/fallback",
+      "equal": true,
+      "bytesBase": 1022,
+      "bytesHead": 1022,
+      "err": null
+    },
+    {
+      "name": "SideNav/empty",
+      "equal": true,
+      "bytesBase": 140,
+      "bytesHead": 140,
+      "err": null
+    },
+    {
+      "name": "TabBar/plain",
+      "equal": true,
+      "bytesBase": 349,
+      "bytesHead": 349,
+      "err": null
+    },
+    {
+      "name": "TabBar/full-handlers",
+      "equal": true,
+      "bytesBase": 1228,
+      "bytesHead": 1228,
+      "err": null
+    }
+  ]
+}

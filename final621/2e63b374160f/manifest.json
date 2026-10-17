@@ -1,0 +1,57 @@
+{
+  "title": "Independent read-only QA evidence — protoContent PR621 (#609 ds-o0k: Tabs/SideNav responsive Menu collapse)",
+  "provenance": {
+    "pr": 621,
+    "repo": "protoLabsAI/protoContent",
+    "head": "2e63b374160ffc1d95605ae1d04dd7aad354c730",
+    "base": "200f193209a3300938b78071bb7c00675c08bb8f",
+    "headReVerifiedUnchangedBeforePublish": true,
+    "toolchain": "Node v22.19.0, pnpm 10.12.1 (/Users/kj/.nvm/versions/node/v22.19.0/bin)",
+    "components_compiled_from": "ACTUAL head navigation.tsx + ui-css/styles/navigation.css (esbuild bundle, scratch clone /tmp/qa-pr621), NOT published npm 0.68.x and NOT the stale /tmp/qa-pr617 bundle",
+    "capture": "Chromium (puppeteer), DPR2, root font 16, 100% zoom; page-coordinate union clips; per-shot visibility assertions"
+  },
+  "diff_scope": {
+    "counted_source_files": ["packages/ui/src/navigation.tsx", "packages/ui-css/styles/navigation.css", "packages/ui/src/menu.test.mjs", "packages/ui/src/ResponsiveNavigation.stories.tsx"],
+    "excluded_generated_boilerplate": ["packages/ui/dist/plugin-kit.css", ".changeset/609-tabs-sidenav.md"],
+    "no_story_loss": "no deleted story files in diff vs base; pre-existing Tabs/SideNav stories untouched",
+    "no_new_public_props_or_exports": "public Tabs/SideNav/TabItem signatures unchanged; responsive pre-existed (base collapsed to a native <select>); navPrimaryText/NavSwitcherItem/NavCollapsedSwitcher are internal"
+  },
+  "gate_replay": {
+    "install": "pnpm install --frozen-lockfile → exit 0",
+    "typecheck": "pnpm -r typecheck → exit 0, 0 TS errors (7 projects)",
+    "test": "pnpm -r --if-present test → exit 0",
+    "counts": { "packages/ui": "493 pass / 0 fail", "packages/ui-css": "183 pass / 0 fail", "packages/design-system": "102 pass / 0 fail", "apps/payload": "211 pass (18 files)", "menu.test.mjs_alone": "100 pass / 0 fail" }
+  },
+  "ssr_byte_identity_vs_base": {
+    "method": "esbuild-bundle BASE navigation.tsx (git show) + HEAD navigation.tsx with identical recipe; renderToStaticMarkup non-responsive fixture matrix; raw byte compare (no normalization, no ID removal)",
+    "result": "13/13 fixtures EQUAL, 0 DIFF",
+    "fixtures": ["Tabs default/segmented/attached/fallback/empty/rich", "SideNav flat/groups/header/fallback/empty", "TabBar plain/full-handlers"]
+  },
+  "browser_computed_accessible_names": {
+    "source": "Chromium AX tree via page.accessibility.snapshot({root}) — NOT an aria-label attribute read; happy-dom unit tests additionally pin the composition",
+    "Tabs_opaque_active": "Zebra Section",
+    "Tabs_fragment_active": "Fragment Section",
+    "SideNav_opaque_active": "Zebra Workspace sections",
+    "SideNav_fragment_active": "Fragment Workspace sections",
+    "opaque_id_in_name": "NEVER (asserted 'opq'/'frag' absent in all 4)",
+    "no_active_fallback": { "Tabs": "Section", "SideNav": "Workspace sections" },
+    "keyboard": "Enter/Space select, Home/End roving skips disabled, typeahead, Escape dismiss + focus return to trigger — all pass; radio-checked = active; disabled+locked aria-disabled; badge/icon excluded from row name",
+    "total": "39/39 pass (0 fail)"
+  },
+  "visual": {
+    "pngs": 31,
+    "themes": ["dark", "light"],
+    "tabs_bounds": "collapsed @320/368/480 (=30rem), expanded @481",
+    "sidenav_bounds": "collapsed @200/239/240 (=15rem), expanded @241",
+    "states": ["closed", "open radio menu", "long/rich ellipsize", "opaque Zebra", "Fragment", "grouped SideNav headings", "pinned header", "disabled/locked SVG lock", "scoped-theme local-override portal", "TabBar + / rename / close"],
+    "scoped_portal_proof": "portaled menu surface == scope's overridden --pl-color-bg-raised rgb(232,224,255), distinct from dark-root rgb(19,19,22) — menu inherits originating scope tokens",
+    "contrast": { "trigger_text": "16.9:1 dark / 16.53:1 light", "menu_item_text": "15.84:1 dark / 17.72:1 light", "focus_ring": "6.31:1 dark / 4.59:1 light (>=3:1)" },
+    "defects": "none observed; no empty/wrong/clipped captures"
+  },
+  "warn_findings_disposition": {
+    "major_changeset_ui_css": "CONFIRMED FACT (navigation.css is @protolabsai/ui-css publishable source; changeset declares only @protolabsai/ui: patch) but out-of-declared-scope, non-blocking for visual/implementation QA, release decision is the lead/user's. protoreview downgraded to 'uncertain' only on a grounding quirk; its note says 'Omission confirmed'.",
+    "minor_no_behavioral_tests": "substantially refuted for this PR's surface — menu.test.mjs adds behavioral coverage for responsive collapse, rename/editor-handoff, radio selection, and accessible-name composition across Tabs/SideNav/TabBar; only dnd-kit drag-reorder lacks a dedicated test and that is pre-existing TabBar logic untouched by #621"
+  },
+  "verdict": "PASS (implementation + visual). No blocking finding. Lead decides final merge after current-head normal gates; user owns release PR merge.",
+  "note_on_urls": "raw.githubusercontent.com links are pinned to the evidence commit SHA for immutability; this is a PRIVATE repo, so raw links require an authenticated session (anonymous raw returns 404). GitHub blob-viewer links are the authenticated fallback."
+}

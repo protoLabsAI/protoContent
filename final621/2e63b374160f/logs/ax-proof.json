@@ -1,0 +1,230 @@
+{
+  "head": "2e63b374160ffc1d95605ae1d04dd7aad354c730",
+  "axNames": {
+    "ax-tabs-opaque": {
+      "computedName": "Zebra Section",
+      "role": "button",
+      "visibleLabel": "Zebra"
+    },
+    "ax-tabs-fragment": {
+      "computedName": "Fragment Section",
+      "role": "button",
+      "visibleLabel": "Fragment"
+    },
+    "ax-sidenav-opaque": {
+      "computedName": "Zebra Workspace sections",
+      "role": "button",
+      "visibleLabel": "Zebra"
+    },
+    "ax-sidenav-fragment": {
+      "computedName": "Fragment Workspace sections",
+      "role": "button",
+      "visibleLabel": "Fragment"
+    },
+    "ax-tabs-noactive": {
+      "computedName": "Section"
+    },
+    "ax-sidenav-noactive": {
+      "computedName": "Workspace sections"
+    }
+  },
+  "pass": 39,
+  "fail": 0,
+  "results": [
+    {
+      "label": "ax-tabs-opaque: collapsed switcher visible",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "label": "ax-tabs-opaque: trigger visibly renders \"Zebra\"",
+      "ok": true,
+      "detail": "visible=\"Zebra\""
+    },
+    {
+      "label": "ax-tabs-opaque: COMPUTED name contains \"Zebra\" (label-in-name, WCAG 2.5.3)",
+      "ok": true,
+      "detail": "computed=\"Zebra Section\""
+    },
+    {
+      "label": "ax-tabs-opaque: COMPUTED name EXCLUDES item id \"opq\"",
+      "ok": true,
+      "detail": "computed=\"Zebra Section\""
+    },
+    {
+      "label": "ax-tabs-opaque: visible label leads the context \"Section\"",
+      "ok": true,
+      "detail": "computed=\"Zebra Section\""
+    },
+    {
+      "label": "ax-tabs-opaque: role is button",
+      "ok": true,
+      "detail": "role=button"
+    },
+    {
+      "label": "ax-tabs-fragment: collapsed switcher visible",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "label": "ax-tabs-fragment: trigger visibly renders \"Fragment\"",
+      "ok": true,
+      "detail": "visible=\"Fragment\""
+    },
+    {
+      "label": "ax-tabs-fragment: COMPUTED name contains \"Fragment\" (label-in-name, WCAG 2.5.3)",
+      "ok": true,
+      "detail": "computed=\"Fragment Section\""
+    },
+    {
+      "label": "ax-tabs-fragment: COMPUTED name EXCLUDES item id \"frag\"",
+      "ok": true,
+      "detail": "computed=\"Fragment Section\""
+    },
+    {
+      "label": "ax-tabs-fragment: visible label leads the context \"Section\"",
+      "ok": true,
+      "detail": "computed=\"Fragment Section\""
+    },
+    {
+      "label": "ax-tabs-fragment: role is button",
+      "ok": true,
+      "detail": "role=button"
+    },
+    {
+      "label": "ax-sidenav-opaque: collapsed switcher visible",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "label": "ax-sidenav-opaque: trigger visibly renders \"Zebra\"",
+      "ok": true,
+      "detail": "visible=\"Zebra\""
+    },
+    {
+      "label": "ax-sidenav-opaque: COMPUTED name contains \"Zebra\" (label-in-name, WCAG 2.5.3)",
+      "ok": true,
+      "detail": "computed=\"Zebra Workspace sections\""
+    },
+    {
+      "label": "ax-sidenav-opaque: COMPUTED name EXCLUDES item id \"opq\"",
+      "ok": true,
+      "detail": "computed=\"Zebra Workspace sections\""
+    },
+    {
+      "label": "ax-sidenav-opaque: visible label leads the context \"Workspace sections\"",
+      "ok": true,
+      "detail": "computed=\"Zebra Workspace sections\""
+    },
+    {
+      "label": "ax-sidenav-opaque: role is button",
+      "ok": true,
+      "detail": "role=button"
+    },
+    {
+      "label": "ax-sidenav-fragment: collapsed switcher visible",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "label": "ax-sidenav-fragment: trigger visibly renders \"Fragment\"",
+      "ok": true,
+      "detail": "visible=\"Fragment\""
+    },
+    {
+      "label": "ax-sidenav-fragment: COMPUTED name contains \"Fragment\" (label-in-name, WCAG 2.5.3)",
+      "ok": true,
+      "detail": "computed=\"Fragment Workspace sections\""
+    },
+    {
+      "label": "ax-sidenav-fragment: COMPUTED name EXCLUDES item id \"frag\"",
+      "ok": true,
+      "detail": "computed=\"Fragment Workspace sections\""
+    },
+    {
+      "label": "ax-sidenav-fragment: visible label leads the context \"Workspace sections\"",
+      "ok": true,
+      "detail": "computed=\"Fragment Workspace sections\""
+    },
+    {
+      "label": "ax-sidenav-fragment: role is button",
+      "ok": true,
+      "detail": "role=button"
+    },
+    {
+      "label": "ax-tabs-noactive: no-active fallback → computed name == context \"Section\"",
+      "ok": true,
+      "detail": "computed=\"Section\""
+    },
+    {
+      "label": "ax-sidenav-noactive: no-active fallback → computed name == context \"Workspace sections\"",
+      "ok": true,
+      "detail": "computed=\"Workspace sections\""
+    },
+    {
+      "label": "kbd: Enter opens the menu",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "label": "kbd: active row is aria-checked (radio checked state)",
+      "ok": true,
+      "detail": "checked=\"Overview\""
+    },
+    {
+      "label": "kbd: a row per item rendered",
+      "ok": true,
+      "detail": "5 rows"
+    },
+    {
+      "label": "kbd: locked row is aria-disabled",
+      "ok": true,
+      "detail": "{\"text\":\"Audit log\",\"disabled\":\"true\"}"
+    },
+    {
+      "label": "kbd: disabled row is aria-disabled",
+      "ok": true,
+      "detail": "{\"text\":\"Danger zone\",\"disabled\":\"true\"}"
+    },
+    {
+      "label": "kbd: Activity row computed name is label-only (badge \"12\" excluded)",
+      "ok": true,
+      "detail": "computed=\"Activity\""
+    },
+    {
+      "label": "kbd: Home focuses first row (Overview)",
+      "ok": true,
+      "detail": "focus=\"Overview\""
+    },
+    {
+      "label": "kbd: End focuses last ENABLED row (skips disabled Danger zone)",
+      "ok": true,
+      "detail": "focus=\"Settings\""
+    },
+    {
+      "label": "kbd: Space selects the focused row → menu closes",
+      "ok": true,
+      "detail": "focused=\"Activity\""
+    },
+    {
+      "label": "kbd: Space selection updates trigger label (Overview→Activity)",
+      "ok": true,
+      "detail": "label=\"Activity\""
+    },
+    {
+      "label": "kbd: typeahead 'set' focuses Settings",
+      "ok": true,
+      "detail": "focus=\"Settings\""
+    },
+    {
+      "label": "kbd: Escape dismisses the menu",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "label": "kbd: Escape returns focus to the ghost trigger (WCAG 2.4.3)",
+      "ok": true,
+      "detail": ""
+    }
+  ]
+}

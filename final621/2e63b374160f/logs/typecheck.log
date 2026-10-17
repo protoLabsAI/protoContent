@@ -1,0 +1,9 @@
+Scope: 7 of 8 workspace projects
+apps/mcp-server typecheck$ tsc --noEmit
+apps/mcp-server typecheck: Done
+packages/ui typecheck$ tsc --noEmit
+packages/ui typecheck: Done
+apps/payload typecheck$ tsc --noEmit
+apps/cockpit typecheck$ tsc --noEmit
+apps/cockpit typecheck: Done
+apps/payload typecheck: Done

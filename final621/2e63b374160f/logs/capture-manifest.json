@@ -1,0 +1,866 @@
+{
+  "head": "2e63b374160ffc1d95605ae1d04dd7aad354c730",
+  "dpr": 2,
+  "viewport": "900x1300",
+  "shots": [
+    {
+      "name": "tabs-368-closed-dark",
+      "scopeId": "vis-tabs-368",
+      "clip": {
+        "x": 0,
+        "y": 596,
+        "width": 424,
+        "height": 50,
+        "devW": 848,
+        "devH": 100
+      },
+      "vis": {
+        "swV": true,
+        "stripV": false,
+        "menu": null
+      }
+    },
+    {
+      "name": "tabs-368-open-dark",
+      "scopeId": "vis-tabs-368",
+      "clip": {
+        "x": 0,
+        "y": 596,
+        "width": 424,
+        "height": 205,
+        "devW": 848,
+        "devH": 410
+      },
+      "vis": {
+        "swV": true,
+        "stripV": false,
+        "menu": true
+      }
+    },
+    {
+      "name": "tabs-long-open-dark",
+      "scopeId": "vis-tabs-long",
+      "clip": {
+        "x": 0,
+        "y": 674,
+        "width": 469,
+        "height": 149,
+        "devW": 938,
+        "devH": 298
+      },
+      "vis": {
+        "swV": true,
+        "stripV": false,
+        "menu": true
+      }
+    },
+    {
+      "name": "sidenav-200-closed-dark",
+      "scopeId": "vis-sidenav-200",
+      "clip": {
+        "x": 0,
+        "y": 1007,
+        "width": 256,
+        "height": 50,
+        "devW": 512,
+        "devH": 100
+      },
+      "vis": {
+        "swV": true,
+        "stripV": false,
+        "menu": null
+      }
+    },
+    {
+      "name": "sidenav-200-open-dark",
+      "scopeId": "vis-sidenav-200",
+      "clip": {
+        "x": 0,
+        "y": 1007,
+        "width": 256,
+        "height": 243,
+        "devW": 512,
+        "devH": 486
+      },
+      "vis": {
+        "swV": true,
+        "stripV": false,
+        "menu": true
+      }
+    },
+    {
+      "name": "sidenav-header-closed-dark",
+      "scopeId": "vis-sidenav-header",
+      "clip": {
+        "x": 0,
+        "y": 1085,
+        "width": 256,
+        "height": 94,
+        "devW": 512,
+        "devH": 188
+      },
+      "vis": {
+        "swV": true,
+        "stripV": false,
+        "menu": null
+      }
+    },
+    {
+      "name": "tabbar-full-closed-dark",
+      "scopeId": "vis-tabbar-full",
+      "clip": {
+        "x": 0,
+        "y": 1790,
+        "width": 424,
+        "height": 50,
+        "devW": 848,
+        "devH": 100
+      },
+      "vis": {
+        "swV": true,
+        "stripV": false,
+        "menu": null
+      }
+    },
+    {
+      "name": "tabbar-full-open-dark",
+      "scopeId": "vis-tabbar-full",
+      "clip": {
+        "x": 0,
+        "y": 1579,
+        "width": 424,
+        "height": 261,
+        "devW": 848,
+        "devH": 522
+      },
+      "vis": {
+        "swV": true,
+        "stripV": false,
+        "menu": true
+      }
+    },
+    {
+      "name": "tabs-scoped-light-open-darkroot",
+      "scopeId": "vis-tabs-scoped-light",
+      "clip": {
+        "x": 0,
+        "y": 1479,
+        "width": 424,
+        "height": 205,
+        "devW": 848,
+        "devH": 410
+      },
+      "vis": {
+        "swV": true,
+        "stripV": false,
+        "menu": true
+      }
+    },
+    {
+      "name": "sidenav-scoped-light-open-darkroot",
+      "scopeId": "vis-sidenav-scoped-light",
+      "clip": {
+        "x": 0,
+        "y": 1519,
+        "width": 256,
+        "height": 243,
+        "devW": 512,
+        "devH": 486
+      },
+      "vis": {
+        "swV": true,
+        "stripV": false,
+        "menu": true
+      }
+    },
+    {
+      "name": "tabs-368-closed-light",
+      "scopeId": "vis-tabs-368",
+      "clip": {
+        "x": 0,
+        "y": 596,
+        "width": 424,
+        "height": 50,
+        "devW": 848,
+        "devH": 100
+      },
+      "vis": {
+        "swV": true,
+        "stripV": false,
+        "menu": null
+      }
+    },
+    {
+      "name": "tabs-368-open-light",
+      "scopeId": "vis-tabs-368",
+      "clip": {
+        "x": 0,
+        "y": 596,
+        "width": 424,
+        "height": 205,
+        "devW": 848,
+        "devH": 410
+      },
+      "vis": {
+        "swV": true,
+        "stripV": false,
+        "menu": true
+      }
+    },
+    {
+      "name": "tabs-long-open-light",
+      "scopeId": "vis-tabs-long",
+      "clip": {
+        "x": 0,
+        "y": 674,
+        "width": 469,
+        "height": 149,
+        "devW": 938,
+        "devH": 298
+      },
+      "vis": {
+        "swV": true,
+        "stripV": false,
+        "menu": true
+      }
+    },
+    {
+      "name": "sidenav-200-closed-light",
+      "scopeId": "vis-sidenav-200",
+      "clip": {
+        "x": 0,
+        "y": 1007,
+        "width": 256,
+        "height": 50,
+        "devW": 512,
+        "devH": 100
+      },
+      "vis": {
+        "swV": true,
+        "stripV": false,
+        "menu": null
+      }
+    },
+    {
+      "name": "sidenav-200-open-light",
+      "scopeId": "vis-sidenav-200",
+      "clip": {
+        "x": 0,
+        "y": 1007,
+        "width": 256,
+        "height": 243,
+        "devW": 512,
+        "devH": 486
+      },
+      "vis": {
+        "swV": true,
+        "stripV": false,
+        "menu": true
+      }
+    },
+    {
+      "name": "sidenav-header-closed-light",
+      "scopeId": "vis-sidenav-header",
+      "clip": {
+        "x": 0,
+        "y": 1085,
+        "width": 256,
+        "height": 94,
+        "devW": 512,
+        "devH": 188
+      },
+      "vis": {
+        "swV": true,
+        "stripV": false,
+        "menu": null
+      }
+    },
+    {
+      "name": "tabbar-full-closed-light",
+      "scopeId": "vis-tabbar-full",
+      "clip": {
+        "x": 0,
+        "y": 1790,
+        "width": 424,
+        "height": 50,
+        "devW": 848,
+        "devH": 100
+      },
+      "vis": {
+        "swV": true,
+        "stripV": false,
+        "menu": null
+      }
+    },
+    {
+      "name": "tabbar-full-open-light",
+      "scopeId": "vis-tabbar-full",
+      "clip": {
+        "x": 0,
+        "y": 1579,
+        "width": 424,
+        "height": 261,
+        "devW": 848,
+        "devH": 522
+      },
+      "vis": {
+        "swV": true,
+        "stripV": false,
+        "menu": true
+      }
+    },
+    {
+      "name": "tabs-scoped-light-open-lightroot",
+      "scopeId": "vis-tabs-scoped-light",
+      "clip": {
+        "x": 0,
+        "y": 1479,
+        "width": 424,
+        "height": 205,
+        "devW": 848,
+        "devH": 410
+      },
+      "vis": {
+        "swV": true,
+        "stripV": false,
+        "menu": true
+      }
+    },
+    {
+      "name": "sidenav-scoped-light-open-lightroot",
+      "scopeId": "vis-sidenav-scoped-light",
+      "clip": {
+        "x": 0,
+        "y": 1519,
+        "width": 256,
+        "height": 243,
+        "devW": 512,
+        "devH": 486
+      },
+      "vis": {
+        "swV": true,
+        "stripV": false,
+        "menu": true
+      }
+    },
+    {
+      "name": "tabs-320-closed-dark",
+      "scopeId": "vis-tabs-320",
+      "clip": {
+        "x": 0,
+        "y": 752,
+        "width": 376,
+        "height": 50,
+        "devW": 752,
+        "devH": 100
+      },
+      "vis": {
+        "swV": true,
+        "stripV": false,
+        "menu": null
+      }
+    },
+    {
+      "name": "tabs-480-closed-dark",
+      "scopeId": "vis-tabs-480",
+      "clip": {
+        "x": 0,
+        "y": 830,
+        "width": 536,
+        "height": 50,
+        "devW": 1072,
+        "devH": 100
+      },
+      "vis": {
+        "swV": true,
+        "stripV": false,
+        "menu": null
+      }
+    },
+    {
+      "name": "tabs-481-expanded-dark",
+      "scopeId": "vis-tabs-481",
+      "clip": {
+        "x": 0,
+        "y": 908,
+        "width": 537,
+        "height": 71,
+        "devW": 1074,
+        "devH": 142
+      },
+      "vis": {
+        "swV": false,
+        "stripV": true,
+        "menu": null
+      }
+    },
+    {
+      "name": "sidenav-239-closed-dark",
+      "scopeId": "vis-sidenav-239",
+      "clip": {
+        "x": 0,
+        "y": 1207,
+        "width": 295,
+        "height": 50,
+        "devW": 590,
+        "devH": 100
+      },
+      "vis": {
+        "swV": true,
+        "stripV": false,
+        "menu": null
+      }
+    },
+    {
+      "name": "sidenav-240-closed-dark",
+      "scopeId": "vis-sidenav-240",
+      "clip": {
+        "x": 0,
+        "y": 1285,
+        "width": 296,
+        "height": 50,
+        "devW": 592,
+        "devH": 100
+      },
+      "vis": {
+        "swV": true,
+        "stripV": false,
+        "menu": null
+      }
+    },
+    {
+      "name": "sidenav-241-expanded-dark",
+      "scopeId": "vis-sidenav-241",
+      "clip": {
+        "x": 0,
+        "y": 1363,
+        "width": 297,
+        "height": 243,
+        "devW": 594,
+        "devH": 486
+      },
+      "vis": {
+        "swV": false,
+        "stripV": true,
+        "menu": null
+      }
+    },
+    {
+      "name": "ax-tabs-opaque-closed-dark",
+      "scopeId": "ax-tabs-opaque",
+      "clip": {
+        "x": 0,
+        "y": 50,
+        "width": 424,
+        "height": 50,
+        "devW": 848,
+        "devH": 100
+      },
+      "vis": {
+        "swV": true,
+        "stripV": false,
+        "menu": null
+      }
+    },
+    {
+      "name": "ax-tabs-fragment-closed-dark",
+      "scopeId": "ax-tabs-fragment",
+      "clip": {
+        "x": 0,
+        "y": 128,
+        "width": 424,
+        "height": 50,
+        "devW": 848,
+        "devH": 100
+      },
+      "vis": {
+        "swV": true,
+        "stripV": false,
+        "menu": null
+      }
+    },
+    {
+      "name": "ax-sidenav-opaque-closed-dark",
+      "scopeId": "ax-sidenav-opaque",
+      "clip": {
+        "x": 0,
+        "y": 284,
+        "width": 256,
+        "height": 50,
+        "devW": 512,
+        "devH": 100
+      },
+      "vis": {
+        "swV": true,
+        "stripV": false,
+        "menu": null
+      }
+    },
+    {
+      "name": "tabs-481-expanded-light",
+      "scopeId": "vis-tabs-481",
+      "clip": {
+        "x": 0,
+        "y": 908,
+        "width": 537,
+        "height": 71,
+        "devW": 1074,
+        "devH": 142
+      },
+      "vis": {
+        "swV": false,
+        "stripV": true,
+        "menu": null
+      }
+    },
+    {
+      "name": "sidenav-241-expanded-light",
+      "scopeId": "vis-sidenav-241",
+      "clip": {
+        "x": 0,
+        "y": 1363,
+        "width": 297,
+        "height": 243,
+        "devW": 594,
+        "devH": 486
+      },
+      "vis": {
+        "swV": false,
+        "stripV": true,
+        "menu": null
+      }
+    }
+  ],
+  "contrasts": [
+    {
+      "label": "Tabs trigger-label text",
+      "theme": "dark",
+      "fg": "rgb(237, 237, 237)",
+      "bg": "rgb(10, 10, 12)",
+      "ratio": 16.9,
+      "pass": true
+    },
+    {
+      "label": "Tabs menu-item text",
+      "theme": "dark",
+      "fg": "rgb(237, 237, 237)",
+      "bg": "rgb(19, 19, 22)",
+      "ratio": 15.84,
+      "pass": true
+    },
+    {
+      "label": "Tabs focus ring",
+      "theme": "dark",
+      "fg": "rgb(155, 135, 242)",
+      "bg": "rgb(19, 19, 22)",
+      "ratio": 6.31,
+      "pass": true
+    },
+    {
+      "label": "SideNav trigger-label text",
+      "theme": "dark",
+      "fg": "rgb(237, 237, 237)",
+      "bg": "rgb(10, 10, 12)",
+      "ratio": 16.9,
+      "pass": true
+    },
+    {
+      "label": "SideNav menu-item text",
+      "theme": "dark",
+      "fg": "rgb(237, 237, 237)",
+      "bg": "rgb(19, 19, 22)",
+      "ratio": 15.84,
+      "pass": true
+    },
+    {
+      "label": "SideNav focus ring",
+      "theme": "dark",
+      "fg": "rgb(155, 135, 242)",
+      "bg": "rgb(19, 19, 22)",
+      "ratio": 6.31,
+      "pass": true
+    },
+    {
+      "label": "Tabs trigger-label text",
+      "theme": "light",
+      "fg": "rgb(24, 24, 27)",
+      "bg": "rgb(246, 247, 249)",
+      "ratio": 16.53,
+      "pass": true
+    },
+    {
+      "label": "Tabs menu-item text",
+      "theme": "light",
+      "fg": "rgb(24, 24, 27)",
+      "bg": "rgb(255, 255, 255)",
+      "ratio": 17.72,
+      "pass": true
+    },
+    {
+      "label": "Tabs focus ring",
+      "theme": "light",
+      "fg": "rgb(97, 100, 239)",
+      "bg": "rgb(255, 255, 255)",
+      "ratio": 4.59,
+      "pass": true
+    },
+    {
+      "label": "SideNav trigger-label text",
+      "theme": "light",
+      "fg": "rgb(24, 24, 27)",
+      "bg": "rgb(246, 247, 249)",
+      "ratio": 16.53,
+      "pass": true
+    },
+    {
+      "label": "SideNav menu-item text",
+      "theme": "light",
+      "fg": "rgb(24, 24, 27)",
+      "bg": "rgb(255, 255, 255)",
+      "ratio": 17.72,
+      "pass": true
+    },
+    {
+      "label": "SideNav focus ring",
+      "theme": "light",
+      "fg": "rgb(97, 100, 239)",
+      "bg": "rgb(255, 255, 255)",
+      "ratio": 4.59,
+      "pass": true
+    }
+  ],
+  "scoped": {
+    "rootMenuBg": "rgb(19, 19, 22)",
+    "scopedMenuBg": "rgb(232, 224, 255)",
+    "gotLavender": true
+  },
+  "pass": 45,
+  "fail": 0,
+  "results": [
+    {
+      "l": "SHOT tabs-368-closed-dark",
+      "ok": true,
+      "d": "424x50css sw=true strip=false menu=null"
+    },
+    {
+      "l": "SHOT tabs-368-open-dark",
+      "ok": true,
+      "d": "424x205css sw=true strip=false menu=true"
+    },
+    {
+      "l": "SHOT tabs-long-open-dark",
+      "ok": true,
+      "d": "469x149css sw=true strip=false menu=true"
+    },
+    {
+      "l": "SHOT sidenav-200-closed-dark",
+      "ok": true,
+      "d": "256x50css sw=true strip=false menu=null"
+    },
+    {
+      "l": "SHOT sidenav-200-open-dark",
+      "ok": true,
+      "d": "256x243css sw=true strip=false menu=true"
+    },
+    {
+      "l": "SHOT sidenav-header-closed-dark",
+      "ok": true,
+      "d": "256x94css sw=true strip=false menu=null"
+    },
+    {
+      "l": "SHOT tabbar-full-closed-dark",
+      "ok": true,
+      "d": "424x50css sw=true strip=false menu=null"
+    },
+    {
+      "l": "SHOT tabbar-full-open-dark",
+      "ok": true,
+      "d": "424x261css sw=true strip=false menu=true"
+    },
+    {
+      "l": "SHOT tabs-scoped-light-open-darkroot",
+      "ok": true,
+      "d": "424x205css sw=true strip=false menu=true"
+    },
+    {
+      "l": "SHOT sidenav-scoped-light-open-darkroot",
+      "ok": true,
+      "d": "256x243css sw=true strip=false menu=true"
+    },
+    {
+      "l": "SHOT tabs-368-closed-light",
+      "ok": true,
+      "d": "424x50css sw=true strip=false menu=null"
+    },
+    {
+      "l": "SHOT tabs-368-open-light",
+      "ok": true,
+      "d": "424x205css sw=true strip=false menu=true"
+    },
+    {
+      "l": "SHOT tabs-long-open-light",
+      "ok": true,
+      "d": "469x149css sw=true strip=false menu=true"
+    },
+    {
+      "l": "SHOT sidenav-200-closed-light",
+      "ok": true,
+      "d": "256x50css sw=true strip=false menu=null"
+    },
+    {
+      "l": "SHOT sidenav-200-open-light",
+      "ok": true,
+      "d": "256x243css sw=true strip=false menu=true"
+    },
+    {
+      "l": "SHOT sidenav-header-closed-light",
+      "ok": true,
+      "d": "256x94css sw=true strip=false menu=null"
+    },
+    {
+      "l": "SHOT tabbar-full-closed-light",
+      "ok": true,
+      "d": "424x50css sw=true strip=false menu=null"
+    },
+    {
+      "l": "SHOT tabbar-full-open-light",
+      "ok": true,
+      "d": "424x261css sw=true strip=false menu=true"
+    },
+    {
+      "l": "SHOT tabs-scoped-light-open-lightroot",
+      "ok": true,
+      "d": "424x205css sw=true strip=false menu=true"
+    },
+    {
+      "l": "SHOT sidenav-scoped-light-open-lightroot",
+      "ok": true,
+      "d": "256x243css sw=true strip=false menu=true"
+    },
+    {
+      "l": "SHOT tabs-320-closed-dark",
+      "ok": true,
+      "d": "376x50css sw=true strip=false menu=null"
+    },
+    {
+      "l": "SHOT tabs-480-closed-dark",
+      "ok": true,
+      "d": "536x50css sw=true strip=false menu=null"
+    },
+    {
+      "l": "SHOT tabs-481-expanded-dark",
+      "ok": true,
+      "d": "537x71css sw=false strip=true menu=null"
+    },
+    {
+      "l": "SHOT sidenav-239-closed-dark",
+      "ok": true,
+      "d": "295x50css sw=true strip=false menu=null"
+    },
+    {
+      "l": "SHOT sidenav-240-closed-dark",
+      "ok": true,
+      "d": "296x50css sw=true strip=false menu=null"
+    },
+    {
+      "l": "SHOT sidenav-241-expanded-dark",
+      "ok": true,
+      "d": "297x243css sw=false strip=true menu=null"
+    },
+    {
+      "l": "SHOT ax-tabs-opaque-closed-dark",
+      "ok": true,
+      "d": "424x50css sw=true strip=false menu=null"
+    },
+    {
+      "l": "SHOT ax-tabs-fragment-closed-dark",
+      "ok": true,
+      "d": "424x50css sw=true strip=false menu=null"
+    },
+    {
+      "l": "SHOT ax-sidenav-opaque-closed-dark",
+      "ok": true,
+      "d": "256x50css sw=true strip=false menu=null"
+    },
+    {
+      "l": "SHOT tabs-481-expanded-light",
+      "ok": true,
+      "d": "537x71css sw=false strip=true menu=null"
+    },
+    {
+      "l": "SHOT sidenav-241-expanded-light",
+      "ok": true,
+      "d": "297x243css sw=false strip=true menu=null"
+    },
+    {
+      "l": "CONTRAST dark Tabs trigger text >=4.5:1",
+      "ok": true,
+      "d": "16.9:1 fg=rgb(237, 237, 237) bg=rgb(10, 10, 12)"
+    },
+    {
+      "l": "CONTRAST dark Tabs menu-item text >=4.5:1",
+      "ok": true,
+      "d": "15.84:1"
+    },
+    {
+      "l": "CONTRAST dark Tabs focus ring >=3:1",
+      "ok": true,
+      "d": "6.31:1 solid 2px"
+    },
+    {
+      "l": "CONTRAST dark SideNav trigger text >=4.5:1",
+      "ok": true,
+      "d": "16.9:1 fg=rgb(237, 237, 237) bg=rgb(10, 10, 12)"
+    },
+    {
+      "l": "CONTRAST dark SideNav menu-item text >=4.5:1",
+      "ok": true,
+      "d": "15.84:1"
+    },
+    {
+      "l": "CONTRAST dark SideNav focus ring >=3:1",
+      "ok": true,
+      "d": "6.31:1 solid 2px"
+    },
+    {
+      "l": "CONTRAST light Tabs trigger text >=4.5:1",
+      "ok": true,
+      "d": "16.53:1 fg=rgb(24, 24, 27) bg=rgb(246, 247, 249)"
+    },
+    {
+      "l": "CONTRAST light Tabs menu-item text >=4.5:1",
+      "ok": true,
+      "d": "17.72:1"
+    },
+    {
+      "l": "CONTRAST light Tabs focus ring >=3:1",
+      "ok": true,
+      "d": "4.59:1 solid 2px"
+    },
+    {
+      "l": "CONTRAST light SideNav trigger text >=4.5:1",
+      "ok": true,
+      "d": "16.53:1 fg=rgb(24, 24, 27) bg=rgb(246, 247, 249)"
+    },
+    {
+      "l": "CONTRAST light SideNav menu-item text >=4.5:1",
+      "ok": true,
+      "d": "17.72:1"
+    },
+    {
+      "l": "CONTRAST light SideNav focus ring >=3:1",
+      "ok": true,
+      "d": "4.59:1 solid 2px"
+    },
+    {
+      "l": "SCOPED: light-scope menu bg differs from dark-root menu bg (portal inherits scoped tokens)",
+      "ok": true,
+      "d": "root=rgb(19, 19, 22) scoped=rgb(232, 224, 255)"
+    },
+    {
+      "l": "SCOPED: portaled menu surface == scope's overridden --pl-color-bg-raised (#e8e0ff)",
+      "ok": true,
+      "d": "scoped=rgb(232, 224, 255)"
+    }
+  ]
+}

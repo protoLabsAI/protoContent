@@ -1,0 +1,49 @@
+  PASS  SHOT tabs-368-closed-dark — 424x50css sw=true strip=false menu=null
+  PASS  SHOT tabs-368-open-dark — 424x205css sw=true strip=false menu=true
+  PASS  SHOT tabs-long-open-dark — 469x149css sw=true strip=false menu=true
+  PASS  SHOT sidenav-200-closed-dark — 256x50css sw=true strip=false menu=null
+  PASS  SHOT sidenav-200-open-dark — 256x243css sw=true strip=false menu=true
+  PASS  SHOT sidenav-header-closed-dark — 256x94css sw=true strip=false menu=null
+  PASS  SHOT tabbar-full-closed-dark — 424x50css sw=true strip=false menu=null
+  PASS  SHOT tabbar-full-open-dark — 424x261css sw=true strip=false menu=true
+  PASS  SHOT tabs-scoped-light-open-darkroot — 424x205css sw=true strip=false menu=true
+  PASS  SHOT sidenav-scoped-light-open-darkroot — 256x243css sw=true strip=false menu=true
+  PASS  SHOT tabs-368-closed-light — 424x50css sw=true strip=false menu=null
+  PASS  SHOT tabs-368-open-light — 424x205css sw=true strip=false menu=true
+  PASS  SHOT tabs-long-open-light — 469x149css sw=true strip=false menu=true
+  PASS  SHOT sidenav-200-closed-light — 256x50css sw=true strip=false menu=null
+  PASS  SHOT sidenav-200-open-light — 256x243css sw=true strip=false menu=true
+  PASS  SHOT sidenav-header-closed-light — 256x94css sw=true strip=false menu=null
+  PASS  SHOT tabbar-full-closed-light — 424x50css sw=true strip=false menu=null
+  PASS  SHOT tabbar-full-open-light — 424x261css sw=true strip=false menu=true
+  PASS  SHOT tabs-scoped-light-open-lightroot — 424x205css sw=true strip=false menu=true
+  PASS  SHOT sidenav-scoped-light-open-lightroot — 256x243css sw=true strip=false menu=true
+  PASS  SHOT tabs-320-closed-dark — 376x50css sw=true strip=false menu=null
+  PASS  SHOT tabs-480-closed-dark — 536x50css sw=true strip=false menu=null
+  PASS  SHOT tabs-481-expanded-dark — 537x71css sw=false strip=true menu=null
+  PASS  SHOT sidenav-239-closed-dark — 295x50css sw=true strip=false menu=null
+  PASS  SHOT sidenav-240-closed-dark — 296x50css sw=true strip=false menu=null
+  PASS  SHOT sidenav-241-expanded-dark — 297x243css sw=false strip=true menu=null
+  PASS  SHOT ax-tabs-opaque-closed-dark — 424x50css sw=true strip=false menu=null
+  PASS  SHOT ax-tabs-fragment-closed-dark — 424x50css sw=true strip=false menu=null
+  PASS  SHOT ax-sidenav-opaque-closed-dark — 256x50css sw=true strip=false menu=null
+  PASS  SHOT tabs-481-expanded-light — 537x71css sw=false strip=true menu=null
+  PASS  SHOT sidenav-241-expanded-light — 297x243css sw=false strip=true menu=null
+
+── contrast + scoped tokens ──
+  PASS  CONTRAST dark Tabs trigger text >=4.5:1 — 16.9:1 fg=rgb(237, 237, 237) bg=rgb(10, 10, 12)
+  PASS  CONTRAST dark Tabs menu-item text >=4.5:1 — 15.84:1
+  PASS  CONTRAST dark Tabs focus ring >=3:1 — 6.31:1 solid 2px
+  PASS  CONTRAST dark SideNav trigger text >=4.5:1 — 16.9:1 fg=rgb(237, 237, 237) bg=rgb(10, 10, 12)
+  PASS  CONTRAST dark SideNav menu-item text >=4.5:1 — 15.84:1
+  PASS  CONTRAST dark SideNav focus ring >=3:1 — 6.31:1 solid 2px
+  PASS  CONTRAST light Tabs trigger text >=4.5:1 — 16.53:1 fg=rgb(24, 24, 27) bg=rgb(246, 247, 249)
+  PASS  CONTRAST light Tabs menu-item text >=4.5:1 — 17.72:1
+  PASS  CONTRAST light Tabs focus ring >=3:1 — 4.59:1 solid 2px
+  PASS  CONTRAST light SideNav trigger text >=4.5:1 — 16.53:1 fg=rgb(24, 24, 27) bg=rgb(246, 247, 249)
+  PASS  CONTRAST light SideNav menu-item text >=4.5:1 — 17.72:1
+  PASS  CONTRAST light SideNav focus ring >=3:1 — 4.59:1 solid 2px
+  PASS  SCOPED: light-scope menu bg differs from dark-root menu bg (portal inherits scoped tokens) — root=rgb(19, 19, 22) scoped=rgb(232, 224, 255)
+  PASS  SCOPED: portaled menu surface == scope's overridden --pl-color-bg-raised (#e8e0ff) — scoped=rgb(232, 224, 255)
+
+CAPTURE TOTAL 45  PASS 45  FAIL 0  — 31 PNGs
