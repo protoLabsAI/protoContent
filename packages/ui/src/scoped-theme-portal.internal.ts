@@ -61,9 +61,12 @@ export type ScopedThemePortal<T extends HTMLElement = HTMLSpanElement> = {
  * containing block via `transform`/`filter`/`perspective`; DS theme scopes are token-only,
  * so this holds. NESTED submenu portals (MenuSub's SubContent, #609 D) do NOT resolve their
  * own node: they reuse the main menu's resolved node, published via
- * `ScopedThemeContainerProvider` below, so the submenu inherits the identical originating
- * scope as the main content without mounting inside its scroll container — one node covering
- * every portal hop.
+ * `ScopedThemeContainerProvider` below, so the submenu inherits the originating scope as the
+ * main content without mounting inside its scroll container — one node covering every portal
+ * hop. Because that node sits at the menu-root scope, a submenu additionally forwards any
+ * NEARER override wrapped around its own trigger inside the content (see
+ * `collectScopedTokenOverrides` below) so it resolves the subtrigger's applicable scope, not
+ * only the menu-root scope.
  */
 export function useScopedThemePortal<T extends HTMLElement = HTMLSpanElement>(): ScopedThemePortal<T> {
   const scopeRef = useRef<T | null>(null);
@@ -117,4 +120,65 @@ export function ScopedThemeContainerProvider({
  *  — meaning no provider, so a bare MenuSub should resolve its own node. */
 export function useInheritedScopeContainer(): HTMLElement | null | undefined {
   return useContext(ScopedThemeContainerContext);
+}
+
+// ── Near-trigger scope forwarding for nested submenu portals (#609 D) ────────────────
+// The shared out-of-scroll node (above) keeps a submenu clear of the main content's
+// overflow, but it commits at the MENU ROOT scope — OUTSIDE any nearer scope a consumer may
+// wrap around the submenu trigger INSIDE the main content (e.g. a `display:contents` island
+// that re-skins one management region's --pl-* tokens). Portaling the SubContent to the
+// shared node alone would resolve the ROOT scope and silently drop those nearer overrides —
+// the submenu would read the wrong color/spacing/font/custom property. (This is the exact
+// gap the originating review flagged.)
+//
+// `collectScopedTokenOverrides` closes it WITHOUT leaving the out-of-scroll node: it reads
+// the --pl-* overrides that apply at the actual submenu trigger but would be lost by the
+// portal, and the caller forwards them onto the SubContent so the submenu resolves the
+// trigger's APPLICABLE scope. It forwards EVERY --pl-* custom property (color, spacing,
+// radius, font, and any custom consumer property) — never a data-theme copy, never a finite
+// color whitelist — and reads live each time, so a reopened submenu picks up a changed
+// override rather than a stale value.
+
+/** Prefix shared by every design-system token AND any white-label consumer override. We
+ *  forward by prefix, not by an enumerated set, so no applicable value is ever excluded. */
+const SCOPED_TOKEN_PREFIX = "--pl-";
+
+/**
+ * Collect the `--pl-*` custom-property overrides that apply AT `trigger` but would be lost
+ * when its submenu content is portaled to `stop` — the shared out-of-scroll mount node,
+ * which is an ancestor of `trigger`. These are exactly the overrides DECLARED between the
+ * two: a nearer scope wrapped around the submenu trigger inside the (scrolling) main
+ * content. Walk from `trigger` up to — but not including — `stop` (or the document root if
+ * `stop` is absent / not an ancestor), taking each element's inline `--pl-*` declarations,
+ * nearest ancestor winning.
+ *
+ * Where the engine exposes custom properties on `getComputedStyle` (real browsers), each
+ * collected name is upgraded to its RESOLVED value at the trigger, so an override expressed
+ * through a `var()` chain or a token alias is forwarded as its effective value. happy-dom
+ * returns "" for custom properties on `getComputedStyle`, so there the inline declaration
+ * stands — either way the submenu ends up with the trigger's applicable scope. Nothing is
+ * hardcoded, enumerated to a fixed list, or copied from data-theme.
+ *
+ * Returns a plain style object (`{ "--pl-x": value, … }`) suitable for a `style` prop; empty
+ * when no nearer override exists (the submenu then simply inherits the shared scope, as
+ * before — e.g. a bare MenuSub, or one with no wrapper between it and the mount node).
+ */
+export function collectScopedTokenOverrides(
+  trigger: HTMLElement,
+  stop: HTMLElement | null,
+): Record<string, string> {
+  const forwarded: Record<string, string> = {};
+  const computed = trigger.ownerDocument?.defaultView?.getComputedStyle(trigger) ?? null;
+  for (let el: HTMLElement | null = trigger; el && el !== stop; el = el.parentElement) {
+    const inline = el.style;
+    for (let i = 0; i < inline.length; i++) {
+      const name = inline.item(i);
+      if (!name.startsWith(SCOPED_TOKEN_PREFIX) || name in forwarded) continue;
+      // Prefer the resolved value at the trigger; fall back to the inline declaration for
+      // engines that do not expose custom properties on getComputedStyle (happy-dom).
+      const resolved = computed ? computed.getPropertyValue(name) : "";
+      forwarded[name] = resolved !== "" ? resolved : inline.getPropertyValue(name);
+    }
+  }
+  return forwarded;
 }

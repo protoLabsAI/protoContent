@@ -951,7 +951,9 @@ describe("main scoped-theme portal — existing contract preserved under scope (
 // (which is a scroll container — overflow-y:auto, which also forces horizontal overflow to
 // auto), so the SubContent mounts as a SIBLING of the main content rather than a descendant
 // of its scroll box: a side-opening submenu is therefore never clipped by the main menu's
-// overflow (the review finding this slice corrects). The public MenuSub is reused verbatim by
+// overflow. (A NEARER scope wrapped around a submenu's own trigger INSIDE the content — which
+// the shared menu-root node would otherwise miss — is covered by the forwarding block that
+// follows this one.) The public MenuSub is reused verbatim by
 // the private NavigationMenu composition, so both surfaces are exercised. Two honest layers,
 // identical in spirit to the C block:
 //   • STRUCTURAL (deterministic): the opened SubContent is a DOM descendant of the originating
@@ -1304,6 +1306,186 @@ describe("nested submenu scoped-theme portal — token forwarding + combined mai
     assert.equal(document.querySelector(".pl-sub-unmount-subprobe"), null, "the submenu probe is gone after unmount");
     assert.equal(document.querySelector(".pl-menu.pl-sub-unmount"), null, "the main content is gone after unmount");
     assert.equal(scopeDiv.isConnected, false, "the scope container is detached — nothing leaks");
+  });
+});
+
+// ── Nested submenu — NEARER-scope override forwarding (the originating review's fix, #609 D) ─
+// The shared out-of-scroll node commits at the MENU-ROOT scope. A consumer can wrap a NEARER
+// scope around a submenu's own trigger INSIDE the (scrolling) main content — a management
+// region that re-skins its own --pl-* tokens (a display:contents island: an inheritance
+// boundary with no layout box). Portaling the SubContent to the shared node alone resolves
+// the MENU-ROOT scope and DROPS those nearer overrides — the exact gap the originating review
+// flagged (expected inner gap/font/color, actual outer). MenuSub now forwards every --pl-*
+// override that applies AT the actual subtrigger onto the SubContent, so the submenu resolves
+// the subtrigger's APPLICABLE scope — inner color/font/spacing/radius/custom — while staying
+// OUT of the scroll box (unclipped). Every value is forwarded by --pl- prefix, never a
+// data-theme copy or a finite color whitelist; it is read live so a reopen after a re-skin is
+// never stale. Real DS CSS is loaded so values are COMPUTED, not asserted statically; a probe
+// left OUTSIDE the nearer wrapper still resolves the outer scope, so the two are shown to
+// genuinely differ. happy-dom corroborates the mechanism and does NOT substitute for the
+// live-browser computed-style capture, which remains the honestly-recorded acceptance proof.
+describe("nested submenu — nearer-scope override forwards across the second portal boundary (menu + navigation-menu.internal, #609 D)", () => {
+  before(loadDsCss);
+  afterEach(() => document.documentElement.removeAttribute("data-theme"));
+
+  // Mirrors the live QA section-G fixture: an inner wrapper around the MenuSub trigger that
+  // re-skins --pl-* DIFFERENTLY from the outer scope, in both non-color and color dimensions.
+  const OUTER = {
+    "--pl-color-fg": "#18181b",
+    "--pl-radius": "8px",
+    "--pl-space-1_5": "10px",
+    "--pl-space-2": "16px",
+    "--pl-font-mono": '"ScopeMono", monospace',
+    "--pl-demo-accent": "7px",
+  };
+  const INNER = {
+    "--pl-color-fg": "#ff6b00",
+    "--pl-radius": "12px",
+    "--pl-space-1_5": "13px",
+    "--pl-space-2": "21px",
+    "--pl-font-mono": '"InnerMono", monospace',
+    "--pl-demo-accent": "13px",
+  };
+
+  /** Open a menu whose MenuSub trigger is wrapped in a NEARER scope (inner --pl-* overrides)
+   *  that differs from the outer scope. `which` exercises the public Menu and the private
+   *  NavigationMenu composition. Both scope elements are skinned via setProperty (the
+   *  enumerable inline path MenuSub reads) and neither is React-managed for style, so a
+   *  re-render never resets them. */
+  async function openWithNearerScope({ which = "menu", outer = OUTER, inner = INNER } = {}) {
+    const ref = React.createRef();
+    const scopeDiv = document.createElement("div");
+    for (const [k, v] of Object.entries(outer)) scopeDiv.style.setProperty(k, v);
+    document.body.appendChild(scopeDiv);
+    const root = createRoot(scopeDiv);
+    const subProbe = h("span", { className: "nearer-subprobe", style: { gap: "var(--pl-demo-accent)", fontFamily: "var(--pl-font-mono)" } });
+    const outerProbe = h("span", { className: "nearer-outerprobe", style: { gap: "var(--pl-demo-accent)", fontFamily: "var(--pl-font-mono)" } });
+    const sub = h(
+      MenuSub,
+      { label: "Nearer sub" },
+      h(MenuLabel, null, "Inner label"),
+      h(MenuItem, { onSelect: () => {} }, "Inner item"),
+      subProbe,
+    );
+    // The nearer wrapper carries NO React style prop, so React never reconciles (and never
+    // wipes) the --pl-* we setProperty onto it below. It lives INSIDE the main content,
+    // between the subtrigger and the shared out-of-scroll node.
+    const wrapper = h("div", { className: "nearer-wrap" }, sub);
+    const tree =
+      which === "nav"
+        ? h(
+            NavigationMenu,
+            { ref, label: "Theme", className: "pl-nearer" },
+            h(
+              RadioGroup,
+              { label: "Theme mode", value: "light", onValueChange: () => {} },
+              h(RadioItem, { value: "light", textValue: "Light" }, "Light"),
+            ),
+            h(MenuSeparator, null),
+            wrapper,
+            outerProbe,
+          )
+        : h(Menu, { ref, className: "pl-nearer" }, h(MenuItem, {}, "Top"), wrapper, outerProbe);
+    await act(async () => root.render(tree));
+    await act(async () => ref.current.open());
+    await flush();
+    mounts.push({ root, container: scopeDiv });
+    // The nearer scope is a persistent, DECLARATIVE part of the consumer's UI: its tokens are
+    // re-applied every time the menu content (and this wrapper) mounts. `currentInner` is that
+    // declarative source; `applyInner` skins the freshly-mounted wrapper from it. display:
+    // contents keeps the wrapper a pure inheritance boundary with no layout box, like the live
+    // fixture. (The content, and thus this wrapper, unmounts on close and remounts on reopen —
+    // so re-applying on each open is exactly how a real nearer scope behaves.)
+    const currentInner = { ...inner };
+    const applyInner = () => {
+      const w = document.querySelector(".nearer-wrap");
+      if (!w) return;
+      w.style.setProperty("display", "contents");
+      for (const [k, v] of Object.entries(currentInner)) w.style.setProperty(k, v);
+    };
+    applyInner();
+    const subProbeEl = () => document.querySelector(".nearer-subprobe");
+    const subContent = () => subProbeEl()?.closest(".pl-menu") ?? null;
+    return {
+      scopeDiv,
+      content: () => document.querySelector(".pl-menu.pl-nearer"),
+      subtrigger: () => document.querySelector(".pl-menu.pl-nearer .pl-menu__subtrigger"),
+      subContent,
+      subItem: () => subContent()?.querySelector(".pl-menu__item") ?? null,
+      subLabel: () => subContent()?.querySelector(".pl-menu__group-label") ?? null,
+      subProbe: subProbeEl,
+      outerProbe: () => document.querySelector(".nearer-outerprobe"),
+      openSub: async () => openSubMenu(document.querySelector(".pl-menu.pl-nearer .pl-menu__subtrigger")),
+      closeEsc: async () => {
+        await keydown(document.activeElement ?? document.body, "Escape");
+        await flush();
+      },
+      reopen: async () => {
+        await act(async () => ref.current.open());
+        await flush();
+        applyInner(); // the remounted wrapper re-applies the (possibly changed) nearer tokens
+      },
+      setInner: (k, v) => {
+        currentInner[k] = v; // consumer changes the declarative nearer token; lands on reopen
+      },
+    };
+  }
+
+  for (const which of ["menu", "nav"]) {
+    it(`${which}: submenu resolves the NEARER inner scope (color/font/spacing/radius/custom), not the outer menu-root scope`, async () => {
+      const m = await openWithNearerScope({ which });
+      await m.openSub();
+      const g = (el) => getComputedStyle(el);
+      const sub = m.subContent();
+      assert.ok(sub, "the submenu is open");
+      // Out-of-scroll placement preserved: still a sibling of the main content, still in scope.
+      assert.equal(m.content().contains(sub), false, "the submenu is NOT inside the scrolling main content (out-of-scroll preserved)");
+      assert.equal(m.scopeDiv.contains(sub), true, "the submenu is within the originating scope");
+      // Cascade: the submenu resolves the NEARER inner wrapper's overrides across the portal.
+      assert.equal(g(m.subItem()).color, "#ff6b00", "submenu item color is the NEARER inner fg, not the outer fg");
+      assert.equal(g(sub).borderRadius, "12px", "submenu radius is the nearer inner radius");
+      assert.equal(g(m.subItem()).paddingTop, "13px", "submenu item vertical padding is the nearer inner spacing (non-color)");
+      assert.equal(g(m.subItem()).paddingLeft, "21px", "submenu item horizontal padding is the nearer inner spacing (non-color)");
+      assert.match(g(m.subLabel()).fontFamily, /InnerMono/, "submenu label font is the nearer inner mono (non-color)");
+      assert.equal(g(m.subProbe()).gap, "13px", "a custom --pl-demo-accent consumer property forwards the nearer inner value");
+      // Contrast: a probe OUTSIDE the nearer wrapper still resolves the OUTER scope, proving the
+      // two scopes genuinely differ and the submenu took the nearer (subtrigger's) one.
+      assert.equal(g(m.outerProbe()).gap, "7px", "a probe OUTSIDE the nearer wrapper still resolves the outer scope accent");
+      assert.match(g(m.outerProbe()).fontFamily, /ScopeMono/, "and the outer scope font");
+      assert.notEqual(g(m.subProbe()).gap, g(m.outerProbe()).gap, "submenu (nearer) and outer probe resolve DIFFERENT scopes");
+    });
+  }
+
+  it("menu: reopening the submenu after the nearer override changes uses the CURRENT nearer value, not a stale one", async () => {
+    const m = await openWithNearerScope({ which: "menu" });
+    const g = (el) => getComputedStyle(el);
+    await m.openSub();
+    assert.equal(g(m.subProbe()).gap, "13px", "first open forwards the original nearer accent");
+    assert.equal(g(m.subItem()).color, "#ff6b00", "and the original nearer color");
+    await m.closeEsc();
+    assert.equal(m.content(), null, "the menu dismissed");
+    // The consumer re-skins the nearer region while the menu is closed.
+    m.setInner("--pl-demo-accent", "19px");
+    m.setInner("--pl-color-fg", "#00a3ff");
+    await m.reopen();
+    await m.openSub();
+    assert.equal(g(m.subProbe()).gap, "19px", "reopen forwards the CURRENT nearer accent, not the stale value");
+    assert.equal(g(m.subItem()).color, "#00a3ff", "reopen forwards the CURRENT nearer color, not the stale value");
+  });
+
+  it("menu: with NO nearer override nothing is forwarded — the submenu inherits the shared scope and its content style stays clean", async () => {
+    // Outer scope present, but the wrapper sets no --pl-* → nothing to forward. The submenu
+    // simply inherits the shared scope (its behavior before this slice); the SubContent carries
+    // no forwarded custom properties, so the no-override path is byte-for-byte unchanged.
+    const m = await openWithNearerScope({ which: "menu", inner: {} });
+    await m.openSub();
+    const sub = m.subContent();
+    assert.ok(sub, "the submenu is open");
+    const forwarded = (sub.getAttribute("style") ?? "").match(/--pl-/g) ?? [];
+    assert.equal(forwarded.length, 0, "no --pl-* custom properties are forwarded when there is no nearer override");
+    const g = (el) => getComputedStyle(el);
+    assert.equal(g(m.subItem()).color, "#18181b", "the submenu still inherits the shared outer scope color");
+    assert.equal(g(m.subProbe()).gap, "7px", "and the shared outer custom property");
   });
 });
 

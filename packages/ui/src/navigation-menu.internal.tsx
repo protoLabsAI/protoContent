@@ -29,9 +29,12 @@
 //     shared node. A submenu opened from inside a scoped menu therefore resolves the
 //     applicable --pl-* scope from the same originating scope as the main content — not
 //     document.body / the root theme — while mounting OUTSIDE the scrolling main content, so
-//     a side-opening submenu is never clipped by its overflow. This completes the white-label
-//     inheritance contract across BOTH portal boundaries. The file adds nothing submenu-
-//     specific beyond publishing the node: it reuses the public MenuSub verbatim.
+//     a side-opening submenu is never clipped by its overflow. The shared node sits at the
+//     menu-root scope, so MenuSub additionally forwards any NEARER --pl-* override wrapped
+//     around a submenu's own trigger inside the content onto its SubContent, resolving the
+//     subtrigger's applicable scope (not only the menu-root scope). This completes the
+//     white-label inheritance contract across BOTH portal boundaries. The file adds nothing
+//     submenu-specific beyond publishing the node: it reuses the public MenuSub verbatim.
 //
 // It reuses the public Menu's own `MenuItem` / `MenuSub` (./menu) for management rows rather
 // than parallel row components; the import is one-directional (./menu never imports this), so
