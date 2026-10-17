@@ -1,0 +1,687 @@
+{
+  "type": "strict-capture-validation",
+  "captureScript": "qa-recapture.mjs",
+  "pr617": "4ae7174bd9c5928d74039bef4f914c476993adb1",
+  "pr620menuCSS": "d5b2ec11a7a26534316bedf493655c9bf4880fa4",
+  "pr620postCaptureStatus": "PR620 merged post-capture; CSS rule unchanged from capture state",
+  "target": {
+    "cssPx": 368,
+    "dpr": 2,
+    "viewport": "900×920"
+  },
+  "rootCauseFix": "getSectionRect returned viewport-relative top; clip.y now uses pageTop = viewportTop + window.scrollY",
+  "assertionFix": "Bounds visibility uses getBoundingClientRect().width>0 instead of !!querySelector",
+  "clipFix": "Clip unions section ∪ floating menus ∪ editor using page coords",
+  "supersedes": {
+    "c08f01ff78b0cf2182d39ef6ee0411ddfb999272": "incorrect crops: all section-c/f/l shots used page.y=44 (section-a content) due to viewport/page coord mismatch",
+    "5449b1335a33d254a76168915bbfd05848f97472": "same bug in original capture"
+  },
+  "total": 70,
+  "passed": 70,
+  "failed": 0,
+  "shots": [
+    {
+      "name": "368-dark-closed",
+      "sectionId": "section-c",
+      "scopeId": "scope-c",
+      "state": "closed",
+      "description": "368px collapsed CLOSED, dark — switcher shows active session label",
+      "wrapperPageRect": {
+        "pageTop": 203,
+        "width": 900,
+        "height": 72
+      },
+      "scrollY": 153,
+      "pageClip": {
+        "x": 0,
+        "y": 195,
+        "width": 900,
+        "height": 88
+      },
+      "deviceClip": {
+        "x": 0,
+        "y": 390,
+        "width": 1800,
+        "height": 176
+      },
+      "dpr": 2,
+      "scale": 1,
+      "assertions": {
+        "collapsedVisible": true,
+        "expandedStripHidden": true
+      }
+    },
+    {
+      "name": "368-dark-open",
+      "sectionId": "section-c",
+      "scopeId": "scope-c",
+      "state": "open",
+      "description": "368px menu OPEN, dark — radio items, aria-checked on active",
+      "wrapperPageRect": {
+        "pageTop": 203,
+        "width": 900,
+        "height": 72
+      },
+      "scrollY": 153,
+      "pageClip": {
+        "x": 0,
+        "y": 195,
+        "width": 900,
+        "height": 342
+      },
+      "deviceClip": {
+        "x": 0,
+        "y": 390,
+        "width": 1800,
+        "height": 684
+      },
+      "dpr": 2,
+      "scale": 1,
+      "assertions": {
+        "menuVisible": true,
+        "radioItemCount": 4
+      }
+    },
+    {
+      "name": "368-dark-actions",
+      "sectionId": "section-c",
+      "scopeId": "scope-c",
+      "state": "actions",
+      "description": "368px management submenu (Rename/Close), dark",
+      "wrapperPageRect": {
+        "pageTop": 203,
+        "width": 900,
+        "height": 72
+      },
+      "scrollY": 153,
+      "pageClip": {
+        "x": 0,
+        "y": 195,
+        "width": 900,
+        "height": 342
+      },
+      "deviceClip": {
+        "x": 0,
+        "y": 390,
+        "width": 1800,
+        "height": 684
+      },
+      "dpr": 2,
+      "scale": 1,
+      "assertions": {
+        "menuCount": 2
+      }
+    },
+    {
+      "name": "368-dark-rename",
+      "sectionId": "section-c",
+      "scopeId": "scope-c",
+      "state": "rename",
+      "description": "368px rename editor focused, dark",
+      "wrapperPageRect": {
+        "pageTop": 203,
+        "width": 900,
+        "height": 96
+      },
+      "scrollY": 153,
+      "pageClip": {
+        "x": 0,
+        "y": 195,
+        "width": 900,
+        "height": 112
+      },
+      "deviceClip": {
+        "x": 0,
+        "y": 390,
+        "width": 1800,
+        "height": 224
+      },
+      "dpr": 2,
+      "scale": 1,
+      "assertions": {
+        "inputVisible": true,
+        "inputSize": "368×20"
+      }
+    },
+    {
+      "name": "368-light-closed",
+      "sectionId": "section-c",
+      "scopeId": "scope-c",
+      "state": "closed",
+      "description": "368px collapsed CLOSED, light — switcher shows active session label",
+      "wrapperPageRect": {
+        "pageTop": 203,
+        "width": 900,
+        "height": 72
+      },
+      "scrollY": 153,
+      "pageClip": {
+        "x": 0,
+        "y": 195,
+        "width": 900,
+        "height": 88
+      },
+      "deviceClip": {
+        "x": 0,
+        "y": 390,
+        "width": 1800,
+        "height": 176
+      },
+      "dpr": 2,
+      "scale": 1,
+      "assertions": {
+        "collapsedVisible": true,
+        "expandedStripHidden": true
+      }
+    },
+    {
+      "name": "368-light-open",
+      "sectionId": "section-c",
+      "scopeId": "scope-c",
+      "state": "open",
+      "description": "368px menu OPEN, light — radio items, aria-checked on active",
+      "wrapperPageRect": {
+        "pageTop": 203,
+        "width": 900,
+        "height": 72
+      },
+      "scrollY": 153,
+      "pageClip": {
+        "x": 0,
+        "y": 195,
+        "width": 900,
+        "height": 342
+      },
+      "deviceClip": {
+        "x": 0,
+        "y": 390,
+        "width": 1800,
+        "height": 684
+      },
+      "dpr": 2,
+      "scale": 1,
+      "assertions": {
+        "menuVisible": true,
+        "radioItemCount": 4
+      }
+    },
+    {
+      "name": "368-light-actions",
+      "sectionId": "section-c",
+      "scopeId": "scope-c",
+      "state": "actions",
+      "description": "368px management submenu (Rename/Close), light",
+      "wrapperPageRect": {
+        "pageTop": 203,
+        "width": 900,
+        "height": 72
+      },
+      "scrollY": 153,
+      "pageClip": {
+        "x": 0,
+        "y": 195,
+        "width": 900,
+        "height": 342
+      },
+      "deviceClip": {
+        "x": 0,
+        "y": 390,
+        "width": 1800,
+        "height": 684
+      },
+      "dpr": 2,
+      "scale": 1,
+      "assertions": {
+        "menuCount": 2
+      }
+    },
+    {
+      "name": "368-light-rename",
+      "sectionId": "section-c",
+      "scopeId": "scope-c",
+      "state": "rename",
+      "description": "368px rename editor focused, light",
+      "wrapperPageRect": {
+        "pageTop": 203,
+        "width": 900,
+        "height": 96
+      },
+      "scrollY": 153,
+      "pageClip": {
+        "x": 0,
+        "y": 195,
+        "width": 900,
+        "height": 112
+      },
+      "deviceClip": {
+        "x": 0,
+        "y": 390,
+        "width": 1800,
+        "height": 224
+      },
+      "dpr": 2,
+      "scale": 1,
+      "assertions": {
+        "inputVisible": true,
+        "inputSize": "368×20"
+      }
+    },
+    {
+      "name": "368-dark-longlabel-closed",
+      "sectionId": "section-f",
+      "scopeId": "scope-f",
+      "state": "closed",
+      "description": "368px long-label CLOSED, dark — truncated label in switcher trigger",
+      "wrapperPageRect": {
+        "pageTop": 435,
+        "width": 900,
+        "height": 115
+      },
+      "scrollY": 239,
+      "pageClip": {
+        "x": 0,
+        "y": 427,
+        "width": 900,
+        "height": 131
+      },
+      "deviceClip": {
+        "x": 0,
+        "y": 854,
+        "width": 1800,
+        "height": 262
+      },
+      "dpr": 2,
+      "scale": 1,
+      "assertions": {
+        "switcherLabel": "This is a very long session name that should truncate proper",
+        "labelLength": 62
+      }
+    },
+    {
+      "name": "368-dark-badges-open",
+      "sectionId": "section-f",
+      "scopeId": "scope-f",
+      "state": "open",
+      "description": "368px menu OPEN, dark — badge:12 visible on first item",
+      "wrapperPageRect": {
+        "pageTop": 435,
+        "width": 900,
+        "height": 115
+      },
+      "scrollY": 239,
+      "pageClip": {
+        "x": 0,
+        "y": 427,
+        "width": 900,
+        "height": 174
+      },
+      "deviceClip": {
+        "x": 0,
+        "y": 854,
+        "width": 1800,
+        "height": 348
+      },
+      "dpr": 2,
+      "scale": 1,
+      "assertions": {
+        "badge12Visible": true,
+        "radioItemCount": 3
+      }
+    },
+    {
+      "name": "368-light-longlabel-closed",
+      "sectionId": "section-f",
+      "scopeId": "scope-f",
+      "state": "closed",
+      "description": "368px long-label CLOSED, light — truncated label in switcher trigger",
+      "wrapperPageRect": {
+        "pageTop": 435,
+        "width": 900,
+        "height": 115
+      },
+      "scrollY": 239,
+      "pageClip": {
+        "x": 0,
+        "y": 427,
+        "width": 900,
+        "height": 131
+      },
+      "deviceClip": {
+        "x": 0,
+        "y": 854,
+        "width": 1800,
+        "height": 262
+      },
+      "dpr": 2,
+      "scale": 1,
+      "assertions": {
+        "switcherLabel": "This is a very long session name that should truncate proper",
+        "labelLength": 62
+      }
+    },
+    {
+      "name": "368-light-badges-open",
+      "sectionId": "section-f",
+      "scopeId": "scope-f",
+      "state": "open",
+      "description": "368px menu OPEN, light — badge:12 visible on first item",
+      "wrapperPageRect": {
+        "pageTop": 435,
+        "width": 900,
+        "height": 115
+      },
+      "scrollY": 239,
+      "pageClip": {
+        "x": 0,
+        "y": 427,
+        "width": 900,
+        "height": 174
+      },
+      "deviceClip": {
+        "x": 0,
+        "y": 854,
+        "width": 1800,
+        "height": 348
+      },
+      "dpr": 2,
+      "scale": 1,
+      "assertions": {
+        "badge12Visible": true,
+        "radioItemCount": 3
+      }
+    },
+    {
+      "name": "keyboard-focus-dark",
+      "sectionId": "section-c",
+      "scopeId": "scope-c",
+      "state": "kb-focus",
+      "description": "368px menu item keyboard-focused, dark — :focus-visible ring (PR620 menu.css)",
+      "wrapperPageRect": {
+        "pageTop": 203,
+        "width": 900,
+        "height": 72
+      },
+      "scrollY": 153,
+      "pageClip": {
+        "x": 0,
+        "y": 195,
+        "width": 900,
+        "height": 342
+      },
+      "deviceClip": {
+        "x": 0,
+        "y": 390,
+        "width": 1800,
+        "height": 684
+      },
+      "dpr": 2,
+      "scale": 1,
+      "assertions": {
+        "kbFocused": true,
+        "focusRingPresent": true
+      }
+    },
+    {
+      "name": "keyboard-focus-light",
+      "sectionId": "section-c",
+      "scopeId": "scope-c",
+      "state": "kb-focus",
+      "description": "368px menu item keyboard-focused, light — :focus-visible ring (PR620 menu.css)",
+      "wrapperPageRect": {
+        "pageTop": 203,
+        "width": 900,
+        "height": 72
+      },
+      "scrollY": 153,
+      "pageClip": {
+        "x": 0,
+        "y": 195,
+        "width": 900,
+        "height": 342
+      },
+      "deviceClip": {
+        "x": 0,
+        "y": 390,
+        "width": 1800,
+        "height": 684
+      },
+      "dpr": 2,
+      "scale": 1,
+      "assertions": {
+        "kbFocused": true,
+        "focusRingPresent": true
+      }
+    },
+    {
+      "name": "bounds-320px-collapsed-dark",
+      "sectionId": "section-l",
+      "scopeId": "scope-l",
+      "state": "collapsed",
+      "description": "320px (collapsed), dark",
+      "wrapperPageRect": {
+        "pageTop": 1019,
+        "width": 900,
+        "height": 95
+      },
+      "scrollY": 239,
+      "pageClip": {
+        "x": 0,
+        "y": 1011,
+        "width": 900,
+        "height": 111
+      },
+      "deviceClip": {
+        "x": 0,
+        "y": 2022,
+        "width": 1800,
+        "height": 222
+      },
+      "dpr": 2,
+      "scale": 1,
+      "assertions": {
+        "expected": "collapsed",
+        "colVisible": true,
+        "expVisible": false,
+        "measuredW": 320
+      }
+    },
+    {
+      "name": "bounds-415px-collapsed-dark",
+      "sectionId": "section-l",
+      "scopeId": "scope-l",
+      "state": "collapsed",
+      "description": "415px (collapsed), dark",
+      "wrapperPageRect": {
+        "pageTop": 1019,
+        "width": 900,
+        "height": 95
+      },
+      "scrollY": 239,
+      "pageClip": {
+        "x": 0,
+        "y": 1011,
+        "width": 900,
+        "height": 111
+      },
+      "deviceClip": {
+        "x": 0,
+        "y": 2022,
+        "width": 1800,
+        "height": 222
+      },
+      "dpr": 2,
+      "scale": 1,
+      "assertions": {
+        "expected": "collapsed",
+        "colVisible": true,
+        "expVisible": false,
+        "measuredW": 415
+      }
+    },
+    {
+      "name": "bounds-416px-collapsed-dark",
+      "sectionId": "section-l",
+      "scopeId": "scope-l",
+      "state": "collapsed",
+      "description": "416px (collapsed), dark",
+      "wrapperPageRect": {
+        "pageTop": 1019,
+        "width": 900,
+        "height": 95
+      },
+      "scrollY": 239,
+      "pageClip": {
+        "x": 0,
+        "y": 1011,
+        "width": 900,
+        "height": 111
+      },
+      "deviceClip": {
+        "x": 0,
+        "y": 2022,
+        "width": 1800,
+        "height": 222
+      },
+      "dpr": 2,
+      "scale": 1,
+      "assertions": {
+        "expected": "collapsed",
+        "colVisible": true,
+        "expVisible": false,
+        "measuredW": 416
+      }
+    },
+    {
+      "name": "bounds-417px-expanded-dark",
+      "sectionId": "section-l",
+      "scopeId": "scope-l",
+      "state": "expanded",
+      "description": "417px (expanded), dark",
+      "wrapperPageRect": {
+        "pageTop": 1019,
+        "width": 900,
+        "height": 98
+      },
+      "scrollY": 242,
+      "pageClip": {
+        "x": 0,
+        "y": 1011,
+        "width": 900,
+        "height": 114
+      },
+      "deviceClip": {
+        "x": 0,
+        "y": 2022,
+        "width": 1800,
+        "height": 228
+      },
+      "dpr": 2,
+      "scale": 1,
+      "assertions": {
+        "expected": "expanded",
+        "colVisible": false,
+        "expVisible": true,
+        "measuredW": 417
+      }
+    },
+    {
+      "name": "bounds-480px-expanded-dark",
+      "sectionId": "section-l",
+      "scopeId": "scope-l",
+      "state": "expanded",
+      "description": "480px (expanded), dark",
+      "wrapperPageRect": {
+        "pageTop": 1019,
+        "width": 900,
+        "height": 98
+      },
+      "scrollY": 242,
+      "pageClip": {
+        "x": 0,
+        "y": 1011,
+        "width": 900,
+        "height": 114
+      },
+      "deviceClip": {
+        "x": 0,
+        "y": 2022,
+        "width": 1800,
+        "height": 228
+      },
+      "dpr": 2,
+      "scale": 1,
+      "assertions": {
+        "expected": "expanded",
+        "colVisible": false,
+        "expVisible": true,
+        "measuredW": 480
+      }
+    },
+    {
+      "name": "bounds-320px-collapsed-light",
+      "sectionId": "section-l",
+      "scopeId": "scope-l",
+      "state": "collapsed",
+      "description": "320px (collapsed), light",
+      "wrapperPageRect": {
+        "pageTop": 1019,
+        "width": 900,
+        "height": 95
+      },
+      "scrollY": 239,
+      "pageClip": {
+        "x": 0,
+        "y": 1011,
+        "width": 900,
+        "height": 111
+      },
+      "deviceClip": {
+        "x": 0,
+        "y": 2022,
+        "width": 1800,
+        "height": 222
+      },
+      "dpr": 2,
+      "scale": 1,
+      "assertions": {
+        "expected": "collapsed",
+        "colVisible": true,
+        "expVisible": false,
+        "measuredW": 320
+      }
+    },
+    {
+      "name": "bounds-480px-expanded-light",
+      "sectionId": "section-l",
+      "scopeId": "scope-l",
+      "state": "expanded",
+      "description": "480px (expanded), light",
+      "wrapperPageRect": {
+        "pageTop": 1019,
+        "width": 900,
+        "height": 98
+      },
+      "scrollY": 242,
+      "pageClip": {
+        "x": 0,
+        "y": 1011,
+        "width": 900,
+        "height": 114
+      },
+      "deviceClip": {
+        "x": 0,
+        "y": 2022,
+        "width": 1800,
+        "height": 228
+      },
+      "dpr": 2,
+      "scale": 1,
+      "assertions": {
+        "expected": "expanded",
+        "colVisible": false,
+        "expVisible": true,
+        "measuredW": 480
+      }
+    }
+  ]
+}

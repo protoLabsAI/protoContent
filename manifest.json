@@ -25,9 +25,18 @@
     "main_106_106": "report.json",
     "supplement_63_63": "supplement-report.json",
     "evidence_78_79": "evidence-report-620.json",
+    "strictCaptureValidation": "strict-capture-validation.json",
     "requiredAccessibilityFailures": 0,
     "acceptedObservations": 1,
-    "publicationVerdict": "AUTHORIZED — lead clearance per https://github.com/protoLabsAI/protoContent/pull/620#pullrequestreview-5559711150"
+    "publicationVerdict": "AUTHORIZED — lead clearance per https://github.com/protoLabsAI/protoContent/pull/620#pullrequestreview-5559711150",
+    "captureCorrection": {
+      "rootCause": "getSectionRect returned viewport-relative top; page.screenshot clip.y used PAGE coords — mismatch caused clip.y≈44 to capture section-a content for all non-top sections",
+      "affected": ["368-dark-closed","368-light-closed","368-dark-rename","368-light-rename","368-dark-longlabel-closed","368-light-longlabel-closed","bounds-*-dark","bounds-*-light"],
+      "fix": "clip.y = getBoundingClientRect().top + window.scrollY (page coord); bounds assertions use getBoundingClientRect().width>0 instead of !!querySelector; blur() before each closed shot to prevent focus-ring bleed",
+      "supersededCommits": ["c08f01ff78b0cf2182d39ef6ee0411ddfb999272","5449b1335a33d254a76168915bbfd05848f97472"],
+      "correctedBy": "qa-recapture.mjs — 70/70 assertions PASS; all 21 PNGs visually verified via image-capable Read",
+      "note": "Original 79-check evidence-report-620.json (78/79 PASS + 1 accepted-observation) preserved unchanged; SCR/bounds existence checks in that report superseded by strict-capture-validation.json"
+    }
   },
   "screenshots": [
     { "file": "368-dark-closed.png",         "theme": "dark",  "state": "closed",    "width": 368 },
