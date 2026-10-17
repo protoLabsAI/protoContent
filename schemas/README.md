@@ -40,6 +40,14 @@ The public data surface for protoLab (substrate #2 — the heavy rig). The lab i
 | [`lab/benchmark-result.schema.json`](lab/benchmark-result.schema.json) | `specs/lab/benchmark-results/<id>.json` | protoLabsAI/lab (data only) |
 | [`lab/experiment.schema.json`](lab/experiment.schema.json) | `specs/lab/experiments/<slug>.json` | protoLabsAI/lab (data only) |
 
+## Media
+
+The archive of approved campaign media — files as release assets (`media/<slug>`), a committed catalog as the index. Written by `protoLabsAI/campaign-plugin` through batched PRs. See [`media/README.md`](media/README.md) and [ADR 0009](../docs/decisions/0009-media-archive-release-assets-and-catalog.md).
+
+| Schema | Concrete instances live at | Owner of writes |
+| --- | --- | --- |
+| [`media/catalog.schema.json`](media/catalog.schema.json) | `specs/media/catalog/<slug>.json` (one per campaign) | protoLabsAI/campaign-plugin (data only, via PR) |
+
 ## Conventions
 
 - **Draft-07.** Studio-wide convention. Don't mix drafts within a project.

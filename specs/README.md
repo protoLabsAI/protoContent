@@ -2,12 +2,13 @@
 
 Concrete instances of the schemas in [`schemas/`](../schemas/). Every file here validates against a schema in that directory — the schema is the contract, the spec is the data.
 
-Two spec domains live side by side:
+Three spec domains live side by side:
 
 - **`voice/`** — the brand-voice configuration: the principles we follow, the lexicon we use and avoid, the mechanical style rules, and the per-surface drafting templates.
 - **`lab/`** — the public data feed for the inference lab: model cards, benchmark suites, measured results, and experiment write-ups.
+- **`media/`** — the catalog of approved campaign media (the files are release assets, not git): one catalog per campaign, written by the brandLaunch agent.
 
-`schemas/` defines the contract for both domains, and the human-readable docs in `docs/reference/` mirror the specs. When a mirror diverges from a spec, the spec wins and the doc is updated to match.
+`schemas/` defines the contract for every domain, and the human-readable docs in `docs/reference/` mirror the specs. When a mirror diverges from a spec, the spec wins and the doc is updated to match.
 
 ## Layout
 
@@ -22,6 +23,10 @@ specs/
 │       ├── twitter-thread.json
 │       ├── youtube-intro.json
 │       └── ...                     # one file per surface
+│
+├── media/                          # approved-media archive — see schemas/media/
+│   └── catalog/
+│       └── <slug>.json             #   validates against schemas/media/catalog.schema.json
 │
 └── lab/                            # inference-lab data feed — see schemas/lab/
     ├── model-cards/                # one served/evaluated model variant per file
@@ -50,6 +55,10 @@ The lab is a pure data feed. The authoritative numbers originate in the lab node
 | `experiments/` | `schemas/lab/experiment.schema.json` | One experiment write-up (`question → method → result → what_didnt_work`). |
 
 Results reference a `model-card` and a `suite` by slug; experiments reference `benchmark-results`. See [`schemas/lab/README.md`](../schemas/lab/README.md) for the full relationship map and the honesty/reproducibility contract. Don't transcribe numbers by hand — they are owned by the node repos.
+
+## media/ — the approved-media archive
+
+Another mirrored feed, like `lab/`. The brandLaunch agent's Campaign Studio plugin (`protoLabsAI/campaign-plugin`) backs every asset the operator approves up to this repo: the **file** as a release asset on the campaign's `media/<slug>` release (video never enters git history), and an **entry** in `specs/media/catalog/<slug>.json` — id, title, lane, kind, dimensions, duration, size, sha256, approval time and note, the release asset URL, the source campaign. The catalog arrives through **one open PR per campaign** (branch `media-catalog/<slug>`) that collects each new batch as a commit; merging it is a human's call. Append/update only — don't hand-edit entries. See [`schemas/media/README.md`](../schemas/media/README.md).
 
 ## Adding a new surface
 
