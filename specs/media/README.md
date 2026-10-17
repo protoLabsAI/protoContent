@@ -1,0 +1,3 @@
+# specs/media — the approved-media archive
+
+One catalog per campaign at `catalog/<slug>.json`, validating against [`schemas/media/catalog.schema.json`](../../schemas/media/catalog.schema.json). Written by the brandLaunch agent's Campaign Studio plugin through batched PRs (branch `media-catalog/<slug>`); the files themselves are release assets on the `media/<slug>` release. Don't hand-edit entries — they mirror the agent's campaign database (the plugin only ever adds or updates entries, so a hand edit to an entry it owns is overwritten on its next batch). See [`schemas/media/README.md`](../../schemas/media/README.md) and [ADR 0009](../../docs/decisions/0009-media-archive-release-assets-and-catalog.md).
