@@ -1,4 +1,4 @@
-// Navigation menu — PRIVATE, pre-public foundation A for protoContent#609.
+// Navigation menu — PRIVATE, pre-public foundation for protoContent#609.
 //
 // This module is intentionally NOT part of the package's public export surface: it has
 // no entry in package.json `exports` and is not re-exported from any barrel
@@ -6,21 +6,31 @@
 // from within @protolabsai/ui's own src (and its tests). Importing it into a public
 // barrel or adding a public `exports` entry would widen this card's dispatch.
 //
-// What it provides: a minimal, independently usable Radix DropdownMenu root/content
-// composition that adds a CONTROLLED single-select radio group on top of the SAME
-// visual + positioning contract the public Menu (./menu) already ships — `pl-menu`,
-// `modal={false}`, `sideOffset={4}`, `collisionPadding={8}`, `loop`, and the Radix
-// available-height cap — rather than a parallel visual system. Radix owns ALL keyboard
-// navigation, roving focus, typeahead and collision-aware positioning; this file only
-// wires slots, classes and accessible names. No custom key loop, no new dependency.
+// What it provides:
+//   • foundation A — a minimal, independently usable Radix DropdownMenu root/content
+//     composition that adds a CONTROLLED single-select radio group on top of the SAME
+//     visual + positioning contract the public Menu (./menu) already ships — `pl-menu`,
+//     `modal={false}`, `sideOffset={4}`, `collisionPadding={8}`, `loop`, and the Radix
+//     available-height cap — rather than a parallel visual system. Radix owns ALL
+//     keyboard navigation, roving focus, typeahead and collision-aware positioning;
+//     this file only wires slots, classes and accessible names. No custom key loop.
+//   • foundation B — an opt-in close-autofocus editor handoff (`useEditorHandoff` +
+//     `RenameMenuItem`) that, for an explicit rename, suppresses Radix's return-to-
+//     trigger autofocus for a single close and hands focus to an editor mounted OUTSIDE
+//     the menu. See the block comment on `useEditorHandoff`.
 //
-// Scope boundaries (deliberately deferred to later #609 cards): scoped portals and
-// explicit autofocus / focus handoff are NOT implemented here. The public Menu is
-// unchanged.
+// It reuses the public Menu's own `MenuItem` (./menu) for management rows rather than a
+// parallel row component; the import is one-directional (./menu never imports this), so
+// there is no circular dependency, and no new public dependency is added.
+//
+// Scope boundaries (deliberately deferred to later #609 cards): scoped portals are NOT
+// implemented here, and no scoped-portal guarantee is claimed. The public Menu's output,
+// API, markup and keyboard behavior are unchanged.
 import type { ReactNode } from "react";
-import { forwardRef, useCallback, useImperativeHandle, useState } from "react";
+import { forwardRef, useCallback, useImperativeHandle, useMemo, useRef, useState } from "react";
 import * as RDropdown from "@radix-ui/react-dropdown-menu";
 import { cx } from "./internal";
+import { MenuItem } from "./menu";
 
 export type NavigationMenuHandle = {
   /** Open the menu. Pass viewport coords (e.g. from a contextmenu event) to open at a
@@ -28,6 +38,84 @@ export type NavigationMenuHandle = {
   open: (coords?: { x: number; y: number }) => void;
   close: () => void;
 };
+
+// ── Close-autofocus editor handoff (PRIVATE, #609 foundation B) ─────────────────────
+// The default close behavior stays exactly Radix's: on dismiss — Escape, selecting a
+// row, or an outside click — the DropdownMenu returns focus to its trigger. That is the
+// accessible default (WCAG 2.4.3) and it is left untouched.
+//
+// A few management rows don't want it. "Rename" (editing a session LABEL, NOT renaming
+// data attributes) closes the menu and immediately mounts an editor OUTSIDE the menu;
+// returning focus to the trigger would steal it from the field the user is about to type
+// in. `useEditorHandoff` arms a ONE-SHOT handoff for the next close. While armed, the
+// menu's `onCloseAutoFocus` calls `event.preventDefault()`, which — through Radix's
+// `composeEventHandlers` — skips the built-in return-to-trigger focus; focus is then
+// handed to the editor's registered node EXACTLY ONCE, the moment both the handoff is
+// armed and the node is present (whichever happens second). This is deterministic: no
+// requestAnimationFrame guess, no close/reopen cycle, and never a `focus()` on an absent
+// node. A fresh open discards any unconsumed handoff, so a stale arm can never suppress
+// the default on a later, unrelated close.
+
+/** A focusable editor node the handoff can hand focus to — an input, the EditableText
+ *  input, any element (or object) exposing `focus()`. */
+export type HandoffTarget = { focus: () => void };
+
+export type EditorHandoff = {
+  /** Arm a one-shot handoff for the NEXT menu close (call from the rename row's select —
+   *  see `RenameMenuItem`). Does not move focus on its own; the handoff lands on close. */
+  arm: () => void;
+  /** Ref callback for the external editor's focusable node: pass the node on mount,
+   *  `null` on unmount. When a handoff is armed, focus moves here once the node lands. */
+  registerTarget: (node: HandoffTarget | null) => void;
+  /** Menu `onCloseAutoFocus` handler. Suppresses the return-to-trigger autofocus only
+   *  while a handoff is armed; otherwise it is a no-op and Radix's default stands. */
+  handleCloseAutoFocus: (event: Event) => void;
+  /** Drop any armed-but-unconsumed handoff — the composition calls this on open. */
+  reset: () => void;
+};
+
+/** Create a close-autofocus handoff controller (see the block comment above). The
+ *  returned controller is stable for the component's lifetime, so it is safe to pass as
+ *  a prop, a ref callback, or an effect dependency. */
+export function useEditorHandoff(): EditorHandoff {
+  // `armed` governs whether the NEXT close suppresses the trigger autofocus; `owesFocus`
+  // tracks whether the editor is still owed its one focus() for this handoff. They are
+  // separate so consuming the focus never clears the suppression before the close event
+  // has had its chance to preventDefault (the two can fire in either order).
+  const armedRef = useRef(false);
+  const owesFocusRef = useRef(false);
+  const targetRef = useRef<HandoffTarget | null>(null);
+  return useMemo(() => {
+    // Hand focus to the editor once both are true — a handoff is owed and the target is
+    // present — and never twice (owesFocus is cleared before focusing). Never focuses an
+    // absent target.
+    const handOff = () => {
+      if (!owesFocusRef.current || !targetRef.current) return;
+      owesFocusRef.current = false;
+      targetRef.current.focus();
+    };
+    return {
+      arm: () => {
+        armedRef.current = true;
+        owesFocusRef.current = true;
+      },
+      reset: () => {
+        armedRef.current = false;
+        owesFocusRef.current = false;
+      },
+      registerTarget: (node) => {
+        targetRef.current = node;
+        handOff(); // editor mounted after the close → hand off now
+      },
+      handleCloseAutoFocus: (event) => {
+        if (!armedRef.current) return; // default close — let Radix refocus the trigger
+        event.preventDefault(); // suppress the return-to-trigger steal, this close only
+        armedRef.current = false; // close handled; a later close is not suppressed
+        handOff(); // editor already mounted → hand off now; else registerTarget will
+      },
+    };
+  }, []);
+}
 
 export type NavigationMenuProps = {
   /** Standard trigger (click to open). Omit and drive via the ref's open({x,y}) for
@@ -42,21 +130,29 @@ export type NavigationMenuProps = {
   onOpenChange?: (open: boolean) => void;
   /** Extra class(es) merged onto the menu content alongside `pl-menu`. */
   className?: string;
+  /** Optional close-autofocus handoff (see `useEditorHandoff`). When supplied, the menu
+   *  suppresses its return-to-trigger autofocus for an armed close and hands focus to an
+   *  external editor; a fresh open clears any unconsumed handoff. Omit for the default
+   *  Radix close behavior (which is also the behavior when no handoff is armed). */
+  handoff?: EditorHandoff;
 };
 
 /** Root + collision-aware content, matching the public Menu's positioning contract. */
 export const NavigationMenu = forwardRef<NavigationMenuHandle, NavigationMenuProps>(function NavigationMenu(
-  { trigger, label, children, align = "start", onOpenChange, className },
+  { trigger, label, children, align = "start", onOpenChange, className, handoff },
   ref,
 ) {
   const [open, setOpen] = useState(false);
   const [coords, setCoords] = useState<{ x: number; y: number } | null>(null);
   const setOpenState = useCallback(
     (o: boolean) => {
+      // A fresh open discards any armed-but-unconsumed handoff so it can never suppress
+      // the default trigger autofocus on a later, unrelated close.
+      if (o) handoff?.reset();
       setOpen(o);
       onOpenChange?.(o);
     },
-    [onOpenChange],
+    [handoff, onOpenChange],
   );
   useImperativeHandle(
     ref,
@@ -90,6 +186,10 @@ export const NavigationMenu = forwardRef<NavigationMenuHandle, NavigationMenuPro
           sideOffset={4}
           collisionPadding={8}
           loop
+          // No handoff (or an unarmed one) → undefined / a no-op, so Radix's default
+          // return-to-trigger autofocus stands unchanged. An armed handoff preventDefaults
+          // here to suppress that steal for a single close.
+          onCloseAutoFocus={handoff?.handleCloseAutoFocus}
         >
           {children}
         </RDropdown.Content>
@@ -171,5 +271,39 @@ export function RadioItem({ value, textValue, icon, badge, disabled, children }:
         </span>
       )}
     </RDropdown.RadioItem>
+  );
+}
+
+export type RenameMenuItemProps = {
+  /** The handoff controller shared with the external editor (from `useEditorHandoff`). */
+  handoff: EditorHandoff;
+  /** Leading decorative icon, forwarded to the underlying MenuItem. */
+  icon?: ReactNode;
+  disabled?: boolean;
+  /** Runs right after the handoff is armed — flip the app state that mounts the editor
+   *  here (e.g. start an EditableText session on the session label). */
+  onSelect?: () => void;
+  children: ReactNode;
+};
+
+/** A management row that edits a session label ("Rename…"). Selecting it arms a one-shot
+ *  focus handoff and then runs `onSelect` (which mounts the editor). The menu closes
+ *  EXACTLY ONCE via the public MenuItem's default select behavior; because the close is
+ *  armed, the return-to-trigger autofocus is suppressed and the mounted editor keeps
+ *  focus. This reuses the public MenuItem's markup and keyboard behavior verbatim — no
+ *  parallel row — and adds no public export. Place it OUTSIDE any RadioGroup, like other
+ *  management rows. */
+export function RenameMenuItem({ handoff, icon, disabled, onSelect, children }: RenameMenuItemProps) {
+  return (
+    <MenuItem
+      icon={icon}
+      disabled={disabled}
+      onSelect={() => {
+        handoff.arm();
+        onSelect?.();
+      }}
+    >
+      {children}
+    </MenuItem>
   );
 }
