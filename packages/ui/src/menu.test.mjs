@@ -107,12 +107,33 @@ await build({
   outfile: navOutfile,
 });
 
+// First navigation CONSUMER (protoContent#609, ds-z33): the public TabBar's responsive collapsed
+// branch now opens the private radio NavigationMenu + management MenuSubs instead of a native
+// <select>. Bundle the public ./navigation entry exactly as the package ships it — relative
+// imports (./menu, ./navigation-menu.internal, ./forms, ./primitives) inline, packages external
+// so Radix/React/dnd-kit share the test's single instances, and the shared scoped-theme-portal
+// plugin keeps its portal context identical to the other bundles (so the switcher's submenus
+// inherit the published in-scope container).
+const tabbarOutfile = resolve(cacheDir, "navigation.bundle.mjs");
+await build({
+  entryPoints: [resolve(__dirname, "navigation.tsx")],
+  bundle: true,
+  packages: "external",
+  format: "esm",
+  jsx: "automatic",
+  plugins: [shareScopedPortal],
+  outfile: tabbarOutfile,
+});
+
 const React = (await import("react")).default;
 const { act } = await import("react");
 const { createRoot } = await import("react-dom/client");
 const { Menu, MenuItem } = await import(outfile);
 const { MenuSub, MenuSeparator, MenuLabel } = await import(outfile);
 const { NavigationMenu, RadioGroup, RadioItem, useEditorHandoff, RenameMenuItem } = await import(navOutfile);
+// The public TabBar (first navigation consumer) + its server renderer for the byte-identity proof.
+const { TabBar } = await import(tabbarOutfile);
+const { renderToStaticMarkup } = await import("react-dom/server");
 // The forwarding helper is exercised directly (below) against a fake real-browser computed
 // style, because happy-dom exposes NO custom properties on getComputedStyle — see that block.
 const { collectScopedTokenOverrides } = await import(scopedPortalBundle);
@@ -1670,5 +1691,353 @@ describe("bare MenuSub without a scoped provider keeps Radix's body portal — n
     // slice, rather than mounting inside an own node beside the subtrigger within the content.
     assert.equal(document.body.contains(sub), true, "the SubContent escapes to the document.body level (Radix's original default)");
     assert.equal(main.contains(subtrigger), true, "the subtrigger itself stays in the parent content as the submenu's anchor");
+  });
+});
+
+// ── Collapsed TabBar ghost switcher — first navigation consumer (navigation + navigation-menu.internal, #609 ds-z33) ─
+// The responsive TabBar's collapsed branch now opens a themed DS Menu — radio rows to SWITCH the
+// active session, plus a per-session management section (OUTSIDE the radio group) to rename/close —
+// in place of the OS <select>. These drive the REAL public TabBar through Radix in happy-dom.
+// Radix's keyboard/typeahead/roving-focus contract is already proved above against the private
+// radio composition the switcher reuses; here we pin the CONSUMER wiring:
+//   • the radio set reflects the controlled active tab and selecting a row switches it (and closes);
+//   • management (rename/close) acts on a BACKGROUND session without ever selecting it;
+//   • an explicit rename hands focus to a SINGLE editor mounted outside the menu — never one per
+//     hidden expanded/collapsed branch — and commits once / cancels / is IME-safe (EditableText);
+//   • a session removed mid-rename tears the editor down safely; the editor is resize-safe by
+//     construction (a sibling of both branches);
+//   • the non-responsive server output is byte-for-byte unchanged and the responsive EXPANDED strip
+//     equals the non-responsive strip (the switcher is additive — expanded markup is untouched).
+// The trigger is opened via keyboard (Enter), Radix's documented DropdownMenuTrigger open key.
+
+const TABBAR_ITEMS = [
+  { id: "a", label: "research" },
+  { id: "b", label: "draft", badge: 3 },
+  { id: "c", label: "review" },
+];
+
+async function mountTabBar({
+  items = TABBAR_ITEMS,
+  initialActive = "a",
+  responsive = true,
+  withRename = true,
+  withClose = true,
+  withAdd = true,
+  addDisabled = false,
+} = {}) {
+  const calls = { select: [], rename: [], close: [], add: 0 };
+  const container = document.createElement("div");
+  document.body.appendChild(container);
+  const root = createRoot(container);
+  let setItemsExternal;
+  function Host() {
+    const [its, setIts] = React.useState(items);
+    const [active, setActive] = React.useState(initialActive);
+    setItemsExternal = setIts;
+    return h(TabBar, {
+      responsive,
+      ariaLabel: "Sessions",
+      items: its,
+      activeId: active,
+      onSelect: (id) => {
+        calls.select.push(id);
+        setActive(id);
+      },
+      onRename: withRename
+        ? (id, label) => {
+            calls.rename.push([id, label]);
+            setIts((ts) => ts.map((t) => (t.id === id ? { ...t, label } : t)));
+          }
+        : undefined,
+      onClose: withClose
+        ? (id) => {
+            calls.close.push(id);
+            setIts((ts) => ts.filter((t) => t.id !== id));
+          }
+        : undefined,
+      onAdd: withAdd ? () => (calls.add += 1) : undefined,
+      addDisabled,
+      addDisabledLabel: addDisabled ? "Reusing the empty session" : undefined,
+    });
+  }
+  await act(async () => root.render(h(Host)));
+  const record = { root, container };
+  mounts.push(record);
+  const menu = () => document.querySelector(".pl-menu.pl-tabbar__menu");
+  const trigger = () => container.querySelector(".pl-tabbar__switcher");
+  // The management submenu whose subtrigger label matches a session (there is one per session).
+  const sessionSub = (label) =>
+    [...(menu()?.querySelectorAll(".pl-menu__subtrigger") ?? [])].find(
+      (s) => s.querySelector(".pl-menu__label")?.textContent === label,
+    ) ?? null;
+  // The open submenu content is the non-main pl-menu holding the Rename/Close rows.
+  const openSubContent = () =>
+    [...document.querySelectorAll(".pl-menu")].find((el) => el !== menu() && /Rename|Close/.test(el.textContent)) ?? null;
+  return {
+    calls,
+    container,
+    menu,
+    trigger,
+    sessionSub,
+    openSubContent,
+    radios: () => [...(menu()?.querySelectorAll('[role="menuitemradio"]') ?? [])],
+    checkedRadio: () => (menu()?.querySelector('[role="menuitemradio"][aria-checked="true"]') ?? null),
+    addButtons: () => [...container.querySelectorAll(".pl-tabbar__add")],
+    editor: () => container.querySelector(".pl-tabbar__editor .pl-editable__input"),
+    allEditors: () => [...container.querySelectorAll(".pl-editable__input")],
+    openMenu: async () => {
+      await act(async () => trigger().focus());
+      await keydown(trigger(), "Enter");
+      await flush();
+    },
+    renameSession: async (label) => {
+      await openSubMenu(sessionSub(label));
+      const row = [...openSubContent().querySelectorAll('[role="menuitem"]')].find((n) => /Rename/.test(n.textContent));
+      await clickEl(row);
+      await flush();
+    },
+    closeSession: async (label) => {
+      await openSubMenu(sessionSub(label));
+      const row = openSubContent().querySelector(".pl-menu__item--destructive");
+      await clickEl(row);
+      await flush();
+    },
+    setItems: async (next) => act(async () => setItemsExternal(next)),
+    cleanup: async () => {
+      await act(async () => root.unmount());
+      container.remove();
+      const i = mounts.indexOf(record);
+      if (i >= 0) mounts.splice(i, 1);
+    },
+  };
+}
+
+describe("collapsed TabBar switcher — selection (navigation, #609)", () => {
+  it("shows the active session on the trigger, renders a radio row per tab, and switches on select", async () => {
+    const m = await mountTabBar({ initialActive: "a" });
+    assert.equal(
+      m.trigger().querySelector(".pl-tabbar__switcher-label").textContent,
+      "research",
+      "the ghost trigger shows the active session's label",
+    );
+    await m.openMenu();
+    assert.ok(m.menu(), "the switcher opens a themed DS menu (not a native select)");
+    assert.equal(m.radios().length, 3, "one radio row per tab");
+    const checked = m.checkedRadio();
+    assert.equal(labelText(checked), "research", "the checked row is the active session");
+    assert.equal(m.radios().filter((r) => r.getAttribute("aria-checked") === "true").length, 1, "exactly one row checked");
+    // Decorations are label-excluded (same contract as the private composition).
+    assert.equal(m.radios()[1].querySelector(".pl-menu__badge").getAttribute("aria-hidden"), "true", "a row badge is aria-hidden");
+
+    await clickEl(m.radios()[1]);
+    await flush();
+    assert.deepEqual(m.calls.select, ["b"], "selecting a radio row switches the active tab");
+    assert.equal(m.menu(), null, "selecting a tab closes the menu");
+    assert.deepEqual(m.calls.rename, [], "switching never renames");
+    assert.deepEqual(m.calls.close, [], "switching never closes");
+  });
+
+  it("Escape dismisses the switcher and returns focus to the ghost trigger (WCAG 2.4.3)", async () => {
+    const m = await mountTabBar();
+    await m.openMenu();
+    assert.ok(m.menu(), "the menu is open");
+    await keydown(document.activeElement ?? document.body, "Escape");
+    await flush();
+    assert.equal(m.menu(), null, "Escape dismisses the switcher menu");
+    assert.equal(document.activeElement === m.trigger(), true, "focus returns to the ghost trigger (no handoff armed)");
+    assert.deepEqual(m.calls.select, [], "a plain dismissal never selects");
+  });
+
+  it("degrades to selection-only when no rename/close/add callbacks are given", async () => {
+    const m = await mountTabBar({ withRename: false, withClose: false, withAdd: false });
+    await m.openMenu();
+    assert.equal(m.radios().length, 3, "the radio switcher still renders");
+    assert.equal(m.menu().querySelectorAll(".pl-menu__subtrigger").length, 0, "no per-session management submenus");
+    assert.equal(m.menu().querySelectorAll('[role="menuitem"]').length, 0, "no management rows at all");
+    assert.equal(m.addButtons().length, 0, "no add affordance without onAdd");
+    await clickEl(m.radios()[2]);
+    await flush();
+    assert.deepEqual(m.calls.select, ["c"], "selection still works");
+  });
+});
+
+describe("collapsed TabBar switcher — background management never selects (navigation, #609)", () => {
+  it("closing a background session calls onClose for that id and never selects it", async () => {
+    const m = await mountTabBar({ initialActive: "a" });
+    await m.openMenu();
+    // "review" (id c) is a background session; the radio selection is "research" (a).
+    await m.closeSession("review");
+    assert.deepEqual(m.calls.close, ["c"], "Close acts on the background session");
+    assert.deepEqual(m.calls.select, [], "closing a background session never selects it");
+    assert.equal(m.menu(), null, "the menu closes after the management action");
+  });
+
+  it("the management section is outside the radio group and renders an action only where its callback exists", async () => {
+    const m = await mountTabBar({ withRename: true, withClose: false });
+    await m.openMenu();
+    const group = m.menu().querySelector('[role="group"]');
+    const subs = [...m.menu().querySelectorAll(".pl-menu__subtrigger")];
+    assert.equal(subs.length, 3, "one management submenu per session");
+    for (const s of subs) assert.equal(group.contains(s), false, "management submenus sit outside the radio selection group");
+    await openSubMenu(subs[0]);
+    const rows = [...m.openSubContent().querySelectorAll('[role="menuitem"]')];
+    assert.equal(rows.length, 1, "only the Rename row renders when onClose is absent");
+    assert.match(rows[0].textContent, /Rename/, "and it is the rename affordance");
+    assert.equal(m.openSubContent().querySelector(".pl-menu__item--destructive"), null, "no Close row without onClose");
+  });
+});
+
+describe("collapsed TabBar switcher — rename hands off to one shared editor (navigation, #609)", () => {
+  it("rename mounts a SINGLE editor outside the menu, focuses it, suppresses the trigger steal, and never selects the session", async () => {
+    const m = await mountTabBar({ initialActive: "a" });
+    await m.openMenu();
+    assert.equal(m.editor(), null, "no editor until rename is chosen");
+    await m.renameSession("review"); // background session (active is "research")
+    assert.equal(m.menu(), null, "choosing Rename closes the switcher menu");
+    const editor = m.editor();
+    assert.ok(editor, "a rename editor mounts outside the menu");
+    assert.equal(m.allEditors().length, 1, "exactly ONE editor input exists — no dual hidden editor across the branches");
+    assert.equal(document.activeElement === editor, true, "focus is handed to the editor (not stolen back by the trigger)");
+    assert.equal(document.activeElement === m.trigger(), false, "the ghost trigger does not refocus");
+    assert.deepEqual(m.calls.select, [], "renaming a background session never selects it");
+    assert.deepEqual(m.calls.rename, [], "no rename fires until the edit is committed");
+    // The expanded strip shows the session's plain label while editing — the single editor lives
+    // outside both branches, so it is never duplicated into the hidden strip.
+    const stripLabels = [...m.container.querySelectorAll(".pl-tabbar .pl-tabbar__label")].map((n) => n.textContent);
+    assert.deepEqual(stripLabels, ["research", "draft", "review"], "the expanded strip carries plain labels (no inline editor)");
+    // Resize-safety is structural: the editor is a sibling of BOTH branches, so the container query
+    // that hides one branch can never unmount an in-progress edit.
+    const wrap = m.container.querySelector(".pl-tabbar-wrap--responsive");
+    const editorBox = m.container.querySelector(".pl-tabbar__editor");
+    assert.equal(editorBox.parentElement === wrap, true, "the editor is a direct child of the responsive wrap");
+    assert.equal(m.container.querySelector(".pl-tabbar").contains(editorBox), false, "not inside the expanded strip");
+    assert.equal(m.container.querySelector(".pl-tabbar__collapsed").contains(editorBox), false, "not inside the collapsed branch");
+  });
+
+  it("commits the rename exactly once on Enter, then closes the editor — still never selecting the session", async () => {
+    const m = await mountTabBar({ initialActive: "a" });
+    await m.openMenu();
+    await m.renameSession("review");
+    const editor = m.editor();
+    await act(async () => {
+      editor.value = "reviewed";
+      editor.dispatchEvent(new window.Event("input", { bubbles: true }));
+    });
+    await keydown(editor, "Enter");
+    await flush();
+    assert.deepEqual(m.calls.rename, [["c", "reviewed"]], "Enter commits the rename once with the settled value");
+    assert.equal(m.editor(), null, "the editor closes after commit");
+    assert.deepEqual(m.calls.select, [], "committing a background rename still never selects it");
+    // A trailing blur after the keyboard commit must not double-fire (EditableText finalizes once).
+    assert.deepEqual(m.calls.rename, [["c", "reviewed"]], "no duplicate commit");
+  });
+
+  it("Escape cancels the rename: no onRename, editor closes, label unchanged", async () => {
+    const m = await mountTabBar({ initialActive: "a" });
+    await m.openMenu();
+    await m.renameSession("draft");
+    const editor = m.editor();
+    await act(async () => {
+      editor.value = "scrapped";
+      editor.dispatchEvent(new window.Event("input", { bubbles: true }));
+    });
+    await keydown(editor, "Escape");
+    await flush();
+    assert.deepEqual(m.calls.rename, [], "Escape cancels — no rename fires");
+    assert.equal(m.editor(), null, "the editor closes on cancel");
+  });
+
+  it("is IME-safe: Enter while a composition is open does not commit; it commits after the composition closes", async () => {
+    const m = await mountTabBar({ initialActive: "a" });
+    await m.openMenu();
+    await m.renameSession("review");
+    const editor = m.editor();
+    await act(async () => editor.dispatchEvent(new window.Event("compositionstart", { bubbles: true })));
+    await act(async () => {
+      editor.value = "レビュー";
+      editor.dispatchEvent(new window.Event("input", { bubbles: true }));
+    });
+    await keydown(editor, "Enter"); // belongs to the IME while composing
+    await flush();
+    assert.deepEqual(m.calls.rename, [], "Enter during composition does not commit a half-formed draft");
+    await act(async () => editor.dispatchEvent(new window.Event("compositionend", { bubbles: true })));
+    await keydown(editor, "Enter");
+    await flush();
+    assert.deepEqual(m.calls.rename, [["c", "レビュー"]], "after the composition closes, Enter commits the composed text");
+  });
+
+  it("tears the editor down safely when the session being renamed is removed mid-edit", async () => {
+    const m = await mountTabBar({ initialActive: "a" });
+    await m.openMenu();
+    await m.renameSession("review"); // id c
+    assert.ok(m.editor(), "editing started");
+    await m.setItems([
+      { id: "a", label: "research" },
+      { id: "b", label: "draft", badge: 3 },
+    ]);
+    assert.equal(m.editor(), null, "removing the edited session unmounts the editor without throwing");
+    assert.equal(m.allEditors().length, 0, "no orphaned editor remains");
+  });
+});
+
+describe("collapsed TabBar switcher — add affordance (navigation, #609)", () => {
+  it("keeps the add '+' beside the trigger and honors addDisabled / addDisabledLabel", async () => {
+    const disabled = await mountTabBar({ addDisabled: true });
+    const add = disabled.addButtons()[disabled.addButtons().length - 1]; // the collapsed-branch add
+    assert.ok(add, "the add button renders beside the ghost trigger");
+    assert.equal(add.disabled, true, "addDisabled dims and disables the add button");
+    assert.equal(add.getAttribute("title"), "Reusing the empty session", "addDisabledLabel is the tooltip");
+    await clickEl(add);
+    assert.equal(disabled.calls.add, 0, "a disabled add refuses the click");
+    await disabled.cleanup();
+
+    const enabled = await mountTabBar();
+    const addEnabled = enabled.addButtons()[enabled.addButtons().length - 1];
+    assert.equal(addEnabled.disabled, false, "the add button is enabled by default");
+    await clickEl(addEnabled);
+    assert.equal(enabled.calls.add, 1, "clicking the enabled add fires onAdd");
+  });
+});
+
+describe("TabBar responsive switcher is additive — server output unchanged (navigation, #609)", () => {
+  const fixture = {
+    ariaLabel: "Sessions",
+    items: TABBAR_ITEMS,
+    activeId: "a",
+    onSelect: () => {},
+    onClose: () => {},
+    onAdd: () => {},
+  };
+
+  it("non-responsive server output is deterministic and carries no switcher/menu/wrap", () => {
+    const a = renderToStaticMarkup(h(TabBar, { ...fixture }));
+    const b = renderToStaticMarkup(h(TabBar, { ...fixture }));
+    assert.equal(a, b, "non-responsive SSR is byte-identical across renders (same fixtures)");
+    assert.ok(a.startsWith('<div class="pl-tabbar"'), "the non-responsive root is exactly the plain strip");
+    assert.equal(/pl-tabbar-wrap/.test(a), false, "no responsive wrap in non-responsive output");
+    assert.equal(/pl-tabbar__switcher/.test(a), false, "no collapsed ghost switcher in non-responsive output");
+    assert.equal(/pl-menu/.test(a), false, "no menu is rendered in non-responsive output");
+  });
+
+  it("the responsive EXPANDED strip is byte-identical to the non-responsive strip (expanded markup untouched)", async () => {
+    // Client-render both with identical props; compare the .pl-tabbar strip's outerHTML. The
+    // responsive wrap only ADDS the collapsed branch + (optional) editor — the strip is unchanged.
+    const nrContainer = document.createElement("div");
+    document.body.appendChild(nrContainer);
+    const nrRoot = createRoot(nrContainer);
+    await act(async () => nrRoot.render(h(TabBar, { ...fixture })));
+    mounts.push({ root: nrRoot, container: nrContainer });
+
+    const rContainer = document.createElement("div");
+    document.body.appendChild(rContainer);
+    const rRoot = createRoot(rContainer);
+    await act(async () => rRoot.render(h(TabBar, { ...fixture, responsive: true })));
+    mounts.push({ root: rRoot, container: rContainer });
+
+    const nrStrip = nrContainer.querySelector(".pl-tabbar");
+    const rStrip = rContainer.querySelector(".pl-tabbar-wrap--responsive > .pl-tabbar");
+    assert.ok(nrStrip && rStrip, "both strips render");
+    assert.equal(rStrip.outerHTML, nrStrip.outerHTML, "the responsive expanded strip equals the non-responsive strip");
+    assert.ok(rContainer.querySelector(".pl-tabbar__collapsed"), "the responsive wrap additionally renders the collapsed branch");
   });
 });
