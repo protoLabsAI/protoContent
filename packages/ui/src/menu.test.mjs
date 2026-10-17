@@ -77,7 +77,7 @@ const React = (await import("react")).default;
 const { act } = await import("react");
 const { createRoot } = await import("react-dom/client");
 const { Menu, MenuItem } = await import(outfile);
-const { MenuSub, MenuSeparator } = await import(outfile);
+const { MenuSub, MenuSeparator, MenuLabel } = await import(outfile);
 const { NavigationMenu, RadioGroup, RadioItem, useEditorHandoff, RenameMenuItem } = await import(navOutfile);
 
 const h = React.createElement;
@@ -629,7 +629,8 @@ describe("editor handoff integration through Radix (navigation-menu.internal, #6
 //     document.body. happy-dom is a DOM EMULATOR, not a real browser or AT: its cascade
 //     resolution corroborates the mechanism but is explicitly NOT treated as proof of
 //     real-engine CSS inheritance (the PR records the live-browser-capture limit honestly).
-// Nested submenu portals are out of scope here (MenuSub still portals to body — #609 D).
+// This block covers the MAIN portal boundary; the NESTED submenu boundary (#609 D) is
+// proved in its own block at the end of this file, which reuses these same two layers.
 
 /** Load the real design-system tokens + the ui-css menu partial into the document so
  *  getComputedStyle resolves --pl-* var() chains by DOM-tree position (no mock CSS). */
@@ -904,5 +905,343 @@ describe("main scoped-theme portal — existing contract preserved under scope (
     assert.ok(m.content(), "the menu is open");
     await m.closeEsc();
     assert.equal(m.content(), null, "Escape dismisses a scope-portaled menu");
+  });
+});
+
+// ── Nested submenu scoped-theme portal + combined main/sub guarantee (menu + navigation-menu.internal, #609 D) ─
+// Foundation C scoped the MAIN content portal; this block proves the SECOND portal boundary —
+// a nested MenuSub's SubContent — joins the SAME shared boundary (useScopedThemePortal), so a
+// submenu opened from a scoped menu resolves the applicable --pl-* scope from the actual submenu
+// trigger / main scoped content, NEVER document.body / the root theme. The public MenuSub is
+// reused verbatim by the private NavigationMenu composition, so both surfaces are exercised.
+// Two honest layers, identical in spirit to the C block:
+//   • STRUCTURAL (deterministic): the opened SubContent is a DOM descendant of BOTH the main
+//     scoped content AND the originating scope node — the mechanism that carries the cascade,
+//     independent of the emulator's CSS engine.
+//   • CASCADE (corroborating): with real DS CSS loaded, happy-dom resolves the SubContent's
+//     var()-driven color/radius/spacing/font and a custom --pl-* property from the originating
+//     scope and differently from an identical control at document.body. happy-dom is a DOM
+//     EMULATOR, not a real browser/AT: focus-visible styling, native tab order and AT
+//     announcement are out of scope, and the live-browser computed-style capture is the same
+//     honestly-recorded limit as the C block (a merge blocker to run in a real browser, not a
+//     waiver of acceptance). Radix owns submenu positioning/collision/keyboard; the tests
+//     assert the resulting contract, never a reimplementation.
+
+/** Open a Radix submenu deterministically: focus its subtrigger and press ArrowRight — the
+ *  SubTrigger's documented open key (SUB_OPEN_KEYS, ltr) — then flush Radix's open + autofocus. */
+async function openSubMenu(subtrigger) {
+  await act(async () => subtrigger.focus());
+  await keydown(subtrigger, "ArrowRight");
+  await flush();
+}
+
+/**
+ * Mount a menu INSIDE a themed scope carrying inline --pl-* overrides, containing an ORDINARY
+ * management MenuSub whose SubContent holds a MenuLabel (exercises the mono font rule), a
+ * MenuItem, and a probe span consuming a custom --pl-demo-accent. `which` picks the private
+ * NavigationMenu ("nav") — with a real radio group so the management-vs-selection acceptance is
+ * covered — or the public Menu ("menu"), where the MenuSub lives with no radio group at all
+ * (ordinary management usable outside a radio group). `onSubSelect` records a submenu MenuItem
+ * select; `radioChange` records radio onValueChange.
+ */
+async function openScopedSub({ which = "nav", rootTheme, vars = {}, className = "pl-sub-c", onSubSelect, radioChange } = {}) {
+  if (rootTheme) document.documentElement.setAttribute("data-theme", rootTheme);
+  const scopeDiv = document.createElement("div");
+  for (const [k, v] of Object.entries(vars)) scopeDiv.style.setProperty(k, v);
+  document.body.appendChild(scopeDiv);
+  const root = createRoot(scopeDiv);
+  const ref = React.createRef();
+  const subProbe = h("span", { className: `${className}-subprobe`, style: { gap: "var(--pl-demo-accent)" } });
+  const sub = h(
+    MenuSub,
+    { label: "Import from…" },
+    h(MenuLabel, null, "Imports"),
+    h(MenuItem, { onSelect: () => onSubSelect?.() }, "A file"),
+    subProbe,
+  );
+  const tree =
+    which === "nav"
+      ? h(
+          NavigationMenu,
+          { ref, label: "Theme", className },
+          h(
+            RadioGroup,
+            { label: "Theme mode", value: "light", onValueChange: (v) => radioChange?.(v) },
+            h(RadioItem, { value: "light", textValue: "Light" }, "Light"),
+            h(RadioItem, { value: "dark", textValue: "Dark" }, "Dark"),
+          ),
+          h(MenuSeparator, null),
+          sub,
+        )
+      : h(Menu, { ref, className }, h(MenuItem, {}, "Top item"), sub);
+  await act(async () => root.render(tree));
+  await act(async () => ref.current.open());
+  await flush();
+  const record = { root, container: scopeDiv };
+  mounts.push(record);
+  const content = () => document.querySelector(`.pl-menu.${className}`);
+  const subProbeEl = () => document.querySelector(`.${className}-subprobe`);
+  // The submenu content is the nearest .pl-menu ancestor of the probe — i.e. the SubContent
+  // itself, NOT the main content it is nested within.
+  const subContent = () => subProbeEl()?.closest(".pl-menu") ?? null;
+  const subtrigger = () => content()?.querySelector(".pl-menu__subtrigger") ?? null;
+  return {
+    scopeDiv,
+    ref,
+    content,
+    subtrigger,
+    subContent,
+    subItem: () => subContent()?.querySelector(".pl-menu__item") ?? null,
+    subLabel: () => subContent()?.querySelector(".pl-menu__group-label") ?? null,
+    subProbe: subProbeEl,
+    openSub: async () => openSubMenu(subtrigger()),
+    closeSubLeft: async () => {
+      // ArrowLeft on the submenu content is Radix's documented SUB_CLOSE key (ltr): it closes
+      // only the submenu and returns focus to the subtrigger, leaving the main menu open.
+      await keydown(subContent() ?? document.activeElement ?? document.body, "ArrowLeft");
+      await flush();
+    },
+    closeEsc: async () => {
+      await keydown(document.activeElement ?? document.body, "Escape");
+      await flush();
+    },
+    reopen: async () => {
+      await act(async () => ref.current.open());
+      await flush();
+    },
+    setVar: (k, v) => scopeDiv.style.setProperty(k, v),
+    cleanup: async () => {
+      await act(async () => root.unmount());
+      scopeDiv.remove();
+      const i = mounts.indexOf(record);
+      if (i >= 0) mounts.splice(i, 1);
+    },
+  };
+}
+
+describe("nested submenu scoped-theme portal — structural boundary + Radix keyboard (menu + navigation-menu.internal, #609 D)", () => {
+  afterEach(() => document.documentElement.removeAttribute("data-theme"));
+
+  for (const which of ["menu", "nav"]) {
+    it(`${which}: ArrowRight opens the submenu as a Radix menu and portals it INTO the main scoped content, not document.body`, async () => {
+      const m = await openScopedSub({ which, className: `pl-sub-struct-${which}`, vars: { "--pl-demo-accent": "5px" } });
+      assert.ok(m.content(), "the main menu is open");
+      assert.equal(m.subContent(), null, "the submenu is closed until its trigger opens it");
+      await m.openSub();
+      const sub = m.subContent();
+      assert.ok(sub, "ArrowRight on the subtrigger opens the submenu (Radix keyboard ownership)");
+      assert.equal(sub.getAttribute("role"), "menu", "the submenu is a Radix menu surface");
+      assert.equal(sub.classList.contains("pl-menu"), true, "the submenu keeps the pl-menu class");
+      assert.equal(m.content().contains(sub), true, "the submenu content is a DOM descendant of the MAIN scoped content");
+      assert.equal(m.scopeDiv.contains(sub), true, "and therefore a descendant of the originating scope");
+      assert.equal(sub.parentElement === document.body, false, "the submenu content is NOT a direct child of document.body");
+    });
+
+    it(`${which}: keyboard open focuses the submenu; ArrowLeft closes only the submenu and refocuses the subtrigger; Escape dismisses the whole menu`, async () => {
+      const m = await openScopedSub({ which, className: `pl-sub-kbd-${which}`, vars: { "--pl-demo-accent": "5px" } });
+      await m.openSub();
+      assert.ok(m.subContent(), "the submenu is open");
+      const active = document.activeElement;
+      assert.equal(active != null && m.subContent().contains(active), true, "keyboard open moves focus into the submenu");
+      await m.closeSubLeft();
+      assert.equal(m.subContent(), null, "ArrowLeft closes the submenu");
+      assert.ok(m.content(), "the main menu stays open after the submenu closes");
+      assert.equal(document.activeElement === m.subtrigger(), true, "focus returns to the subtrigger (WCAG 2.4.3)");
+      await m.openSub();
+      assert.ok(m.subContent(), "the submenu reopens");
+      await m.closeEsc();
+      assert.equal(m.content(), null, "Escape dismisses the whole menu (WCAG 2.1.1)");
+      assert.equal(m.subContent(), null, "and tears the submenu down with it");
+    });
+
+    it(`${which}: no ancestor of the open submenu is aria-hidden or sets pointer-events:none`, async () => {
+      const m = await openScopedSub({ which, className: `pl-sub-inert-${which}`, vars: { "--pl-demo-accent": "5px" } });
+      await m.openSub();
+      const sub = m.subContent();
+      assert.ok(sub, "the submenu is open");
+      assert.notEqual(sub.getAttribute("aria-hidden"), "true", "the submenu content itself is not aria-hidden");
+      // Walk from the submenu content up to the originating scope: this crosses the submenu's
+      // mount node (inside the main content) and the main content's own mount node. None may
+      // hide the open submenu from AT (WCAG 4.1.2) or disable its pointer interaction.
+      for (const n of ancestorsUpTo(sub, m.scopeDiv)) {
+        assert.notEqual(n.getAttribute("aria-hidden"), "true", `ancestor <${n.tagName.toLowerCase()}> must not hide the open submenu from assistive tech`);
+        assert.notEqual(n.style.pointerEvents, "none", `ancestor <${n.tagName.toLowerCase()}> must not disable pointer events on the open submenu`);
+      }
+    });
+  }
+});
+
+describe("nested submenu — ordinary management never changes radio selection (navigation-menu.internal, #609 D)", () => {
+  afterEach(() => document.documentElement.removeAttribute("data-theme"));
+
+  it("opening a management submenu and selecting a submenu item leaves the controlled radio selection untouched", async () => {
+    const subSelects = [];
+    const radioChanges = [];
+    const m = await openScopedSub({
+      which: "nav",
+      className: "pl-sub-radio",
+      vars: { "--pl-demo-accent": "5px" },
+      onSubSelect: () => subSelects.push("sub"),
+      radioChange: (v) => radioChanges.push(v),
+    });
+    const radios = () => [...m.content().querySelectorAll('[role="menuitemradio"]')];
+    const checkedLabel = () => {
+      const c = radios().find((r) => r.getAttribute("aria-checked") === "true");
+      return c?.querySelector(".pl-menu__label")?.textContent ?? null;
+    };
+    assert.equal(checkedLabel(), "Light", "Light is the controlled selection");
+    assert.equal(m.subtrigger().getAttribute("role"), "menuitem", "the management subtrigger is a plain menuitem, never a radio");
+    assert.equal(m.subtrigger().getAttribute("aria-haspopup"), "menu", "and opens a submenu rather than selecting");
+    await m.openSub();
+    assert.ok(m.subContent(), "the management submenu opened with Radix behavior");
+    await clickEl(m.subItem());
+    await flush();
+    assert.deepEqual(subSelects, ["sub"], "the submenu item's own select fired");
+    assert.deepEqual(radioChanges, [], "no radio value change fired from the management interaction");
+    await m.reopen();
+    assert.equal(radios().length, 2, "the radio set is intact after management interaction");
+    assert.equal(checkedLabel(), "Light", "the controlled radio selection is unchanged by the management submenu");
+  });
+});
+
+describe("nested submenu scoped-theme portal — token forwarding + combined main/sub guarantee (navigation-menu.internal, #609 D)", () => {
+  before(loadDsCss);
+  afterEach(() => document.documentElement.removeAttribute("data-theme"));
+
+  it("light scope inside a dark page: the submenu resolves the scope's --pl color/radius/spacing/font + a custom property — AND matches the main content, not the dark root/body", async () => {
+    const control = makeBodyControl(); // resolves the dark root (data-theme=dark), no demo var
+    const m = await openScopedSub({
+      which: "nav",
+      rootTheme: "dark",
+      className: "pl-sub-fwd-lid",
+      vars: {
+        "--pl-color-fg": "#18181b", // light fg token
+        "--pl-radius": "8px", // --pl-radius-lg magnitude
+        "--pl-space-1_5": "10px",
+        "--pl-space-2": "16px",
+        "--pl-font-mono": '"ScopeMono", monospace', // a consumer font override
+        "--pl-demo-accent": "7px", // a custom (non-token) consumer property
+      },
+    });
+    await m.openSub();
+    const g = (el) => getComputedStyle(el);
+    const sub = m.subContent();
+    const subItem = m.subItem();
+    assert.equal(g(subItem).color, "#18181b", "submenu item color resolves the scope's light fg across the second portal boundary");
+    assert.notEqual(g(subItem).color, g(control.item).color, "and differs from the dark root/body fg");
+    assert.equal(g(sub).borderRadius, "8px", "submenu radius resolves the scope override");
+    assert.notEqual(g(sub).borderRadius, g(control.menu).borderRadius, "and differs from the root radius");
+    assert.equal(g(subItem).paddingTop, "10px", "submenu item vertical padding resolves the scope spacing token");
+    assert.equal(g(subItem).paddingLeft, "16px", "submenu item horizontal padding resolves the scope spacing token");
+    assert.notEqual(g(subItem).paddingLeft, g(control.item).paddingLeft, "and differs from the root spacing");
+    assert.match(g(m.subLabel()).fontFamily, /ScopeMono/, "submenu label font resolves the scope's mono override");
+    assert.notEqual(g(m.subLabel()).fontFamily, g(control.badge).fontFamily, "and differs from the root mono font");
+    assert.equal(g(m.subProbe()).gap, "7px", "a custom --pl-demo-accent property reaches the submenu via the scope cascade");
+    // Combined guarantee: the SECOND portal boundary resolves IDENTICALLY to the FIRST.
+    const mainItem = m.content().querySelector(".pl-menu__item");
+    assert.equal(g(sub).borderRadius, g(m.content()).borderRadius, "submenu and main content resolve the SAME scoped radius across both portal boundaries");
+    assert.equal(g(subItem).color, g(mainItem).color, "submenu and main items resolve the SAME scoped color");
+  });
+
+  it("dark scope inside a light page: the submenu resolves the scope's dark --pl values, not the light root/body", async () => {
+    const control = makeBodyControl(); // resolves the light root (data-theme=light)
+    const m = await openScopedSub({
+      which: "nav",
+      rootTheme: "light",
+      className: "pl-sub-fwd-dil",
+      vars: {
+        "--pl-color-fg": "#ededed", // dark fg token
+        "--pl-radius": "12px", // --pl-radius-xl magnitude
+        "--pl-space-1_5": "4px",
+        "--pl-space-2": "24px",
+        "--pl-font-mono": '"WhiteLabelMono", monospace',
+        "--pl-demo-accent": "9px",
+      },
+    });
+    await m.openSub();
+    const g = (el) => getComputedStyle(el);
+    const sub = m.subContent();
+    const subItem = m.subItem();
+    assert.equal(g(subItem).color, "#ededed", "submenu item color resolves the scope's dark fg");
+    assert.notEqual(g(subItem).color, g(control.item).color, "and differs from the light root/body fg");
+    assert.equal(g(sub).borderRadius, "12px", "submenu radius resolves the scope override");
+    assert.equal(g(subItem).paddingTop, "4px", "submenu item vertical padding resolves the scope spacing token");
+    assert.equal(g(subItem).paddingLeft, "24px", "submenu item horizontal padding resolves the scope spacing token");
+    assert.match(g(m.subLabel()).fontFamily, /WhiteLabelMono/, "submenu label font resolves the scope's mono override");
+    assert.equal(g(m.subProbe()).gap, "9px", "a custom --pl-demo-accent property reaches the submenu via the scope cascade");
+    const mainItem = m.content().querySelector(".pl-menu__item");
+    assert.equal(g(subItem).color, g(mainItem).color, "submenu and main items resolve the SAME scoped color");
+  });
+
+  it("reopening the submenu after the scope's overrides change uses the CURRENT scope, never stale root/body values", async () => {
+    const m = await openScopedSub({
+      which: "nav",
+      rootTheme: "dark",
+      className: "pl-sub-live",
+      vars: { "--pl-color-fg": "#18181b", "--pl-demo-accent": "7px" },
+    });
+    const g = (el) => getComputedStyle(el);
+    await m.openSub();
+    assert.equal(g(m.subItem()).color, "#18181b", "first open resolves the original scope fg");
+    assert.equal(g(m.subProbe()).gap, "7px", "first open resolves the original custom property");
+    await m.closeEsc();
+    assert.equal(m.content(), null, "the whole menu dismissed");
+    assert.equal(m.subContent(), null, "and the submenu content was torn down");
+    // The consumer re-skins the live scope while the menu is closed.
+    m.setVar("--pl-color-fg", "#ededed");
+    m.setVar("--pl-demo-accent", "21px");
+    await m.reopen();
+    await m.openSub();
+    assert.equal(g(m.subItem()).color, "#ededed", "reopen resolves the CURRENT scope fg, not the stale value");
+    assert.equal(g(m.subProbe()).gap, "21px", "reopen resolves the CURRENT custom property, not the stale value");
+  });
+
+  it("unmount removes the submenu content and its scope mount node — no leaked nodes", async () => {
+    const m = await openScopedSub({ which: "menu", className: "pl-sub-unmount", vars: { "--pl-demo-accent": "5px" } });
+    await m.openSub();
+    assert.ok(m.subContent(), "the submenu is open before unmount");
+    const scopeDiv = m.scopeDiv;
+    await m.cleanup();
+    assert.equal(document.querySelector(".pl-sub-unmount-subprobe"), null, "the submenu probe is gone after unmount");
+    assert.equal(document.querySelector(".pl-menu.pl-sub-unmount"), null, "the main content is gone after unmount");
+    assert.equal(scopeDiv.isConnected, false, "the scope container is detached — nothing leaks");
+  });
+});
+
+describe("public MenuSub output + positioning preserved (menu, #609 D)", () => {
+  it("subtrigger keeps its exact class list, aria-haspopup, icon + subarrow; opens a plain pl-menu submenu with no scope present", async () => {
+    const ref = React.createRef();
+    const container = document.createElement("div");
+    document.body.appendChild(container);
+    const root = createRoot(container);
+    await act(async () =>
+      root.render(
+        h(
+          Menu,
+          { ref },
+          h(MenuItem, {}, "Top"),
+          h(MenuSub, { label: "More", icon: h("svg", { viewBox: "0 0 16 16" }) }, h(MenuItem, {}, "Nested one")),
+        ),
+      ),
+    );
+    await act(async () => ref.current.open());
+    await flush();
+    mounts.push({ root, container });
+    const main = document.querySelector(".pl-menu");
+    const sub = main.querySelector(".pl-menu__subtrigger");
+    assert.ok(sub, "the subtrigger renders");
+    assert.equal(sub.getAttribute("class"), "pl-menu__item pl-menu__subtrigger", "subtrigger class list is unchanged");
+    assert.equal(sub.getAttribute("aria-haspopup"), "menu", "subtrigger still opens a submenu");
+    assert.ok(sub.querySelector(".pl-menu__subarrow"), "the subarrow still renders");
+    assert.ok(sub.querySelector(".pl-menu__icon"), "the optional icon slot still renders");
+    await openSubMenu(sub);
+    // Outside any theme scope the mount node sits in the trigger's own (body-level) cascade —
+    // the submenu still opens, proving MenuSub is usable without a scope (Radix's original
+    // behavior). It is a DOM descendant of the main content either way.
+    const subContent = [...document.querySelectorAll(".pl-menu")].find((el) => el !== main && /Nested one/.test(el.textContent));
+    assert.ok(subContent, "the submenu opens with no theme scope present (usable outside a scope)");
+    assert.equal(subContent.getAttribute("class"), "pl-menu", "the submenu content class list is exactly pl-menu (unchanged)");
+    assert.equal(subContent.getAttribute("role"), "menu", "and is a Radix menu surface");
+    assert.equal(main.contains(subContent), true, "the submenu content is nested within the main content");
   });
 });

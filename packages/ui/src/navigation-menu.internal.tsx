@@ -22,18 +22,25 @@
 //     boundary (`useScopedThemePortal`, ./scoped-theme-portal.internal) so the portaled
 //     content stays inside the ORIGINATING theme scope and inherits its --pl-* tokens via
 //     the native cascade, instead of painting from the root theme / document.body.
+//   • foundation D — that same scoped-theme boundary now also covers the NESTED submenu
+//     portal: the public MenuSub (./menu, reused here for management rows) routes its
+//     SubContent through `useScopedThemePortal` too, so a submenu opened from inside a
+//     scoped menu resolves the applicable --pl-* scope from the actual submenu trigger /
+//     main scoped content — not document.body / the root theme — completing the white-label
+//     inheritance contract across BOTH portal boundaries. This file adds nothing submenu-
+//     specific: it reuses the public MenuSub verbatim, so the scoping lands here for free.
 //
-// It reuses the public Menu's own `MenuItem` (./menu) for management rows rather than a
-// parallel row component; the import is one-directional (./menu never imports this), so
+// It reuses the public Menu's own `MenuItem` / `MenuSub` (./menu) for management rows rather
+// than parallel row components; the import is one-directional (./menu never imports this), so
 // there is no circular dependency, and no new public dependency is added. The scoped-theme
 // boundary it shares with the public Menu lives in its own private module
 // (./scoped-theme-portal.internal) precisely so neither ./menu nor this file imports the
 // other for it — no cycle.
 //
-// Scope boundaries (deliberately deferred to later #609 cards): NESTED submenu portals are
-// NOT scoped here — this slice covers the main portal only, and no complete scoped-portal
-// guarantee is claimed (foundation D supplies the submenu boundary). The public Menu's
-// output, API, markup and keyboard behavior are unchanged.
+// The public Menu's and MenuSub's output, API, markup and keyboard behavior are unchanged;
+// only WHERE the main and submenu content mount moves into the originating scope. The
+// complete scoped-portal guarantee across both boundaries now holds, while #609 stays open
+// for the remaining non-foundation cards (downstream navigation consumers, ds-z33/ds-o0k).
 import type { ReactNode } from "react";
 import { forwardRef, useCallback, useImperativeHandle, useMemo, useRef, useState } from "react";
 import * as RDropdown from "@radix-ui/react-dropdown-menu";

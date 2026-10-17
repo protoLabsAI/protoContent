@@ -59,7 +59,10 @@ export type ScopedThemePortal<T extends HTMLElement = HTMLSpanElement> = {
  * --radix-dropdown-menu-content-available-height cap, overflow — still apply. Like any
  * fixed-positioned content this assumes the originating scope does not itself establish a
  * containing block via `transform`/`filter`/`perspective`; DS theme scopes are token-only,
- * so this holds. Nested submenu portals are out of scope here (deferred to #609 D).
+ * so this holds. The same hook is reused for NESTED submenu portals (MenuSub's SubContent,
+ * #609 D): its mount node commits inside the already-scoped main content, so the submenu
+ * resolves the applicable scope from the actual submenu trigger / main content, not the
+ * root/body — one boundary covering both portal hops.
  */
 export function useScopedThemePortal<T extends HTMLElement = HTMLSpanElement>(): ScopedThemePortal<T> {
   const scopeRef = useRef<T | null>(null);
