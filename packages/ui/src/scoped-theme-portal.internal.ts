@@ -146,39 +146,74 @@ const SCOPED_TOKEN_PREFIX = "--pl-";
 /**
  * Collect the `--pl-*` custom-property overrides that apply AT `trigger` but would be lost
  * when its submenu content is portaled to `stop` — the shared out-of-scroll mount node,
- * which is an ancestor of `trigger`. These are exactly the overrides DECLARED between the
- * two: a nearer scope wrapped around the submenu trigger inside the (scrolling) main
- * content. Walk from `trigger` up to — but not including — `stop` (or the document root if
- * `stop` is absent / not an ancestor), taking each element's inline `--pl-*` declarations,
- * nearest ancestor winning.
+ * which is an ancestor of `trigger`. These are exactly the overrides a NEARER scope declares
+ * between the two: a scope wrapped around the submenu trigger inside the (scrolling) main
+ * content.
  *
- * Where the engine exposes custom properties on `getComputedStyle` (real browsers), each
- * collected name is upgraded to its RESOLVED value at the trigger, so an override expressed
- * through a `var()` chain or a token alias is forwarded as its effective value. happy-dom
- * returns "" for custom properties on `getComputedStyle`, so there the inline declaration
- * stands — either way the submenu ends up with the trigger's applicable scope. Nothing is
- * hardcoded, enumerated to a fixed list, or copied from data-theme.
+ * Discovery is deliberately from TWO sources, because a nearer override can be declared two
+ * ways and neither source alone sees both:
+ *   • a STYLESHEET rule — a class, `[data-theme]`, or any selector matching an ancestor of
+ *     the trigger. These NEVER appear in any element's inline `style`; they only exist in the
+ *     resolved computed style. Real browsers enumerate custom properties on
+ *     `getComputedStyle`, so the trigger's computed style surfaces them. Discovering names
+ *     from inline style ALONE (the previous behavior) silently dropped every stylesheet-defined
+ *     nearer scope — the submenu then resolved the menu-root scope instead of the nearer one.
+ *   • an INLINE declaration on an ancestor between the trigger and `stop` — always visible on
+ *     `el.style`, and the ONLY source in engines that do not expose custom properties on
+ *     `getComputedStyle` (happy-dom), where it is also the fallback value.
  *
- * Returns a plain style object (`{ "--pl-x": value, … }`) suitable for a `style` prop; empty
- * when no nearer override exists (the submenu then simply inherits the shared scope, as
- * before — e.g. a bare MenuSub, or one with no wrapper between it and the mount node).
+ * We then forward a name ONLY where its resolved value at the trigger DIFFERS from its value
+ * at `stop` — i.e. a genuine nearer override. The SubContent already inherits `stop`'s scope
+ * by mounting inside it, so forwarding a value equal to `stop`'s would change nothing; the
+ * diff also means names merely inherited from the menu-root scope (equal at both nodes) are
+ * never echoed back. Where the engine does not expose computed custom properties, `stop`'s
+ * value reads as "" and every nearer INLINE value — discovered strictly between trigger and
+ * stop — is forwarded, matching the prior inline behavior.
+ *
+ * Walk order is nearest-ancestor-winning. Nothing is hardcoded, enumerated to a fixed list,
+ * or copied from data-theme. Returns a plain style object (`{ "--pl-x": value, … }`) suitable
+ * for a `style` prop; empty when no nearer override exists (the submenu then simply inherits
+ * the shared scope, as before — e.g. one with no re-skinning wrapper between it and `stop`).
  */
 export function collectScopedTokenOverrides(
   trigger: HTMLElement,
   stop: HTMLElement | null,
 ): Record<string, string> {
-  const forwarded: Record<string, string> = {};
-  const computed = trigger.ownerDocument?.defaultView?.getComputedStyle(trigger) ?? null;
+  const view = trigger.ownerDocument?.defaultView ?? null;
+  const triggerComputed = view ? view.getComputedStyle(trigger) : null;
+  const stopComputed = view && stop ? view.getComputedStyle(stop) : null;
+
+  // Candidate names + their nearest inline value, walking strictly between trigger and stop.
+  const names = new Set<string>();
+  const inlineValue: Record<string, string> = {};
   for (let el: HTMLElement | null = trigger; el && el !== stop; el = el.parentElement) {
     const inline = el.style;
     for (let i = 0; i < inline.length; i++) {
       const name = inline.item(i);
-      if (!name.startsWith(SCOPED_TOKEN_PREFIX) || name in forwarded) continue;
-      // Prefer the resolved value at the trigger; fall back to the inline declaration for
-      // engines that do not expose custom properties on getComputedStyle (happy-dom).
-      const resolved = computed ? computed.getPropertyValue(name) : "";
-      forwarded[name] = resolved !== "" ? resolved : inline.getPropertyValue(name);
+      if (!name.startsWith(SCOPED_TOKEN_PREFIX)) continue;
+      names.add(name);
+      if (!(name in inlineValue)) inlineValue[name] = inline.getPropertyValue(name);
     }
+  }
+  // Add every --pl-* name the computed cascade exposes at the trigger — this is what surfaces
+  // a stylesheet-defined nearer scope, which never appears in any inline `style`.
+  if (triggerComputed) {
+    for (let i = 0; i < triggerComputed.length; i++) {
+      const name = triggerComputed.item(i);
+      if (name.startsWith(SCOPED_TOKEN_PREFIX)) names.add(name);
+    }
+  }
+
+  const forwarded: Record<string, string> = {};
+  for (const name of names) {
+    // The value applicable AT the subtrigger: prefer the resolved cascade value (real
+    // browser); fall back to the nearest inline declaration between trigger and stop for
+    // engines that do not expose custom properties on getComputedStyle.
+    const resolved = triggerComputed ? triggerComputed.getPropertyValue(name) : "";
+    const triggerValue = resolved !== "" ? resolved : (inlineValue[name] ?? "");
+    if (triggerValue === "") continue;
+    const stopValue = stopComputed ? stopComputed.getPropertyValue(name) : "";
+    if (triggerValue !== stopValue) forwarded[name] = triggerValue;
   }
   return forwarded;
 }

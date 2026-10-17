@@ -206,37 +206,48 @@ export function MenuSub({
   // submenu is a SIBLING of the main content rather than a descendant of its scroll
   // container — a side-opening submenu is never clipped by the main menu's `overflow`.
   //
+  // A BARE MenuSub — composed inside a raw Radix dropdown with NO enclosing provider — keeps
+  // Radix's ORIGINAL document.body portal (`container` resolves to undefined). It must NOT
+  // resolve an own mount node next to the subtrigger: the subtrigger lives inside the raw
+  // parent's scrolling content (`.pl-menu` is `overflow-y: auto`), so an own node beside it
+  // would mount the SubContent INSIDE that scroll container and clip a side-opening submenu —
+  // whereas Radix's default escapes to document.body. Only the menu ROOT can publish an
+  // out-of-scroll node (its mount node sits next to the TRIGGER, outside the content); there
+  // is no out-of-scroll node to resolve from beside a subtrigger, so the bare fallback is the
+  // body portal, exactly as before this slice (usable with no scope present, nothing forwarded).
+  //
   // The shared node commits at the MENU ROOT scope, though, which is OUTSIDE any nearer
   // scope a consumer may wrap around this submenu's trigger INSIDE the main content (e.g. a
   // management region that re-skins its own --pl-* tokens). Portaling to the shared node
   // alone would drop those nearer overrides. So on open we read the --pl-* overrides that
   // apply AT the actual subtrigger but would be lost by the portal (every applicable value —
   // color, spacing, radius, font, any custom consumer property — never a data-theme copy or
-  // a color whitelist) and forward them onto the SubContent. The submenu therefore resolves
-  // the subtrigger's APPLICABLE scope across this second portal boundary exactly as it would
-  // in place: the shared scope by inheritance plus any nearer override by this forward. We
-  // read live on each open, so a reopened submenu reflects a changed override, never a stale
-  // value. Radix submenu positioning (side/align/collision), the height cap and keyboard
-  // ownership are unchanged; the forward only adds inherited --pl-* custom properties to the
-  // content, never a layout/positioning style or a class. With no enclosing Menu provider
-  // (a bare MenuSub) it falls back to resolving its OWN in-scope node next to the subtrigger
-  // — Radix's original behavior, usable with no scope present, and with nothing to forward.
+  // a color whitelist; discovered from the live computed cascade AND inline declarations, so
+  // a stylesheet-defined nearer scope is not missed) and forward them onto the SubContent.
+  // The submenu therefore resolves the subtrigger's APPLICABLE scope across this second portal
+  // boundary exactly as it would in place: the shared scope by inheritance plus any nearer
+  // override by this forward. We read live on each open, so a reopened submenu reflects a
+  // changed override, never a stale value. Radix submenu positioning (side/align/collision),
+  // the height cap and keyboard ownership are unchanged; the forward only adds inherited
+  // --pl-* custom properties to the content, never a layout/positioning style or a class.
   const inheritedContainer = useInheritedScopeContainer();
-  const ownPortal = useScopedThemePortal();
-  const hasInheritedContainer = inheritedContainer !== undefined;
-  const container = hasInheritedContainer ? inheritedContainer : ownPortal.container;
+  // A real published node → portal into it (shared out-of-scroll scope). `null` (still
+  // resolving) or `undefined` (bare, no provider) → Radix's document.body default.
+  const container = inheritedContainer ?? undefined;
   const subTriggerRef = useRef<HTMLDivElement>(null);
   const [forwardedScope, setForwardedScope] = useState<Record<string, string>>({});
   const onSubOpenChange = useCallback(
     (nextOpen: boolean) => {
-      // Only (re)compute on OPEN: the subtrigger is mounted (the main menu is open) and the
-      // live cascade reflects the current scope. Resolving the forward here is what makes a
-      // reopen after a scope re-skin use the CURRENT values rather than a stale snapshot.
-      if (nextOpen && subTriggerRef.current) {
-        setForwardedScope(collectScopedTokenOverrides(subTriggerRef.current, container ?? null));
+      // Only (re)compute on OPEN, and only when a shared in-scope node was actually published
+      // (a real element — not `undefined`/bare, not `null`/still-resolving): the subtrigger is
+      // mounted and the live cascade reflects the current scope, so a reopen after a scope
+      // re-skin uses the CURRENT values rather than a stale snapshot. A bare MenuSub portals to
+      // body with no shared menu-root scope to escape, so there is nothing to forward.
+      if (nextOpen && inheritedContainer && subTriggerRef.current) {
+        setForwardedScope(collectScopedTokenOverrides(subTriggerRef.current, inheritedContainer));
       }
     },
-    [container],
+    [inheritedContainer],
   );
   // Omit the style entirely when nothing needs forwarding so the SubContent's inline style /
   // class list are byte-for-byte unchanged in the common case (no nearer override).
@@ -254,13 +265,11 @@ export function MenuSub({
           ›
         </span>
       </RDropdown.SubTrigger>
-      {/* Only a bare MenuSub (no enclosing Menu/NavigationMenu provider) resolves its OWN
-          in-scope mount node here. Inside a Menu the submenu reuses the shared out-of-scroll
-          node instead, so nothing is mounted inside the scrolling content. Like the main
-          portal's node it is a pure, inert cascade carrier: a zero-box display:contents span,
-          deliberately NOT aria-hidden (it is an ancestor of the open submenu, which must stay
-          in the a11y tree) and setting no pointer-events. */}
-      {!hasInheritedContainer && <span ref={ownPortal.scopeRef} style={SCOPE_MOUNT_STYLE} />}
+      {/* No own mount node is rendered here. Inside a Menu/NavigationMenu the SubContent
+          reuses the shared OUT-OF-SCROLL node the root published, so nothing mounts inside the
+          scrolling content. A bare MenuSub keeps Radix's document.body portal (an own node
+          beside the subtrigger would sit INSIDE the parent's scroll container and clip the
+          submenu — see the block comment above). */}
       <RDropdown.Portal container={container ?? undefined}>
         {/* `style` carries only the forwarded --pl-* custom properties — Radix merges it onto
             the content element (positioning lives on a separate floating wrapper), so the

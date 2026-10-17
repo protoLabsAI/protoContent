@@ -113,6 +113,12 @@ const { createRoot } = await import("react-dom/client");
 const { Menu, MenuItem } = await import(outfile);
 const { MenuSub, MenuSeparator, MenuLabel } = await import(outfile);
 const { NavigationMenu, RadioGroup, RadioItem, useEditorHandoff, RenameMenuItem } = await import(navOutfile);
+// The forwarding helper is exercised directly (below) against a fake real-browser computed
+// style, because happy-dom exposes NO custom properties on getComputedStyle — see that block.
+const { collectScopedTokenOverrides } = await import(scopedPortalBundle);
+// Raw Radix (the SAME instance the bundles externalize — Node caches by resolved path, so the
+// Sub context connects) to compose a BARE MenuSub with no scoped provider, for the clip test.
+const RDropdown = await import("@radix-ui/react-dropdown-menu");
 
 const h = React.createElement;
 
@@ -1489,6 +1495,90 @@ describe("nested submenu — nearer-scope override forwards across the second po
   });
 });
 
+// ── Nearer-scope discovery from the COMPUTED cascade, not inline style only (the review fix, #609 D) ─
+// The end-to-end cascade tests above skin the nearer scope INLINE, so the names are visible on
+// `el.style`. But a consumer can declare a nearer scope through a STYLESHEET (a class,
+// [data-theme], any selector) — those custom properties live ONLY in the resolved computed
+// style, never on any element's inline `style`. The previous helper discovered names from
+// inline style ALONE, so it silently dropped every stylesheet-defined nearer scope (the exact
+// gap the review flagged). happy-dom cannot prove the fix end-to-end: it resolves var() from
+// stylesheet custom properties for FINAL properties (color/gap) but exposes NO custom property
+// on getComputedStyle (getPropertyValue returns "", and none are enumerated — verified while
+// building this). So this block drives `collectScopedTokenOverrides` DIRECTLY against a fake
+// element whose getComputedStyle behaves like a REAL browser's (enumerates --pl-* custom
+// properties and resolves inherited values). That pins the discovery + value-diff contract
+// deterministically; the real-engine computed-style capture across the live portal remains the
+// honestly-recorded acceptance proof (a merge blocker to run in a browser, not a waiver).
+describe("nearer-scope token discovery — computed enumeration, not inline-only (scoped-theme-portal.internal, #609 D)", () => {
+  /** A fake CSSStyleDeclaration: enumerable (length/item) + getPropertyValue, over a plain map. */
+  function styleDecl(props = {}) {
+    const keys = Object.keys(props);
+    return {
+      length: keys.length,
+      item: (i) => keys[i] ?? "",
+      getPropertyValue: (n) => (Object.prototype.hasOwnProperty.call(props, n) ? props[n] : ""),
+    };
+  }
+  /** trigger → stop chain (one hop, so the walk reads only the trigger's inline style, like a
+   *  nearer wrapper); a shared getComputedStyle returns per-element computed declarations. */
+  function chain({ triggerComputed = {}, stopComputed = {}, triggerInline = {} } = {}) {
+    const stop = { tagName: "SPAN", parentElement: null, style: styleDecl() };
+    const trigger = { tagName: "DIV", parentElement: stop, style: styleDecl(triggerInline) };
+    const view = {
+      getComputedStyle: (el) =>
+        el === trigger ? styleDecl(triggerComputed) : el === stop ? styleDecl(stopComputed) : styleDecl(),
+    };
+    trigger.ownerDocument = { defaultView: view };
+    stop.ownerDocument = { defaultView: view };
+    return { trigger, stop };
+  }
+
+  it("discovers a STYLESHEET-defined nearer override (present in computed style, absent from inline) and forwards it", () => {
+    const { trigger, stop } = chain({
+      // Real-browser computed: the trigger sees the nearer scope's fg + accent (declared via a
+      // stylesheet on an ancestor), plus a radius it inherits UNCHANGED from the menu-root scope.
+      triggerComputed: {
+        "--pl-color-fg": "rgb(255, 107, 0)",
+        "--pl-demo-accent": "13px",
+        "--pl-radius": "8px",
+        color: "rgb(255, 107, 0)", // a non --pl- computed property must be ignored
+      },
+      stopComputed: { "--pl-color-fg": "rgb(24, 24, 27)", "--pl-demo-accent": "7px", "--pl-radius": "8px" },
+      triggerInline: {}, // NOTHING inline — discovery here can only come from the computed cascade
+    });
+    const out = collectScopedTokenOverrides(trigger, stop);
+    assert.deepEqual(
+      out,
+      { "--pl-color-fg": "rgb(255, 107, 0)", "--pl-demo-accent": "13px" },
+      "forwards the stylesheet-defined nearer fg + accent discovered from computed style",
+    );
+    assert.equal("--pl-radius" in out, false, "a value equal at trigger and stop (inherited, not a nearer override) is NOT echoed back");
+    assert.equal("color" in out, false, "a non --pl- property is never forwarded");
+  });
+
+  it("forwards nothing when every --pl-* resolves identically at trigger and stop (no nearer override)", () => {
+    const same = { "--pl-color-fg": "rgb(24, 24, 27)", "--pl-radius": "8px" };
+    const { trigger, stop } = chain({ triggerComputed: same, stopComputed: same });
+    assert.deepEqual(collectScopedTokenOverrides(trigger, stop), {}, "identical scopes forward nothing — content stays byte-for-byte unchanged");
+  });
+
+  it("falls back to the nearest INLINE declaration when the engine exposes no computed custom properties (happy-dom)", () => {
+    // triggerComputed/stopComputed empty → getComputedStyle enumerates nothing and resolves "",
+    // exactly like happy-dom. The nearer override is INLINE on the trigger's ancestor, so it is
+    // discovered + forwarded via the inline path — preserving the pre-existing emulator behavior.
+    const { trigger, stop } = chain({
+      triggerComputed: {},
+      stopComputed: {},
+      triggerInline: { "--pl-color-fg": "rgb(255, 107, 0)", "--pl-demo-accent": "13px" },
+    });
+    assert.deepEqual(
+      collectScopedTokenOverrides(trigger, stop),
+      { "--pl-color-fg": "rgb(255, 107, 0)", "--pl-demo-accent": "13px" },
+      "inline nearer overrides are still forwarded where computed custom properties are unavailable",
+    );
+  });
+});
+
 describe("public MenuSub output + positioning preserved (menu, #609 D)", () => {
   it("subtrigger keeps its exact class list, aria-haspopup, icon + subarrow; opens a plain pl-menu submenu with no scope present", async () => {
     const ref = React.createRef();
@@ -1527,5 +1617,58 @@ describe("public MenuSub output + positioning preserved (menu, #609 D)", () => {
     assert.equal(main.contains(subContent), false, "the submenu content is NOT nested inside the scrolling main content (so the overflow cannot clip it)");
     assert.equal(container.contains(subContent), true, "the submenu content stays within the menu's render container (its trigger's cascade), not reparented to document.body");
     assert.equal(main.querySelector(".pl-menu__subtrigger").getAttribute("aria-haspopup"), "menu", "the subtrigger (the submenu's anchor) stays in the main content");
+  });
+});
+
+// ── Bare MenuSub (no scoped provider) preserves Radix's document.body portal (menu, #609 D) ─
+// A MenuSub can be composed inside a RAW Radix dropdown with no enclosing Menu/NavigationMenu —
+// so no ScopedThemeContainerProvider is present. It must NOT resolve an own mount node beside
+// its subtrigger: that node would live inside the raw parent's scrolling `.pl-menu` content
+// (overflow-y:auto), mounting the SubContent inside the scroll container where a side-opening
+// submenu is clipped. The pre-#609 behavior is Radix's default — escape to document.body — and
+// this restores it. Structural + deterministic: the SubContent must end up OUTSIDE the parent
+// content, not inside it (no CSS engine needed).
+describe("bare MenuSub without a scoped provider keeps Radix's body portal — not the scroll container (menu, #609 D)", () => {
+  it("a MenuSub inside a raw Radix dropdown mounts its SubContent OUTSIDE the parent menu's scrolling content", async () => {
+    const container = document.createElement("div");
+    document.body.appendChild(container);
+    const root = createRoot(container);
+    // Raw Radix root/content (NO provider) around the public MenuSub — the exact composition the
+    // review flagged. Open controlled so Content renders without a click.
+    await act(async () =>
+      root.render(
+        h(
+          RDropdown.Root,
+          { open: true, modal: false },
+          h(RDropdown.Trigger, { asChild: true }, h("button", { type: "button", className: "bare-trigger" }, "Open")),
+          h(
+            RDropdown.Portal,
+            null,
+            h(
+              RDropdown.Content,
+              { className: "pl-menu bare-main" },
+              h(MenuItem, {}, "Top"),
+              h(MenuSub, { label: "More" }, h(MenuItem, {}, "Nested one")),
+            ),
+          ),
+        ),
+      ),
+    );
+    await flush();
+    mounts.push({ root, container });
+    const main = document.querySelector(".pl-menu.bare-main");
+    assert.ok(main, "the raw dropdown content is open");
+    const subtrigger = main.querySelector(".pl-menu__subtrigger");
+    assert.ok(subtrigger, "the bare MenuSub renders its subtrigger inside the parent content");
+    await openSubMenu(subtrigger);
+    const sub = [...document.querySelectorAll(".pl-menu")].find((el) => el !== main && /Nested one/.test(el.textContent));
+    assert.ok(sub, "the bare submenu opens (Radix keyboard ownership) with no provider present");
+    assert.equal(sub.getAttribute("role"), "menu", "and is a Radix menu surface");
+    // The clip fix: the SubContent must NOT be nested inside the scrolling parent content.
+    assert.equal(main.contains(sub), false, "the bare submenu is NOT inside the parent menu's scroll container (so its overflow cannot clip it)");
+    // Radix's default portal target is document.body — the submenu escapes there, as before this
+    // slice, rather than mounting inside an own node beside the subtrigger within the content.
+    assert.equal(document.body.contains(sub), true, "the SubContent escapes to the document.body level (Radix's original default)");
+    assert.equal(main.contains(subtrigger), true, "the subtrigger itself stays in the parent content as the submenu's anchor");
   });
 });
