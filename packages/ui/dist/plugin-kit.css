@@ -3519,6 +3519,30 @@ a.pl-changelog__version:hover {
   flex: 1;
 }
 
+/* Radio row (private navigation-menu composition, protoContent#609). Reuses the base
+   .pl-menu__item row; adds a fixed-width leading slot so checked and unchecked rows
+   align, and a trailing decorative badge. The check only paints when Radix marks the
+   row checked (it renders ItemIndicator); accent tone signals the active selection. */
+.pl-menu__radio-check {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 15px;
+  color: var(--pl-color-accent);
+}
+
+.pl-menu__radio-check svg {
+  width: 14px;
+  height: 14px;
+}
+
+.pl-menu__badge {
+  margin-left: var(--pl-space-2);
+  font-family: var(--pl-font-mono);
+  font-size: var(--pl-font-size-2xs);
+  color: var(--pl-color-fg-muted);
+}
+
 /* Trailing secondary action on a row (a second click target alongside the row's
    onSelect). Pushed to the right edge by .pl-menu__label's flex:1. */
 .pl-menu__action {

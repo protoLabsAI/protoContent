@@ -1,0 +1,6 @@
+---
+"@protolabsai/ui": patch
+"@protolabsai/ui-css": patch
+---
+
+Add a private, pre-public navigation-menu composition (`navigation-menu.internal.tsx`) as foundation A for protoContent#609. It is a minimal, independently usable Radix DropdownMenu root/content that reuses the public Menu's exact positioning contract (`pl-menu`, `modal={false}`, `sideOffset={4}`, `collisionPadding={8}`, `loop`, the Radix available-height cap) and adds a controlled single-select radio group: `RadioGroup` (controlled `value`/`onValueChange`, named `role="group"`) and `RadioItem` (`role="menuitemradio"` + `aria-checked`, rich primary-label slot, decorative icon/badge/check slots that are `aria-hidden` and an explicit label-only `textValue` so none of them pollute the accessible name or typeahead). Radix owns all keyboard navigation, roving focus, typeahead and selection — no custom key loop or new dependency. Ordinary management rows reuse the existing `MenuItem`/`MenuSub` outside the selection group. Focused `menu.css` deltas add a fixed-width accent check slot and a muted badge over existing `--pl-*` tokens, and `dist/plugin-kit.css` is regenerated. This module is not exported from any barrel or `package.json` entry; the public Menu's output, keyboard behavior and API are unchanged. Scoped portals and explicit focus handoff are deferred to later #609 cards.
