@@ -22,23 +22,36 @@
 //     boundary (`useScopedThemePortal`, ./scoped-theme-portal.internal) so the portaled
 //     content stays inside the ORIGINATING theme scope and inherits its --pl-* tokens via
 //     the native cascade, instead of painting from the root theme / document.body.
+//   • foundation D — that same scoped-theme boundary now also covers the NESTED submenu
+//     portal: this menu publishes its resolved in-scope mount node to descendant submenus
+//     (`ScopedThemeContainerProvider`, ./scoped-theme-portal.internal), and the public
+//     MenuSub (./menu, reused here for management rows) portals its SubContent into THAT
+//     shared node. A submenu opened from inside a scoped menu therefore resolves the
+//     applicable --pl-* scope from the same originating scope as the main content — not
+//     document.body / the root theme — while mounting OUTSIDE the scrolling main content, so
+//     a side-opening submenu is never clipped by its overflow. The shared node sits at the
+//     menu-root scope, so MenuSub additionally forwards any NEARER --pl-* override wrapped
+//     around a submenu's own trigger inside the content onto its SubContent, resolving the
+//     subtrigger's applicable scope (not only the menu-root scope). This completes the
+//     white-label inheritance contract across BOTH portal boundaries. The file adds nothing
+//     submenu-specific beyond publishing the node: it reuses the public MenuSub verbatim.
 //
-// It reuses the public Menu's own `MenuItem` (./menu) for management rows rather than a
-// parallel row component; the import is one-directional (./menu never imports this), so
+// It reuses the public Menu's own `MenuItem` / `MenuSub` (./menu) for management rows rather
+// than parallel row components; the import is one-directional (./menu never imports this), so
 // there is no circular dependency, and no new public dependency is added. The scoped-theme
 // boundary it shares with the public Menu lives in its own private module
 // (./scoped-theme-portal.internal) precisely so neither ./menu nor this file imports the
 // other for it — no cycle.
 //
-// Scope boundaries (deliberately deferred to later #609 cards): NESTED submenu portals are
-// NOT scoped here — this slice covers the main portal only, and no complete scoped-portal
-// guarantee is claimed (foundation D supplies the submenu boundary). The public Menu's
-// output, API, markup and keyboard behavior are unchanged.
+// The public Menu's and MenuSub's output, API, markup and keyboard behavior are unchanged;
+// only WHERE the main and submenu content mount moves into the originating scope. The
+// complete scoped-portal guarantee across both boundaries now holds, while #609 stays open
+// for the remaining non-foundation cards (downstream navigation consumers, ds-z33/ds-o0k).
 import type { ReactNode } from "react";
 import { forwardRef, useCallback, useImperativeHandle, useMemo, useRef, useState } from "react";
 import * as RDropdown from "@radix-ui/react-dropdown-menu";
 import { cx } from "./internal";
-import { SCOPE_MOUNT_STYLE, useScopedThemePortal } from "./scoped-theme-portal.internal";
+import { SCOPE_MOUNT_STYLE, ScopedThemeContainerProvider, useScopedThemePortal } from "./scoped-theme-portal.internal";
 import { MenuItem } from "./menu";
 
 export type NavigationMenuHandle = {
@@ -210,7 +223,11 @@ export const NavigationMenu = forwardRef<NavigationMenuHandle, NavigationMenuPro
           // here to suppress that steal for a single close.
           onCloseAutoFocus={handoff?.handleCloseAutoFocus}
         >
-          {children}
+          {/* Publish this menu's in-scope mount node to descendant management MenuSubs so
+              their SubContent portals into the SAME node — inside the originating scope but
+              OUTSIDE this scrolling content — rather than beneath it (where the overflow
+              would clip a side-opening submenu). Renders no DOM; markup unchanged. */}
+          <ScopedThemeContainerProvider container={container}>{children}</ScopedThemeContainerProvider>
         </RDropdown.Content>
       </RDropdown.Portal>
     </RDropdown.Root>

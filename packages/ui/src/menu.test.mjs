@@ -9,7 +9,7 @@ import assert from "node:assert/strict";
 import { mkdirSync, readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { buildSync } from "esbuild";
+import { build, buildSync } from "esbuild";
 import { Window } from "happy-dom";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -46,14 +46,46 @@ for (const m of ["scrollIntoView", "hasPointerCapture", "setPointerCapture", "re
 }
 
 // ── Compile the component (bundle only our own src; packages stay external) ────
-const outfile = resolve(__dirname, "../node_modules/.cache/pl-ui-tests/menu.bundle.mjs");
-mkdirSync(dirname(outfile), { recursive: true });
+const cacheDir = resolve(__dirname, "../node_modules/.cache/pl-ui-tests");
+mkdirSync(cacheDir, { recursive: true });
+
+// The scoped-theme portal boundary (and its React context, #609 D) is ONE shared module in
+// the real package. The two bundles below (public ./menu and private
+// ./navigation-menu.internal) are compiled separately to mirror how each is imported, but a
+// React context only connects provider and consumer when both reference the SAME module
+// instance. Build the boundary ONCE and externalize it from both bundles so they share that
+// single instance — exactly as the single package build does — rather than each inlining its
+// own copy (which would give NavigationMenu's provider and the public MenuSub's consumer two
+// distinct contexts, silently falling back the shared-container wiring in the nav composition).
+const scopedPortalBundle = resolve(cacheDir, "scoped-theme-portal.internal.bundle.mjs");
 buildSync({
+  entryPoints: [resolve(__dirname, "scoped-theme-portal.internal.ts")],
+  bundle: true,
+  packages: "external",
+  format: "esm",
+  jsx: "automatic",
+  outfile: scopedPortalBundle,
+});
+// Rewrite every `./scoped-theme-portal.internal` import to the shared bundle above so both
+// bundles resolve to one module instance at runtime (both sit in the same cache dir).
+const shareScopedPortal = {
+  name: "share-scoped-theme-portal",
+  setup(build) {
+    build.onResolve({ filter: /scoped-theme-portal\.internal$/ }, () => ({
+      path: "./scoped-theme-portal.internal.bundle.mjs",
+      external: true,
+    }));
+  },
+};
+
+const outfile = resolve(cacheDir, "menu.bundle.mjs");
+await build({
   entryPoints: [resolve(__dirname, "menu.tsx")],
   bundle: true,
   packages: "external",
   format: "esm",
   jsx: "automatic",
+  plugins: [shareScopedPortal],
   outfile,
 });
 
@@ -62,14 +94,16 @@ buildSync({
 // barrel), so the test imports it exactly as the package's own src would. MenuSub /
 // MenuSeparator come from the public ./menu bundle: ordinary management rows reuse the
 // existing components rather than a new private one. Radix stays external so it shares
-// the test's single React instance (same reason as the Menu bundle above).
-const navOutfile = resolve(__dirname, "../node_modules/.cache/pl-ui-tests/navigation-menu.internal.bundle.mjs");
-buildSync({
+// the test's single React instance (same reason as the Menu bundle above); the shared
+// scoped-theme-portal plugin keeps its portal context identical to ./menu's.
+const navOutfile = resolve(cacheDir, "navigation-menu.internal.bundle.mjs");
+await build({
   entryPoints: [resolve(__dirname, "navigation-menu.internal.tsx")],
   bundle: true,
   packages: "external",
   format: "esm",
   jsx: "automatic",
+  plugins: [shareScopedPortal],
   outfile: navOutfile,
 });
 
@@ -77,8 +111,14 @@ const React = (await import("react")).default;
 const { act } = await import("react");
 const { createRoot } = await import("react-dom/client");
 const { Menu, MenuItem } = await import(outfile);
-const { MenuSub, MenuSeparator } = await import(outfile);
+const { MenuSub, MenuSeparator, MenuLabel } = await import(outfile);
 const { NavigationMenu, RadioGroup, RadioItem, useEditorHandoff, RenameMenuItem } = await import(navOutfile);
+// The forwarding helper is exercised directly (below) against a fake real-browser computed
+// style, because happy-dom exposes NO custom properties on getComputedStyle — see that block.
+const { collectScopedTokenOverrides } = await import(scopedPortalBundle);
+// Raw Radix (the SAME instance the bundles externalize — Node caches by resolved path, so the
+// Sub context connects) to compose a BARE MenuSub with no scoped provider, for the clip test.
+const RDropdown = await import("@radix-ui/react-dropdown-menu");
 
 const h = React.createElement;
 
@@ -629,7 +669,8 @@ describe("editor handoff integration through Radix (navigation-menu.internal, #6
 //     document.body. happy-dom is a DOM EMULATOR, not a real browser or AT: its cascade
 //     resolution corroborates the mechanism but is explicitly NOT treated as proof of
 //     real-engine CSS inheritance (the PR records the live-browser-capture limit honestly).
-// Nested submenu portals are out of scope here (MenuSub still portals to body — #609 D).
+// This block covers the MAIN portal boundary; the NESTED submenu boundary (#609 D) is
+// proved in its own block at the end of this file, which reuses these same two layers.
 
 /** Load the real design-system tokens + the ui-css menu partial into the document so
  *  getComputedStyle resolves --pl-* var() chains by DOM-tree position (no mock CSS). */
@@ -904,5 +945,730 @@ describe("main scoped-theme portal — existing contract preserved under scope (
     assert.ok(m.content(), "the menu is open");
     await m.closeEsc();
     assert.equal(m.content(), null, "Escape dismisses a scope-portaled menu");
+  });
+});
+
+// ── Nested submenu scoped-theme portal + combined main/sub guarantee (menu + navigation-menu.internal, #609 D) ─
+// Foundation C scoped the MAIN content portal; this block proves the SECOND portal boundary —
+// a nested MenuSub's SubContent — joins the SAME scope by reusing the main menu's published
+// in-scope mount node, so a submenu opened from a scoped menu resolves the applicable --pl-*
+// scope from the same originating scope as the main content, NEVER document.body / the root
+// theme. Crucially, that shared node lives OUTSIDE the scrolling main `.pl-menu` content
+// (which is a scroll container — overflow-y:auto, which also forces horizontal overflow to
+// auto), so the SubContent mounts as a SIBLING of the main content rather than a descendant
+// of its scroll box: a side-opening submenu is therefore never clipped by the main menu's
+// overflow. (A NEARER scope wrapped around a submenu's own trigger INSIDE the content — which
+// the shared menu-root node would otherwise miss — is covered by the forwarding block that
+// follows this one.) The public MenuSub is reused verbatim by
+// the private NavigationMenu composition, so both surfaces are exercised. Two honest layers,
+// identical in spirit to the C block:
+//   • STRUCTURAL (deterministic): the opened SubContent is a DOM descendant of the originating
+//     scope node but NOT of the scrolling main content — the mechanism that both carries the
+//     cascade and keeps the submenu clear of the main menu's overflow clip, independent of the
+//     emulator's CSS engine.
+//   • CASCADE (corroborating): with real DS CSS loaded, happy-dom resolves the SubContent's
+//     var()-driven color/radius/spacing/font and a custom --pl-* property from the originating
+//     scope and differently from an identical control at document.body. happy-dom is a DOM
+//     EMULATOR, not a real browser/AT: focus-visible styling, native tab order and AT
+//     announcement are out of scope, and the live-browser computed-style capture is the same
+//     honestly-recorded limit as the C block (a merge blocker to run in a real browser, not a
+//     waiver of acceptance). Radix owns submenu positioning/collision/keyboard; the tests
+//     assert the resulting contract, never a reimplementation.
+
+/** Open a Radix submenu deterministically: focus its subtrigger and press ArrowRight — the
+ *  SubTrigger's documented open key (SUB_OPEN_KEYS, ltr) — then flush Radix's open + autofocus. */
+async function openSubMenu(subtrigger) {
+  await act(async () => subtrigger.focus());
+  await keydown(subtrigger, "ArrowRight");
+  await flush();
+}
+
+/**
+ * Mount a menu INSIDE a themed scope carrying inline --pl-* overrides, containing an ORDINARY
+ * management MenuSub whose SubContent holds a MenuLabel (exercises the mono font rule), a
+ * MenuItem, and a probe span consuming a custom --pl-demo-accent. `which` picks the private
+ * NavigationMenu ("nav") — with a real radio group so the management-vs-selection acceptance is
+ * covered — or the public Menu ("menu"), where the MenuSub lives with no radio group at all
+ * (ordinary management usable outside a radio group). `onSubSelect` records a submenu MenuItem
+ * select; `radioChange` records radio onValueChange.
+ */
+async function openScopedSub({ which = "nav", rootTheme, vars = {}, className = "pl-sub-c", onSubSelect, radioChange } = {}) {
+  if (rootTheme) document.documentElement.setAttribute("data-theme", rootTheme);
+  const scopeDiv = document.createElement("div");
+  for (const [k, v] of Object.entries(vars)) scopeDiv.style.setProperty(k, v);
+  document.body.appendChild(scopeDiv);
+  const root = createRoot(scopeDiv);
+  const ref = React.createRef();
+  const subProbe = h("span", { className: `${className}-subprobe`, style: { gap: "var(--pl-demo-accent)" } });
+  const sub = h(
+    MenuSub,
+    { label: "Import from…" },
+    h(MenuLabel, null, "Imports"),
+    h(MenuItem, { onSelect: () => onSubSelect?.() }, "A file"),
+    subProbe,
+  );
+  const tree =
+    which === "nav"
+      ? h(
+          NavigationMenu,
+          { ref, label: "Theme", className },
+          h(
+            RadioGroup,
+            { label: "Theme mode", value: "light", onValueChange: (v) => radioChange?.(v) },
+            h(RadioItem, { value: "light", textValue: "Light" }, "Light"),
+            h(RadioItem, { value: "dark", textValue: "Dark" }, "Dark"),
+          ),
+          h(MenuSeparator, null),
+          sub,
+        )
+      : h(Menu, { ref, className }, h(MenuItem, {}, "Top item"), sub);
+  await act(async () => root.render(tree));
+  await act(async () => ref.current.open());
+  await flush();
+  const record = { root, container: scopeDiv };
+  mounts.push(record);
+  const content = () => document.querySelector(`.pl-menu.${className}`);
+  const subProbeEl = () => document.querySelector(`.${className}-subprobe`);
+  // The submenu content is the nearest .pl-menu ancestor of the probe — i.e. the SubContent
+  // itself, NOT the main content (the SubContent mounts beside the main content, not inside it).
+  const subContent = () => subProbeEl()?.closest(".pl-menu") ?? null;
+  const subtrigger = () => content()?.querySelector(".pl-menu__subtrigger") ?? null;
+  return {
+    scopeDiv,
+    ref,
+    content,
+    subtrigger,
+    subContent,
+    subItem: () => subContent()?.querySelector(".pl-menu__item") ?? null,
+    subLabel: () => subContent()?.querySelector(".pl-menu__group-label") ?? null,
+    subProbe: subProbeEl,
+    openSub: async () => openSubMenu(subtrigger()),
+    closeSubLeft: async () => {
+      // ArrowLeft on the submenu content is Radix's documented SUB_CLOSE key (ltr): it closes
+      // only the submenu and returns focus to the subtrigger, leaving the main menu open.
+      await keydown(subContent() ?? document.activeElement ?? document.body, "ArrowLeft");
+      await flush();
+    },
+    closeEsc: async () => {
+      await keydown(document.activeElement ?? document.body, "Escape");
+      await flush();
+    },
+    reopen: async () => {
+      await act(async () => ref.current.open());
+      await flush();
+    },
+    setVar: (k, v) => scopeDiv.style.setProperty(k, v),
+    cleanup: async () => {
+      await act(async () => root.unmount());
+      scopeDiv.remove();
+      const i = mounts.indexOf(record);
+      if (i >= 0) mounts.splice(i, 1);
+    },
+  };
+}
+
+describe("nested submenu scoped-theme portal — structural boundary + Radix keyboard (menu + navigation-menu.internal, #609 D)", () => {
+  afterEach(() => document.documentElement.removeAttribute("data-theme"));
+
+  for (const which of ["menu", "nav"]) {
+    it(`${which}: ArrowRight opens the submenu as a Radix menu, portaled INTO the originating scope but OUTSIDE the scrolling main content (not document.body)`, async () => {
+      const m = await openScopedSub({ which, className: `pl-sub-struct-${which}`, vars: { "--pl-demo-accent": "5px" } });
+      assert.ok(m.content(), "the main menu is open");
+      assert.equal(m.subContent(), null, "the submenu is closed until its trigger opens it");
+      await m.openSub();
+      const sub = m.subContent();
+      assert.ok(sub, "ArrowRight on the subtrigger opens the submenu (Radix keyboard ownership)");
+      assert.equal(sub.getAttribute("role"), "menu", "the submenu is a Radix menu surface");
+      assert.equal(sub.classList.contains("pl-menu"), true, "the submenu keeps the pl-menu class");
+      assert.equal(m.scopeDiv.contains(sub), true, "the submenu content is a DOM descendant of the originating scope (inherits its --pl-* tokens)");
+      // The clip fix: the SubContent must NOT mount inside the scrolling main `.pl-menu`
+      // content (overflow-y:auto → horizontal overflow auto), or a side-opening submenu
+      // would be clipped. It is published the main menu's OUT-OF-SCROLL scope node instead,
+      // so it is a sibling of the main content, not its descendant.
+      assert.equal(m.content().contains(sub), false, "the submenu content is NOT inside the scrolling main content (so the main menu's overflow cannot clip it)");
+      assert.equal(sub.parentElement === document.body, false, "the submenu content is NOT a direct child of document.body");
+      // The subtrigger itself still lives inside the main content — only the portaled
+      // SubContent moves out; positioning is anchored to the subtrigger by Radix.
+      assert.equal(m.content().contains(m.subtrigger()), true, "the subtrigger stays in the main content as the submenu's anchor");
+    });
+
+    it(`${which}: keyboard open focuses the submenu; ArrowLeft closes only the submenu and refocuses the subtrigger; Escape dismisses the whole menu`, async () => {
+      const m = await openScopedSub({ which, className: `pl-sub-kbd-${which}`, vars: { "--pl-demo-accent": "5px" } });
+      await m.openSub();
+      assert.ok(m.subContent(), "the submenu is open");
+      const active = document.activeElement;
+      assert.equal(active != null && m.subContent().contains(active), true, "keyboard open moves focus into the submenu");
+      await m.closeSubLeft();
+      assert.equal(m.subContent(), null, "ArrowLeft closes the submenu");
+      assert.ok(m.content(), "the main menu stays open after the submenu closes");
+      assert.equal(document.activeElement === m.subtrigger(), true, "focus returns to the subtrigger (WCAG 2.4.3)");
+      await m.openSub();
+      assert.ok(m.subContent(), "the submenu reopens");
+      await m.closeEsc();
+      assert.equal(m.content(), null, "Escape dismisses the whole menu (WCAG 2.1.1)");
+      assert.equal(m.subContent(), null, "and tears the submenu down with it");
+    });
+
+    it(`${which}: no ancestor of the open submenu is aria-hidden or sets pointer-events:none`, async () => {
+      const m = await openScopedSub({ which, className: `pl-sub-inert-${which}`, vars: { "--pl-demo-accent": "5px" } });
+      await m.openSub();
+      const sub = m.subContent();
+      assert.ok(sub, "the submenu is open");
+      assert.notEqual(sub.getAttribute("aria-hidden"), "true", "the submenu content itself is not aria-hidden");
+      // Walk from the submenu content up to the originating scope: this crosses the shared
+      // in-scope mount node (and any Radix positioning wrappers). None may hide the open
+      // submenu from AT (WCAG 4.1.2) or disable its pointer interaction.
+      for (const n of ancestorsUpTo(sub, m.scopeDiv)) {
+        assert.notEqual(n.getAttribute("aria-hidden"), "true", `ancestor <${n.tagName.toLowerCase()}> must not hide the open submenu from assistive tech`);
+        assert.notEqual(n.style.pointerEvents, "none", `ancestor <${n.tagName.toLowerCase()}> must not disable pointer events on the open submenu`);
+      }
+    });
+  }
+});
+
+describe("doubly-nested submenu escapes every scrolling menu's clip (menu, #609 D)", () => {
+  afterEach(() => document.documentElement.removeAttribute("data-theme"));
+
+  // The clip fix must generalize past one level: a submenu INSIDE a submenu is opened from a
+  // subtrigger that lives in the (also scrolling) outer submenu content. Both the outer and
+  // inner SubContent are published the main menu's single out-of-scroll scope node, so the
+  // inner submenu is inside NEITHER scroll box yet still inherits the originating scope.
+  it("a submenu nested inside a submenu portals into the shared scope node — inside neither scrolling .pl-menu", async () => {
+    const ref = React.createRef();
+    const scopeDiv = document.createElement("div");
+    scopeDiv.style.setProperty("--pl-demo-accent", "5px");
+    document.body.appendChild(scopeDiv);
+    const root = createRoot(scopeDiv);
+    await act(async () =>
+      root.render(
+        h(
+          Menu,
+          { ref, className: "pl-sub-depth2" },
+          h(MenuItem, {}, "Top"),
+          h(
+            MenuSub,
+            { label: "Outer" },
+            h(MenuItem, {}, "Outer item"),
+            h(MenuSub, { label: "Inner" }, h(MenuItem, {}, "Inner leaf")),
+          ),
+        ),
+      ),
+    );
+    await act(async () => ref.current.open());
+    await flush();
+    mounts.push({ root, container: scopeDiv });
+
+    const main = document.querySelector(".pl-menu.pl-sub-depth2");
+    assert.ok(main, "the main menu is open");
+    await openSubMenu(main.querySelector(".pl-menu__subtrigger"));
+    const outer = [...document.querySelectorAll(".pl-menu")].find((el) => el !== main && /Outer item/.test(el.textContent));
+    assert.ok(outer, "the outer submenu opened (Radix keyboard ownership)");
+    assert.equal(main.contains(outer), false, "the outer submenu is not inside the scrolling main content");
+
+    const innerTrigger = outer.querySelector(".pl-menu__subtrigger");
+    assert.ok(innerTrigger, "the inner subtrigger renders inside the outer submenu");
+    await openSubMenu(innerTrigger);
+    const inner = [...document.querySelectorAll(".pl-menu")].find(
+      (el) => el !== main && el !== outer && /Inner leaf/.test(el.textContent),
+    );
+    assert.ok(inner, "the doubly-nested inner submenu opened");
+    assert.equal(main.contains(inner), false, "the inner submenu is NOT inside the scrolling main content");
+    assert.equal(outer.contains(inner), false, "nor inside the scrolling outer submenu content (so neither overflow can clip it)");
+    assert.equal(scopeDiv.contains(inner), true, "yet the inner submenu is still within the originating scope (inherits the same --pl-* cascade)");
+  });
+});
+
+describe("nested submenu — ordinary management never changes radio selection (navigation-menu.internal, #609 D)", () => {
+  afterEach(() => document.documentElement.removeAttribute("data-theme"));
+
+  it("opening a management submenu and selecting a submenu item leaves the controlled radio selection untouched", async () => {
+    const subSelects = [];
+    const radioChanges = [];
+    const m = await openScopedSub({
+      which: "nav",
+      className: "pl-sub-radio",
+      vars: { "--pl-demo-accent": "5px" },
+      onSubSelect: () => subSelects.push("sub"),
+      radioChange: (v) => radioChanges.push(v),
+    });
+    const radios = () => [...m.content().querySelectorAll('[role="menuitemradio"]')];
+    const checkedLabel = () => {
+      const c = radios().find((r) => r.getAttribute("aria-checked") === "true");
+      return c?.querySelector(".pl-menu__label")?.textContent ?? null;
+    };
+    assert.equal(checkedLabel(), "Light", "Light is the controlled selection");
+    assert.equal(m.subtrigger().getAttribute("role"), "menuitem", "the management subtrigger is a plain menuitem, never a radio");
+    assert.equal(m.subtrigger().getAttribute("aria-haspopup"), "menu", "and opens a submenu rather than selecting");
+    await m.openSub();
+    assert.ok(m.subContent(), "the management submenu opened with Radix behavior");
+    await clickEl(m.subItem());
+    await flush();
+    assert.deepEqual(subSelects, ["sub"], "the submenu item's own select fired");
+    assert.deepEqual(radioChanges, [], "no radio value change fired from the management interaction");
+    await m.reopen();
+    assert.equal(radios().length, 2, "the radio set is intact after management interaction");
+    assert.equal(checkedLabel(), "Light", "the controlled radio selection is unchanged by the management submenu");
+  });
+});
+
+describe("nested submenu scoped-theme portal — token forwarding + combined main/sub guarantee (navigation-menu.internal, #609 D)", () => {
+  before(loadDsCss);
+  afterEach(() => document.documentElement.removeAttribute("data-theme"));
+
+  it("light scope inside a dark page: the submenu resolves the scope's --pl color/radius/spacing/font + a custom property — AND matches the main content, not the dark root/body", async () => {
+    const control = makeBodyControl(); // resolves the dark root (data-theme=dark), no demo var
+    const m = await openScopedSub({
+      which: "nav",
+      rootTheme: "dark",
+      className: "pl-sub-fwd-lid",
+      vars: {
+        "--pl-color-fg": "#18181b", // light fg token
+        "--pl-radius": "8px", // --pl-radius-lg magnitude
+        "--pl-space-1_5": "10px",
+        "--pl-space-2": "16px",
+        "--pl-font-mono": '"ScopeMono", monospace', // a consumer font override
+        "--pl-demo-accent": "7px", // a custom (non-token) consumer property
+      },
+    });
+    await m.openSub();
+    const g = (el) => getComputedStyle(el);
+    const sub = m.subContent();
+    const subItem = m.subItem();
+    assert.equal(g(subItem).color, "#18181b", "submenu item color resolves the scope's light fg across the second portal boundary");
+    assert.notEqual(g(subItem).color, g(control.item).color, "and differs from the dark root/body fg");
+    assert.equal(g(sub).borderRadius, "8px", "submenu radius resolves the scope override");
+    assert.notEqual(g(sub).borderRadius, g(control.menu).borderRadius, "and differs from the root radius");
+    assert.equal(g(subItem).paddingTop, "10px", "submenu item vertical padding resolves the scope spacing token");
+    assert.equal(g(subItem).paddingLeft, "16px", "submenu item horizontal padding resolves the scope spacing token");
+    assert.notEqual(g(subItem).paddingLeft, g(control.item).paddingLeft, "and differs from the root spacing");
+    assert.match(g(m.subLabel()).fontFamily, /ScopeMono/, "submenu label font resolves the scope's mono override");
+    assert.notEqual(g(m.subLabel()).fontFamily, g(control.badge).fontFamily, "and differs from the root mono font");
+    assert.equal(g(m.subProbe()).gap, "7px", "a custom --pl-demo-accent property reaches the submenu via the scope cascade");
+    // Combined guarantee: the SECOND portal boundary resolves IDENTICALLY to the FIRST.
+    const mainItem = m.content().querySelector(".pl-menu__item");
+    assert.equal(g(sub).borderRadius, g(m.content()).borderRadius, "submenu and main content resolve the SAME scoped radius across both portal boundaries");
+    assert.equal(g(subItem).color, g(mainItem).color, "submenu and main items resolve the SAME scoped color");
+  });
+
+  it("dark scope inside a light page: the submenu resolves the scope's dark --pl values, not the light root/body", async () => {
+    const control = makeBodyControl(); // resolves the light root (data-theme=light)
+    const m = await openScopedSub({
+      which: "nav",
+      rootTheme: "light",
+      className: "pl-sub-fwd-dil",
+      vars: {
+        "--pl-color-fg": "#ededed", // dark fg token
+        "--pl-radius": "12px", // --pl-radius-xl magnitude
+        "--pl-space-1_5": "4px",
+        "--pl-space-2": "24px",
+        "--pl-font-mono": '"WhiteLabelMono", monospace',
+        "--pl-demo-accent": "9px",
+      },
+    });
+    await m.openSub();
+    const g = (el) => getComputedStyle(el);
+    const sub = m.subContent();
+    const subItem = m.subItem();
+    assert.equal(g(subItem).color, "#ededed", "submenu item color resolves the scope's dark fg");
+    assert.notEqual(g(subItem).color, g(control.item).color, "and differs from the light root/body fg");
+    assert.equal(g(sub).borderRadius, "12px", "submenu radius resolves the scope override");
+    assert.equal(g(subItem).paddingTop, "4px", "submenu item vertical padding resolves the scope spacing token");
+    assert.equal(g(subItem).paddingLeft, "24px", "submenu item horizontal padding resolves the scope spacing token");
+    assert.match(g(m.subLabel()).fontFamily, /WhiteLabelMono/, "submenu label font resolves the scope's mono override");
+    assert.equal(g(m.subProbe()).gap, "9px", "a custom --pl-demo-accent property reaches the submenu via the scope cascade");
+    const mainItem = m.content().querySelector(".pl-menu__item");
+    assert.equal(g(subItem).color, g(mainItem).color, "submenu and main items resolve the SAME scoped color");
+  });
+
+  it("reopening the submenu after the scope's overrides change uses the CURRENT scope, never stale root/body values", async () => {
+    const m = await openScopedSub({
+      which: "nav",
+      rootTheme: "dark",
+      className: "pl-sub-live",
+      vars: { "--pl-color-fg": "#18181b", "--pl-demo-accent": "7px" },
+    });
+    const g = (el) => getComputedStyle(el);
+    await m.openSub();
+    assert.equal(g(m.subItem()).color, "#18181b", "first open resolves the original scope fg");
+    assert.equal(g(m.subProbe()).gap, "7px", "first open resolves the original custom property");
+    await m.closeEsc();
+    assert.equal(m.content(), null, "the whole menu dismissed");
+    assert.equal(m.subContent(), null, "and the submenu content was torn down");
+    // The consumer re-skins the live scope while the menu is closed.
+    m.setVar("--pl-color-fg", "#ededed");
+    m.setVar("--pl-demo-accent", "21px");
+    await m.reopen();
+    await m.openSub();
+    assert.equal(g(m.subItem()).color, "#ededed", "reopen resolves the CURRENT scope fg, not the stale value");
+    assert.equal(g(m.subProbe()).gap, "21px", "reopen resolves the CURRENT custom property, not the stale value");
+  });
+
+  it("unmount removes the submenu content and its scope mount node — no leaked nodes", async () => {
+    const m = await openScopedSub({ which: "menu", className: "pl-sub-unmount", vars: { "--pl-demo-accent": "5px" } });
+    await m.openSub();
+    assert.ok(m.subContent(), "the submenu is open before unmount");
+    const scopeDiv = m.scopeDiv;
+    await m.cleanup();
+    assert.equal(document.querySelector(".pl-sub-unmount-subprobe"), null, "the submenu probe is gone after unmount");
+    assert.equal(document.querySelector(".pl-menu.pl-sub-unmount"), null, "the main content is gone after unmount");
+    assert.equal(scopeDiv.isConnected, false, "the scope container is detached — nothing leaks");
+  });
+});
+
+// ── Nested submenu — NEARER-scope override forwarding (the originating review's fix, #609 D) ─
+// The shared out-of-scroll node commits at the MENU-ROOT scope. A consumer can wrap a NEARER
+// scope around a submenu's own trigger INSIDE the (scrolling) main content — a management
+// region that re-skins its own --pl-* tokens (a display:contents island: an inheritance
+// boundary with no layout box). Portaling the SubContent to the shared node alone resolves
+// the MENU-ROOT scope and DROPS those nearer overrides — the exact gap the originating review
+// flagged (expected inner gap/font/color, actual outer). MenuSub now forwards every --pl-*
+// override that applies AT the actual subtrigger onto the SubContent, so the submenu resolves
+// the subtrigger's APPLICABLE scope — inner color/font/spacing/radius/custom — while staying
+// OUT of the scroll box (unclipped). Every value is forwarded by --pl- prefix, never a
+// data-theme copy or a finite color whitelist; it is read live so a reopen after a re-skin is
+// never stale. Real DS CSS is loaded so values are COMPUTED, not asserted statically; a probe
+// left OUTSIDE the nearer wrapper still resolves the outer scope, so the two are shown to
+// genuinely differ. happy-dom corroborates the mechanism and does NOT substitute for the
+// live-browser computed-style capture, which remains the honestly-recorded acceptance proof.
+describe("nested submenu — nearer-scope override forwards across the second portal boundary (menu + navigation-menu.internal, #609 D)", () => {
+  before(loadDsCss);
+  afterEach(() => document.documentElement.removeAttribute("data-theme"));
+
+  // Mirrors the live QA section-G fixture: an inner wrapper around the MenuSub trigger that
+  // re-skins --pl-* DIFFERENTLY from the outer scope, in both non-color and color dimensions.
+  const OUTER = {
+    "--pl-color-fg": "#18181b",
+    "--pl-radius": "8px",
+    "--pl-space-1_5": "10px",
+    "--pl-space-2": "16px",
+    "--pl-font-mono": '"ScopeMono", monospace',
+    "--pl-demo-accent": "7px",
+  };
+  const INNER = {
+    "--pl-color-fg": "#ff6b00",
+    "--pl-radius": "12px",
+    "--pl-space-1_5": "13px",
+    "--pl-space-2": "21px",
+    "--pl-font-mono": '"InnerMono", monospace',
+    "--pl-demo-accent": "13px",
+  };
+
+  /** Open a menu whose MenuSub trigger is wrapped in a NEARER scope (inner --pl-* overrides)
+   *  that differs from the outer scope. `which` exercises the public Menu and the private
+   *  NavigationMenu composition. Both scope elements are skinned via setProperty (the
+   *  enumerable inline path MenuSub reads) and neither is React-managed for style, so a
+   *  re-render never resets them. */
+  async function openWithNearerScope({ which = "menu", outer = OUTER, inner = INNER } = {}) {
+    const ref = React.createRef();
+    const scopeDiv = document.createElement("div");
+    for (const [k, v] of Object.entries(outer)) scopeDiv.style.setProperty(k, v);
+    document.body.appendChild(scopeDiv);
+    const root = createRoot(scopeDiv);
+    const subProbe = h("span", { className: "nearer-subprobe", style: { gap: "var(--pl-demo-accent)", fontFamily: "var(--pl-font-mono)" } });
+    const outerProbe = h("span", { className: "nearer-outerprobe", style: { gap: "var(--pl-demo-accent)", fontFamily: "var(--pl-font-mono)" } });
+    const sub = h(
+      MenuSub,
+      { label: "Nearer sub" },
+      h(MenuLabel, null, "Inner label"),
+      h(MenuItem, { onSelect: () => {} }, "Inner item"),
+      subProbe,
+    );
+    // The nearer wrapper carries NO React style prop, so React never reconciles (and never
+    // wipes) the --pl-* we setProperty onto it below. It lives INSIDE the main content,
+    // between the subtrigger and the shared out-of-scroll node.
+    const wrapper = h("div", { className: "nearer-wrap" }, sub);
+    const tree =
+      which === "nav"
+        ? h(
+            NavigationMenu,
+            { ref, label: "Theme", className: "pl-nearer" },
+            h(
+              RadioGroup,
+              { label: "Theme mode", value: "light", onValueChange: () => {} },
+              h(RadioItem, { value: "light", textValue: "Light" }, "Light"),
+            ),
+            h(MenuSeparator, null),
+            wrapper,
+            outerProbe,
+          )
+        : h(Menu, { ref, className: "pl-nearer" }, h(MenuItem, {}, "Top"), wrapper, outerProbe);
+    await act(async () => root.render(tree));
+    await act(async () => ref.current.open());
+    await flush();
+    mounts.push({ root, container: scopeDiv });
+    // The nearer scope is a persistent, DECLARATIVE part of the consumer's UI: its tokens are
+    // re-applied every time the menu content (and this wrapper) mounts. `currentInner` is that
+    // declarative source; `applyInner` skins the freshly-mounted wrapper from it. display:
+    // contents keeps the wrapper a pure inheritance boundary with no layout box, like the live
+    // fixture. (The content, and thus this wrapper, unmounts on close and remounts on reopen —
+    // so re-applying on each open is exactly how a real nearer scope behaves.)
+    const currentInner = { ...inner };
+    const applyInner = () => {
+      const w = document.querySelector(".nearer-wrap");
+      if (!w) return;
+      w.style.setProperty("display", "contents");
+      for (const [k, v] of Object.entries(currentInner)) w.style.setProperty(k, v);
+    };
+    applyInner();
+    const subProbeEl = () => document.querySelector(".nearer-subprobe");
+    const subContent = () => subProbeEl()?.closest(".pl-menu") ?? null;
+    return {
+      scopeDiv,
+      content: () => document.querySelector(".pl-menu.pl-nearer"),
+      subtrigger: () => document.querySelector(".pl-menu.pl-nearer .pl-menu__subtrigger"),
+      subContent,
+      subItem: () => subContent()?.querySelector(".pl-menu__item") ?? null,
+      subLabel: () => subContent()?.querySelector(".pl-menu__group-label") ?? null,
+      subProbe: subProbeEl,
+      outerProbe: () => document.querySelector(".nearer-outerprobe"),
+      openSub: async () => openSubMenu(document.querySelector(".pl-menu.pl-nearer .pl-menu__subtrigger")),
+      closeEsc: async () => {
+        await keydown(document.activeElement ?? document.body, "Escape");
+        await flush();
+      },
+      reopen: async () => {
+        await act(async () => ref.current.open());
+        await flush();
+        applyInner(); // the remounted wrapper re-applies the (possibly changed) nearer tokens
+      },
+      setInner: (k, v) => {
+        currentInner[k] = v; // consumer changes the declarative nearer token; lands on reopen
+      },
+    };
+  }
+
+  for (const which of ["menu", "nav"]) {
+    it(`${which}: submenu resolves the NEARER inner scope (color/font/spacing/radius/custom), not the outer menu-root scope`, async () => {
+      const m = await openWithNearerScope({ which });
+      await m.openSub();
+      const g = (el) => getComputedStyle(el);
+      const sub = m.subContent();
+      assert.ok(sub, "the submenu is open");
+      // Out-of-scroll placement preserved: still a sibling of the main content, still in scope.
+      assert.equal(m.content().contains(sub), false, "the submenu is NOT inside the scrolling main content (out-of-scroll preserved)");
+      assert.equal(m.scopeDiv.contains(sub), true, "the submenu is within the originating scope");
+      // Cascade: the submenu resolves the NEARER inner wrapper's overrides across the portal.
+      assert.equal(g(m.subItem()).color, "#ff6b00", "submenu item color is the NEARER inner fg, not the outer fg");
+      assert.equal(g(sub).borderRadius, "12px", "submenu radius is the nearer inner radius");
+      assert.equal(g(m.subItem()).paddingTop, "13px", "submenu item vertical padding is the nearer inner spacing (non-color)");
+      assert.equal(g(m.subItem()).paddingLeft, "21px", "submenu item horizontal padding is the nearer inner spacing (non-color)");
+      assert.match(g(m.subLabel()).fontFamily, /InnerMono/, "submenu label font is the nearer inner mono (non-color)");
+      assert.equal(g(m.subProbe()).gap, "13px", "a custom --pl-demo-accent consumer property forwards the nearer inner value");
+      // Contrast: a probe OUTSIDE the nearer wrapper still resolves the OUTER scope, proving the
+      // two scopes genuinely differ and the submenu took the nearer (subtrigger's) one.
+      assert.equal(g(m.outerProbe()).gap, "7px", "a probe OUTSIDE the nearer wrapper still resolves the outer scope accent");
+      assert.match(g(m.outerProbe()).fontFamily, /ScopeMono/, "and the outer scope font");
+      assert.notEqual(g(m.subProbe()).gap, g(m.outerProbe()).gap, "submenu (nearer) and outer probe resolve DIFFERENT scopes");
+    });
+  }
+
+  it("menu: reopening the submenu after the nearer override changes uses the CURRENT nearer value, not a stale one", async () => {
+    const m = await openWithNearerScope({ which: "menu" });
+    const g = (el) => getComputedStyle(el);
+    await m.openSub();
+    assert.equal(g(m.subProbe()).gap, "13px", "first open forwards the original nearer accent");
+    assert.equal(g(m.subItem()).color, "#ff6b00", "and the original nearer color");
+    await m.closeEsc();
+    assert.equal(m.content(), null, "the menu dismissed");
+    // The consumer re-skins the nearer region while the menu is closed.
+    m.setInner("--pl-demo-accent", "19px");
+    m.setInner("--pl-color-fg", "#00a3ff");
+    await m.reopen();
+    await m.openSub();
+    assert.equal(g(m.subProbe()).gap, "19px", "reopen forwards the CURRENT nearer accent, not the stale value");
+    assert.equal(g(m.subItem()).color, "#00a3ff", "reopen forwards the CURRENT nearer color, not the stale value");
+  });
+
+  it("menu: with NO nearer override nothing is forwarded — the submenu inherits the shared scope and its content style stays clean", async () => {
+    // Outer scope present, but the wrapper sets no --pl-* → nothing to forward. The submenu
+    // simply inherits the shared scope (its behavior before this slice); the SubContent carries
+    // no forwarded custom properties, so the no-override path is byte-for-byte unchanged.
+    const m = await openWithNearerScope({ which: "menu", inner: {} });
+    await m.openSub();
+    const sub = m.subContent();
+    assert.ok(sub, "the submenu is open");
+    const forwarded = (sub.getAttribute("style") ?? "").match(/--pl-/g) ?? [];
+    assert.equal(forwarded.length, 0, "no --pl-* custom properties are forwarded when there is no nearer override");
+    const g = (el) => getComputedStyle(el);
+    assert.equal(g(m.subItem()).color, "#18181b", "the submenu still inherits the shared outer scope color");
+    assert.equal(g(m.subProbe()).gap, "7px", "and the shared outer custom property");
+  });
+});
+
+// ── Nearer-scope discovery from the COMPUTED cascade, not inline style only (the review fix, #609 D) ─
+// The end-to-end cascade tests above skin the nearer scope INLINE, so the names are visible on
+// `el.style`. But a consumer can declare a nearer scope through a STYLESHEET (a class,
+// [data-theme], any selector) — those custom properties live ONLY in the resolved computed
+// style, never on any element's inline `style`. The previous helper discovered names from
+// inline style ALONE, so it silently dropped every stylesheet-defined nearer scope (the exact
+// gap the review flagged). happy-dom cannot prove the fix end-to-end: it resolves var() from
+// stylesheet custom properties for FINAL properties (color/gap) but exposes NO custom property
+// on getComputedStyle (getPropertyValue returns "", and none are enumerated — verified while
+// building this). So this block drives `collectScopedTokenOverrides` DIRECTLY against a fake
+// element whose getComputedStyle behaves like a REAL browser's (enumerates --pl-* custom
+// properties and resolves inherited values). That pins the discovery + value-diff contract
+// deterministically; the real-engine computed-style capture across the live portal remains the
+// honestly-recorded acceptance proof (a merge blocker to run in a browser, not a waiver).
+describe("nearer-scope token discovery — computed enumeration, not inline-only (scoped-theme-portal.internal, #609 D)", () => {
+  /** A fake CSSStyleDeclaration: enumerable (length/item) + getPropertyValue, over a plain map. */
+  function styleDecl(props = {}) {
+    const keys = Object.keys(props);
+    return {
+      length: keys.length,
+      item: (i) => keys[i] ?? "",
+      getPropertyValue: (n) => (Object.prototype.hasOwnProperty.call(props, n) ? props[n] : ""),
+    };
+  }
+  /** trigger → stop chain (one hop, so the walk reads only the trigger's inline style, like a
+   *  nearer wrapper); a shared getComputedStyle returns per-element computed declarations. */
+  function chain({ triggerComputed = {}, stopComputed = {}, triggerInline = {} } = {}) {
+    const stop = { tagName: "SPAN", parentElement: null, style: styleDecl() };
+    const trigger = { tagName: "DIV", parentElement: stop, style: styleDecl(triggerInline) };
+    const view = {
+      getComputedStyle: (el) =>
+        el === trigger ? styleDecl(triggerComputed) : el === stop ? styleDecl(stopComputed) : styleDecl(),
+    };
+    trigger.ownerDocument = { defaultView: view };
+    stop.ownerDocument = { defaultView: view };
+    return { trigger, stop };
+  }
+
+  it("discovers a STYLESHEET-defined nearer override (present in computed style, absent from inline) and forwards it", () => {
+    const { trigger, stop } = chain({
+      // Real-browser computed: the trigger sees the nearer scope's fg + accent (declared via a
+      // stylesheet on an ancestor), plus a radius it inherits UNCHANGED from the menu-root scope.
+      triggerComputed: {
+        "--pl-color-fg": "rgb(255, 107, 0)",
+        "--pl-demo-accent": "13px",
+        "--pl-radius": "8px",
+        color: "rgb(255, 107, 0)", // a non --pl- computed property must be ignored
+      },
+      stopComputed: { "--pl-color-fg": "rgb(24, 24, 27)", "--pl-demo-accent": "7px", "--pl-radius": "8px" },
+      triggerInline: {}, // NOTHING inline — discovery here can only come from the computed cascade
+    });
+    const out = collectScopedTokenOverrides(trigger, stop);
+    assert.deepEqual(
+      out,
+      { "--pl-color-fg": "rgb(255, 107, 0)", "--pl-demo-accent": "13px" },
+      "forwards the stylesheet-defined nearer fg + accent discovered from computed style",
+    );
+    assert.equal("--pl-radius" in out, false, "a value equal at trigger and stop (inherited, not a nearer override) is NOT echoed back");
+    assert.equal("color" in out, false, "a non --pl- property is never forwarded");
+  });
+
+  it("forwards nothing when every --pl-* resolves identically at trigger and stop (no nearer override)", () => {
+    const same = { "--pl-color-fg": "rgb(24, 24, 27)", "--pl-radius": "8px" };
+    const { trigger, stop } = chain({ triggerComputed: same, stopComputed: same });
+    assert.deepEqual(collectScopedTokenOverrides(trigger, stop), {}, "identical scopes forward nothing — content stays byte-for-byte unchanged");
+  });
+
+  it("falls back to the nearest INLINE declaration when the engine exposes no computed custom properties (happy-dom)", () => {
+    // triggerComputed/stopComputed empty → getComputedStyle enumerates nothing and resolves "",
+    // exactly like happy-dom. The nearer override is INLINE on the trigger's ancestor, so it is
+    // discovered + forwarded via the inline path — preserving the pre-existing emulator behavior.
+    const { trigger, stop } = chain({
+      triggerComputed: {},
+      stopComputed: {},
+      triggerInline: { "--pl-color-fg": "rgb(255, 107, 0)", "--pl-demo-accent": "13px" },
+    });
+    assert.deepEqual(
+      collectScopedTokenOverrides(trigger, stop),
+      { "--pl-color-fg": "rgb(255, 107, 0)", "--pl-demo-accent": "13px" },
+      "inline nearer overrides are still forwarded where computed custom properties are unavailable",
+    );
+  });
+});
+
+describe("public MenuSub output + positioning preserved (menu, #609 D)", () => {
+  it("subtrigger keeps its exact class list, aria-haspopup, icon + subarrow; opens a plain pl-menu submenu with no scope present", async () => {
+    const ref = React.createRef();
+    const container = document.createElement("div");
+    document.body.appendChild(container);
+    const root = createRoot(container);
+    await act(async () =>
+      root.render(
+        h(
+          Menu,
+          { ref },
+          h(MenuItem, {}, "Top"),
+          h(MenuSub, { label: "More", icon: h("svg", { viewBox: "0 0 16 16" }) }, h(MenuItem, {}, "Nested one")),
+        ),
+      ),
+    );
+    await act(async () => ref.current.open());
+    await flush();
+    mounts.push({ root, container });
+    const main = document.querySelector(".pl-menu");
+    const sub = main.querySelector(".pl-menu__subtrigger");
+    assert.ok(sub, "the subtrigger renders");
+    assert.equal(sub.getAttribute("class"), "pl-menu__item pl-menu__subtrigger", "subtrigger class list is unchanged");
+    assert.equal(sub.getAttribute("aria-haspopup"), "menu", "subtrigger still opens a submenu");
+    assert.ok(sub.querySelector(".pl-menu__subarrow"), "the subarrow still renders");
+    assert.ok(sub.querySelector(".pl-menu__icon"), "the optional icon slot still renders");
+    await openSubMenu(sub);
+    // With no theme scope present the submenu still opens, proving MenuSub is usable without a
+    // scope. The SubContent mounts in the Menu's shared out-of-scroll node (body-level cascade
+    // here), so it is a SIBLING of the main content — never inside the scrolling main `.pl-menu`
+    // (whose overflow would clip a side-opening submenu).
+    const subContent = [...document.querySelectorAll(".pl-menu")].find((el) => el !== main && /Nested one/.test(el.textContent));
+    assert.ok(subContent, "the submenu opens with no theme scope present (usable outside a scope)");
+    assert.equal(subContent.getAttribute("class"), "pl-menu", "the submenu content class list is exactly pl-menu (unchanged)");
+    assert.equal(subContent.getAttribute("role"), "menu", "and is a Radix menu surface");
+    assert.equal(main.contains(subContent), false, "the submenu content is NOT nested inside the scrolling main content (so the overflow cannot clip it)");
+    assert.equal(container.contains(subContent), true, "the submenu content stays within the menu's render container (its trigger's cascade), not reparented to document.body");
+    assert.equal(main.querySelector(".pl-menu__subtrigger").getAttribute("aria-haspopup"), "menu", "the subtrigger (the submenu's anchor) stays in the main content");
+  });
+});
+
+// ── Bare MenuSub (no scoped provider) preserves Radix's document.body portal (menu, #609 D) ─
+// A MenuSub can be composed inside a RAW Radix dropdown with no enclosing Menu/NavigationMenu —
+// so no ScopedThemeContainerProvider is present. It must NOT resolve an own mount node beside
+// its subtrigger: that node would live inside the raw parent's scrolling `.pl-menu` content
+// (overflow-y:auto), mounting the SubContent inside the scroll container where a side-opening
+// submenu is clipped. The pre-#609 behavior is Radix's default — escape to document.body — and
+// this restores it. Structural + deterministic: the SubContent must end up OUTSIDE the parent
+// content, not inside it (no CSS engine needed).
+describe("bare MenuSub without a scoped provider keeps Radix's body portal — not the scroll container (menu, #609 D)", () => {
+  it("a MenuSub inside a raw Radix dropdown mounts its SubContent OUTSIDE the parent menu's scrolling content", async () => {
+    const container = document.createElement("div");
+    document.body.appendChild(container);
+    const root = createRoot(container);
+    // Raw Radix root/content (NO provider) around the public MenuSub — the exact composition the
+    // review flagged. Open controlled so Content renders without a click.
+    await act(async () =>
+      root.render(
+        h(
+          RDropdown.Root,
+          { open: true, modal: false },
+          h(RDropdown.Trigger, { asChild: true }, h("button", { type: "button", className: "bare-trigger" }, "Open")),
+          h(
+            RDropdown.Portal,
+            null,
+            h(
+              RDropdown.Content,
+              { className: "pl-menu bare-main" },
+              h(MenuItem, {}, "Top"),
+              h(MenuSub, { label: "More" }, h(MenuItem, {}, "Nested one")),
+            ),
+          ),
+        ),
+      ),
+    );
+    await flush();
+    mounts.push({ root, container });
+    const main = document.querySelector(".pl-menu.bare-main");
+    assert.ok(main, "the raw dropdown content is open");
+    const subtrigger = main.querySelector(".pl-menu__subtrigger");
+    assert.ok(subtrigger, "the bare MenuSub renders its subtrigger inside the parent content");
+    await openSubMenu(subtrigger);
+    const sub = [...document.querySelectorAll(".pl-menu")].find((el) => el !== main && /Nested one/.test(el.textContent));
+    assert.ok(sub, "the bare submenu opens (Radix keyboard ownership) with no provider present");
+    assert.equal(sub.getAttribute("role"), "menu", "and is a Radix menu surface");
+    // The clip fix: the SubContent must NOT be nested inside the scrolling parent content.
+    assert.equal(main.contains(sub), false, "the bare submenu is NOT inside the parent menu's scroll container (so its overflow cannot clip it)");
+    // Radix's default portal target is document.body — the submenu escapes there, as before this
+    // slice, rather than mounting inside an own node beside the subtrigger within the content.
+    assert.equal(document.body.contains(sub), true, "the SubContent escapes to the document.body level (Radix's original default)");
+    assert.equal(main.contains(subtrigger), true, "the subtrigger itself stays in the parent content as the submenu's anchor");
   });
 });
