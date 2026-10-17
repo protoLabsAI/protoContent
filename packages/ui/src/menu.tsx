@@ -4,15 +4,22 @@
 // click trigger AND imperative open-at-coordinates for right-click / context menus.
 //
 // Both portal boundaries — the main content AND each nested MenuSub's SubContent —
-// route through the SAME shared scoped-theme boundary (./scoped-theme-portal.internal),
-// so a menu opened from a locally-scoped theme (a light island in a dark page, a
-// white-label consumer's --pl-* overrides) inherits that scope's tokens across every
-// portal hop instead of painting from the root theme / document.body.
+// resolve the SAME in-scope mount node (./scoped-theme-portal.internal), so a menu opened
+// from a locally-scoped theme (a light island in a dark page, a white-label consumer's
+// --pl-* overrides) inherits that scope's tokens across every portal hop instead of
+// painting from the root theme / document.body. The main menu resolves the node once and
+// publishes it to its submenus, so nested SubContent mounts beside the main content —
+// inside the originating scope but OUTSIDE the scrolling main content, never clipped by it.
 import type { ReactNode } from "react";
 import { forwardRef, useCallback, useImperativeHandle, useState } from "react";
 import * as RDropdown from "@radix-ui/react-dropdown-menu";
 import { cx } from "./internal";
-import { SCOPE_MOUNT_STYLE, useScopedThemePortal } from "./scoped-theme-portal.internal";
+import {
+  SCOPE_MOUNT_STYLE,
+  ScopedThemeContainerProvider,
+  useInheritedScopeContainer,
+  useScopedThemePortal,
+} from "./scoped-theme-portal.internal";
 
 export type MenuHandle = {
   /** Open the menu. Pass viewport coords (e.g. from a contextmenu event) to
@@ -93,7 +100,11 @@ export const Menu = forwardRef<MenuHandle, MenuProps>(function Menu(
             boundary (#609 C) only moves WHERE the content mounts (into the originating
             scope), never its class list, positioning or keyboard. */}
         <RDropdown.Content className={cx("pl-menu", className)} align={align} sideOffset={4} collisionPadding={8} loop>
-          {children}
+          {/* Publish this menu's in-scope mount node to descendant MenuSubs so their
+              SubContent portals into the SAME node — inside the originating scope but
+              OUTSIDE this scrolling content — instead of mounting beneath it (where the
+              overflow would clip a side-opening submenu). Renders no DOM; markup unchanged. */}
+          <ScopedThemeContainerProvider container={container}>{children}</ScopedThemeContainerProvider>
         </RDropdown.Content>
       </RDropdown.Portal>
     </RDropdown.Root>
@@ -184,18 +195,23 @@ export function MenuSub({
   icon?: ReactNode;
   children: ReactNode;
 }) {
-  // Route the nested SubContent through the SAME shared scoped-theme boundary the main
-  // content uses (see ./scoped-theme-portal.internal). The mount node commits next to the
-  // SubTrigger — which itself lives INSIDE the already-scoped main content — so the
-  // applicable --pl-* scope is resolved from the actual submenu trigger / main scoped
-  // content, NEVER document.body or the root theme. The full inherited cascade (color,
-  // spacing, radius, font, any custom consumer property, and local overrides) therefore
-  // reaches the submenu across this second portal boundary, exactly as it does the first.
-  // Radix submenu positioning (side/align/collision), the height cap and keyboard
-  // ownership are unchanged; only WHERE the content mounts moves into scope. MenuSub stays
-  // usable outside any radio group / scope: with no local scope the mount node sits in the
-  // trigger's cascade (document.body when there is none), i.e. Radix's original behavior.
-  const { scopeRef, container } = useScopedThemePortal();
+  // Portal the nested SubContent into the SHARED in-scope mount node published by the
+  // enclosing Menu/NavigationMenu (see ./scoped-theme-portal.internal). That node lives in
+  // the originating theme scope but OUTSIDE the scrolling main `.pl-menu` content, so the
+  // submenu (a) resolves the applicable --pl-* scope from the same originating scope as the
+  // main content and the submenu trigger — NEVER document.body or the root theme — and (b)
+  // is a SIBLING of the main content rather than a descendant of its scroll container, so a
+  // side-opening submenu is never clipped by the main menu's `overflow`. The full inherited
+  // cascade (color, spacing, radius, font, any custom consumer property, and local
+  // overrides) reaches it across this second portal boundary exactly as it does the first.
+  // Radix submenu positioning (side/align/collision), the height cap and keyboard ownership
+  // are unchanged; only WHERE the content mounts moves into scope. With no enclosing Menu
+  // provider (a bare MenuSub) it falls back to resolving its OWN in-scope node next to the
+  // subtrigger — Radix's original behavior, and usable with no scope present.
+  const inheritedContainer = useInheritedScopeContainer();
+  const ownPortal = useScopedThemePortal();
+  const hasInheritedContainer = inheritedContainer !== undefined;
+  const container = hasInheritedContainer ? inheritedContainer : ownPortal.container;
   return (
     <RDropdown.Sub>
       <RDropdown.SubTrigger className="pl-menu__item pl-menu__subtrigger">
@@ -209,12 +225,13 @@ export function MenuSub({
           ›
         </span>
       </RDropdown.SubTrigger>
-      {/* Zero-box, display:contents mount node committed inside the main content (which is
-          itself in the originating scope), hosting the portaled SubContent so the local
-          cascade reaches it. Like the main portal's node it is deliberately NOT aria-hidden
-          (it is an ancestor of the open submenu, which must stay in the a11y tree) and sets
-          no pointer-events — it is a pure, inert cascade carrier. */}
-      <span ref={scopeRef} style={SCOPE_MOUNT_STYLE} />
+      {/* Only a bare MenuSub (no enclosing Menu/NavigationMenu provider) resolves its OWN
+          in-scope mount node here. Inside a Menu the submenu reuses the shared out-of-scroll
+          node instead, so nothing is mounted inside the scrolling content. Like the main
+          portal's node it is a pure, inert cascade carrier: a zero-box display:contents span,
+          deliberately NOT aria-hidden (it is an ancestor of the open submenu, which must stay
+          in the a11y tree) and setting no pointer-events. */}
+      {!hasInheritedContainer && <span ref={ownPortal.scopeRef} style={SCOPE_MOUNT_STYLE} />}
       <RDropdown.Portal container={container ?? undefined}>
         <RDropdown.SubContent className="pl-menu" sideOffset={2} alignOffset={-4} collisionPadding={8}>
           {children}

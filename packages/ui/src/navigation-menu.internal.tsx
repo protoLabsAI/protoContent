@@ -23,12 +23,15 @@
 //     content stays inside the ORIGINATING theme scope and inherits its --pl-* tokens via
 //     the native cascade, instead of painting from the root theme / document.body.
 //   • foundation D — that same scoped-theme boundary now also covers the NESTED submenu
-//     portal: the public MenuSub (./menu, reused here for management rows) routes its
-//     SubContent through `useScopedThemePortal` too, so a submenu opened from inside a
-//     scoped menu resolves the applicable --pl-* scope from the actual submenu trigger /
-//     main scoped content — not document.body / the root theme — completing the white-label
-//     inheritance contract across BOTH portal boundaries. This file adds nothing submenu-
-//     specific: it reuses the public MenuSub verbatim, so the scoping lands here for free.
+//     portal: this menu publishes its resolved in-scope mount node to descendant submenus
+//     (`ScopedThemeContainerProvider`, ./scoped-theme-portal.internal), and the public
+//     MenuSub (./menu, reused here for management rows) portals its SubContent into THAT
+//     shared node. A submenu opened from inside a scoped menu therefore resolves the
+//     applicable --pl-* scope from the same originating scope as the main content — not
+//     document.body / the root theme — while mounting OUTSIDE the scrolling main content, so
+//     a side-opening submenu is never clipped by its overflow. This completes the white-label
+//     inheritance contract across BOTH portal boundaries. The file adds nothing submenu-
+//     specific beyond publishing the node: it reuses the public MenuSub verbatim.
 //
 // It reuses the public Menu's own `MenuItem` / `MenuSub` (./menu) for management rows rather
 // than parallel row components; the import is one-directional (./menu never imports this), so
@@ -45,7 +48,7 @@ import type { ReactNode } from "react";
 import { forwardRef, useCallback, useImperativeHandle, useMemo, useRef, useState } from "react";
 import * as RDropdown from "@radix-ui/react-dropdown-menu";
 import { cx } from "./internal";
-import { SCOPE_MOUNT_STYLE, useScopedThemePortal } from "./scoped-theme-portal.internal";
+import { SCOPE_MOUNT_STYLE, ScopedThemeContainerProvider, useScopedThemePortal } from "./scoped-theme-portal.internal";
 import { MenuItem } from "./menu";
 
 export type NavigationMenuHandle = {
@@ -217,7 +220,11 @@ export const NavigationMenu = forwardRef<NavigationMenuHandle, NavigationMenuPro
           // here to suppress that steal for a single close.
           onCloseAutoFocus={handoff?.handleCloseAutoFocus}
         >
-          {children}
+          {/* Publish this menu's in-scope mount node to descendant management MenuSubs so
+              their SubContent portals into the SAME node — inside the originating scope but
+              OUTSIDE this scrolling content — rather than beneath it (where the overflow
+              would clip a side-opening submenu). Renders no DOM; markup unchanged. */}
+          <ScopedThemeContainerProvider container={container}>{children}</ScopedThemeContainerProvider>
         </RDropdown.Content>
       </RDropdown.Portal>
     </RDropdown.Root>

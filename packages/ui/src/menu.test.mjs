@@ -9,7 +9,7 @@ import assert from "node:assert/strict";
 import { mkdirSync, readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { buildSync } from "esbuild";
+import { build, buildSync } from "esbuild";
 import { Window } from "happy-dom";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -46,14 +46,46 @@ for (const m of ["scrollIntoView", "hasPointerCapture", "setPointerCapture", "re
 }
 
 // ── Compile the component (bundle only our own src; packages stay external) ────
-const outfile = resolve(__dirname, "../node_modules/.cache/pl-ui-tests/menu.bundle.mjs");
-mkdirSync(dirname(outfile), { recursive: true });
+const cacheDir = resolve(__dirname, "../node_modules/.cache/pl-ui-tests");
+mkdirSync(cacheDir, { recursive: true });
+
+// The scoped-theme portal boundary (and its React context, #609 D) is ONE shared module in
+// the real package. The two bundles below (public ./menu and private
+// ./navigation-menu.internal) are compiled separately to mirror how each is imported, but a
+// React context only connects provider and consumer when both reference the SAME module
+// instance. Build the boundary ONCE and externalize it from both bundles so they share that
+// single instance — exactly as the single package build does — rather than each inlining its
+// own copy (which would give NavigationMenu's provider and the public MenuSub's consumer two
+// distinct contexts, silently falling back the shared-container wiring in the nav composition).
+const scopedPortalBundle = resolve(cacheDir, "scoped-theme-portal.internal.bundle.mjs");
 buildSync({
+  entryPoints: [resolve(__dirname, "scoped-theme-portal.internal.ts")],
+  bundle: true,
+  packages: "external",
+  format: "esm",
+  jsx: "automatic",
+  outfile: scopedPortalBundle,
+});
+// Rewrite every `./scoped-theme-portal.internal` import to the shared bundle above so both
+// bundles resolve to one module instance at runtime (both sit in the same cache dir).
+const shareScopedPortal = {
+  name: "share-scoped-theme-portal",
+  setup(build) {
+    build.onResolve({ filter: /scoped-theme-portal\.internal$/ }, () => ({
+      path: "./scoped-theme-portal.internal.bundle.mjs",
+      external: true,
+    }));
+  },
+};
+
+const outfile = resolve(cacheDir, "menu.bundle.mjs");
+await build({
   entryPoints: [resolve(__dirname, "menu.tsx")],
   bundle: true,
   packages: "external",
   format: "esm",
   jsx: "automatic",
+  plugins: [shareScopedPortal],
   outfile,
 });
 
@@ -62,14 +94,16 @@ buildSync({
 // barrel), so the test imports it exactly as the package's own src would. MenuSub /
 // MenuSeparator come from the public ./menu bundle: ordinary management rows reuse the
 // existing components rather than a new private one. Radix stays external so it shares
-// the test's single React instance (same reason as the Menu bundle above).
-const navOutfile = resolve(__dirname, "../node_modules/.cache/pl-ui-tests/navigation-menu.internal.bundle.mjs");
-buildSync({
+// the test's single React instance (same reason as the Menu bundle above); the shared
+// scoped-theme-portal plugin keeps its portal context identical to ./menu's.
+const navOutfile = resolve(cacheDir, "navigation-menu.internal.bundle.mjs");
+await build({
   entryPoints: [resolve(__dirname, "navigation-menu.internal.tsx")],
   bundle: true,
   packages: "external",
   format: "esm",
   jsx: "automatic",
+  plugins: [shareScopedPortal],
   outfile: navOutfile,
 });
 
@@ -910,14 +944,20 @@ describe("main scoped-theme portal — existing contract preserved under scope (
 
 // ── Nested submenu scoped-theme portal + combined main/sub guarantee (menu + navigation-menu.internal, #609 D) ─
 // Foundation C scoped the MAIN content portal; this block proves the SECOND portal boundary —
-// a nested MenuSub's SubContent — joins the SAME shared boundary (useScopedThemePortal), so a
-// submenu opened from a scoped menu resolves the applicable --pl-* scope from the actual submenu
-// trigger / main scoped content, NEVER document.body / the root theme. The public MenuSub is
-// reused verbatim by the private NavigationMenu composition, so both surfaces are exercised.
-// Two honest layers, identical in spirit to the C block:
-//   • STRUCTURAL (deterministic): the opened SubContent is a DOM descendant of BOTH the main
-//     scoped content AND the originating scope node — the mechanism that carries the cascade,
-//     independent of the emulator's CSS engine.
+// a nested MenuSub's SubContent — joins the SAME scope by reusing the main menu's published
+// in-scope mount node, so a submenu opened from a scoped menu resolves the applicable --pl-*
+// scope from the same originating scope as the main content, NEVER document.body / the root
+// theme. Crucially, that shared node lives OUTSIDE the scrolling main `.pl-menu` content
+// (which is a scroll container — overflow-y:auto, which also forces horizontal overflow to
+// auto), so the SubContent mounts as a SIBLING of the main content rather than a descendant
+// of its scroll box: a side-opening submenu is therefore never clipped by the main menu's
+// overflow (the review finding this slice corrects). The public MenuSub is reused verbatim by
+// the private NavigationMenu composition, so both surfaces are exercised. Two honest layers,
+// identical in spirit to the C block:
+//   • STRUCTURAL (deterministic): the opened SubContent is a DOM descendant of the originating
+//     scope node but NOT of the scrolling main content — the mechanism that both carries the
+//     cascade and keeps the submenu clear of the main menu's overflow clip, independent of the
+//     emulator's CSS engine.
 //   • CASCADE (corroborating): with real DS CSS loaded, happy-dom resolves the SubContent's
 //     var()-driven color/radius/spacing/font and a custom --pl-* property from the originating
 //     scope and differently from an identical control at document.body. happy-dom is a DOM
@@ -982,7 +1022,7 @@ async function openScopedSub({ which = "nav", rootTheme, vars = {}, className = 
   const content = () => document.querySelector(`.pl-menu.${className}`);
   const subProbeEl = () => document.querySelector(`.${className}-subprobe`);
   // The submenu content is the nearest .pl-menu ancestor of the probe — i.e. the SubContent
-  // itself, NOT the main content it is nested within.
+  // itself, NOT the main content (the SubContent mounts beside the main content, not inside it).
   const subContent = () => subProbeEl()?.closest(".pl-menu") ?? null;
   const subtrigger = () => content()?.querySelector(".pl-menu__subtrigger") ?? null;
   return {
@@ -1023,7 +1063,7 @@ describe("nested submenu scoped-theme portal — structural boundary + Radix key
   afterEach(() => document.documentElement.removeAttribute("data-theme"));
 
   for (const which of ["menu", "nav"]) {
-    it(`${which}: ArrowRight opens the submenu as a Radix menu and portals it INTO the main scoped content, not document.body`, async () => {
+    it(`${which}: ArrowRight opens the submenu as a Radix menu, portaled INTO the originating scope but OUTSIDE the scrolling main content (not document.body)`, async () => {
       const m = await openScopedSub({ which, className: `pl-sub-struct-${which}`, vars: { "--pl-demo-accent": "5px" } });
       assert.ok(m.content(), "the main menu is open");
       assert.equal(m.subContent(), null, "the submenu is closed until its trigger opens it");
@@ -1032,9 +1072,16 @@ describe("nested submenu scoped-theme portal — structural boundary + Radix key
       assert.ok(sub, "ArrowRight on the subtrigger opens the submenu (Radix keyboard ownership)");
       assert.equal(sub.getAttribute("role"), "menu", "the submenu is a Radix menu surface");
       assert.equal(sub.classList.contains("pl-menu"), true, "the submenu keeps the pl-menu class");
-      assert.equal(m.content().contains(sub), true, "the submenu content is a DOM descendant of the MAIN scoped content");
-      assert.equal(m.scopeDiv.contains(sub), true, "and therefore a descendant of the originating scope");
+      assert.equal(m.scopeDiv.contains(sub), true, "the submenu content is a DOM descendant of the originating scope (inherits its --pl-* tokens)");
+      // The clip fix: the SubContent must NOT mount inside the scrolling main `.pl-menu`
+      // content (overflow-y:auto → horizontal overflow auto), or a side-opening submenu
+      // would be clipped. It is published the main menu's OUT-OF-SCROLL scope node instead,
+      // so it is a sibling of the main content, not its descendant.
+      assert.equal(m.content().contains(sub), false, "the submenu content is NOT inside the scrolling main content (so the main menu's overflow cannot clip it)");
       assert.equal(sub.parentElement === document.body, false, "the submenu content is NOT a direct child of document.body");
+      // The subtrigger itself still lives inside the main content — only the portaled
+      // SubContent moves out; positioning is anchored to the subtrigger by Radix.
+      assert.equal(m.content().contains(m.subtrigger()), true, "the subtrigger stays in the main content as the submenu's anchor");
     });
 
     it(`${which}: keyboard open focuses the submenu; ArrowLeft closes only the submenu and refocuses the subtrigger; Escape dismisses the whole menu`, async () => {
@@ -1060,15 +1107,67 @@ describe("nested submenu scoped-theme portal — structural boundary + Radix key
       const sub = m.subContent();
       assert.ok(sub, "the submenu is open");
       assert.notEqual(sub.getAttribute("aria-hidden"), "true", "the submenu content itself is not aria-hidden");
-      // Walk from the submenu content up to the originating scope: this crosses the submenu's
-      // mount node (inside the main content) and the main content's own mount node. None may
-      // hide the open submenu from AT (WCAG 4.1.2) or disable its pointer interaction.
+      // Walk from the submenu content up to the originating scope: this crosses the shared
+      // in-scope mount node (and any Radix positioning wrappers). None may hide the open
+      // submenu from AT (WCAG 4.1.2) or disable its pointer interaction.
       for (const n of ancestorsUpTo(sub, m.scopeDiv)) {
         assert.notEqual(n.getAttribute("aria-hidden"), "true", `ancestor <${n.tagName.toLowerCase()}> must not hide the open submenu from assistive tech`);
         assert.notEqual(n.style.pointerEvents, "none", `ancestor <${n.tagName.toLowerCase()}> must not disable pointer events on the open submenu`);
       }
     });
   }
+});
+
+describe("doubly-nested submenu escapes every scrolling menu's clip (menu, #609 D)", () => {
+  afterEach(() => document.documentElement.removeAttribute("data-theme"));
+
+  // The clip fix must generalize past one level: a submenu INSIDE a submenu is opened from a
+  // subtrigger that lives in the (also scrolling) outer submenu content. Both the outer and
+  // inner SubContent are published the main menu's single out-of-scroll scope node, so the
+  // inner submenu is inside NEITHER scroll box yet still inherits the originating scope.
+  it("a submenu nested inside a submenu portals into the shared scope node — inside neither scrolling .pl-menu", async () => {
+    const ref = React.createRef();
+    const scopeDiv = document.createElement("div");
+    scopeDiv.style.setProperty("--pl-demo-accent", "5px");
+    document.body.appendChild(scopeDiv);
+    const root = createRoot(scopeDiv);
+    await act(async () =>
+      root.render(
+        h(
+          Menu,
+          { ref, className: "pl-sub-depth2" },
+          h(MenuItem, {}, "Top"),
+          h(
+            MenuSub,
+            { label: "Outer" },
+            h(MenuItem, {}, "Outer item"),
+            h(MenuSub, { label: "Inner" }, h(MenuItem, {}, "Inner leaf")),
+          ),
+        ),
+      ),
+    );
+    await act(async () => ref.current.open());
+    await flush();
+    mounts.push({ root, container: scopeDiv });
+
+    const main = document.querySelector(".pl-menu.pl-sub-depth2");
+    assert.ok(main, "the main menu is open");
+    await openSubMenu(main.querySelector(".pl-menu__subtrigger"));
+    const outer = [...document.querySelectorAll(".pl-menu")].find((el) => el !== main && /Outer item/.test(el.textContent));
+    assert.ok(outer, "the outer submenu opened (Radix keyboard ownership)");
+    assert.equal(main.contains(outer), false, "the outer submenu is not inside the scrolling main content");
+
+    const innerTrigger = outer.querySelector(".pl-menu__subtrigger");
+    assert.ok(innerTrigger, "the inner subtrigger renders inside the outer submenu");
+    await openSubMenu(innerTrigger);
+    const inner = [...document.querySelectorAll(".pl-menu")].find(
+      (el) => el !== main && el !== outer && /Inner leaf/.test(el.textContent),
+    );
+    assert.ok(inner, "the doubly-nested inner submenu opened");
+    assert.equal(main.contains(inner), false, "the inner submenu is NOT inside the scrolling main content");
+    assert.equal(outer.contains(inner), false, "nor inside the scrolling outer submenu content (so neither overflow can clip it)");
+    assert.equal(scopeDiv.contains(inner), true, "yet the inner submenu is still within the originating scope (inherits the same --pl-* cascade)");
+  });
 });
 
 describe("nested submenu — ordinary management never changes radio selection (navigation-menu.internal, #609 D)", () => {
@@ -1235,13 +1334,16 @@ describe("public MenuSub output + positioning preserved (menu, #609 D)", () => {
     assert.ok(sub.querySelector(".pl-menu__subarrow"), "the subarrow still renders");
     assert.ok(sub.querySelector(".pl-menu__icon"), "the optional icon slot still renders");
     await openSubMenu(sub);
-    // Outside any theme scope the mount node sits in the trigger's own (body-level) cascade —
-    // the submenu still opens, proving MenuSub is usable without a scope (Radix's original
-    // behavior). It is a DOM descendant of the main content either way.
+    // With no theme scope present the submenu still opens, proving MenuSub is usable without a
+    // scope. The SubContent mounts in the Menu's shared out-of-scroll node (body-level cascade
+    // here), so it is a SIBLING of the main content — never inside the scrolling main `.pl-menu`
+    // (whose overflow would clip a side-opening submenu).
     const subContent = [...document.querySelectorAll(".pl-menu")].find((el) => el !== main && /Nested one/.test(el.textContent));
     assert.ok(subContent, "the submenu opens with no theme scope present (usable outside a scope)");
     assert.equal(subContent.getAttribute("class"), "pl-menu", "the submenu content class list is exactly pl-menu (unchanged)");
     assert.equal(subContent.getAttribute("role"), "menu", "and is a Radix menu surface");
-    assert.equal(main.contains(subContent), true, "the submenu content is nested within the main content");
+    assert.equal(main.contains(subContent), false, "the submenu content is NOT nested inside the scrolling main content (so the overflow cannot clip it)");
+    assert.equal(container.contains(subContent), true, "the submenu content stays within the menu's render container (its trigger's cascade), not reparented to document.body");
+    assert.equal(main.querySelector(".pl-menu__subtrigger").getAttribute("aria-haspopup"), "menu", "the subtrigger (the submenu's anchor) stays in the main content");
   });
 });

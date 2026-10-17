@@ -14,8 +14,8 @@
 // paint from the ROOT theme (or document.body) instead of the ORIGINATING scope, so the
 // menu would read the wrong background, text, spacing, radius, font, and any custom
 // consumer token.
-import type { RefObject } from "react";
-import { useLayoutEffect, useRef, useState } from "react";
+import type { ReactNode, RefObject } from "react";
+import { createContext, createElement, useContext, useLayoutEffect, useRef, useState } from "react";
 
 /** Style for the in-scope mount node rendered next to the trigger. `display: contents`
  *  generates no box, so the node has ZERO layout/visual impact while still carrying the
@@ -59,10 +59,11 @@ export type ScopedThemePortal<T extends HTMLElement = HTMLSpanElement> = {
  * --radix-dropdown-menu-content-available-height cap, overflow — still apply. Like any
  * fixed-positioned content this assumes the originating scope does not itself establish a
  * containing block via `transform`/`filter`/`perspective`; DS theme scopes are token-only,
- * so this holds. The same hook is reused for NESTED submenu portals (MenuSub's SubContent,
- * #609 D): its mount node commits inside the already-scoped main content, so the submenu
- * resolves the applicable scope from the actual submenu trigger / main content, not the
- * root/body — one boundary covering both portal hops.
+ * so this holds. NESTED submenu portals (MenuSub's SubContent, #609 D) do NOT resolve their
+ * own node: they reuse the main menu's resolved node, published via
+ * `ScopedThemeContainerProvider` below, so the submenu inherits the identical originating
+ * scope as the main content without mounting inside its scroll container — one node covering
+ * every portal hop.
  */
 export function useScopedThemePortal<T extends HTMLElement = HTMLSpanElement>(): ScopedThemePortal<T> {
   const scopeRef = useRef<T | null>(null);
@@ -75,4 +76,45 @@ export function useScopedThemePortal<T extends HTMLElement = HTMLSpanElement>():
     setContainer(scopeRef.current);
   }, []);
   return { scopeRef, container };
+}
+
+// ── Shared in-scope container for nested submenu portals (#609 D) ────────────────────
+// A nested submenu (MenuSub) must NOT portal into a node that lives inside the scrolling
+// main `.pl-menu` content. That content is a scroll container (`overflow-y: auto`, which
+// per the CSS overflow spec also forces horizontal overflow to `auto` rather than visible),
+// so a submenu mounted beneath it and positioned to the SIDE of the main menu would be
+// clipped — its items cut off or unreachable in a real browser.
+//
+// Instead, the Menu / NavigationMenu root resolves ONE in-scope mount node (via
+// useScopedThemePortal) that sits OUTSIDE the scrolling content — directly in the
+// originating theme scope, next to the trigger — and publishes it through this context.
+// Every descendant MenuSub, at any depth, portals its SubContent into THAT shared node, so
+// the submenu (a) inherits the identical originating --pl-* scope as the main content and
+// the submenu trigger and (b) is a SIBLING of the main content rather than a descendant of
+// its scroll container, and is therefore never subject to the main menu's overflow clip.
+//
+// Default `undefined` means no Menu/NavigationMenu ancestor published a container (a bare
+// MenuSub); such a MenuSub falls back to resolving its own in-scope node (Radix's original
+// body-level behavior when there is also no theme scope present).
+const ScopedThemeContainerContext = createContext<HTMLElement | null | undefined>(undefined);
+
+/** Publish the resolved in-scope mount node to descendant MenuSub portals. Menu and
+ *  NavigationMenu wrap their content children in this so nested submenus mount into the
+ *  SAME out-of-scroll, in-scope node instead of inside the scrolling main content. It
+ *  renders no DOM of its own, so the menu's markup is unchanged. */
+export function ScopedThemeContainerProvider({
+  container,
+  children,
+}: {
+  container: HTMLElement | null;
+  children: ReactNode;
+}) {
+  return createElement(ScopedThemeContainerContext.Provider, { value: container }, children);
+}
+
+/** Read the in-scope container published by an ancestor Menu/NavigationMenu. Returns the
+ *  node (or null while it is still resolving) when a provider is present, else `undefined`
+ *  — meaning no provider, so a bare MenuSub should resolve its own node. */
+export function useInheritedScopeContainer(): HTMLElement | null | undefined {
+  return useContext(ScopedThemeContainerContext);
 }
