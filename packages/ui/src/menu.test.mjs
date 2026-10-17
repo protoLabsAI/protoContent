@@ -131,8 +131,9 @@ const { createRoot } = await import("react-dom/client");
 const { Menu, MenuItem } = await import(outfile);
 const { MenuSub, MenuSeparator, MenuLabel } = await import(outfile);
 const { NavigationMenu, RadioGroup, RadioItem, useEditorHandoff, RenameMenuItem } = await import(navOutfile);
-// The public TabBar (first navigation consumer) + its server renderer for the byte-identity proof.
-const { TabBar } = await import(tabbarOutfile);
+// The public navigation consumers (TabBar ds-z33; Tabs + SideNav ds-o0k) + the server renderer
+// for the byte-identity proof. All three are bundled from the same ./navigation entry above.
+const { TabBar, Tabs, SideNav } = await import(tabbarOutfile);
 const { renderToStaticMarkup } = await import("react-dom/server");
 // The forwarding helper is exercised directly (below) against a fake real-browser computed
 // style, because happy-dom exposes NO custom properties on getComputedStyle — see that block.
@@ -2194,5 +2195,463 @@ describe("collapsed TabBar switcher — font-size is a live token (navigation.cs
     assert.ok(block, "the .pl-tabbar__switcher rule exists");
     assert.match(block, /font-size:\s*var\(--pl-font-size-sm\)/, "font-size uses the live design token");
     assert.doesNotMatch(block, /font-size:\s*13px/, "no hardcoded 13px remains");
+  });
+});
+
+// ── Collapsed Tabs + SideNav ghost switcher — second/third navigation consumers (navigation + ──
+//    navigation-menu.internal, protoContent#609 ds-o0k) ─
+// The responsive Tabs' and SideNav's collapsed branches now open the SAME themed radio DS Menu
+// the TabBar uses (ds-z33), in place of the OS <select>. Neither exposes per-item handlers, so the
+// menu is radio-only — no management section, no rename editor. Radix's keyboard/typeahead/roving-
+// focus/selection contract is proved above against the private radio composition they reuse; here
+// we pin the CONSUMER wiring: the radio set reflects the controlled active item and selecting a row
+// switches it (and closes); icon/badge/active-check slots and a collapsed SVG lock render; a
+// disabled OR locked row is refused exactly as the old <select> was; a rich ReactNode label keeps
+// its full accessible name while typeahead/the trigger name use extracted primary text (id fallback
+// for opaque content); SideNav's required ariaLabel + group headings + pinned header are preserved;
+// and the non-responsive server output is byte-for-byte unchanged with the expanded strip/rail
+// untouched. The trigger is opened via keyboard (Enter), Radix's DropdownMenuTrigger open key.
+
+const TABS_ITEMS = [
+  { id: "overview", label: "Overview" },
+  { id: "activity", label: "Activity", badge: 12, icon: h("svg", { viewBox: "0 0 16 16" }) },
+  { id: "settings", label: "Settings" },
+  { id: "locked", label: "Locked", locked: true },
+  { id: "off", label: "Off", disabled: true },
+];
+
+async function mountTabs(opts = {}) {
+  const { items = TABS_ITEMS, initialActive = "overview", responsive = true, variant, attached } = opts;
+  // Default to "Section", but allow an EXPLICIT `ariaLabel: undefined` to exercise the optional-
+  // label fallback (a destructuring default would coerce undefined back to "Section").
+  const ariaLabel = "ariaLabel" in opts ? opts.ariaLabel : "Section";
+  const calls = { select: [] };
+  const container = document.createElement("div");
+  document.body.appendChild(container);
+  const root = createRoot(container);
+  function Host() {
+    const [active, setActive] = React.useState(initialActive);
+    return h(Tabs, {
+      responsive,
+      ariaLabel,
+      items,
+      variant,
+      attached,
+      active,
+      onSelect: (id) => {
+        calls.select.push(id);
+        setActive(id);
+      },
+    });
+  }
+  await act(async () => root.render(h(Host)));
+  const record = { root, container };
+  mounts.push(record);
+  const menu = () => document.querySelector(".pl-menu.pl-tabs__menu");
+  const trigger = () => container.querySelector(".pl-tabs__switcher");
+  return {
+    calls,
+    container,
+    menu,
+    trigger,
+    radios: () => [...(menu()?.querySelectorAll('[role="menuitemradio"]') ?? [])],
+    checkedRadio: () => menu()?.querySelector('[role="menuitemradio"][aria-checked="true"]') ?? null,
+    openMenu: async () => {
+      await act(async () => trigger().focus());
+      await keydown(trigger(), "Enter");
+      await flush();
+    },
+    cleanup: async () => {
+      await act(async () => root.unmount());
+      container.remove();
+      const i = mounts.indexOf(record);
+      if (i >= 0) mounts.splice(i, 1);
+    },
+  };
+}
+
+describe("collapsed Tabs switcher — selection + slots (navigation, #609)", () => {
+  it("shows the active tab on the trigger, renders a radio row per tab with icon/badge/check, and switches on select", async () => {
+    const m = await mountTabs({ initialActive: "overview" });
+    assert.equal(m.trigger().querySelector(".pl-tabs__switcher-label").textContent, "Overview", "the ghost trigger shows the active tab's label");
+    await m.openMenu();
+    assert.ok(m.menu(), "the switcher opens a themed DS menu (not a native select)");
+    assert.equal(m.container.querySelector("select"), null, "no native <select> remains in the collapsed path");
+    assert.equal(m.radios().length, 5, "one radio row per tab");
+    const checked = m.checkedRadio();
+    assert.equal(labelText(checked), "Overview", "the checked row is the active tab");
+    assert.equal(m.radios().filter((r) => r.getAttribute("aria-checked") === "true").length, 1, "exactly one row checked");
+    assert.ok(checked.querySelector(".pl-menu__radio-check"), "the active row carries the check-indicator slot");
+    const activity = m.radios()[1];
+    assert.ok(activity.querySelector(".pl-menu__icon"), "the icon slot renders");
+    assert.equal(activity.querySelector(".pl-menu__badge").getAttribute("aria-hidden"), "true", "the badge is aria-hidden (decorative, label-excluded)");
+
+    await clickEl(m.radios()[2]); // Settings
+    await flush();
+    assert.deepEqual(m.calls.select, ["settings"], "selecting a radio row switches the active tab");
+    assert.equal(m.menu(), null, "selecting closes the menu");
+  });
+
+  it("preserves the optional Tabs ariaLabel fallback ('Select tab') on the menu/trigger context", async () => {
+    const m = await mountTabs({ ariaLabel: undefined, initialActive: "overview" });
+    await m.openMenu();
+    assert.equal(m.menu().getAttribute("aria-label"), "Select tab", "with no ariaLabel the menu context falls back to 'Select tab'");
+    assert.ok(m.trigger().getAttribute("aria-label").includes("Select tab"), "and so does the trigger's name");
+  });
+});
+
+describe("collapsed Tabs switcher — disabled/locked refusal + collapsed SVG lock (navigation, #609)", () => {
+  it("refuses a disabled OR locked row (as the old <select> did), skips them in roving focus, and shows an SVG lock (never the emoji)", async () => {
+    const m = await mountTabs({ initialActive: "overview" });
+    await m.openMenu();
+    const locked = m.radios()[3];
+    const off = m.radios()[4];
+    assert.equal(locked.getAttribute("aria-disabled"), "true", "a locked row is disabled");
+    assert.equal(off.getAttribute("aria-disabled"), "true", "a disabled row is disabled");
+    const lockSvg = locked.querySelector(".pl-menu__badge svg");
+    assert.ok(lockSvg, "the locked row renders a lock in its trailing slot");
+    assert.equal(lockSvg.getAttribute("class"), "pl-nav-switcher__lock", "the collapsed lock is the SVG glyph");
+    assert.equal(off.querySelector(".pl-nav-switcher__lock"), null, "a plain disabled row has no lock");
+    assert.equal(/🔒/.test(m.menu().textContent), false, "the collapsed menu never renders the strip's 🔒 emoji");
+
+    await clickEl(locked);
+    await keydown(locked, "Enter");
+    await flush();
+    assert.deepEqual(m.calls.select, [], "neither pointer nor Enter selects a disabled/locked row");
+
+    // Roving focus skips both trailing disabled rows and loops back to the first enabled row.
+    await act(async () => m.menu().focus());
+    await keydown(m.menu(), "ArrowDown");
+    await flush(); // Overview
+    await keydown(document.activeElement, "ArrowDown");
+    await flush(); // Activity
+    await keydown(document.activeElement, "ArrowDown");
+    await flush(); // Settings
+    await keydown(document.activeElement, "ArrowDown");
+    await flush(); // skips Locked + Off, loops to Overview
+    assert.equal(labelText(document.activeElement), "Overview", "navigation skips disabled + locked rows (loops past them)");
+  });
+});
+
+describe("collapsed Tabs switcher — keyboard navigation + dismiss (navigation, #609)", () => {
+  const NAV = [
+    { id: "overview", label: "Overview" },
+    { id: "activity", label: "Activity" },
+    { id: "settings", label: "Settings" },
+    { id: "contrast", label: "Contrast" },
+  ];
+  it("roves with Home/End, loops with ArrowUp, selects on Enter and Space", async () => {
+    const m = await mountTabs({ items: NAV, initialActive: "overview" });
+    await m.openMenu();
+    await act(async () => m.menu().focus());
+    await keydown(m.menu(), "End");
+    await flush();
+    assert.equal(labelText(document.activeElement), "Contrast", "End focuses the last row");
+    await keydown(document.activeElement, "Home");
+    await flush();
+    assert.equal(labelText(document.activeElement), "Overview", "Home focuses the first row");
+    await keydown(document.activeElement, "ArrowUp");
+    await flush();
+    assert.equal(labelText(document.activeElement), "Contrast", "loop: ArrowUp from the first row wraps to the last");
+    await keydown(document.activeElement, "Enter");
+    await flush();
+    assert.deepEqual(m.calls.select, ["contrast"], "Enter selects the focused row");
+  });
+
+  it("selects the focused row on Space", async () => {
+    const m = await mountTabs({ items: NAV, initialActive: "overview" });
+    await m.openMenu();
+    await act(async () => m.menu().focus());
+    await keydown(m.menu(), "ArrowDown");
+    await flush();
+    await keydown(document.activeElement, "ArrowDown");
+    await flush();
+    await keydown(document.activeElement, " ");
+    await flush();
+    assert.deepEqual(m.calls.select, ["activity"], "Space selects the focused row");
+  });
+
+  it("Escape dismisses and returns focus to the ghost trigger (WCAG 2.4.3)", async () => {
+    const m = await mountTabs({ items: NAV, initialActive: "overview" });
+    await m.openMenu();
+    assert.ok(m.menu(), "the menu is open");
+    await keydown(document.activeElement ?? document.body, "Escape");
+    await flush();
+    assert.equal(m.menu(), null, "Escape dismisses the switcher");
+    assert.equal(document.activeElement === m.trigger(), true, "focus returns to the ghost trigger");
+    assert.deepEqual(m.calls.select, [], "a plain dismissal never selects");
+  });
+});
+
+describe("collapsed Tabs switcher — rich label primary text + label-only typeahead (navigation, #609)", () => {
+  const Opaque = () => h("span", null, "Zebra");
+  const items = [
+    { id: "a", label: h("strong", null, "Light") },
+    { id: "opq", label: h(Opaque) },
+    { id: "c", label: "Contrast" },
+  ];
+  it("preserves a rich ReactNode label, extracts intrinsic primary text for typeahead, and falls back to id for an opaque component", async () => {
+    const a = await mountTabs({ items, initialActive: "a" });
+    await a.openMenu();
+    assert.ok(a.radios()[0].querySelector(".pl-menu__label strong"), "the rich <strong> label node is preserved in the row");
+    await act(async () => a.menu().focus());
+    await keydown(a.menu(), "l");
+    await flush();
+    assert.equal(labelText(document.activeElement), "Light", "typeahead matches the intrinsic label's extracted primary text");
+    await a.cleanup();
+
+    // Opaque component label: never evaluated → no text extracted → the stable id drives typeahead.
+    const b = await mountTabs({ items, initialActive: "a" });
+    await b.openMenu();
+    await act(async () => b.menu().focus());
+    await keydown(b.menu(), "o");
+    await flush();
+    assert.equal(labelText(document.activeElement), "Zebra", "typing the id's first letter ('o' for 'opq') jumps to the opaque row (whose visible text is 'Zebra')");
+    await b.cleanup();
+
+    const c = await mountTabs({ items, initialActive: "a" });
+    await c.openMenu();
+    await act(async () => c.menu().focus());
+    await keydown(c.menu(), "ArrowDown");
+    await flush();
+    assert.equal(labelText(document.activeElement), "Light", "focus parked on a known row before the no-match probe");
+    await keydown(document.activeElement, "z");
+    await flush();
+    assert.equal(labelText(document.activeElement), "Light", "the opaque component's rendered text ('Zebra') never drives typeahead — 'z' matches nothing, focus is unchanged");
+    await c.cleanup();
+  });
+});
+
+describe("collapsed Tabs switcher — trigger accessible name (navigation, #609 — WCAG 2.5.3/4.1.2)", () => {
+  it("leads with the full visible active label (even when long/rich) then the menu context, and falls back to the context alone", async () => {
+    const longLabel = "Overview of the long-running onboarding workstream";
+    const m = await mountTabs({
+      ariaLabel: "Section",
+      initialActive: "a",
+      items: [
+        { id: "a", label: h("strong", null, longLabel) },
+        { id: "b", label: "Activity" },
+      ],
+    });
+    const name = m.trigger().getAttribute("aria-label");
+    assert.ok(name.includes(longLabel), "label-in-name: the accessible name contains the complete active label text");
+    assert.ok(name.includes("Section"), "and carries the menu's context");
+    assert.ok(name.indexOf(longLabel) < name.indexOf("Section"), "the visible label leads the name (speech input 'click <label>' matches on-screen text)");
+    assert.equal(m.trigger().querySelector(".pl-tabs__switcher-label strong").textContent, longLabel, "the full rich label is in the DOM (CSS ellipsizes it, nothing is lost)");
+    await m.cleanup();
+
+    const none = await mountTabs({ ariaLabel: "Section", initialActive: "does-not-exist", items: [{ id: "a", label: "A" }] });
+    assert.equal(none.trigger().getAttribute("aria-label"), "Section", "no active tab → the context label alone (never empty/absent)");
+    assert.equal(none.trigger().querySelector(".pl-tabs__switcher-label").textContent, "Section", "and the visible label shows that same fallback");
+  });
+});
+
+const SIDENAV_ITEMS = [
+  { id: "identity", label: "Identity", icon: h("svg", { viewBox: "0 0 16 16" }) },
+  { id: "tools", label: "Tools", badge: 8 },
+  { id: "audit", label: "Audit log", locked: true },
+  { id: "danger", label: "Danger zone", disabled: true },
+];
+const SIDENAV_GROUPS = [
+  { label: "Account", items: [{ id: "profile", label: "Profile" }, { id: "billing", label: "Billing", badge: "PWYW" }] },
+  { label: "Workspace", items: [{ id: "members", label: "Members", badge: 12 }, { id: "audit", label: "Audit log", locked: true }, { id: "danger", label: "Danger zone", disabled: true }] },
+];
+
+async function mountSideNav({ items, groups, initialActive, ariaLabel = "Workspace sections", header, responsive = true } = {}) {
+  const calls = { select: [] };
+  const container = document.createElement("div");
+  document.body.appendChild(container);
+  const root = createRoot(container);
+  function Host() {
+    const [active, setActive] = React.useState(initialActive);
+    return h(SideNav, {
+      responsive,
+      ariaLabel,
+      items,
+      groups,
+      header,
+      active,
+      onSelect: (id) => {
+        calls.select.push(id);
+        setActive(id);
+      },
+    });
+  }
+  await act(async () => root.render(h(Host)));
+  const record = { root, container };
+  mounts.push(record);
+  const menu = () => document.querySelector(".pl-menu.pl-sidenav__menu");
+  const trigger = () => container.querySelector(".pl-sidenav__switcher");
+  return {
+    calls,
+    container,
+    menu,
+    trigger,
+    radios: () => [...(menu()?.querySelectorAll('[role="menuitemradio"]') ?? [])],
+    checkedRadio: () => menu()?.querySelector('[role="menuitemradio"][aria-checked="true"]') ?? null,
+    openMenu: async () => {
+      await act(async () => trigger().focus());
+      await keydown(trigger(), "Enter");
+      await flush();
+    },
+    cleanup: async () => {
+      await act(async () => root.unmount());
+      container.remove();
+      const i = mounts.indexOf(record);
+      if (i >= 0) mounts.splice(i, 1);
+    },
+  };
+}
+
+describe("collapsed SideNav switcher — selection, required ariaLabel, dismiss (navigation, #609)", () => {
+  it("names the menu/group/trigger with the required ariaLabel and switches on select (no native select)", async () => {
+    const m = await mountSideNav({ items: SIDENAV_ITEMS, initialActive: "identity" });
+    assert.equal(m.trigger().querySelector(".pl-sidenav__switcher-label").textContent, "Identity", "the trigger shows the active section");
+    await m.openMenu();
+    assert.ok(m.menu(), "the switcher opens a themed DS menu");
+    assert.equal(m.container.querySelector("select"), null, "no native <select> remains in the collapsed path");
+    assert.equal(m.menu().getAttribute("aria-label"), "Workspace sections", "the menu surface keeps the required ariaLabel");
+    assert.equal(m.menu().querySelector('[role="group"]').getAttribute("aria-label"), "Workspace sections", "the radio group keeps it");
+    assert.ok(m.trigger().getAttribute("aria-label").includes("Identity"), "while the trigger name additionally names the active section");
+    assert.equal(labelText(m.checkedRadio()), "Identity", "the checked row is the active section");
+
+    await clickEl(m.radios()[1]); // Tools
+    await flush();
+    assert.deepEqual(m.calls.select, ["tools"], "selecting a radio row switches the active section");
+    assert.equal(m.menu(), null, "and closes the menu");
+  });
+
+  it("Escape dismisses and returns focus to the ghost trigger (WCAG 2.4.3)", async () => {
+    const m = await mountSideNav({ items: SIDENAV_ITEMS, initialActive: "identity" });
+    await m.openMenu();
+    assert.ok(m.menu(), "the menu is open");
+    await keydown(document.activeElement ?? document.body, "Escape");
+    await flush();
+    assert.equal(m.menu(), null, "Escape dismisses the switcher");
+    assert.equal(document.activeElement === m.trigger(), true, "focus returns to the ghost trigger");
+  });
+});
+
+describe("collapsed SideNav switcher — grouped headings, flat precedence, pinned header (navigation, #609)", () => {
+  it("renders each labeled group as a MenuLabel heading, one radio per grouped item, and lets groups win over items", async () => {
+    const m = await mountSideNav({ groups: SIDENAV_GROUPS, items: [{ id: "ignored", label: "Ignored" }], initialActive: "profile" });
+    await m.openMenu();
+    const headings = [...m.menu().querySelectorAll(".pl-menu__group-label")].map((n) => n.textContent);
+    assert.deepEqual(headings, ["Account", "Workspace"], "each labeled group becomes a section heading in the collapsed menu");
+    assert.equal(m.radios().length, 5, "one radio row per grouped item");
+    assert.equal(m.radios().some((r) => labelText(r) === "Ignored"), false, "the flat items prop is not rendered when groups are given (groups win)");
+    assert.equal(labelText(m.checkedRadio()), "Profile", "the active grouped section is checked");
+  });
+
+  it("keeps the pinned header visible above the collapsed switcher", async () => {
+    const m = await mountSideNav({
+      items: SIDENAV_ITEMS,
+      initialActive: "identity",
+      header: h("div", { className: "demo-header" }, "scope toggle"),
+    });
+    assert.ok(m.container.querySelector(".pl-sidenav__header .demo-header"), "the header stays pinned above the collapsed branch");
+    assert.ok(m.trigger(), "and the ghost switcher trigger renders alongside it");
+  });
+});
+
+describe("collapsed SideNav switcher — disabled/locked refusal + collapsed SVG lock (navigation, #609)", () => {
+  it("refuses a disabled OR locked section and shows the SVG lock, never the emoji", async () => {
+    const m = await mountSideNav({ items: SIDENAV_ITEMS, initialActive: "identity" });
+    await m.openMenu();
+    const audit = m.radios()[2]; // locked
+    const danger = m.radios()[3]; // disabled
+    assert.equal(audit.getAttribute("aria-disabled"), "true", "a locked section is disabled");
+    assert.equal(danger.getAttribute("aria-disabled"), "true", "a disabled section is disabled");
+    const lockSvg = audit.querySelector(".pl-menu__badge svg");
+    assert.ok(lockSvg && lockSvg.getAttribute("class") === "pl-nav-switcher__lock", "the locked row shows the collapsed SVG lock");
+    assert.equal(danger.querySelector(".pl-nav-switcher__lock"), null, "a plain disabled row has no lock");
+    assert.equal(/🔒/.test(m.menu().textContent), false, "the collapsed menu never renders the rail's 🔒 emoji");
+    await clickEl(audit);
+    await keydown(audit, "Enter");
+    await flush();
+    assert.deepEqual(m.calls.select, [], "neither pointer nor Enter selects a disabled/locked section");
+  });
+});
+
+describe("Tabs/SideNav responsive switcher is additive — server output unchanged (navigation, #609 ds-o0k)", () => {
+  const tabsFixture = {
+    ariaLabel: "Section",
+    active: "overview",
+    onSelect: () => {},
+    items: [
+      { id: "overview", label: "Overview" },
+      { id: "activity", label: "Activity", badge: 12 },
+      { id: "settings", label: "Settings" },
+      { id: "locked", label: "Locked", locked: true },
+    ],
+  };
+  const sideFixture = {
+    ariaLabel: "Workspace sections",
+    active: "identity",
+    onSelect: () => {},
+    items: [
+      { id: "identity", label: "Identity" },
+      { id: "tools", label: "Tools", badge: 8 },
+      { id: "audit", label: "Audit log", locked: true },
+    ],
+  };
+
+  it("Tabs non-responsive SSR is byte-identical and carries no switcher/menu/select/wrap", () => {
+    const a = renderToStaticMarkup(h(Tabs, { ...tabsFixture }));
+    const b = renderToStaticMarkup(h(Tabs, { ...tabsFixture }));
+    assert.equal(a, b, "non-responsive Tabs SSR is byte-identical across renders (same fixtures)");
+    assert.ok(a.startsWith('<div class="pl-tabs"'), "the non-responsive root is exactly the plain strip");
+    assert.equal(/pl-tabs-wrap/.test(a), false, "no responsive wrap in non-responsive output");
+    assert.equal(/pl-tabs__switcher/.test(a), false, "no collapsed ghost switcher");
+    assert.equal(/pl-menu/.test(a), false, "no menu is rendered");
+    assert.equal(/<select/.test(a), false, "no native select");
+  });
+
+  it("SideNav non-responsive SSR is byte-identical and carries no switcher/menu/select", () => {
+    const a = renderToStaticMarkup(h(SideNav, { ...sideFixture }));
+    const b = renderToStaticMarkup(h(SideNav, { ...sideFixture }));
+    assert.equal(a, b, "non-responsive SideNav SSR is byte-identical across renders (same fixtures)");
+    assert.ok(a.startsWith('<div class="pl-sidenav-wrap"'), "the non-responsive root is the plain wrap");
+    assert.equal(/pl-sidenav-wrap--responsive/.test(a), false, "no responsive wrap modifier");
+    assert.equal(/pl-sidenav__switcher/.test(a), false, "no collapsed ghost switcher");
+    assert.equal(/pl-menu/.test(a), false, "no menu is rendered");
+    assert.equal(/<select/.test(a), false, "no native select");
+  });
+
+  it("the responsive EXPANDED Tabs strip / SideNav rail are byte-identical to their non-responsive markup", async () => {
+    const render = async (el) => {
+      const c = document.createElement("div");
+      document.body.appendChild(c);
+      const r = createRoot(c);
+      await act(async () => r.render(el));
+      mounts.push({ root: r, container: c });
+      return c;
+    };
+    const nrTabs = await render(h(Tabs, { ...tabsFixture }));
+    const rTabs = await render(h(Tabs, { ...tabsFixture, responsive: true }));
+    const nrStrip = nrTabs.querySelector(".pl-tabs");
+    const rStrip = rTabs.querySelector(".pl-tabs-wrap--responsive > .pl-tabs");
+    assert.ok(nrStrip && rStrip, "both Tabs strips render");
+    assert.equal(rStrip.outerHTML, nrStrip.outerHTML, "the responsive expanded Tabs strip equals the non-responsive strip");
+    assert.ok(rTabs.querySelector(".pl-tabs__collapsed .pl-tabs__switcher"), "the responsive Tabs wrap additionally renders the collapsed ghost switcher");
+
+    const nrSide = await render(h(SideNav, { ...sideFixture }));
+    const rSide = await render(h(SideNav, { ...sideFixture, responsive: true }));
+    const nrRail = nrSide.querySelector(".pl-sidenav");
+    const rRail = rSide.querySelector(".pl-sidenav-wrap--responsive > .pl-sidenav");
+    assert.ok(nrRail && rRail, "both SideNav rails render");
+    assert.equal(rRail.outerHTML, nrRail.outerHTML, "the responsive expanded SideNav rail equals the non-responsive rail");
+    assert.ok(rSide.querySelector(".pl-sidenav__collapsed .pl-sidenav__switcher"), "the responsive SideNav wrap additionally renders the collapsed ghost switcher");
+  });
+});
+
+// ── Shared switcher styling is tokenized, not hardcoded (ui-css/navigation.css, #609 ds-o0k) ─
+describe("collapsed Tabs/SideNav switcher — tokenized styling (navigation.css, #609)", () => {
+  const css = readFileSync(resolve(__dirname, "../../ui-css/styles/navigation.css"), "utf8");
+  const block = css.match(/\.pl-tabs__switcher,\s*\.pl-sidenav__switcher \{([^}]*)\}/)?.[1] ?? "";
+  it("drives the shared ghost trigger font-size from --pl-font-size-sm, with no hardcoded px", () => {
+    assert.ok(block, "the grouped .pl-tabs__switcher, .pl-sidenav__switcher rule exists");
+    assert.match(block, /font-size:\s*var\(--pl-font-size-sm\)/, "font-size uses the live design token");
+    assert.doesNotMatch(block, /font-size:\s*\d+px/, "no hardcoded font-size px remains");
   });
 });
