@@ -6,6 +6,7 @@ import type { ReactNode } from "react";
 import { forwardRef, useCallback, useImperativeHandle, useState } from "react";
 import * as RDropdown from "@radix-ui/react-dropdown-menu";
 import { cx } from "./internal";
+import { SCOPE_MOUNT_STYLE, useScopedThemePortal } from "./scoped-theme-portal.internal";
 
 export type MenuHandle = {
   /** Open the menu. Pass viewport coords (e.g. from a contextmenu event) to
@@ -32,6 +33,13 @@ export const Menu = forwardRef<MenuHandle, MenuProps>(function Menu(
 ) {
   const [open, setOpen] = useState(false);
   const [coords, setCoords] = useState<{ x: number; y: number } | null>(null);
+  // Portal the content into a node inside the originating theme scope (shared with the
+  // private NavigationMenu, see ./scoped-theme-portal.internal) so a menu opened from a
+  // locally-scoped theme — a light island in a dark page, a white-label consumer's --pl-*
+  // overrides — inherits that scope's tokens instead of the root theme / document.body.
+  // The public API, content markup/classes, positioning, height and keyboard are unchanged;
+  // only the portal's mount location moves into scope.
+  const { scopeRef, container } = useScopedThemePortal();
   const setOpenState = useCallback(
     (o: boolean) => {
       setOpen(o);
@@ -63,12 +71,21 @@ export const Menu = forwardRef<MenuHandle, MenuProps>(function Menu(
           />
         </RDropdown.Trigger>
       )}
-      <RDropdown.Portal>
+      {/* Zero-box mount node — commits inside the originating scope and hosts the portaled
+          content so the local token cascade reaches it (see ./scoped-theme-portal.internal).
+          `display: contents` means no layout/visual impact; it is purely a cascade carrier.
+          It is deliberately NOT aria-hidden: the portaled menu content is its DOM descendant,
+          so aria-hidden would hide the whole open menu from assistive technology; the empty
+          node contributes nothing to the a11y tree on its own. */}
+      <span ref={scopeRef} style={SCOPE_MOUNT_STYLE} />
+      <RDropdown.Portal container={container ?? undefined}>
         {/* The public Menu intentionally keeps Radix's default close-autofocus: on
             dismiss, focus returns to the trigger (WCAG 2.4.3). The opt-in editor
             handoff that suppresses that return for a single close lives in the private
             navigation-menu.internal composition (#609), not here — this surface's
-            behavior, markup and keyboard contract are unchanged. */}
+            behavior, markup and keyboard contract are unchanged. The scoped-theme portal
+            boundary (#609 C) only moves WHERE the content mounts (into the originating
+            scope), never its class list, positioning or keyboard. */}
         <RDropdown.Content className={cx("pl-menu", className)} align={align} sideOffset={4} collisionPadding={8} loop>
           {children}
         </RDropdown.Content>
