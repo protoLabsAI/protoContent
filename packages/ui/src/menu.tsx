@@ -64,6 +64,11 @@ export const Menu = forwardRef<MenuHandle, MenuProps>(function Menu(
         </RDropdown.Trigger>
       )}
       <RDropdown.Portal>
+        {/* The public Menu intentionally keeps Radix's default close-autofocus: on
+            dismiss, focus returns to the trigger (WCAG 2.4.3). The opt-in editor
+            handoff that suppresses that return for a single close lives in the private
+            navigation-menu.internal composition (#609), not here — this surface's
+            behavior, markup and keyboard contract are unchanged. */}
         <RDropdown.Content className={cx("pl-menu", className)} align={align} sideOffset={4} collisionPadding={8} loop>
           {children}
         </RDropdown.Content>

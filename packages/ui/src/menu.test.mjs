@@ -78,7 +78,7 @@ const { act } = await import("react");
 const { createRoot } = await import("react-dom/client");
 const { Menu, MenuItem } = await import(outfile);
 const { MenuSub, MenuSeparator } = await import(outfile);
-const { NavigationMenu, RadioGroup, RadioItem } = await import(navOutfile);
+const { NavigationMenu, RadioGroup, RadioItem, useEditorHandoff, RenameMenuItem } = await import(navOutfile);
 
 const h = React.createElement;
 
@@ -393,5 +393,224 @@ describe("private radio composition — navigation, typeahead, dismiss (#609)", 
     await keydown(document.activeElement ?? document.body, "Escape");
     await flush();
     assert.equal(m.content(), null, "Escape dismisses the menu");
+  });
+});
+
+// ── Close-autofocus editor handoff (navigation-menu.internal, #609 foundation B) ─────
+// Two layers of coverage, honestly separated:
+//   • Controller-level tests drive the `useEditorHandoff` controller's RUNTIME logic
+//     directly — arm / registerTarget / handleCloseAutoFocus / reset against a fake close
+//     event (a preventDefault spy) and a fake focus target (a focus() counter). They do
+//     NOT go through Radix, so they pin the arm → suppress → hand-off-once contract
+//     deterministically, independent of the emulator.
+//   • Integration tests mount the real composition (NavigationMenu + RenameMenuItem + an
+//     external editor sharing the controller) and drive it through Radix in happy-dom.
+// Emulator coverage + limits: happy-dom tracks document.activeElement for element.focus()
+// and dispatches Radix's FocusScope close-autofocus, so BOTH the default return-to-trigger
+// focus and the suppressed-then-handed-off focus are observable here (verified below). It
+// is an emulated DOM, NOT a real browser or AT: focus-visible styling, native tab order,
+// and screen-reader announcement are out of scope and are not asserted as behavioral.
+const closeEvent = () => ({ defaultPrevented: false, preventDefault() { this.defaultPrevented = true; } });
+
+/** Mount a bare component that just runs `useEditorHandoff`, capturing the (stable)
+ *  controller so a test can call its methods directly. */
+async function mountHandoff() {
+  const container = document.createElement("div");
+  document.body.appendChild(container);
+  const root = createRoot(container);
+  let controller;
+  function Probe() {
+    controller = useEditorHandoff();
+    return null;
+  }
+  await act(async () => root.render(h(Probe)));
+  mounts.push({ root, container });
+  return controller;
+}
+
+describe("editor handoff controller — close-autofocus suppression + hand-off (#609)", () => {
+  it("arms, suppresses the trigger autofocus, and hands focus to a target that mounts afterward — exactly once", async () => {
+    const ho = await mountHandoff();
+    const target = { count: 0, focus() { this.count += 1; } };
+    ho.arm();
+    const ev = closeEvent();
+    ho.handleCloseAutoFocus(ev);
+    assert.equal(ev.defaultPrevented, true, "an armed close suppresses the return-to-trigger autofocus");
+    assert.equal(target.count, 0, "focus() is never called while the target is absent");
+    ho.registerTarget(target);
+    assert.equal(target.count, 1, "the editor receives focus once it mounts");
+    ho.registerTarget(target); // a re-registration must not re-focus
+    const ev2 = closeEvent();
+    ho.handleCloseAutoFocus(ev2);
+    assert.equal(target.count, 1, "focus is handed off exactly once");
+    assert.equal(ev2.defaultPrevented, false, "the handoff was consumed — a later close is not suppressed");
+  });
+
+  it("is a no-op when no handoff is armed: the default close autofocus stands", async () => {
+    const ho = await mountHandoff();
+    const target = { count: 0, focus() { this.count += 1; } };
+    ho.registerTarget(target);
+    const ev = closeEvent();
+    ho.handleCloseAutoFocus(ev);
+    assert.equal(ev.defaultPrevented, false, "an unarmed close is left to Radix's default (trigger refocus)");
+    assert.equal(target.count, 0, "and the external editor is never focused");
+  });
+
+  it("hands off a target already mounted at close time — on close, not on arm/register, and once", async () => {
+    const ho = await mountHandoff();
+    const target = { count: 0, focus() { this.count += 1; } };
+    ho.registerTarget(target);
+    assert.equal(target.count, 0, "registering the target does not move focus");
+    ho.arm();
+    assert.equal(target.count, 0, "arming while the menu is open does not move focus (the handoff lands on close)");
+    const ev = closeEvent();
+    ho.handleCloseAutoFocus(ev);
+    assert.equal(ev.defaultPrevented, true, "the close is suppressed");
+    assert.equal(target.count, 1, "focus lands on close, exactly once");
+  });
+
+  it("drops an unconsumed handoff on the next open (reset): no stale suppression or focus", async () => {
+    const ho = await mountHandoff();
+    const target = { count: 0, focus() { this.count += 1; } };
+    ho.arm(); // armed, but the editor never mounts
+    ho.reset(); // simulate the menu opening again
+    const ev = closeEvent();
+    ho.handleCloseAutoFocus(ev);
+    assert.equal(ev.defaultPrevented, false, "a stale handoff no longer suppresses the default");
+    ho.registerTarget(target);
+    assert.equal(target.count, 0, "and a stale handoff never focuses a later-mounted editor");
+  });
+
+  it("is safe when the target is absent at close and when it is removed: no throw, suppress, then focus once it appears", async () => {
+    const ho = await mountHandoff();
+    const target = { count: 0, focus() { this.count += 1; } };
+    ho.arm();
+    const ev = closeEvent();
+    assert.doesNotThrow(() => ho.handleCloseAutoFocus(ev), "no throw when the target is absent at close");
+    assert.equal(ev.defaultPrevented, true, "the trigger steal is still suppressed with no target present");
+    ho.registerTarget(null); // an unmount while a handoff is owed must not focus or throw
+    assert.equal(target.count, 0, "a removed/absent target is never focused");
+    ho.registerTarget(target); // the target finally appears
+    assert.equal(target.count, 1, "focus is handed off once the target appears, exactly once");
+  });
+});
+
+/**
+ * Mount the real composition: a NavigationMenu with a focusable <button> trigger, a small
+ * radio group, a MenuSeparator, and a RenameMenuItem whose select arms the shared handoff
+ * and mounts an external editor (an input registered as the handoff target). `calls`
+ * records radio value changes, open/close transitions, and editor focus() invocations.
+ */
+async function mountRenameMenu({ className = "pl-test-handoff" } = {}) {
+  const calls = { value: [], open: [], focus: 0 };
+  const container = document.createElement("div");
+  document.body.appendChild(container);
+  const root = createRoot(container);
+  const ref = React.createRef();
+  let setEditingExternal;
+  function Editor({ handoff }) {
+    const inputRef = React.useRef(null);
+    // Register a focus-spy target on mount, clear it on unmount. The controller focuses it
+    // deterministically once the handoff is owed and the node is present — no autoFocus.
+    React.useLayoutEffect(() => {
+      handoff.registerTarget({ focus: () => { calls.focus += 1; inputRef.current?.focus(); } });
+      return () => handoff.registerTarget(null);
+    }, [handoff]);
+    return h("input", { className: `${className}-editor`, "aria-label": "Session name", ref: inputRef });
+  }
+  function Host() {
+    const handoff = useEditorHandoff();
+    const [editing, setEditing] = React.useState(false);
+    setEditingExternal = setEditing;
+    return h(
+      React.Fragment,
+      null,
+      h(
+        NavigationMenu,
+        {
+          ref,
+          label: "Session",
+          className,
+          handoff,
+          onOpenChange: (o) => calls.open.push(o),
+          trigger: h("button", { type: "button", className: `${className}-trigger` }, "Open"),
+        },
+        h(
+          RadioGroup,
+          { label: "Session mode", value: "a", onValueChange: (v) => calls.value.push(v) },
+          h(RadioItem, { value: "a", textValue: "A" }, "A"),
+          h(RadioItem, { value: "b", textValue: "B" }, "B"),
+        ),
+        h(MenuSeparator, null),
+        h(RenameMenuItem, { handoff, onSelect: () => setEditingExternal(true) }, "Rename…"),
+      ),
+      editing ? h(Editor, { handoff }) : null,
+    );
+  }
+  await act(async () => root.render(h(Host)));
+  const record = { root, container };
+  mounts.push(record);
+  const content = () => document.querySelector(`.pl-menu.${className}`);
+  return {
+    calls,
+    content,
+    trigger: () => document.querySelector(`.${className}-trigger`),
+    editor: () => document.querySelector(`.${className}-editor`),
+    renameRow: () => [...document.querySelectorAll('[role="menuitem"]')].find((n) => /Rename/.test(n.textContent)),
+    open: async () => {
+      await act(async () => ref.current.open());
+      await flush();
+    },
+    cleanup: async () => {
+      await act(async () => root.unmount());
+      container.remove();
+      const i = mounts.indexOf(record);
+      if (i >= 0) mounts.splice(i, 1);
+    },
+  };
+}
+
+describe("editor handoff integration through Radix (navigation-menu.internal, #609)", () => {
+  it("rename hands focus to the mounted editor — closes once, suppresses the trigger steal, no radio change", async () => {
+    const m = await mountRenameMenu({ className: "pl-test-handoff-active" });
+    await m.open();
+    assert.ok(m.content(), "the menu is open");
+    assert.equal(m.editor(), null, "the editor is not mounted until rename is chosen");
+    await clickEl(m.renameRow());
+    await flush();
+    assert.equal(m.content(), null, "selecting rename closes the menu");
+    assert.ok(m.editor(), "the external editor is mounted outside the menu");
+    assert.equal(document.activeElement === m.editor(), true, "focus is handed to the editor");
+    assert.equal(document.activeElement === m.trigger(), false, "the trigger does not steal focus back");
+    assert.equal(m.calls.focus, 1, "the editor is focused exactly once");
+    assert.deepEqual(m.calls.value, [], "choosing rename never fires a radio value change");
+    assert.deepEqual(m.calls.open, [true, false], "open fires once and close fires once — no duplicate callbacks");
+  });
+
+  it("default path: Escape with no handoff returns focus to the trigger and never mounts/focuses the editor", async () => {
+    const m = await mountRenameMenu({ className: "pl-test-handoff-default" });
+    await m.open();
+    await keydown(document.activeElement ?? document.body, "Escape");
+    await flush();
+    assert.equal(m.content(), null, "Escape dismisses the menu");
+    assert.equal(document.activeElement === m.trigger(), true, "focus returns to the trigger — Radix default preserved");
+    assert.equal(m.editor(), null, "a plain dismissal mounts no editor");
+    assert.equal(m.calls.focus, 0, "and hands off no focus");
+  });
+
+  it("no stale handoff: after a rename handoff, reopening and dismissing normally refocuses the trigger", async () => {
+    const m = await mountRenameMenu({ className: "pl-test-handoff-stale" });
+    await m.open();
+    await clickEl(m.renameRow());
+    await flush();
+    assert.equal(m.calls.focus, 1, "the handoff fired on rename");
+    assert.ok(m.editor(), "the editor is mounted");
+    await m.open(); // reopen — a fresh open resets any unconsumed handoff
+    assert.ok(m.content(), "the menu reopened");
+    await keydown(document.activeElement ?? document.body, "Escape");
+    await flush();
+    assert.equal(m.content(), null, "the menu closed again");
+    assert.equal(document.activeElement === m.trigger(), true, "the next close returns focus to the trigger — no stale handoff");
+    assert.equal(m.calls.focus, 1, "no extra handoff focus occurred");
   });
 });
