@@ -39,20 +39,24 @@ export type TabItem = {
 // editor/handoff (unlike TabBar). The private radio composition owns all keyboard/roving-focus/
 // typeahead/selection + the scoped-theme portal; this only wires slots, classes and names.
 
-/** Plain primary text from a possibly-rich label `ReactNode` — used for a radio row's
- *  typeahead `textValue` and the ghost trigger's accessible name, so neither depends on a
- *  badge/check/icon (those are decorative) nor on rendering output. It reads strings/numbers
- *  and descends ONLY into intrinsic (host-tagged) elements' children; a function/class element
- *  (opaque content) is never evaluated and yields no text, so the caller falls back to the
- *  item's stable `id`. */
+/** Plain primary text from a possibly-rich label `ReactNode` — used ONLY for a radio row's
+ *  typeahead `textValue`, so matching never depends on a badge/check/icon (decorative) nor on
+ *  render output. It reads strings/numbers, flattens arrays, descends through transparent
+ *  `Fragment` wrappers and into intrinsic (host-tagged) elements' children; a function/class
+ *  element (opaque content) is NEVER evaluated and yields no text, so the caller falls back to
+ *  the item's stable `id`. (The ghost trigger's accessible name is deliberately NOT derived from
+ *  this — it is composed with `aria-labelledby` from the label React actually renders, see
+ *  `NavCollapsedSwitcher`, so it stays correct even for an opaque/Fragment label.) */
 function navPrimaryText(node: ReactNode): string {
   if (node == null || typeof node === "boolean") return "";
   if (typeof node === "string") return node;
   if (typeof node === "number") return String(node);
   if (Array.isArray(node)) return node.map(navPrimaryText).join("");
   if (isValidElement(node)) {
-    // Only intrinsic elements (a string tag like "span"/"strong") are safe to read; never
-    // invoke a component to "see" its output.
+    // A Fragment is a transparent wrapper (no component to invoke) — descend into its children.
+    if (node.type === Fragment) return navPrimaryText((node.props as { children?: ReactNode }).children);
+    // Only intrinsic elements (a string tag like "span"/"strong") are otherwise safe to read;
+    // never invoke a component to "see" its output.
     return typeof node.type === "string" ? navPrimaryText((node.props as { children?: ReactNode }).children) : "";
   }
   return "";
@@ -60,8 +64,10 @@ function navPrimaryText(node: ReactNode): string {
 
 /** One collapsed-switcher radio row, shared by responsive Tabs + SideNav. Preserves the item's
  *  icon + badge slots, adds an SVG lock for a `locked` row (the collapsed menu uses the SVG,
- *  never the expanded strip's 🔒 emoji), refuses a `disabled` OR `locked` row exactly as the old
- *  <select> did, and keeps typeahead/accessible name label-only (navPrimaryText, id fallback). */
+ *  never the expanded strip's 🔒 emoji), and refuses a `disabled` OR `locked` row exactly as the
+ *  old <select> did. Typeahead `textValue` is the label's primary text (`navPrimaryText`) with an
+ *  `id` fallback for opaque content; the row's accessible name is its label slot alone (icon +
+ *  badge are aria-hidden). */
 function NavSwitcherItem({ item }: { item: TabItem }) {
   const textValue = navPrimaryText(item.label).trim() || item.id;
   // The trailing (aria-hidden) badge slot carries any existing badge plus the collapsed lock
@@ -99,9 +105,13 @@ function NavSwitcherItem({ item }: { item: TabItem }) {
  *  `prefix` scopes the per-component BEM classes (`pl-tabs__switcher*` / `pl-sidenav__switcher*`);
  *  `children` are the `RadioItem` rows (and, for grouped SideNav, `MenuLabel` headings) that fill
  *  the single radio group. The trigger shows the active item's icon + CSS-ellipsized label + a
- *  fixed down chevron; its accessible name LEADS with the active label's primary text (WCAG 2.5.3
- *  Label in Name) then the menu context (WCAG 4.1.2), falling back to the context alone when no
- *  active item resolves. The menu surface + group keep `menuLabel` as their own distinct name. */
+ *  fixed down chevron. Its accessible name is composed with `aria-labelledby` from the VISIBLE
+ *  label node React actually renders (so the browser-computed name CONTAINS the on-screen label —
+ *  WCAG 2.5.3 Label in Name — even for an opaque component or a Fragment, neither of which we may
+ *  execute to read text from) followed by a visually-hidden context span carrying the menu label
+ *  (WCAG 4.1.2). The icon + caret are `aria-hidden` and excluded from the name. With no active
+ *  item the label span itself shows the context, so it is referenced alone (no duplicated word).
+ *  The menu surface + group keep `menuLabel` as their own distinct name. */
 function NavCollapsedSwitcher({
   prefix,
   menuClassName,
@@ -119,16 +129,27 @@ function NavCollapsedSwitcher({
   onSelect: (id: string) => void;
   children: ReactNode;
 }) {
-  const activeText = activeItem ? navPrimaryText(activeItem.label).trim() || activeItem.id : null;
-  const triggerName = activeText ? `${activeText}, ${menuLabel}` : menuLabel;
+  // Two stable ids wire the trigger's accessible name to the DOM it ACTUALLY renders rather than
+  // to a string guessed from the label node (which can't see inside an opaque component without
+  // executing it — forbidden): aria-labelledby → the visible label span, then the context span.
+  const labelId = useId();
+  const contextId = useId();
+  const labelledBy = activeItem ? `${labelId} ${contextId}` : labelId;
   const trigger = (
-    <button type="button" className={`${prefix}__switcher`} aria-label={triggerName}>
+    <button type="button" className={`${prefix}__switcher`} aria-labelledby={labelledBy}>
       {activeItem?.icon != null && (
         <span className={`${prefix}__switcher-icon`} aria-hidden>
           {activeItem.icon}
         </span>
       )}
-      <span className={`${prefix}__switcher-label`}>{activeItem ? activeItem.label : menuLabel}</span>
+      <span className={`${prefix}__switcher-label`} id={labelId}>
+        {activeItem ? activeItem.label : menuLabel}
+      </span>
+      {activeItem && (
+        <span className="pl-nav-switcher__context" id={contextId}>
+          {menuLabel}
+        </span>
+      )}
       <svg
         className={`${prefix}__switcher-caret`}
         viewBox="0 0 16 16"

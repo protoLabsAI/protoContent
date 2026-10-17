@@ -391,6 +391,22 @@
   margin-left: 4px;
   opacity: 0.6;
 }
+/* The ghost trigger composes its accessible name via aria-labelledby from the VISIBLE active-label
+   span plus this context span (the menu label), so the browser-computed name always contains the
+   on-screen label even for an opaque/Fragment ReactNode (WCAG 2.5.3/4.1.2). The context word is
+   for assistive tech only — visually hidden but kept IN the a11y tree (clipped, NOT display:none,
+   which some AT drop from an aria-labelledby reference). */
+.pl-nav-switcher__context {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
 
 /* ── Board (kanban) ────────────────────────────────────────────────────────── */
 .pl-board {

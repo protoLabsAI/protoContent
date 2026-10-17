@@ -225,6 +225,41 @@ async function flush() {
 }
 const labelText = (el) => el?.querySelector?.(".pl-menu__label")?.textContent ?? el?.textContent ?? null;
 
+// Minimal WCAG "accessible name" computation (accname 1.2) — enough of the algorithm to assert the
+// ghost trigger's BROWSER-COMPUTED name, not merely its aria-label attribute. If aria-labelledby is
+// present the name is each referenced element's text alternative joined by a space (a DIRECTLY
+// referenced element contributes even when visually hidden — accname §2A); else aria-label; else the
+// element's own subtree. In every branch an aria-hidden="true" subtree (icon/badge/caret) is
+// excluded. happy-dom computes no AT name, so we derive it here from the rendered DOM — this is what
+// a browser's name computation yields for the trigger, so an opaque/Fragment label that actually
+// renders "Zebra"/"Fragment" must surface in the name even though no string was read from it.
+function axSubtreeText(node) {
+  if (node.nodeType === 3) return node.textContent; // text node
+  if (node.nodeType !== 1) return ""; // comment / other
+  if (node.getAttribute("aria-hidden") === "true") return ""; // decorative — excluded from the name
+  let out = "";
+  for (const child of node.childNodes) out += axSubtreeText(child);
+  return out;
+}
+function accName(el) {
+  const labelledby = el.getAttribute("aria-labelledby");
+  if (labelledby) {
+    return labelledby
+      .split(/\s+/)
+      .filter(Boolean)
+      .map((id) => {
+        const ref = el.ownerDocument.getElementById(id);
+        return ref ? axSubtreeText(ref) : "";
+      })
+      .join(" ")
+      .replace(/\s+/g, " ")
+      .trim();
+  }
+  const label = el.getAttribute("aria-label");
+  if (label != null && label.trim() !== "") return label.trim();
+  return axSubtreeText(el).replace(/\s+/g, " ").trim();
+}
+
 /**
  * Mount a CONTROLLED radio NavigationMenu (opened imperatively so Content renders) with
  * default theme rows — Light (rich <strong> label + "New" badge), Dark (with an icon),
@@ -2296,7 +2331,7 @@ describe("collapsed Tabs switcher — selection + slots (navigation, #609)", () 
     const m = await mountTabs({ ariaLabel: undefined, initialActive: "overview" });
     await m.openMenu();
     assert.equal(m.menu().getAttribute("aria-label"), "Select tab", "with no ariaLabel the menu context falls back to 'Select tab'");
-    assert.ok(m.trigger().getAttribute("aria-label").includes("Select tab"), "and so does the trigger's name");
+    assert.ok(accName(m.trigger()).includes("Select tab"), "and so does the trigger's computed name");
   });
 });
 
@@ -2420,6 +2455,20 @@ describe("collapsed Tabs switcher — rich label primary text + label-only typea
     assert.equal(labelText(document.activeElement), "Light", "the opaque component's rendered text ('Zebra') never drives typeahead — 'z' matches nothing, focus is unchanged");
     await c.cleanup();
   });
+
+  it("extracts primary text through a transparent Fragment label for typeahead (still never executing components)", async () => {
+    const fragItems = [
+      { id: "alpha", label: "Alpha" },
+      { id: "frag", label: h(React.Fragment, null, "Frag", h("span", null, "ment")) },
+    ];
+    const m = await mountTabs({ items: fragItems, initialActive: "alpha" });
+    await m.openMenu();
+    await act(async () => m.menu().focus());
+    await keydown(m.menu(), "f");
+    await flush();
+    assert.equal(labelText(document.activeElement), "Fragment", "typing 'f' matches the Fragment label's extracted primary text, not the id");
+    await m.cleanup();
+  });
 });
 
 describe("collapsed Tabs switcher — trigger accessible name (navigation, #609 — WCAG 2.5.3/4.1.2)", () => {
@@ -2433,16 +2482,58 @@ describe("collapsed Tabs switcher — trigger accessible name (navigation, #609 
         { id: "b", label: "Activity" },
       ],
     });
-    const name = m.trigger().getAttribute("aria-label");
+    // The browser-COMPUTED name (not merely an aria-label attribute): composed via aria-labelledby
+    // from the rendered label span + the hidden context span.
+    const name = accName(m.trigger());
     assert.ok(name.includes(longLabel), "label-in-name: the accessible name contains the complete active label text");
     assert.ok(name.includes("Section"), "and carries the menu's context");
     assert.ok(name.indexOf(longLabel) < name.indexOf("Section"), "the visible label leads the name (speech input 'click <label>' matches on-screen text)");
     assert.equal(m.trigger().querySelector(".pl-tabs__switcher-label strong").textContent, longLabel, "the full rich label is in the DOM (CSS ellipsizes it, nothing is lost)");
+    assert.equal(m.trigger().getAttribute("aria-label"), null, "the trigger is named by composition (aria-labelledby), not an overriding aria-label");
+    assert.ok(m.trigger().getAttribute("aria-labelledby"), "aria-labelledby wires the name to the rendered DOM");
     await m.cleanup();
 
     const none = await mountTabs({ ariaLabel: "Section", initialActive: "does-not-exist", items: [{ id: "a", label: "A" }] });
-    assert.equal(none.trigger().getAttribute("aria-label"), "Section", "no active tab → the context label alone (never empty/absent)");
+    assert.equal(accName(none.trigger()), "Section", "no active tab → the context label alone (never empty/absent)");
     assert.equal(none.trigger().querySelector(".pl-tabs__switcher-label").textContent, "Section", "and the visible label shows that same fallback");
+  });
+
+  it("derives the name from the ACTUAL rendered DOM of an opaque-component active label — the id fallback never leaks into the name", async () => {
+    // Opaque renders <span>Zebra</span>. navPrimaryText cannot (and must not) read inside it, so the
+    // old aria-label path produced "opq, Section" — the visible word "Zebra" absent (WCAG 2.5.3
+    // failure). aria-labelledby points at the span the component actually rendered, so the computed
+    // name contains "Zebra" and never the opaque id.
+    const Opaque = () => h("span", null, "Zebra");
+    const m = await mountTabs({
+      ariaLabel: "Section",
+      initialActive: "opq",
+      items: [
+        { id: "opq", label: h(Opaque) },
+        { id: "b", label: "Activity" },
+      ],
+    });
+    assert.equal(m.trigger().querySelector(".pl-tabs__switcher-label").textContent, "Zebra", "the trigger visibly renders the opaque component's output");
+    const name = accName(m.trigger());
+    assert.ok(name.includes("Zebra"), "label-in-name: the computed name contains the visibly-rendered text, not the item id");
+    assert.equal(/\bopq\b/.test(name), false, "the opaque id never appears in the trigger's accessible name");
+    assert.ok(name.indexOf("Zebra") < name.indexOf("Section"), "the visibly-rendered label leads the menu context");
+    await m.cleanup();
+  });
+
+  it("derives the name from a Fragment active label's combined rendered text", async () => {
+    const f = await mountTabs({
+      ariaLabel: "Section",
+      initialActive: "frag",
+      items: [
+        { id: "frag", label: h(React.Fragment, null, "Frag", h("span", null, "ment")) },
+        { id: "b", label: "Activity" },
+      ],
+    });
+    assert.equal(f.trigger().querySelector(".pl-tabs__switcher-label").textContent, "Fragment", "a Fragment active label renders its combined text on the trigger");
+    const fname = accName(f.trigger());
+    assert.ok(fname.includes("Fragment"), "the computed name contains the Fragment's rendered text");
+    assert.ok(fname.indexOf("Fragment") < fname.indexOf("Section"), "the Fragment text leads the menu context");
+    await f.cleanup();
   });
 });
 
@@ -2512,7 +2603,7 @@ describe("collapsed SideNav switcher — selection, required ariaLabel, dismiss 
     assert.equal(m.container.querySelector("select"), null, "no native <select> remains in the collapsed path");
     assert.equal(m.menu().getAttribute("aria-label"), "Workspace sections", "the menu surface keeps the required ariaLabel");
     assert.equal(m.menu().querySelector('[role="group"]').getAttribute("aria-label"), "Workspace sections", "the radio group keeps it");
-    assert.ok(m.trigger().getAttribute("aria-label").includes("Identity"), "while the trigger name additionally names the active section");
+    assert.ok(accName(m.trigger()).includes("Identity"), "while the trigger's computed name additionally names the active section");
     assert.equal(labelText(m.checkedRadio()), "Identity", "the checked row is the active section");
 
     await clickEl(m.radios()[1]); // Tools
@@ -2570,6 +2661,62 @@ describe("collapsed SideNav switcher — disabled/locked refusal + collapsed SVG
     await keydown(audit, "Enter");
     await flush();
     assert.deepEqual(m.calls.select, [], "neither pointer nor Enter selects a disabled/locked section");
+  });
+});
+
+describe("collapsed SideNav switcher — trigger accessible name (navigation, #609 — WCAG 2.5.3/4.1.2)", () => {
+  it("names the trigger from the rendered opaque/Fragment active label (never the id), leading the required ariaLabel context", async () => {
+    const Opaque = () => h("span", null, "Zebra");
+    const m = await mountSideNav({
+      ariaLabel: "Workspace sections",
+      initialActive: "opq",
+      items: [
+        { id: "opq", label: h(Opaque) },
+        { id: "tools", label: "Tools" },
+      ],
+    });
+    assert.equal(m.trigger().querySelector(".pl-sidenav__switcher-label").textContent, "Zebra", "the trigger visibly renders the opaque component's output");
+    const name = accName(m.trigger());
+    assert.ok(name.includes("Zebra"), "label-in-name: the computed name contains the visibly-rendered text");
+    assert.equal(/\bopq\b/.test(name), false, "the opaque id never appears in the accessible name");
+    assert.ok(name.indexOf("Zebra") < name.indexOf("Workspace sections"), "the visibly-rendered label leads the required ariaLabel context");
+    assert.equal(m.trigger().getAttribute("aria-label"), null, "named by composition (aria-labelledby), not an overriding aria-label");
+    await m.cleanup();
+
+    const f = await mountSideNav({
+      ariaLabel: "Workspace sections",
+      initialActive: "frag",
+      items: [
+        { id: "frag", label: h(React.Fragment, null, "Frag", h("span", null, "ment")) },
+        { id: "tools", label: "Tools" },
+      ],
+    });
+    assert.equal(f.trigger().querySelector(".pl-sidenav__switcher-label").textContent, "Fragment", "a Fragment active label renders its combined text on the trigger");
+    const fname = accName(f.trigger());
+    assert.ok(fname.includes("Fragment"), "the computed name contains the Fragment's rendered text");
+    assert.ok(fname.indexOf("Fragment") < fname.indexOf("Workspace sections"), "the Fragment text leads the context");
+    await f.cleanup();
+  });
+
+  it("leads with a full long/rich active label, and falls back to the required ariaLabel alone with no active section", async () => {
+    const longLabel = "Workspace members and seat assignment overview";
+    const m = await mountSideNav({
+      ariaLabel: "Workspace sections",
+      initialActive: "a",
+      items: [
+        { id: "a", label: h("strong", null, longLabel) },
+        { id: "tools", label: "Tools" },
+      ],
+    });
+    const name = accName(m.trigger());
+    assert.ok(name.includes(longLabel), "the complete rich label is in the computed name");
+    assert.ok(name.indexOf(longLabel) < name.indexOf("Workspace sections"), "the visible label leads the context");
+    assert.equal(m.trigger().querySelector(".pl-sidenav__switcher-label strong").textContent, longLabel, "the full rich label is in the DOM (ellipsized visually)");
+    await m.cleanup();
+
+    const none = await mountSideNav({ ariaLabel: "Workspace sections", initialActive: "missing", items: [{ id: "a", label: "A" }] });
+    assert.equal(accName(none.trigger()), "Workspace sections", "no active section → the required ariaLabel alone (never empty/absent)");
+    assert.equal(none.trigger().querySelector(".pl-sidenav__switcher-label").textContent, "Workspace sections", "and the visible label shows that same fallback");
   });
 });
 
