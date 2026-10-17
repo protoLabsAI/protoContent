@@ -8,7 +8,7 @@ Three spec domains live side by side:
 - **`lab/`** — the public data feed for the inference lab: model cards, benchmark suites, measured results, and experiment write-ups.
 - **`media/`** — the catalog of approved campaign media (the files are release assets, not git): one catalog per campaign, written by the brandLaunch agent.
 
-`schemas/` defines the contract for both domains, and the human-readable docs in `docs/reference/` mirror the specs. When a mirror diverges from a spec, the spec wins and the doc is updated to match.
+`schemas/` defines the contract for every domain, and the human-readable docs in `docs/reference/` mirror the specs. When a mirror diverges from a spec, the spec wins and the doc is updated to match.
 
 ## Layout
 
