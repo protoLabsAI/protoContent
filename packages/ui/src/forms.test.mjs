@@ -47,7 +47,7 @@ buildSync({
 const React = (await import("react")).default;
 const { act } = await import("react");
 const { createRoot } = await import("react-dom/client");
-const { Input } = await import(outfile);
+const { Input, EditableText } = await import(outfile);
 
 const h = React.createElement;
 
@@ -65,6 +65,55 @@ async function render(ui) {
 
 async function click(el) {
   await act(async () => el.dispatchEvent(new window.MouseEvent("click", { bubbles: true })));
+}
+
+// Fire a keydown through React's root delegation. `isComposing` is forced onto the
+// *native* event (what the component reads via e.nativeEvent.isComposing) so the
+// per-event IME guard can be exercised independently of a compositionstart.
+async function keydown(el, key, { isComposing = false } = {}) {
+  await act(async () => {
+    const e = new window.KeyboardEvent("keydown", { key, bubbles: true, cancelable: true });
+    if (isComposing) Object.defineProperty(e, "isComposing", { value: true, configurable: true });
+    el.dispatchEvent(e);
+  });
+}
+
+// React 18/19 delegate onBlur via the bubbling `focusout` event at the root.
+async function blur(el) {
+  await act(async () => el.dispatchEvent(new window.Event("focusout", { bubbles: true })));
+}
+
+// React maps native compositionstart/compositionend → onCompositionStart/End by the
+// event's type string, so a plain typed Event suffices when CompositionEvent is absent.
+async function composition(el, type) {
+  await act(async () => {
+    const Ctor = window.CompositionEvent || window.Event;
+    el.dispatchEvent(new Ctor(type, { bubbles: true }));
+  });
+}
+
+// Set the input value through the native setter so React's value tracker notices the
+// change and fires onChange on the following `input` event.
+async function type(el, value) {
+  await act(async () => {
+    const desc = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, "value");
+    desc.set.call(el, value);
+    el.dispatchEvent(new window.Event("input", { bubbles: true }));
+  });
+}
+
+// A host that drives EditableText's controlled `editing` state and records the
+// onEditingChange callbacks (so we can assert finalize-exactly-once).
+function Controlled({ initialEditing = false, onEditingChange, ...rest }) {
+  const [editing, setEditing] = React.useState(initialEditing);
+  return h(EditableText, {
+    ...rest,
+    editing,
+    onEditingChange: (v) => {
+      onEditingChange?.(v);
+      setEditing(v);
+    },
+  });
 }
 
 beforeEach(() => {
@@ -145,5 +194,215 @@ describe("Input output without onClear is unchanged", () => {
     assert.equal(input.classList.contains("pl-input--with-icon"), true, "leading modifier applies");
     assert.equal(input.classList.contains("pl-input--with-trailing"), false, "no trailing modifier without onClear");
     assert.equal(c.querySelector(".pl-input-affix__btn"), null, "no clear button without onClear");
+  });
+});
+
+// Composition-safe, single-finalization editing for EditableText (protoContent#609
+// prerequisite). These pin the IME + finalize-once contract:
+//  - a keydown while composing (tracked lifecycle OR nativeEvent.isComposing) is the
+//    IME's — it never commits/cancels the edit
+//  - a completed composition commits exactly once on Enter
+//  - the keyboard path then a trailing blur finalizes exactly once (no duplicate
+//    onCommit / onEditingChange)
+//  - a blur mid-composition is deferred to compositionend (never a partial commit)
+//  - validation refusal keeps the session live; unchanged/empty still end it without
+//    committing; commitOnBlur=false still cancels on blur; a later session commits
+const editInput = (c) => c.querySelector("input.pl-editable__input");
+const readView = (c) => c.querySelector("span.pl-editable");
+
+describe("EditableText composition-safe, single-finalization editing", () => {
+  it("does not commit on Enter while a tracked composition is open", async () => {
+    let commits = 0;
+    const c = await render(h(EditableText, { value: "Tab", onCommit: () => (commits += 1), "aria-label": "name" }));
+    await keydown(readView(c), "Enter"); // flip to the input
+    const input = editInput(c);
+    assert.ok(input, "double-click/Enter flips the label to an input");
+    await composition(input, "compositionstart");
+    await type(input, "新規");
+    await keydown(input, "Enter"); // Enter confirms the IME candidate, not the edit
+    assert.equal(commits, 0, "Enter during composition must not commit");
+    assert.ok(editInput(c), "the edit session stays live");
+  });
+
+  it("does not commit on Enter when nativeEvent.isComposing is set (no compositionstart)", async () => {
+    let commits = 0;
+    const c = await render(h(EditableText, { value: "Tab", onCommit: () => (commits += 1) }));
+    await keydown(readView(c), "Enter");
+    const input = editInput(c);
+    await type(input, "新規");
+    await keydown(input, "Enter", { isComposing: true }); // per-event guard, no tracked lifecycle
+    assert.equal(commits, 0, "a keydown flagged isComposing must not commit");
+    assert.ok(editInput(c), "the edit session stays live");
+  });
+
+  it("does not cancel on Escape while a composition is open", async () => {
+    let cancels = 0;
+    const c = await render(
+      h(EditableText, { value: "Tab", onCommit: () => {}, onCancel: () => (cancels += 1) }),
+    );
+    await keydown(readView(c), "Enter");
+    const input = editInput(c);
+    await composition(input, "compositionstart");
+    await keydown(input, "Escape"); // Escape cancels the IME candidate, not the edit
+    assert.equal(cancels, 0, "Escape during composition must not cancel the edit");
+    assert.ok(editInput(c), "the edit session stays live");
+  });
+
+  it("commits exactly once on Enter after the composition completes", async () => {
+    let commits = 0;
+    const committed = [];
+    const c = await render(
+      h(EditableText, { value: "Tab", onCommit: (v) => (commits += 1, committed.push(v)) }),
+    );
+    await keydown(readView(c), "Enter");
+    const input = editInput(c);
+    await composition(input, "compositionstart");
+    await type(input, "新規タブ");
+    await composition(input, "compositionend"); // composed text settles
+    await keydown(input, "Enter");
+    assert.equal(commits, 1, "the completed composition commits once");
+    assert.deepEqual(committed, ["新規タブ"]);
+  });
+
+  it("finalizes exactly once when Enter is followed by a blur", async () => {
+    let commits = 0;
+    const editChanges = [];
+    const c = await render(
+      h(Controlled, {
+        initialEditing: true,
+        value: "Tab",
+        onCommit: () => (commits += 1),
+        onEditingChange: (v) => editChanges.push(v),
+      }),
+    );
+    const input = editInput(c);
+    await type(input, "Renamed");
+    // Enter commits and ends the session; the browser's trailing blur must be a no-op.
+    // Both are dispatched before React re-renders so the input is still mounted for blur.
+    await act(async () => {
+      input.dispatchEvent(new window.KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true }));
+      input.dispatchEvent(new window.Event("focusout", { bubbles: true }));
+    });
+    assert.equal(commits, 1, "Enter commits once; the trailing blur does not duplicate it");
+    assert.deepEqual(editChanges, [false], "onEditingChange(false) fires exactly once");
+  });
+
+  it("does not commit a canceled draft when Escape is followed by a blur", async () => {
+    let commits = 0;
+    let cancels = 0;
+    const c = await render(
+      h(EditableText, {
+        value: "Tab",
+        editing: true, // controlled-open so the input stays mounted across both events
+        onCommit: () => (commits += 1),
+        onCancel: () => (cancels += 1),
+      }),
+    );
+    const input = editInput(c);
+    await type(input, "Renamed");
+    await keydown(input, "Escape");
+    assert.equal(cancels, 1, "Escape cancels the session");
+    await blur(input); // the trailing blur lands after the cancel
+    assert.equal(commits, 0, "blur after Escape must not commit the canceled draft");
+    assert.equal(cancels, 1, "and must not cancel a second time");
+  });
+
+  it("defers a blur that lands mid-composition and finalizes on compositionend", async () => {
+    let commits = 0;
+    const committed = [];
+    const c = await render(
+      h(EditableText, { value: "Tab", editing: true, onCommit: (v) => (commits += 1, committed.push(v)) }),
+    );
+    const input = editInput(c);
+    await composition(input, "compositionstart");
+    await type(input, "部分"); // in-flight composed text
+    await blur(input); // blur arrives while still composing
+    assert.equal(commits, 0, "blur mid-composition must not commit a partial IME draft");
+    assert.ok(editInput(c), "the session stays live while composing");
+    await composition(input, "compositionend"); // composition settles → deferred blur finalizes
+    assert.equal(commits, 1, "the deferred blur commits exactly once when composition ends");
+    assert.deepEqual(committed, ["部分"]);
+  });
+
+  it("keeps the session live when validation refuses, then commits a valid value", async () => {
+    let commits = 0;
+    const committed = [];
+    const validate = (v) => v.trim().length >= 3;
+    const c = await render(
+      h(EditableText, {
+        value: "Tab",
+        editing: true,
+        validate,
+        onCommit: (v) => (commits += 1, committed.push(v)),
+      }),
+    );
+    await type(editInput(c), "ab"); // too short
+    await keydown(editInput(c), "Enter");
+    assert.equal(commits, 0, "an invalid value does not commit");
+    const stillEditing = editInput(c);
+    assert.ok(stillEditing, "the session stays live after a refused commit");
+    assert.equal(stillEditing.getAttribute("aria-invalid"), "true", "the invalid draft is flagged");
+    await type(editInput(c), "abcd"); // now valid
+    await keydown(editInput(c), "Enter");
+    assert.equal(commits, 1, "a refusal does not poison the session — the valid value commits");
+    assert.deepEqual(committed, ["abcd"]);
+  });
+
+  it("does not fire onCommit for an unchanged value but still ends the session", async () => {
+    let commits = 0;
+    const c = await render(h(EditableText, { value: "Tab", onCommit: () => (commits += 1) }));
+    await keydown(readView(c), "Enter");
+    await keydown(editInput(c), "Enter"); // commit the untouched draft
+    assert.equal(commits, 0, "an unchanged value does not fire onCommit");
+    assert.equal(editInput(c), null, "but the edit session still ends");
+    assert.ok(readView(c), "and the read view returns");
+  });
+
+  it("does not fire onCommit for an emptied value but still ends the session", async () => {
+    let commits = 0;
+    const c = await render(h(EditableText, { value: "Tab", onCommit: () => (commits += 1) }));
+    await keydown(readView(c), "Enter");
+    await type(editInput(c), "");
+    await keydown(editInput(c), "Enter");
+    assert.equal(commits, 0, "an empty trimmed value does not fire onCommit");
+    assert.equal(editInput(c), null, "but the edit session still ends");
+  });
+
+  it("cancels (never commits) on blur when commitOnBlur is false", async () => {
+    let commits = 0;
+    let cancels = 0;
+    const c = await render(
+      h(EditableText, {
+        value: "Tab",
+        editing: true,
+        commitOnBlur: false,
+        onCommit: () => (commits += 1),
+        onCancel: () => (cancels += 1),
+      }),
+    );
+    const input = editInput(c);
+    await type(input, "Renamed");
+    await blur(input);
+    assert.equal(commits, 0, "commitOnBlur=false must not commit on blur");
+    assert.equal(cancels, 1, "it cancels the session instead");
+  });
+
+  it("lets a subsequent editing session commit normally after a prior finalize", async () => {
+    let commits = 0;
+    const committed = [];
+    const c = await render(
+      h(EditableText, { value: "Tab", onCommit: (v) => (commits += 1, committed.push(v)) }),
+    );
+    // Session 1
+    await keydown(readView(c), "Enter");
+    await type(editInput(c), "First");
+    await keydown(editInput(c), "Enter");
+    assert.equal(commits, 1, "the first session commits");
+    // Session 2 — the per-session finalize guard must reset
+    await keydown(readView(c), "Enter");
+    await type(editInput(c), "Second");
+    await keydown(editInput(c), "Enter");
+    assert.equal(commits, 2, "the next session commits too");
+    assert.deepEqual(committed, ["First", "Second"]);
   });
 });
