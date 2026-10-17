@@ -3537,9 +3537,9 @@ a.pl-changelog__version:hover {
 }
 
 .pl-menu__badge {
-  margin-left: 8px;
+  margin-left: var(--pl-space-2);
   font-family: var(--pl-font-mono);
-  font-size: 11px;
+  font-size: var(--pl-font-size-2xs);
   color: var(--pl-color-fg-muted);
 }
 
