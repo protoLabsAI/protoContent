@@ -1,0 +1,6 @@
+---
+"@protolabsai/ui": patch
+"@protolabsai/ui-css": patch
+---
+
+Menu (#619): focus on menu rows is now visible. The shared `.pl-menu__item` (ordinary `MenuItem`, `menuitemradio` rows, and `MenuSub` triggers) cleared the UA outline and only swapped the background on `[data-highlighted]`, so a focused row read as ~1.1:1 against the row — effectively invisible and short of WCAG 1.4.11. A `:focus-visible` ring in the DS `--pl-color-focus` token now paints when the UA matches `:focus-visible` (measured 5.96:1 against the dark highlighted row, 3.70:1 in light); it is inset (negative `outline-offset`) so it follows the row's radius and survives the menu's overflow clip at the scrolled top/bottom edge. Radix moves real DOM focus onto the active row during arrow/typeahead, so the ring paints during keyboard traversal; `:focus-visible` is browser-driven and may also match after a pointer interaction that programmatically focuses a row — that behavior is accepted (protoContent#620), with no JS modality tracking added to suppress it. The existing `[data-highlighted]` hover fill is retained unchanged; disabled/destructive behavior, Radix keyboard ownership, all public props/exports and emitted HTML are unchanged. The generated `plugin-kit.css` is regenerated to match.
