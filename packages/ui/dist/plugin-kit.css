@@ -3486,6 +3486,22 @@ a.pl-changelog__version:hover {
   background: var(--pl-color-bg-hover);
 }
 
+/* Keyboard-only focus ring (WCAG 1.4.11 / 2.4.7; protoContent#619). The base rule
+   clears the UA outline and [data-highlighted] above only repaints the background —
+   that fill alone measured ~1.1:1 against the row, so keyboard focus was effectively
+   invisible. Radix moves real DOM focus onto the active row as you arrow/typeahead, so
+   :focus-visible paints a ring for keyboard traversal only; pointer hover keeps the
+   fill-only [data-highlighted] look (no always-on ring). Solid --pl-color-focus (the DS
+   ring token) clears 3:1 against both bg-raised and bg-hover in either theme. The ring
+   is inset (negative outline-offset) so it follows the row's radius and stays within the
+   menu's own overflow clip — a row at the scrolled top/bottom edge keeps a full ring
+   instead of having an outset one sheared off. Shared .pl-menu__item means ordinary
+   MenuItem, menuitemradio rows and MenuSub triggers all get it. */
+.pl-menu__item:focus-visible {
+  outline: 2px solid var(--pl-color-focus);
+  outline-offset: -2px;
+}
+
 .pl-menu__item[data-disabled] {
   color: var(--pl-color-fg-muted);
   opacity: 0.5;
