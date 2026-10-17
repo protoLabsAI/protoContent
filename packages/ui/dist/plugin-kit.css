@@ -3486,17 +3486,22 @@ a.pl-changelog__version:hover {
   background: var(--pl-color-bg-hover);
 }
 
-/* Keyboard-only focus ring (WCAG 1.4.11 / 2.4.7; protoContent#619). The base rule
-   clears the UA outline and [data-highlighted] above only repaints the background —
-   that fill alone measured ~1.1:1 against the row, so keyboard focus was effectively
-   invisible. Radix moves real DOM focus onto the active row as you arrow/typeahead, so
-   :focus-visible paints a ring for keyboard traversal only; pointer hover keeps the
-   fill-only [data-highlighted] look (no always-on ring). Solid --pl-color-focus (the DS
-   ring token) clears 3:1 against both bg-raised and bg-hover in either theme. The ring
-   is inset (negative outline-offset) so it follows the row's radius and stays within the
-   menu's own overflow clip — a row at the scrolled top/bottom edge keeps a full ring
-   instead of having an outset one sheared off. Shared .pl-menu__item means ordinary
-   MenuItem, menuitemradio rows and MenuSub triggers all get it. */
+/* Visible focus ring on the shared menu row (WCAG 1.4.11 / 2.4.7; protoContent#619).
+   The base rule clears the UA outline and the [data-highlighted] rule above only repaints
+   the background — that fill alone measured ~1.1:1 against the row, so a focused row was
+   effectively invisible. The existing [data-highlighted] hover fill is retained unchanged;
+   this is a separate rule that adds a ring via the UA :focus-visible state. Radix moves
+   real DOM focus onto the active row as you arrow/typeahead, so :focus-visible matches and
+   the ring paints during keyboard traversal. :focus-visible is browser-driven: per the DS
+   disposition on protoContent#620 the UA MAY also match it after a pointer interaction that
+   programmatically focuses a row, and that ring is accepted — this is not an unconditional
+   outline on every row, and we do not add JS modality tracking to suppress it. Solid
+   --pl-color-focus (the DS ring token) measured 5.96:1 against the dark highlighted row and
+   3.70:1 in light, clearing 3:1 against bg-raised/bg-hover in both themes. The ring is inset
+   (negative outline-offset) so it follows the row's radius and stays within the menu's own
+   overflow clip — a row at the scrolled top/bottom edge keeps a full ring instead of having
+   an outset one sheared off. Shared .pl-menu__item means ordinary MenuItem, menuitemradio
+   rows and MenuSub triggers all get it. */
 .pl-menu__item:focus-visible {
   outline: 2px solid var(--pl-color-focus);
   outline-offset: -2px;

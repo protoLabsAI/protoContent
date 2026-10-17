@@ -73,17 +73,22 @@ describe("menu.css base .pl-menu height cap", () => {
 });
 
 /* Regression (#619): the base `.pl-menu__item` clears the UA outline and
-   `[data-highlighted]` only swaps the background, so keyboard focus was effectively
+   `[data-highlighted]` only swaps the background, so a focused row was effectively
    invisible (~1.1:1 against the row, outline-style:none / box-shadow:none in a real
-   browser). The fix adds a keyboard-only `:focus-visible` ring in the DS focus token
+   browser). The fix adds a `:focus-visible` ring in the DS focus token
    `--pl-color-focus`, inset via a negative outline-offset so it hugs the row's radius
-   and survives the menu's overflow clip at the scrolled top/bottom edge. The ring must
-   NOT be keyed to `[data-highlighted]` (pointer hover keeps fill only — no always-on
-   ring), must be a real outline (not just a width while the style is none), use the
-   token (no literal color), and must be inset (negative offset). The one shared
+   and survives the menu's overflow clip at the scrolled top/bottom edge. These are
+   source-stylesheet checks on the CSS declarations: the ring must be a real outline
+   (not just a width while the style is none), use the token (no literal color), and be
+   inset (negative offset); the ring rule lives on `:focus-visible`, while the existing
+   `[data-highlighted]` hover-fill declaration is retained unchanged (the ring is a
+   separate rule, not folded into the fill). They do NOT assert a runtime modality: per
+   the DS disposition on protoContent#620, `:focus-visible` is browser-driven and the UA
+   may also match it after pointer-induced programmatic focus, so these tests verify the
+   declarations, not a keyboard-only / no-pointer-ring guarantee. The one shared
    `.pl-menu__item` rule covers ordinary items, menuitemradio rows and MenuSub triggers.
    Checked in the source stylesheet AND the generated plugin-kit.css so they can't drift. */
-describe("menu.css .pl-menu__item keyboard focus ring", () => {
+describe("menu.css .pl-menu__item :focus-visible ring", () => {
   const files = [
     { name: "@protolabsai/ui-css/styles/menu.css", css: readCss("menu.css") },
     { name: "@protolabsai/ui/dist/plugin-kit.css", css: readCss("../../ui/dist/plugin-kit.css") },
@@ -93,7 +98,7 @@ describe("menu.css .pl-menu__item keyboard focus ring", () => {
     describe(name, () => {
       it("has a :focus-visible rule on the shared .pl-menu__item", () => {
         const body = findRuleBody(css, ".pl-menu__item:focus-visible");
-        assert.ok(body, ".pl-menu__item:focus-visible rule not found — keyboard focus would be invisible");
+        assert.ok(body, ".pl-menu__item:focus-visible rule not found — a focused row would be invisible");
       });
 
       it("paints a real outline in the --pl-color-focus token (not outline-style:none)", () => {
@@ -126,18 +131,18 @@ describe("menu.css .pl-menu__item keyboard focus ring", () => {
         );
       });
 
-      it("keeps pointer hover fill-only — the ring is not keyed to [data-highlighted]", () => {
+      it("retains the [data-highlighted] hover-fill declaration unchanged — the ring is a separate :focus-visible rule", () => {
         const highlighted = findRuleBody(css, ".pl-menu__item[data-highlighted]");
         assert.ok(highlighted, ".pl-menu__item[data-highlighted] rule not found");
         assert.match(
           highlighted,
           /^\s*background:\s*var\(--pl-color-bg-hover\);\s*$/,
-          "pointer hover must retain the prior fill only — no always-on focus ring on [data-highlighted]",
+          "the [data-highlighted] rule must retain only its existing hover-fill declaration, unchanged",
         );
         assert.doesNotMatch(
           highlighted,
           /outline|--pl-color-focus/,
-          "the keyboard ring belongs on :focus-visible, not on the pointer/keyboard [data-highlighted] fill",
+          "the focus ring belongs on the separate :focus-visible rule, not folded into the [data-highlighted] fill",
         );
       });
     });
