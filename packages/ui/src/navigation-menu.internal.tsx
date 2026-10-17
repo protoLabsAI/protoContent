@@ -18,18 +18,27 @@
 //     `RenameMenuItem`) that, for an explicit rename, suppresses Radix's return-to-
 //     trigger autofocus for a single close and hands focus to an editor mounted OUTSIDE
 //     the menu. See the block comment on `useEditorHandoff`.
+//   • foundation C — the MAIN content portal is routed through the shared scoped-theme
+//     boundary (`useScopedThemePortal`, ./scoped-theme-portal.internal) so the portaled
+//     content stays inside the ORIGINATING theme scope and inherits its --pl-* tokens via
+//     the native cascade, instead of painting from the root theme / document.body.
 //
 // It reuses the public Menu's own `MenuItem` (./menu) for management rows rather than a
 // parallel row component; the import is one-directional (./menu never imports this), so
-// there is no circular dependency, and no new public dependency is added.
+// there is no circular dependency, and no new public dependency is added. The scoped-theme
+// boundary it shares with the public Menu lives in its own private module
+// (./scoped-theme-portal.internal) precisely so neither ./menu nor this file imports the
+// other for it — no cycle.
 //
-// Scope boundaries (deliberately deferred to later #609 cards): scoped portals are NOT
-// implemented here, and no scoped-portal guarantee is claimed. The public Menu's output,
-// API, markup and keyboard behavior are unchanged.
+// Scope boundaries (deliberately deferred to later #609 cards): NESTED submenu portals are
+// NOT scoped here — this slice covers the main portal only, and no complete scoped-portal
+// guarantee is claimed (foundation D supplies the submenu boundary). The public Menu's
+// output, API, markup and keyboard behavior are unchanged.
 import type { ReactNode } from "react";
 import { forwardRef, useCallback, useImperativeHandle, useMemo, useRef, useState } from "react";
 import * as RDropdown from "@radix-ui/react-dropdown-menu";
 import { cx } from "./internal";
+import { SCOPE_MOUNT_STYLE, useScopedThemePortal } from "./scoped-theme-portal.internal";
 import { MenuItem } from "./menu";
 
 export type NavigationMenuHandle = {
@@ -144,6 +153,10 @@ export const NavigationMenu = forwardRef<NavigationMenuHandle, NavigationMenuPro
 ) {
   const [open, setOpen] = useState(false);
   const [coords, setCoords] = useState<{ x: number; y: number } | null>(null);
+  // Portal the MAIN content into a node inside the originating theme scope (see
+  // ./scoped-theme-portal.internal) so it inherits the local --pl-* cascade rather than
+  // the root theme / document.body. Positioning/height/collision are unchanged.
+  const { scopeRef, container } = useScopedThemePortal();
   const setOpenState = useCallback(
     (o: boolean) => {
       // A fresh open discards any armed-but-unconsumed handoff so it can never suppress
@@ -178,7 +191,11 @@ export const NavigationMenu = forwardRef<NavigationMenuHandle, NavigationMenuPro
           />
         </RDropdown.Trigger>
       )}
-      <RDropdown.Portal>
+      {/* Zero-box, aria-hidden mount node — commits here, inside the originating scope, and
+          hosts the portaled content so the local token cascade reaches it. It carries no
+          layout (the content is position:fixed) and no accessible semantics. */}
+      <span ref={scopeRef} aria-hidden style={SCOPE_MOUNT_STYLE} />
+      <RDropdown.Portal container={container ?? undefined}>
         <RDropdown.Content
           className={cx("pl-menu", className)}
           aria-label={label}
