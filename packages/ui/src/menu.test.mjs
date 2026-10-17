@@ -4,7 +4,7 @@
 // shape as overlays.test.mjs — compile src/menu.tsx with esbuild (packages external so
 // Radix shares the test's react instance), drive it with react-dom/client in happy-dom.
 
-import { describe, it, beforeEach, afterEach } from "node:test";
+import { describe, it, before, beforeEach, afterEach } from "node:test";
 import assert from "node:assert/strict";
 import { mkdirSync, readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
@@ -612,5 +612,297 @@ describe("editor handoff integration through Radix (navigation-menu.internal, #6
     assert.equal(m.content(), null, "the menu closed again");
     assert.equal(document.activeElement === m.trigger(), true, "the next close returns focus to the trigger — no stale handoff");
     assert.equal(m.calls.focus, 1, "no extra handoff focus occurred");
+  });
+});
+
+// ── Main scoped-theme portal boundary (navigation-menu.internal + menu, #609 foundation C) ─
+// A Radix menu portals to document.body by default, escaping any locally-scoped theme the
+// trigger lived under; the shared boundary (useScopedThemePortal / scoped-theme-portal.internal)
+// routes the MAIN content into an in-scope mount node instead, so the native cascade carries
+// the originating --pl-* tokens to it. Two honest layers of proof:
+//   • STRUCTURAL (deterministic): the opened content is a DOM descendant of the ORIGINATING
+//     scope node, NOT a direct child of document.body. This is the mechanism — it is what makes
+//     the cascade reach the content — and it does not depend on the emulator's CSS engine.
+//   • CASCADE (corroborating): real DS CSS (tokens + the menu partial) is loaded so happy-dom
+//     resolves the content's var()-driven color / radius / spacing / font and a custom --pl-*
+//     property from the originating scope, and differently from an identical control at
+//     document.body. happy-dom is a DOM EMULATOR, not a real browser or AT: its cascade
+//     resolution corroborates the mechanism but is explicitly NOT treated as proof of
+//     real-engine CSS inheritance (the PR records the live-browser-capture limit honestly).
+// Nested submenu portals are out of scope here (MenuSub still portals to body — #609 D).
+
+/** Load the real design-system tokens + the ui-css menu partial into the document so
+ *  getComputedStyle resolves --pl-* var() chains by DOM-tree position (no mock CSS). */
+function loadDsCss() {
+  for (const rel of ["../../design-system/dist/tokens.css", "../../ui-css/styles/menu.css"]) {
+    const style = document.createElement("style");
+    style.setAttribute("data-ds-css", rel);
+    style.textContent = readFileSync(resolve(__dirname, rel), "utf8");
+    document.head.appendChild(style);
+  }
+}
+
+/** Mount a menu INSIDE a themed scope element carrying inline --pl-* overrides, opened
+ *  imperatively. `which` picks the private NavigationMenu ("nav", the main menu this card
+ *  targets) or the public Menu ("menu"). A probe child inside the content consumes a custom
+ *  `--pl-demo-accent` via inline var() so a non-token consumer property is exercised too. */
+async function openScoped({ which = "nav", rootTheme, vars = {}, className = "pl-scope-c" }) {
+  if (rootTheme) document.documentElement.setAttribute("data-theme", rootTheme);
+  const scopeDiv = document.createElement("div");
+  for (const [k, v] of Object.entries(vars)) scopeDiv.style.setProperty(k, v);
+  document.body.appendChild(scopeDiv);
+  const root = createRoot(scopeDiv);
+  const ref = React.createRef();
+  const probe = h("span", { className: `${className}-probe`, style: { gap: "var(--pl-demo-accent)" } });
+  const tree =
+    which === "nav"
+      ? h(
+          NavigationMenu,
+          { ref, label: "Theme", className },
+          h(
+            RadioGroup,
+            { label: "Theme mode", value: "light", onValueChange: () => {} },
+            h(RadioItem, { value: "light", textValue: "Light", badge: "New" }, "Light"),
+            h(RadioItem, { value: "dark", textValue: "Dark" }, "Dark"),
+          ),
+          probe,
+        )
+      : h(Menu, { ref, className }, h(MenuItem, {}, "Only item"), probe);
+  await act(async () => root.render(tree));
+  await act(async () => ref.current.open());
+  await flush();
+  const record = { root, container: scopeDiv };
+  mounts.push(record);
+  const content = () => document.querySelector(`.pl-menu.${className}`);
+  return {
+    scopeDiv,
+    content,
+    item: () => content()?.querySelector(".pl-menu__item"),
+    badge: () => content()?.querySelector(".pl-menu__badge"),
+    probe: () => content()?.querySelector(`.${className}-probe`),
+    anchor: () => scopeDiv.querySelector(".pl-menu__anchor"),
+    reopen: async () => {
+      await act(async () => ref.current.open());
+      await flush();
+    },
+    closeEsc: async () => {
+      await keydown(document.activeElement ?? document.body, "Escape");
+      await flush();
+    },
+    setVar: (k, v) => scopeDiv.style.setProperty(k, v),
+  };
+}
+
+/** An identical pl-menu/pl-menu__item/badge + probe appended at document.body level, so its
+ *  computed values are the ROOT/body resolution to contrast the in-scope content against. */
+function makeBodyControl() {
+  const menu = document.createElement("div");
+  menu.className = "pl-menu";
+  menu.innerHTML = '<div class="pl-menu__item"><span class="pl-menu__badge">b</span></div><span class="ctl-probe"></span>';
+  menu.querySelector(".ctl-probe").style.gap = "var(--pl-demo-accent)";
+  document.body.appendChild(menu);
+  return {
+    item: menu.querySelector(".pl-menu__item"),
+    badge: menu.querySelector(".pl-menu__badge"),
+    menu,
+    probe: menu.querySelector(".ctl-probe"),
+  };
+}
+
+describe("main scoped-theme portal — structural boundary (navigation-menu.internal + menu, #609 C)", () => {
+  afterEach(() => document.documentElement.removeAttribute("data-theme"));
+
+  it("NavigationMenu portals the MAIN content INTO the originating scope, not document.body", async () => {
+    const m = await openScoped({ which: "nav", className: "pl-struct-nav", vars: { "--pl-demo-accent": "5px" } });
+    const content = m.content();
+    assert.ok(content, "the menu is open");
+    assert.equal(m.scopeDiv.contains(content), true, "content is a DOM descendant of the originating scope");
+    assert.equal(content.parentElement === document.body, false, "content is NOT a direct child of document.body");
+  });
+
+  it("public Menu portals its content INTO the originating scope, not document.body", async () => {
+    const m = await openScoped({ which: "menu", className: "pl-struct-menu", vars: { "--pl-demo-accent": "5px" } });
+    const content = m.content();
+    assert.ok(content, "the menu is open");
+    assert.equal(m.scopeDiv.contains(content), true, "content is a DOM descendant of the originating scope");
+    assert.equal(content.parentElement === document.body, false, "content is NOT a direct child of document.body");
+  });
+});
+
+// ── Mount node must not break accessibility or pointer interaction (#609 C) ──────────
+// The scoped-theme mount node is an ANCESTOR of the portaled content, so any attribute or
+// style it carries that inherits/propagates reaches the open menu. Two properties would
+// silently break the menu if set on the mount node:
+//   • aria-hidden="true" excludes ALL descendants from the accessibility tree, hiding the
+//     whole open menu + its items from assistive tech (WCAG 4.1.2) — even though the node
+//     is display:contents.
+//   • pointer-events is an inherited property; pointer-events:none on the mount node would
+//     cascade onto the content (which does not reset it) and make every item uninteractive.
+// These assert on the DOM structure / inline style directly — deterministic, no dependency
+// on the emulator's CSS engine or on AT. They walk every ancestor from the opened content
+// up to (and including) the originating scope, which covers the mount node and any Radix
+// positioning wrappers between it and the content.
+
+/** Ancestors of `el`, from its parent up to AND including `stop` (or the document root if
+ *  `stop` is never reached). */
+function ancestorsUpTo(el, stop) {
+  const chain = [];
+  for (let n = el?.parentElement; n; n = n.parentElement) {
+    chain.push(n);
+    if (n === stop) break;
+  }
+  return chain;
+}
+
+describe("main scoped-theme portal — mount node stays accessible + interactive (navigation-menu.internal + menu, #609 C)", () => {
+  afterEach(() => document.documentElement.removeAttribute("data-theme"));
+
+  for (const which of ["nav", "menu"]) {
+    it(`${which}: no ancestor of the open content is aria-hidden — the menu stays in the a11y tree`, async () => {
+      const m = await openScoped({ which, className: `pl-a11y-${which}`, vars: { "--pl-demo-accent": "5px" } });
+      const content = m.content();
+      assert.ok(content, "the menu is open");
+      assert.notEqual(content.getAttribute("aria-hidden"), "true", "the content itself is not aria-hidden");
+      for (const n of ancestorsUpTo(content, m.scopeDiv)) {
+        assert.notEqual(
+          n.getAttribute("aria-hidden"),
+          "true",
+          `ancestor <${n.tagName.toLowerCase()}> must not hide the open menu from assistive tech`,
+        );
+      }
+    });
+
+    it(`${which}: no ancestor of the open content sets pointer-events:none — items stay interactive`, async () => {
+      const m = await openScoped({ which, className: `pl-ptr-${which}`, vars: { "--pl-demo-accent": "5px" } });
+      const content = m.content();
+      assert.ok(content, "the menu is open");
+      // The mount node is a display:contents ancestor; pointer-events inherits, so none here
+      // would make the whole menu uninteractive. It (and every wrapper up to the scope) must
+      // not set it. Asserted on inline style directly — deterministic, no CSS-engine reliance.
+      for (const n of ancestorsUpTo(content, m.scopeDiv)) {
+        assert.notEqual(
+          n.style.pointerEvents,
+          "none",
+          `ancestor <${n.tagName.toLowerCase()}> must not disable pointer events on the open menu`,
+        );
+      }
+    });
+  }
+});
+
+describe("main scoped-theme portal — token forwarding via the originating scope (navigation-menu.internal, #609 C)", () => {
+  before(loadDsCss);
+  afterEach(() => document.documentElement.removeAttribute("data-theme"));
+
+  it("light scope inside a dark page: content resolves the scope's --pl color/radius/spacing/font + a custom property, not the dark root/body", async () => {
+    const control = makeBodyControl(); // resolves the dark root (data-theme=dark), no demo var
+    const m = await openScoped({
+      which: "nav",
+      rootTheme: "dark",
+      className: "pl-fwd-lid",
+      // Real DS values applied as a local LIGHT scope override (consumer scope / white-label):
+      vars: {
+        "--pl-color-fg": "#18181b", // light fg token
+        "--pl-radius": "8px", // --pl-radius-lg magnitude
+        "--pl-space-1_5": "10px", // reassigned to a real DS space value
+        "--pl-space-2": "16px",
+        "--pl-font-mono": '"ScopeMono", monospace', // a consumer font override
+        "--pl-demo-accent": "7px", // a custom (non-token) consumer property
+      },
+    });
+    const g = (el) => getComputedStyle(el);
+    assert.equal(g(m.item()).color, "#18181b", "item color resolves the scope's light fg");
+    assert.notEqual(g(m.item()).color, g(control.item).color, "and differs from the dark root/body fg");
+    assert.equal(g(m.content()).borderRadius, "8px", "content radius resolves the scope override");
+    assert.notEqual(g(m.content()).borderRadius, g(control.menu).borderRadius, "and differs from the root radius");
+    assert.equal(g(m.item()).paddingTop, "10px", "item vertical padding resolves the scope spacing token");
+    assert.equal(g(m.item()).paddingLeft, "16px", "item horizontal padding resolves the scope spacing token");
+    assert.notEqual(g(m.item()).paddingLeft, g(control.item).paddingLeft, "and differs from the root spacing");
+    assert.match(g(m.badge()).fontFamily, /ScopeMono/, "badge font resolves the scope's mono override");
+    assert.notEqual(g(m.badge()).fontFamily, g(control.badge).fontFamily, "and differs from the root mono font");
+    assert.equal(g(m.probe()).gap, "7px", "a custom --pl-demo-accent property reaches the content via the scope cascade");
+  });
+
+  it("dark scope inside a light page: content resolves the scope's dark --pl values, not the light root/body", async () => {
+    const control = makeBodyControl(); // resolves the light root (data-theme=light)
+    const m = await openScoped({
+      which: "nav",
+      rootTheme: "light",
+      className: "pl-fwd-dil",
+      vars: {
+        "--pl-color-fg": "#ededed", // dark fg token
+        "--pl-radius": "12px", // --pl-radius-xl magnitude
+        "--pl-space-1_5": "4px", // --pl-space-1
+        "--pl-space-2": "24px", // --pl-space-6
+        "--pl-font-mono": '"WhiteLabelMono", monospace',
+        "--pl-demo-accent": "9px",
+      },
+    });
+    const g = (el) => getComputedStyle(el);
+    assert.equal(g(m.item()).color, "#ededed", "item color resolves the scope's dark fg");
+    assert.notEqual(g(m.item()).color, g(control.item).color, "and differs from the light root/body fg");
+    assert.equal(g(m.content()).borderRadius, "12px", "content radius resolves the scope override");
+    assert.equal(g(m.item()).paddingTop, "4px", "item vertical padding resolves the scope spacing token");
+    assert.equal(g(m.item()).paddingLeft, "24px", "item horizontal padding resolves the scope spacing token");
+    assert.match(g(m.badge()).fontFamily, /WhiteLabelMono/, "badge font resolves the scope's mono override");
+    assert.equal(g(m.probe()).gap, "9px", "a custom --pl-demo-accent property reaches the content via the scope cascade");
+  });
+
+  it("reopening after the scope's overrides change uses the CURRENT scope, never stale root/body values", async () => {
+    const m = await openScoped({
+      which: "nav",
+      rootTheme: "dark",
+      className: "pl-fwd-live",
+      vars: { "--pl-color-fg": "#18181b", "--pl-demo-accent": "7px" },
+    });
+    const g = (el) => getComputedStyle(el);
+    assert.equal(g(m.item()).color, "#18181b", "first open resolves the original scope fg");
+    assert.equal(g(m.probe()).gap, "7px", "first open resolves the original custom property");
+    await m.closeEsc();
+    assert.equal(m.content(), null, "menu dismissed");
+    // The consumer re-skins the live scope while the menu is closed.
+    m.setVar("--pl-color-fg", "#ededed");
+    m.setVar("--pl-demo-accent", "21px");
+    await m.reopen();
+    assert.equal(g(m.item()).color, "#ededed", "reopen uses the CURRENT scope fg, not the stale value");
+    assert.equal(g(m.probe()).gap, "21px", "reopen uses the CURRENT custom property, not the stale value");
+  });
+});
+
+describe("main scoped-theme portal — existing contract preserved under scope (menu, #609 C)", () => {
+  afterEach(() => document.documentElement.removeAttribute("data-theme"));
+
+  it("public Menu: className still merges onto pl-menu and the content class list is unchanged", async () => {
+    const m = await openScoped({ which: "menu", className: "pl-contract-cls", vars: { "--pl-demo-accent": "5px" } });
+    const content = m.content();
+    assert.equal(content.classList.contains("pl-menu"), true, "keeps the base pl-menu class");
+    assert.equal(content.classList.contains("pl-contract-cls"), true, "keeps the supplied className");
+  });
+
+  it("public Menu: imperative open-at-coordinates still positions the anchor and renders content in scope", async () => {
+    const ref = React.createRef();
+    const scopeDiv = document.createElement("div");
+    scopeDiv.style.setProperty("--pl-demo-accent", "5px");
+    document.body.appendChild(scopeDiv);
+    const root = createRoot(scopeDiv);
+    await act(async () => root.render(h(Menu, { ref, className: "pl-contract-coords" }, h(MenuItem, {}, "Only item"))));
+    await act(async () => ref.current.open({ x: 120, y: 48 }));
+    await flush();
+    mounts.push({ root, container: scopeDiv });
+    const anchor = scopeDiv.querySelector(".pl-menu__anchor");
+    assert.ok(anchor, "the imperative anchor still renders");
+    assert.equal(anchor.style.position, "fixed", "the anchor is still fixed-positioned at the coordinates");
+    assert.equal(anchor.style.left, "120px", "the x coordinate is applied");
+    assert.equal(anchor.style.top, "48px", "the y coordinate is applied");
+    const content = document.querySelector(".pl-menu.pl-contract-coords");
+    assert.ok(content, "content renders for an imperative coordinate open");
+    assert.equal(scopeDiv.contains(content), true, "and is portaled inside the originating scope");
+  });
+
+  it("NavigationMenu: Escape still dismisses when opened from a scope", async () => {
+    const m = await openScoped({ which: "nav", className: "pl-contract-esc", vars: { "--pl-demo-accent": "5px" } });
+    assert.ok(m.content(), "the menu is open");
+    await m.closeEsc();
+    assert.equal(m.content(), null, "Escape dismisses a scope-portaled menu");
   });
 });
