@@ -20,15 +20,21 @@ import { useLayoutEffect, useRef, useState } from "react";
 /** Style for the in-scope mount node rendered next to the trigger. `display: contents`
  *  generates no box, so the node has ZERO layout/visual impact while still carrying the
  *  local --pl-* cascade to its portaled descendant (inheritance follows the DOM tree, not
- *  layout). It must NOT be `display: none`, which would hide the portaled content; and
- *  `pointerEvents: none` keeps it inert. Shared so the public Menu and the private
- *  NavigationMenu render an identical, inert mount node. */
-export const SCOPE_MOUNT_STYLE = { display: "contents", pointerEvents: "none" } as const;
+ *  layout). It must NOT be `display: none`, which would hide the portaled content.
+ *
+ *  Deliberately NO `pointer-events: none`: generating no box, the node cannot capture
+ *  pointer events itself, so it needs no opting out — and `pointer-events` is an INHERITED
+ *  property, so setting `none` here would cascade onto the portaled menu content and make
+ *  its items uninteractive (the `.pl-menu` content does not reset it). Shared so the public
+ *  Menu and the private NavigationMenu render an identical, inert mount node. */
+export const SCOPE_MOUNT_STYLE = { display: "contents" } as const;
 
 export type ScopedThemePortal<T extends HTMLElement = HTMLSpanElement> = {
-  /** Ref for an in-scope mount node. Render the node (a zero-box, aria-hidden element)
-   *  next to the trigger so it commits INSIDE the local theme scope, wherever the menu is
-   *  used. */
+  /** Ref for an in-scope mount node. Render the node (a zero-box element) next to the
+   *  trigger so it commits INSIDE the local theme scope, wherever the menu is used. Do NOT
+   *  mark it aria-hidden: the portaled menu content becomes its DOM descendant, and
+   *  aria-hidden would remove the whole open menu from the accessibility tree. The empty
+   *  node carries no role or content, so it contributes nothing to the a11y tree on its own. */
   scopeRef: RefObject<T | null>;
   /** The resolved Radix Portal `container`: the in-scope mount node once it has committed,
    *  else null (Radix then falls back to document.body — only while the menu is still
@@ -48,8 +54,8 @@ export type ScopedThemePortal<T extends HTMLElement = HTMLSpanElement> = {
  * live a changed override is picked up on the NEXT open (never a stale root/body value).
  *
  * Positioning / height / collision are unchanged: Radix still measures the trigger and
- * renders the content `position: fixed`, so the (zero-box, aria-hidden) mount node does not
- * participate in layout and the existing pl-menu rules — min-width, the
+ * renders the content `position: fixed`, so the zero-box mount node does not participate
+ * in layout and the existing pl-menu rules — min-width, the
  * --radix-dropdown-menu-content-available-height cap, overflow — still apply. Like any
  * fixed-positioned content this assumes the originating scope does not itself establish a
  * containing block via `transform`/`filter`/`perspective`; DS theme scopes are token-only,

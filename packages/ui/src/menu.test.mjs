@@ -729,6 +729,67 @@ describe("main scoped-theme portal — structural boundary (navigation-menu.inte
   });
 });
 
+// ── Mount node must not break accessibility or pointer interaction (#609 C) ──────────
+// The scoped-theme mount node is an ANCESTOR of the portaled content, so any attribute or
+// style it carries that inherits/propagates reaches the open menu. Two properties would
+// silently break the menu if set on the mount node:
+//   • aria-hidden="true" excludes ALL descendants from the accessibility tree, hiding the
+//     whole open menu + its items from assistive tech (WCAG 4.1.2) — even though the node
+//     is display:contents.
+//   • pointer-events is an inherited property; pointer-events:none on the mount node would
+//     cascade onto the content (which does not reset it) and make every item uninteractive.
+// These assert on the DOM structure / inline style directly — deterministic, no dependency
+// on the emulator's CSS engine or on AT. They walk every ancestor from the opened content
+// up to (and including) the originating scope, which covers the mount node and any Radix
+// positioning wrappers between it and the content.
+
+/** Ancestors of `el`, from its parent up to AND including `stop` (or the document root if
+ *  `stop` is never reached). */
+function ancestorsUpTo(el, stop) {
+  const chain = [];
+  for (let n = el?.parentElement; n; n = n.parentElement) {
+    chain.push(n);
+    if (n === stop) break;
+  }
+  return chain;
+}
+
+describe("main scoped-theme portal — mount node stays accessible + interactive (navigation-menu.internal + menu, #609 C)", () => {
+  afterEach(() => document.documentElement.removeAttribute("data-theme"));
+
+  for (const which of ["nav", "menu"]) {
+    it(`${which}: no ancestor of the open content is aria-hidden — the menu stays in the a11y tree`, async () => {
+      const m = await openScoped({ which, className: `pl-a11y-${which}`, vars: { "--pl-demo-accent": "5px" } });
+      const content = m.content();
+      assert.ok(content, "the menu is open");
+      assert.notEqual(content.getAttribute("aria-hidden"), "true", "the content itself is not aria-hidden");
+      for (const n of ancestorsUpTo(content, m.scopeDiv)) {
+        assert.notEqual(
+          n.getAttribute("aria-hidden"),
+          "true",
+          `ancestor <${n.tagName.toLowerCase()}> must not hide the open menu from assistive tech`,
+        );
+      }
+    });
+
+    it(`${which}: no ancestor of the open content sets pointer-events:none — items stay interactive`, async () => {
+      const m = await openScoped({ which, className: `pl-ptr-${which}`, vars: { "--pl-demo-accent": "5px" } });
+      const content = m.content();
+      assert.ok(content, "the menu is open");
+      // The mount node is a display:contents ancestor; pointer-events inherits, so none here
+      // would make the whole menu uninteractive. It (and every wrapper up to the scope) must
+      // not set it. Asserted on inline style directly — deterministic, no CSS-engine reliance.
+      for (const n of ancestorsUpTo(content, m.scopeDiv)) {
+        assert.notEqual(
+          n.style.pointerEvents,
+          "none",
+          `ancestor <${n.tagName.toLowerCase()}> must not disable pointer events on the open menu`,
+        );
+      }
+    });
+  }
+});
+
 describe("main scoped-theme portal — token forwarding via the originating scope (navigation-menu.internal, #609 C)", () => {
   before(loadDsCss);
   afterEach(() => document.documentElement.removeAttribute("data-theme"));

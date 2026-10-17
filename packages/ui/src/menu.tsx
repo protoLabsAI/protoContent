@@ -71,11 +71,13 @@ export const Menu = forwardRef<MenuHandle, MenuProps>(function Menu(
           />
         </RDropdown.Trigger>
       )}
-      {/* Zero-box, aria-hidden mount node — commits inside the originating scope and hosts
-          the portaled content so the local token cascade reaches it (see
-          ./scoped-theme-portal.internal). `display: contents` means no layout/visual
-          impact; it is purely a cascade carrier. */}
-      <span ref={scopeRef} aria-hidden style={SCOPE_MOUNT_STYLE} />
+      {/* Zero-box mount node — commits inside the originating scope and hosts the portaled
+          content so the local token cascade reaches it (see ./scoped-theme-portal.internal).
+          `display: contents` means no layout/visual impact; it is purely a cascade carrier.
+          It is deliberately NOT aria-hidden: the portaled menu content is its DOM descendant,
+          so aria-hidden would hide the whole open menu from assistive technology; the empty
+          node contributes nothing to the a11y tree on its own. */}
+      <span ref={scopeRef} style={SCOPE_MOUNT_STYLE} />
       <RDropdown.Portal container={container ?? undefined}>
         {/* The public Menu intentionally keeps Radix's default close-autofocus: on
             dismiss, focus returns to the trigger (WCAG 2.4.3). The opt-in editor

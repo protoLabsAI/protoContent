@@ -191,10 +191,12 @@ export const NavigationMenu = forwardRef<NavigationMenuHandle, NavigationMenuPro
           />
         </RDropdown.Trigger>
       )}
-      {/* Zero-box, aria-hidden mount node — commits here, inside the originating scope, and
-          hosts the portaled content so the local token cascade reaches it. It carries no
-          layout (the content is position:fixed) and no accessible semantics. */}
-      <span ref={scopeRef} aria-hidden style={SCOPE_MOUNT_STYLE} />
+      {/* Zero-box mount node — commits here, inside the originating scope, and hosts the
+          portaled content so the local token cascade reaches it. It carries no layout (the
+          content is position:fixed). It is deliberately NOT aria-hidden: the portaled menu
+          content is its DOM descendant, so aria-hidden would hide the whole open menu from
+          assistive technology; the empty node contributes nothing to the a11y tree itself. */}
+      <span ref={scopeRef} style={SCOPE_MOUNT_STYLE} />
       <RDropdown.Portal container={container ?? undefined}>
         <RDropdown.Content
           className={cx("pl-menu", className)}
