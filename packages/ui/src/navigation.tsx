@@ -1,5 +1,5 @@
 import type { ButtonHTMLAttributes, CSSProperties, HTMLAttributes, MouseEvent as ReactMouseEvent, ReactNode } from "react";
-import { useEffect, useId, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useRef, useState } from "react";
 import {
   DndContext,
   PointerSensor,
@@ -271,6 +271,21 @@ function SortableTab({
   );
 }
 
+// Is `el` in a currently-VISIBLE branch? The responsive TabBar's collapsed ghost trigger and
+// its expanded tab strip are mutually exclusive — a container query toggles each branch's
+// `display` — so when a rename ends we restore focus to whichever branch is actually on screen
+// now (across a resize that swapped them). Walk ancestors for `display:none` / `visibility:hidden`
+// rather than trusting `offsetParent` (null for position:fixed too). In a layout-less test DOM
+// with no stylesheet attached nothing computes to "none", so the first candidate wins — matching
+// the collapsed state those tests exercise.
+function isNavControlVisible(el: HTMLElement): boolean {
+  for (let n: HTMLElement | null = el; n; n = n.parentElement) {
+    const cs = typeof getComputedStyle === "function" ? getComputedStyle(n) : null;
+    if (cs && (cs.display === "none" || cs.visibility === "hidden")) return false;
+  }
+  return true;
+}
+
 /** Browser-style session tabs: closable, inline-renamable, with an add-new "+".
  *  Every interaction callback is optional — absence hides its affordance, so with
  *  just `items`/`activeId`/`onSelect` it degrades to a plain tab strip. Pass
@@ -315,10 +330,12 @@ export function TabBar({
    *  id-addressed, so no DOM sniffing to recover which tab was clicked. Additive. */
   onTabContextMenu?: (id: string, e: ReactMouseEvent) => void;
   addLabel?: string;
-  /** Collapse the strip to a `<select>` (+ the add "+") when the TabBar's *container*
-   *  is narrow (a CSS container query — its own width, not the viewport, so it works
-   *  in a narrow panel/split). Close/rename degrade away while collapsed; switching
-   *  and adding survive. Opt-in; non-responsive output is unchanged. */
+  /** Collapse the strip to a quiet ghost trigger that opens a themed DS `Menu` (+ the add
+   *  "+") when the TabBar's *container* is narrow (a CSS container query — its own width,
+   *  not the viewport, so it works in a narrow panel/split). The menu's radio rows switch
+   *  the active session; a per-session management section (outside the radio group) keeps
+   *  Rename/Close available wherever their callbacks exist — they no longer degrade away,
+   *  unlike the earlier `<select>` collapse. Opt-in; non-responsive output is unchanged. */
   responsive?: boolean;
   ariaLabel?: string;
 }) {
@@ -357,6 +374,60 @@ export function TabBar({
     handoff.registerTarget(input ? { focus: () => input.focus() } : null);
     return () => handoff.registerTarget(null);
   }, [responsive, editingId, handoff]);
+
+  // Close-autofocus covers menu→editor; this covers editor→navigation. When an in-progress
+  // rename ends, the editor unmounts — if it still held focus, focus would fall to <body>
+  // (WCAG 2.4.3/2.4.7). We restore it to a surviving, VISIBLE nav control. `restoreFocusRef`
+  // is the one-shot intent: armed only when the editor actually owned focus at the end, so a
+  // deliberate blur to another control is never stolen back.
+  const wrapRef = useRef<HTMLDivElement>(null);
+  const restoreFocusRef = useRef(false);
+  const restoreNavFocus = useCallback(() => {
+    const wrap = wrapRef.current;
+    if (!wrap) return;
+    // Collapsed ghost trigger first, else the active tab in the expanded strip, else its first
+    // tab — whichever branch the container query currently shows (resize-safe). Fall back to the
+    // first present candidate if none reports visible (e.g. a layout-less environment).
+    const candidates = [
+      wrap.querySelector<HTMLElement>(".pl-tabbar__collapsed .pl-tabbar__switcher"),
+      wrap.querySelector<HTMLElement>(".pl-tabbar .pl-tabbar__tab--active"),
+      wrap.querySelector<HTMLElement>(".pl-tabbar .pl-tabbar__tab"),
+    ];
+    const target = candidates.find((el) => el != null && isNavControlVisible(el)) ?? candidates.find((el) => el != null);
+    target?.focus();
+  }, []);
+  useEffect(() => {
+    if (!responsive) return;
+    // The edited session was removed out from under the editor (a reconciliation unmount — no
+    // onEditingChange fires). Clear the stale editingId so re-adding that id can't resurrect the
+    // editor, and arm a restore if the unmount ORPHANED focus — i.e. the focused node is gone
+    // (moved to <body>, or left dangling on the detached input). If the user had deliberately
+    // moved focus to another still-connected control, leave it be (don't steal it back).
+    if (editingId != null && !items.some((t) => t.id === editingId)) {
+      if (typeof document !== "undefined") {
+        const ae = document.activeElement;
+        const orphaned = ae == null || ae === document.body || !document.body.contains(ae);
+        if (orphaned) restoreFocusRef.current = true;
+      }
+      setEditingId(null);
+      return;
+    }
+    // A rename just ended with a restore owed → focus a surviving visible nav control now that
+    // the editor has unmounted. Deterministic (post-commit effect), no requestAnimationFrame.
+    if (editingId == null && restoreFocusRef.current) {
+      restoreFocusRef.current = false;
+      restoreNavFocus();
+    }
+  }, [responsive, editingId, items, restoreNavFocus]);
+  // End an in-progress rename (Enter/Escape/blur via EditableText's onEditingChange). Arm the
+  // focus restore ONLY while focus still rests inside the editor — Enter/Escape keep it there,
+  // whereas a deliberate blur has already moved activeElement onto the clicked/focused control,
+  // which we must not steal back.
+  const endEditing = () => {
+    restoreFocusRef.current =
+      typeof document !== "undefined" && (editorWrapRef.current?.contains(document.activeElement) ?? false);
+    setEditingId(null);
+  };
 
   const addButton = onAdd && (
     <button
@@ -479,8 +550,16 @@ export function TabBar({
   const menuLabel = ariaLabel ?? "Select tab";
   const activeTab = items.find((t) => t.id === activeId);
   const canManage = Boolean(onRename || onClose);
+  // Accessible name for the ghost trigger. The button visibly shows the active session's label
+  // (CSS-ellipsized, but the FULL string is in the DOM), so the computed name must CONTAIN that
+  // visible text — WCAG 2.5.3 Label in Name — not replace it with the bare menu label. Put the
+  // active label first (so speech input "click <label>" matches the on-screen text), then the
+  // menu's context so the control is self-describing (WCAG 4.1.2). With no active session, fall
+  // back to the context label alone. The menu surface + radio group keep `menuLabel` as their
+  // own name, so that group/menu label stays meaningful and distinct from the trigger's.
+  const triggerName = activeTab ? `${activeTab.label}, ${menuLabel}` : menuLabel;
   const switcherTrigger = (
-    <button type="button" className="pl-tabbar__switcher" aria-label={menuLabel}>
+    <button type="button" className="pl-tabbar__switcher" aria-label={triggerName}>
       {activeTab?.icon != null && (
         <span className="pl-tabbar__switcher-icon" aria-hidden>
           {activeTab.icon}
@@ -549,7 +628,7 @@ export function TabBar({
   // session is being renamed (safe against item removal while editing).
   const editingTab = editingId != null ? items.find((t) => t.id === editingId) : undefined;
   return (
-    <div className="pl-tabbar-wrap pl-tabbar-wrap--responsive">
+    <div className="pl-tabbar-wrap pl-tabbar-wrap--responsive" ref={wrapRef}>
       {renderStrip(false)}
       <div className="pl-tabbar__collapsed">
         {switcherMenu}
@@ -563,7 +642,7 @@ export function TabBar({
             aria-label="Rename tab"
             onCommit={(v) => onRename?.(editingTab.id, v)}
             onEditingChange={(e) => {
-              if (!e) setEditingId(null);
+              if (!e) endEditing();
             }}
           />
         </div>

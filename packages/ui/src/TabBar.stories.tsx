@@ -9,7 +9,8 @@ type Story = StoryObj;
 
 /** Full browser-style session tabs: close ✕, double-click to rename, "+" to add.
  *  Drop any callback to hide its affordance. On a narrow canvas the strip scrolls;
- *  for a <select> collapse in narrow containers, see the Responsive story. */
+ *  for the collapsed ghost-menu switcher in narrow containers, see the Responsive
+ *  and ResponsiveSwitcher stories. */
 export const Sessions: Story = {
   render: () => {
     function Demo() {
@@ -97,9 +98,10 @@ export const Reorderable: Story = {
   },
 };
 
-/** `responsive` — below ~26rem of *container* width the strip collapses to a
- *  <select> + the add "+" (switching and adding survive; close/rename degrade
- *  away while collapsed). Drag the panel edge to resize. */
+/** `responsive` — below ~26rem of *container* width the strip collapses to a quiet
+ *  ghost trigger that opens a themed DS `Menu` (+ the add "+"). Switching, adding,
+ *  and — unlike the earlier `<select>` collapse — rename/close all survive (the menu
+ *  carries a per-session management section). Drag the panel edge to resize. */
 export const Responsive: Story = {
   render: () => {
     function Demo() {

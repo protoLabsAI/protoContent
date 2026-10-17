@@ -600,7 +600,7 @@
   color: var(--pl-color-fg);
   font: inherit;
   font-family: var(--pl-font-sans);
-  font-size: 13px;
+  font-size: var(--pl-font-size-sm);
   text-align: left;
   cursor: pointer;
   transition:

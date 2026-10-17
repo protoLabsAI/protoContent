@@ -2041,3 +2041,158 @@ describe("TabBar responsive switcher is additive — server output unchanged (na
     assert.ok(rContainer.querySelector(".pl-tabbar__collapsed"), "the responsive wrap additionally renders the collapsed branch");
   });
 });
+
+// ── Trigger accessible name (navigation, #609 — WCAG 2.5.3 Label in Name / 4.1.2 Name, Role, Value) ─
+// The ghost trigger VISIBLY shows the active session's label. Its computed accessible name must
+// CONTAIN that visible text (not replace it with the bare menu label), include the menu's context
+// so the control is self-describing, and fall back meaningfully when there is no active session.
+// happy-dom does not compute AT accessible names, so these assert the mechanism that produces one:
+// the aria-label string and the visible label node it must contain.
+describe("collapsed TabBar switcher — trigger accessible name (navigation, #609)", () => {
+  it("contains the FULL visible active label (even when truncated) plus the menu context", async () => {
+    const longLabel = "draft responses to the long-running onboarding thread";
+    const m = await mountTabBar({
+      initialActive: "b",
+      items: [
+        { id: "a", label: "research" },
+        { id: "b", label: longLabel, badge: 3 },
+        { id: "c", label: "review" },
+      ],
+    });
+    const trigger = m.trigger();
+    const visible = trigger.querySelector(".pl-tabbar__switcher-label").textContent;
+    const name = trigger.getAttribute("aria-label");
+    assert.equal(visible, longLabel, "the visible label is the full active session label (CSS clips it; the DOM keeps all of it)");
+    assert.ok(name.includes(longLabel), "label-in-name: the accessible name contains the complete visible label, not an ellipsized slice");
+    assert.ok(name.includes("Sessions"), "the accessible name also carries the menu's context");
+    assert.notEqual(name, "Sessions", "the context does NOT replace the visible session name (the pre-fix 2.5.3 failure)");
+    assert.ok(name.indexOf(longLabel) < name.indexOf("Sessions"), "the visible label leads the name so speech input 'click <label>' matches the on-screen text");
+  });
+
+  it("falls back to the context label alone when no active session is present", async () => {
+    const m = await mountTabBar({ initialActive: "does-not-exist" });
+    const trigger = m.trigger();
+    assert.equal(trigger.getAttribute("aria-label"), "Sessions", "a missing active tab yields the context label, never an empty/absent name");
+    assert.equal(trigger.querySelector(".pl-tabbar__switcher-label").textContent, "Sessions", "and the visible label shows that same fallback");
+  });
+
+  it("keeps the menu and radio-group names distinct from the trigger's (the group label stays meaningful)", async () => {
+    const m = await mountTabBar({ initialActive: "a" });
+    await m.openMenu();
+    assert.equal(m.menu().getAttribute("aria-label"), "Sessions", "the menu surface keeps the context label");
+    assert.equal(m.menu().querySelector('[role="group"]').getAttribute("aria-label"), "Sessions", "the radio selection group keeps the context label");
+    assert.ok(m.trigger().getAttribute("aria-label").includes("research"), "while the trigger's name additionally names the active session");
+  });
+});
+
+// ── Focus restoration when a rename ends (navigation, #609 — WCAG 2.4.3 Focus Order / 2.4.7 Focus Visible) ─
+// Close-autofocus hands focus menu→editor (proved above). These prove the reverse handoff
+// editor→navigation: when an in-progress rename ends — Enter/Escape, or the edited session being
+// removed — focus is restored to a surviving, VISIBLE nav control instead of being dropped to
+// <body>; a deliberate blur to another control is respected (never stolen back); and across a
+// resize that swapped the collapsed/expanded branches, focus lands on whichever is on screen.
+// These assert real post-end document.activeElement, not an editor count.
+describe("collapsed TabBar switcher — focus restoration when a rename ends (navigation, #609)", () => {
+  it("Enter commit returns focus to the visible ghost trigger — not dropped to <body>", async () => {
+    const m = await mountTabBar({ initialActive: "a" });
+    await m.openMenu();
+    await m.renameSession("review"); // background session, id "c"
+    const editor = m.editor();
+    assert.equal(document.activeElement === editor, true, "the editor holds focus during the rename");
+    await act(async () => {
+      editor.value = "reviewed";
+      editor.dispatchEvent(new window.Event("input", { bubbles: true }));
+    });
+    await keydown(editor, "Enter");
+    await flush();
+    assert.equal(m.editor(), null, "the editor closed after commit");
+    assert.deepEqual(m.calls.rename, [["c", "reviewed"]], "the rename committed once");
+    assert.equal(document.activeElement === m.trigger(), true, "focus returns to the surviving ghost trigger");
+    assert.notEqual(document.activeElement, document.body, "focus is never left on <body>");
+  });
+
+  it("Escape cancel returns focus to the visible ghost trigger", async () => {
+    const m = await mountTabBar({ initialActive: "a" });
+    await m.openMenu();
+    await m.renameSession("review");
+    const editor = m.editor();
+    await keydown(editor, "Escape");
+    await flush();
+    assert.equal(m.editor(), null, "the editor closed on cancel");
+    assert.deepEqual(m.calls.rename, [], "cancel committed nothing");
+    assert.equal(document.activeElement === m.trigger(), true, "focus returns to the ghost trigger after cancel");
+  });
+
+  it("a deliberate blur to another control is NOT stolen back to the nav", async () => {
+    const m = await mountTabBar({ initialActive: "a" });
+    await m.openMenu();
+    await m.renameSession("draft");
+    const editor = m.editor();
+    assert.equal(document.activeElement === editor, true, "the editor is focused at rename start");
+    // The user deliberately clicks/focuses an unrelated control; EditableText commits on blur,
+    // which React 19 delivers via a bubbling focusout.
+    const other = document.createElement("button");
+    other.textContent = "elsewhere";
+    m.container.appendChild(other);
+    await act(async () => other.focus());
+    await act(async () => editor.dispatchEvent(new window.Event("focusout", { bubbles: true })));
+    await flush();
+    assert.equal(m.editor(), null, "the blur ended the edit");
+    assert.equal(document.activeElement === other, true, "focus stays on the deliberately-focused control");
+    assert.equal(document.activeElement === m.trigger(), false, "the ghost trigger did not grab focus back");
+  });
+
+  it("edited-session removal restores focus to a survivor, clears editing, and a re-added id does not resurrect it", async () => {
+    const m = await mountTabBar({ initialActive: "a" });
+    await m.openMenu();
+    await m.renameSession("review"); // id "c"
+    assert.equal(document.activeElement === m.editor(), true, "the editor holds focus");
+    // The renamed session is removed out from under the editor (reconciliation unmount).
+    await m.setItems([
+      { id: "a", label: "research" },
+      { id: "b", label: "draft", badge: 3 },
+    ]);
+    await flush();
+    assert.equal(m.editor(), null, "the editor unmounts");
+    assert.equal(m.allEditors().length, 0, "no orphaned editor remains");
+    assert.equal(document.activeElement === m.trigger(), true, "focus is restored to the surviving ghost trigger, not dropped to <body>");
+    // Re-adding the SAME id must not resurrect the editor — the stale editingId was cleared.
+    await m.setItems([
+      { id: "a", label: "research" },
+      { id: "b", label: "draft", badge: 3 },
+      { id: "c", label: "review" },
+    ]);
+    await flush();
+    assert.equal(m.editor(), null, "re-adding the removed id does not resurrect the rename editor");
+  });
+
+  it("restores focus to whichever branch is VISIBLE after a resize (the expanded tab when the collapsed branch is hidden)", async () => {
+    const m = await mountTabBar({ initialActive: "a" });
+    await m.openMenu();
+    await m.renameSession("draft"); // background session
+    // Simulate the container query resolving to the EXPANDED strip: hide the collapsed branch.
+    const collapsed = m.container.querySelector(".pl-tabbar__collapsed");
+    await act(async () => {
+      collapsed.style.display = "none";
+    });
+    const editor = m.editor();
+    await keydown(editor, "Escape");
+    await flush();
+    assert.equal(m.editor(), null, "the edit ended");
+    const activeTab = m.container.querySelector(".pl-tabbar .pl-tabbar__tab--active");
+    assert.ok(activeTab, "the expanded strip's active tab exists");
+    assert.equal(document.activeElement === activeTab, true, "focus restored to the visible expanded tab");
+    assert.equal(document.activeElement === m.trigger(), false, "the hidden ghost trigger is skipped as a focus target");
+  });
+});
+
+// ── Switcher styling is tokenized, not hardcoded (ui-css/navigation.css, #609) ─
+describe("collapsed TabBar switcher — font-size is a live token (navigation.css, #609)", () => {
+  const css = readFileSync(resolve(__dirname, "../../ui-css/styles/navigation.css"), "utf8");
+  const block = css.match(/\.pl-tabbar__switcher \{([^}]*)\}/)?.[1] ?? "";
+  it("drives the switcher font-size from --pl-font-size-sm, with no hardcoded px", () => {
+    assert.ok(block, "the .pl-tabbar__switcher rule exists");
+    assert.match(block, /font-size:\s*var\(--pl-font-size-sm\)/, "font-size uses the live design token");
+    assert.doesNotMatch(block, /font-size:\s*13px/, "no hardcoded 13px remains");
+  });
+});
