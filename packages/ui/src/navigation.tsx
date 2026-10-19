@@ -1,5 +1,5 @@
 import type { ButtonHTMLAttributes, CSSProperties, HTMLAttributes, MouseEvent as ReactMouseEvent, ReactNode } from "react";
-import { useCallback, useEffect, useId, useRef, useState } from "react";
+import { Fragment, isValidElement, useCallback, useEffect, useId, useRef, useState } from "react";
 import {
   DndContext,
   PointerSensor,
@@ -32,6 +32,147 @@ export type TabItem = {
   locked?: boolean;
 };
 
+// ── Responsive collapse switcher (shared by Tabs + SideNav, protoContent#609 ds-o0k) ──
+// Both components collapse their strip/rail to the SAME quiet ghost trigger + themed radio
+// DS Menu the responsive TabBar (ds-z33) uses, in place of the native <select>. Tabs/SideNav
+// expose no per-item handlers, so the menu is radio-only — no management section, no rename
+// editor/handoff (unlike TabBar). The private radio composition owns all keyboard/roving-focus/
+// typeahead/selection + the scoped-theme portal; this only wires slots, classes and names.
+
+/** Plain primary text from a possibly-rich label `ReactNode` — used ONLY for a radio row's
+ *  typeahead `textValue`, so matching never depends on a badge/check/icon (decorative) nor on
+ *  render output. It reads strings/numbers, flattens arrays, descends through transparent
+ *  `Fragment` wrappers and into intrinsic (host-tagged) elements' children; a function/class
+ *  element (opaque content) is NEVER evaluated and yields no text, so the caller falls back to
+ *  the item's stable `id`. (The ghost trigger's accessible name is deliberately NOT derived from
+ *  this — it is composed with `aria-labelledby` from the label React actually renders, see
+ *  `NavCollapsedSwitcher`, so it stays correct even for an opaque/Fragment label.) */
+function navPrimaryText(node: ReactNode): string {
+  if (node == null || typeof node === "boolean") return "";
+  if (typeof node === "string") return node;
+  if (typeof node === "number") return String(node);
+  if (Array.isArray(node)) return node.map(navPrimaryText).join("");
+  if (isValidElement(node)) {
+    // A Fragment is a transparent wrapper (no component to invoke) — descend into its children.
+    if (node.type === Fragment) return navPrimaryText((node.props as { children?: ReactNode }).children);
+    // Only intrinsic elements (a string tag like "span"/"strong") are otherwise safe to read;
+    // never invoke a component to "see" its output.
+    return typeof node.type === "string" ? navPrimaryText((node.props as { children?: ReactNode }).children) : "";
+  }
+  return "";
+}
+
+/** One collapsed-switcher radio row, shared by responsive Tabs + SideNav. Preserves the item's
+ *  icon + badge slots, adds an SVG lock for a `locked` row (the collapsed menu uses the SVG,
+ *  never the expanded strip's 🔒 emoji), and refuses a `disabled` OR `locked` row exactly as the
+ *  old <select> did. Typeahead `textValue` is the label's primary text (`navPrimaryText`) with an
+ *  `id` fallback for opaque content; the row's accessible name is its label slot alone (icon +
+ *  badge are aria-hidden). */
+function NavSwitcherItem({ item }: { item: TabItem }) {
+  const textValue = navPrimaryText(item.label).trim() || item.id;
+  // The trailing (aria-hidden) badge slot carries any existing badge plus the collapsed lock
+  // glyph; both are decorative and excluded from the accessible name + typeahead.
+  const badge = item.locked ? (
+    <>
+      {item.badge}
+      <svg
+        className="pl-nav-switcher__lock"
+        viewBox="0 0 24 24"
+        width="13"
+        height="13"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        aria-hidden
+      >
+        <rect x="5" y="11" width="14" height="10" rx="2" />
+        <path d="M8 11V7a4 4 0 0 1 8 0v4" />
+      </svg>
+    </>
+  ) : (
+    item.badge
+  );
+  return (
+    <RadioItem value={item.id} textValue={textValue} icon={item.icon} badge={badge} disabled={item.disabled || item.locked}>
+      {item.label}
+    </RadioItem>
+  );
+}
+
+/** The collapsed ghost trigger + radio NavigationMenu, shared by responsive Tabs + SideNav.
+ *  `prefix` scopes the per-component BEM classes (`pl-tabs__switcher*` / `pl-sidenav__switcher*`);
+ *  `children` are the `RadioItem` rows (and, for grouped SideNav, `MenuLabel` headings) that fill
+ *  the single radio group. The trigger shows the active item's icon + CSS-ellipsized label + a
+ *  fixed down chevron. Its accessible name is composed with `aria-labelledby` from the VISIBLE
+ *  label node React actually renders (so the browser-computed name CONTAINS the on-screen label —
+ *  WCAG 2.5.3 Label in Name — even for an opaque component or a Fragment, neither of which we may
+ *  execute to read text from) followed by a visually-hidden context span carrying the menu label
+ *  (WCAG 4.1.2). The icon + caret are `aria-hidden` and excluded from the name. With no active
+ *  item the label span itself shows the context, so it is referenced alone (no duplicated word).
+ *  The menu surface + group keep `menuLabel` as their own distinct name. */
+function NavCollapsedSwitcher({
+  prefix,
+  menuClassName,
+  menuLabel,
+  active,
+  activeItem,
+  onSelect,
+  children,
+}: {
+  prefix: string;
+  menuClassName: string;
+  menuLabel: string;
+  active: string;
+  activeItem?: TabItem;
+  onSelect: (id: string) => void;
+  children: ReactNode;
+}) {
+  // Two stable ids wire the trigger's accessible name to the DOM it ACTUALLY renders rather than
+  // to a string guessed from the label node (which can't see inside an opaque component without
+  // executing it — forbidden): aria-labelledby → the visible label span, then the context span.
+  const labelId = useId();
+  const contextId = useId();
+  const labelledBy = activeItem ? `${labelId} ${contextId}` : labelId;
+  const trigger = (
+    <button type="button" className={`${prefix}__switcher`} aria-labelledby={labelledBy}>
+      {activeItem?.icon != null && (
+        <span className={`${prefix}__switcher-icon`} aria-hidden>
+          {activeItem.icon}
+        </span>
+      )}
+      <span className={`${prefix}__switcher-label`} id={labelId}>
+        {activeItem ? activeItem.label : menuLabel}
+      </span>
+      {activeItem && (
+        <span className="pl-nav-switcher__context" id={contextId}>
+          {menuLabel}
+        </span>
+      )}
+      <svg
+        className={`${prefix}__switcher-caret`}
+        viewBox="0 0 16 16"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.6"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        aria-hidden
+      >
+        <path d="M4 6l4 4 4-4" />
+      </svg>
+    </button>
+  );
+  return (
+    <NavigationMenu label={menuLabel} trigger={trigger} className={menuClassName}>
+      <RadioGroup label={menuLabel} value={active} onValueChange={onSelect}>
+        {children}
+      </RadioGroup>
+    </NavigationMenu>
+  );
+}
+
 /** A horizontal tab strip with optional icon/badge slots + disabled/locked
  *  support (gated workflows). Pass `variant="segmented"` for a pill-style
  *  mode toggle (binary/few-way scope switcher, not a section nav). */
@@ -50,9 +191,10 @@ export function Tabs({
   /** `"default"` — underline tab strip (section nav).
    *  `"segmented"` — pill toggle (mode/scope switcher, e.g. Host | Workspace). */
   variant?: "default" | "segmented";
-  /** Collapse the strip to a `<select>` dropdown when the Tabs' *container* is narrow
-   *  (a CSS container query — responds to its own width, not the viewport, so it works
-   *  inside a narrow panel/split). Opt-in; non-responsive output is unchanged. */
+  /** Collapse the strip to a quiet ghost trigger that opens a themed DS `Menu` (radio rows that
+   *  switch the active tab) when the Tabs' *container* is narrow (a CSS container query — responds
+   *  to its own width, not the viewport, so it works inside a narrow panel/split). Opt-in;
+   *  non-responsive output is unchanged. */
   responsive?: boolean;
   /** Fuse the strip onto the panel directly below it — the standard tabbed-surface
    *  layout (AppShell tabbed column). The strip becomes a top-radiused `bg-raised`
@@ -107,21 +249,29 @@ export function Tabs({
     </div>
   );
   if (!responsive) return strip;
+  // Collapsed branch (container narrower than the 30rem threshold): the same quiet ghost trigger +
+  // themed radio DS Menu the responsive TabBar uses, in place of the OS <select>. Radix owns roving
+  // focus / typeahead / Enter-Space-Esc-Home-End / selection + focus restoration to the trigger.
+  // Tabs has no per-item handlers, so the menu is radio-only — no management section.
+  const menuLabel = ariaLabel ?? "Select tab";
+  const activeTab = items.find((t) => t.id === active);
   return (
     <div className={cx("pl-tabs-wrap pl-tabs-wrap--responsive", attached && "pl-tabs--attached")}>
       {strip}
-      <select
-        className="pl-tabs__select"
-        value={active}
-        aria-label={ariaLabel ?? "Select tab"}
-        onChange={(e) => onSelect(e.target.value)}
-      >
-        {items.map((t) => (
-          <option key={t.id} value={t.id} disabled={t.disabled || t.locked}>
-            {typeof t.label === "string" ? t.label : t.id}
-          </option>
-        ))}
-      </select>
+      <div className="pl-tabs__collapsed">
+        <NavCollapsedSwitcher
+          prefix="pl-tabs"
+          menuClassName="pl-tabs__menu"
+          menuLabel={menuLabel}
+          active={active}
+          activeItem={activeTab}
+          onSelect={onSelect}
+        >
+          {items.map((t) => (
+            <NavSwitcherItem key={t.id} item={t} />
+          ))}
+        </NavCollapsedSwitcher>
+      </div>
     </div>
   );
 }
@@ -145,9 +295,10 @@ export type SideNavGroup = {
  *
  *  Pass flat `items`, or `groups` for labeled clusters (`groups` wins if both are
  *  given). `header` pins content above the rail — e.g. a `Tabs variant="segmented"`
- *  scope toggle. With `responsive` the rail collapses to a `<select>` when its
- *  *container* is narrow (a CSS container query — its own width, not the viewport,
- *  so it collapses inside a narrow column), the same idiom as responsive `Tabs`. */
+ *  scope toggle. With `responsive` the rail collapses to a quiet ghost trigger that opens a
+ *  themed DS `Menu` (radio rows that switch the active section) when its *container* is narrow
+ *  (a CSS container query — its own width, not the viewport, so it collapses inside a narrow
+ *  column), the same idiom as responsive `Tabs`. */
 export function SideNav({
   items,
   groups,
@@ -166,10 +317,11 @@ export function SideNav({
   onSelect: (id: string) => void;
   /** Pinned above the rail — e.g. a segmented scope toggle (Host / App | Workspace). */
   header?: ReactNode;
-  /** Collapse the rail to a `<select>` when its *container* is narrow (a CSS
-   *  container query — responds to its own width, not the viewport). Opt-in. */
+  /** Collapse the rail to a quiet ghost trigger that opens a themed DS `Menu` when its
+   *  *container* is narrow (a CSS container query — responds to its own width, not the
+   *  viewport). Opt-in. */
   responsive?: boolean;
-  /** Accessible name for the rail + the collapsed select. Required: SideNav is
+  /** Accessible name for the rail + the collapsed switcher. Required: SideNav is
    *  primary section navigation, so the tablist must always be named (stricter
    *  than `Tabs`' optional label, which often sits in an already-labeled panel). */
   ariaLabel: string;
@@ -214,18 +366,32 @@ export function SideNav({
           : flat.map(renderItem)}
       </div>
       {responsive && (
-        <select
-          className="pl-sidenav__select"
-          value={active}
-          aria-label={ariaLabel}
-          onChange={(e) => onSelect(e.target.value)}
-        >
-          {flat.map((item) => (
-            <option key={item.id} value={item.id} disabled={item.disabled || item.locked}>
-              {typeof item.label === "string" ? item.label : item.id}
-            </option>
-          ))}
-        </select>
+        // Collapsed branch (container narrower than the 15rem threshold): the same ghost trigger +
+        // themed radio DS Menu as responsive Tabs/TabBar, in place of the OS <select>. The pinned
+        // `header` above stays put; the rail's group headings are preserved as MenuLabel section
+        // headings inside the single radio group (flat items render ungrouped). SideNav has no
+        // per-item handlers, so the menu is radio-only.
+        <div className="pl-sidenav__collapsed">
+          <NavCollapsedSwitcher
+            prefix="pl-sidenav"
+            menuClassName="pl-sidenav__menu"
+            menuLabel={ariaLabel}
+            active={active}
+            activeItem={flat.find((item) => item.id === active)}
+            onSelect={onSelect}
+          >
+            {groups
+              ? groups.map((g, i) => (
+                  <Fragment key={i}>
+                    {g.label != null && <MenuLabel>{g.label}</MenuLabel>}
+                    {g.items.map((item) => (
+                      <NavSwitcherItem key={item.id} item={item} />
+                    ))}
+                  </Fragment>
+                ))
+              : flat.map((item) => <NavSwitcherItem key={item.id} item={item} />)}
+          </NavCollapsedSwitcher>
+        </div>
       )}
     </div>
   );

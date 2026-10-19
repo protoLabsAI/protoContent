@@ -73,12 +73,22 @@
   border: var(--pl-border-width) solid var(--pl-color-border);
   border-radius: var(--pl-radius);
 }
+/* Collapsed branch (protoContent#609 ds-o0k): the ghost switcher trigger replaces the OS
+   <select> below the 30rem threshold. Shown only when the strip is hidden. */
+.pl-tabs__collapsed {
+  display: none;
+  align-items: center;
+  gap: var(--pl-space-1_5);
+}
 @container (max-width: 30rem) {
   .pl-tabs-wrap--responsive > .pl-tabs {
     display: none;
   }
   .pl-tabs-wrap--responsive > .pl-tabs__select {
     display: block;
+  }
+  .pl-tabs-wrap--responsive > .pl-tabs__collapsed {
+    display: flex;
   }
 }
 
@@ -290,6 +300,13 @@
   border: var(--pl-border-width) solid var(--pl-color-border);
   border-radius: var(--pl-radius);
 }
+/* Collapsed branch (protoContent#609 ds-o0k): the ghost switcher trigger replaces the OS
+   <select> below the 15rem threshold. The pinned header above the rail stays visible. */
+.pl-sidenav__collapsed {
+  display: none;
+  align-items: center;
+  gap: var(--pl-space-1_5);
+}
 @container (max-width: 15rem) {
   .pl-sidenav-wrap--responsive > .pl-sidenav {
     display: none;
@@ -297,6 +314,98 @@
   .pl-sidenav-wrap--responsive > .pl-sidenav__select {
     display: block;
   }
+  .pl-sidenav-wrap--responsive > .pl-sidenav__collapsed {
+    display: flex;
+  }
+}
+
+/* ── Collapsed switcher ghost trigger — responsive Tabs + SideNav (protoContent#609 ds-o0k) ─
+   The same quiet ghost trigger + themed radio DS Menu the responsive TabBar (ds-z33) ships,
+   applied to the Tabs and SideNav collapse paths in place of the OS <select>: icon · ellipsized
+   label · fixed down chevron. Mirrors .pl-tabbar__switcher; tokens only, no handrolled values. */
+.pl-tabs__switcher,
+.pl-sidenav__switcher {
+  display: flex;
+  align-items: center;
+  gap: var(--pl-space-1_5);
+  flex: 1;
+  min-width: 0;
+  padding: var(--pl-space-1_5) var(--pl-space-2);
+  background: none;
+  border: var(--pl-border-width) solid transparent;
+  border-radius: var(--pl-radius);
+  color: var(--pl-color-fg);
+  font: inherit;
+  font-family: var(--pl-font-sans);
+  font-size: var(--pl-font-size-sm);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background var(--pl-motion-fast) var(--pl-motion-ease),
+    color var(--pl-motion-fast) var(--pl-motion-ease);
+}
+.pl-tabs__switcher:hover,
+.pl-sidenav__switcher:hover {
+  background: var(--pl-color-bg-hover);
+}
+/* Radix forwards data-state onto the trigger button; keep the hover tone while open. */
+.pl-tabs__switcher[data-state="open"],
+.pl-sidenav__switcher[data-state="open"] {
+  background: var(--pl-color-bg-hover);
+}
+.pl-tabs__switcher:focus-visible,
+.pl-sidenav__switcher:focus-visible {
+  outline: 2px solid var(--pl-color-accent);
+  outline-offset: -2px;
+}
+.pl-tabs__switcher-icon,
+.pl-sidenav__switcher-icon {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  color: var(--pl-color-fg-muted);
+}
+.pl-tabs__switcher-icon svg,
+.pl-sidenav__switcher-icon svg {
+  width: 15px;
+  height: 15px;
+}
+.pl-tabs__switcher-label,
+.pl-sidenav__switcher-label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pl-tabs__switcher-caret,
+.pl-sidenav__switcher-caret {
+  flex-shrink: 0;
+  width: 14px;
+  height: 14px;
+  color: var(--pl-color-fg-muted);
+}
+/* Collapsed-only lock glyph (SVG) for a locked row — the menu uses the SVG, never the expanded
+   strip/rail's 🔒 emoji. Sits in the row's trailing (aria-hidden) badge slot. */
+.pl-nav-switcher__lock {
+  margin-left: 4px;
+  opacity: 0.6;
+}
+/* The ghost trigger composes its accessible name via aria-labelledby from the VISIBLE active-label
+   span plus this context span (the menu label), so the browser-computed name always contains the
+   on-screen label even for an opaque/Fragment ReactNode (WCAG 2.5.3/4.1.2). The context word is
+   for assistive tech only — visually hidden but kept IN the a11y tree (clipped, NOT display:none,
+   which some AT drop from an aria-labelledby reference). */
+.pl-nav-switcher__context {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
 }
 
 /* ── Board (kanban) ────────────────────────────────────────────────────────── */
