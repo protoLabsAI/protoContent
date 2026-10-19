@@ -7,10 +7,33 @@
   "release_tag": "media/protoagent-showcase",
   "source": {
     "plugin": "campaign",
-    "plugin_version": "0.6.0"
+    "plugin_version": "0.6.4"
   },
-  "updated_at": "2026-10-18T20:07:16+00:00",
+  "updated_at": "2026-10-19T08:55:08+00:00",
   "assets": [
+    {
+      "id": 534,
+      "title": "A1-code-pane-diff-v7-2k: A1-2k-hero-2560-r4",
+      "lane": "A · Your agent drives Claude Code / Codex",
+      "kind": "clip",
+      "width": 2560,
+      "height": 1440,
+      "duration_s": 24.733,
+      "size_bytes": 603886,
+      "sha256": "2c064915e075085cd0d0d87d9a6380bf61ae9296a8b7bea6c2a83c453286324b",
+      "file_name": "A1-2k-hero-2560-r4.mp4",
+      "approved_at": "2026-10-19T08:51:56+00:00",
+      "review_note": "Josh approved 2026-10-19",
+      "url": "https://github.com/protoLabsAI/protoContent/releases/download/media/protoagent-showcase/2c064915e075-A1-2k-hero-2560-r4.mp4",
+      "release_tag": "media/protoagent-showcase",
+      "release_asset_name": "2c064915e075-A1-2k-hero-2560-r4.mp4",
+      "archived_at": "2026-10-19T08:55:08+00:00",
+      "source_campaign": {
+        "id": 2,
+        "name": "protoAgent showcase",
+        "slug": "protoagent-showcase"
+      }
+    },
     {
       "id": 544,
       "title": "D01-code-pane-claudia-v2-2k: D01-2k-2560",
@@ -580,6 +603,98 @@
       "release_tag": "media/protoagent-github-trending-launch-oct-13",
       "release_asset_name": "64e40dfc73a6-F1t11-2k-bookended-bookends.mp4",
       "archived_at": "2026-10-18T19:52:44+00:00",
+      "source_campaign": {
+        "id": 2,
+        "name": "protoAgent showcase",
+        "slug": "protoagent-showcase"
+      }
+    },
+    {
+      "id": 910,
+      "title": "Your agent explains its own architecture. · take 6 tight",
+      "lane": "",
+      "kind": "clip",
+      "width": 2560,
+      "height": 1440,
+      "duration_s": 48.567,
+      "size_bytes": 3061324,
+      "sha256": "aedbc0ea5694db76b3106c0dbf219aa321b8bb035cd867fd20d566db21012b8c",
+      "file_name": "L1t6-bookended-tight-bookends.mp4",
+      "approved_at": "2026-10-19T08:51:56+00:00",
+      "review_note": "Josh approved 2026-10-19",
+      "url": "https://github.com/protoLabsAI/protoContent/releases/download/media/protoagent-showcase/aedbc0ea5694-L1t6-bookended-tight-bookends.mp4",
+      "release_tag": "media/protoagent-showcase",
+      "release_asset_name": "aedbc0ea5694-L1t6-bookended-tight-bookends.mp4",
+      "archived_at": "2026-10-19T08:55:08+00:00",
+      "source_campaign": {
+        "id": 2,
+        "name": "protoAgent showcase",
+        "slug": "protoagent-showcase"
+      }
+    },
+    {
+      "id": 917,
+      "title": "L1 take 6 · README loop · 26.93s",
+      "lane": "",
+      "kind": "clip",
+      "width": 2560,
+      "height": 1440,
+      "duration_s": 26.933,
+      "size_bytes": 1748017,
+      "sha256": "c63a0e9b6c6c2f60d4c5a82f7f632f802e980fbec03367338010a70861d1706b",
+      "file_name": "L1t6-readme-final-27.mp4",
+      "approved_at": "2026-10-19T08:51:56+00:00",
+      "review_note": "Josh approved 2026-10-19",
+      "url": "https://github.com/protoLabsAI/protoContent/releases/download/media/protoagent-showcase/c63a0e9b6c6c-L1t6-readme-final-27.mp4",
+      "release_tag": "media/protoagent-showcase",
+      "release_asset_name": "c63a0e9b6c6c-L1t6-readme-final-27.mp4",
+      "archived_at": "2026-10-19T08:55:08+00:00",
+      "source_campaign": {
+        "id": 2,
+        "name": "protoAgent showcase",
+        "slug": "protoagent-showcase"
+      }
+    },
+    {
+      "id": 930,
+      "title": "F1 take 13 · raw · 94.67s",
+      "lane": "",
+      "kind": "clip",
+      "width": 2560,
+      "height": 1440,
+      "duration_s": 94.667,
+      "size_bytes": 4591699,
+      "sha256": "6b147f8739675cb93d4d44ea8703a937a55987f104af35fd3918076daa61ddce",
+      "file_name": "F1t13-raw-95.mp4",
+      "approved_at": "2026-10-19T08:51:56+00:00",
+      "review_note": "Josh approved 2026-10-19",
+      "url": "https://github.com/protoLabsAI/protoContent/releases/download/media/protoagent-showcase/6b147f873967-F1t13-raw-95.mp4",
+      "release_tag": "media/protoagent-showcase",
+      "release_asset_name": "6b147f873967-F1t13-raw-95.mp4",
+      "archived_at": "2026-10-19T08:55:08+00:00",
+      "source_campaign": {
+        "id": 2,
+        "name": "protoAgent showcase",
+        "slug": "protoagent-showcase"
+      }
+    },
+    {
+      "id": 931,
+      "title": "A fleet at work, under the hood.",
+      "lane": "",
+      "kind": "clip",
+      "width": 2560,
+      "height": 1440,
+      "duration_s": 105.767,
+      "size_bytes": 5606621,
+      "sha256": "488fb55fca0fd4e774ddc477360fee48241f2751a86670b55c4a7052d5c22e31",
+      "file_name": "F1t13-bookended-95-bookends.mp4",
+      "approved_at": "2026-10-19T08:51:56+00:00",
+      "review_note": "Josh approved 2026-10-19",
+      "url": "https://github.com/protoLabsAI/protoContent/releases/download/media/protoagent-showcase/488fb55fca0f-F1t13-bookended-95-bookends.mp4",
+      "release_tag": "media/protoagent-showcase",
+      "release_asset_name": "488fb55fca0f-F1t13-bookended-95-bookends.mp4",
+      "archived_at": "2026-10-19T08:55:08+00:00",
       "source_campaign": {
         "id": 2,
         "name": "protoAgent showcase",
