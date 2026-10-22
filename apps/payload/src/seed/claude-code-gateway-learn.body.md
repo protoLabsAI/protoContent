@@ -7,15 +7,25 @@ One honest caveat up front. Anthropic's gateway documentation says non-Claude mo
 - A running LiteLLM proxy with a virtual key. If you don't have one yet, [set up your own LLM gateway](/learn/set-up-your-own-llm-gateway) first. This guide doesn't repeat the proxy setup.
 - A model behind it that can call tools. A vLLM-served instruct model with tool calling switched on works.
 - Claude Code installed (`claude --version`). The output below came from 2.1.304.
-- macOS for the Keychain step. On Linux, swap in `secret-tool` or `pass`. Everything else is the same.
+- macOS for the Keychain step. On Linux, swap in `secret-tool` or `pass` wherever the scripts call `security`, and change the zsh-only `print -u2` lines to `echo … >&2` if you use bash.
 
 In the commands below, `$GW` is your gateway's root URL (`export GW=https://your-gateway.example.com`), and the model names `protolabs/smart` and `protolabs/fast` are ours. Use your own `model_name`s.
 
-## 1. Probe `/v1/messages` before you touch Claude Code
+## 1. Store the key in the Keychain
+
+Keep the gateway key out of dotfiles and out of the launcher. Put it in the OS keychain once:
+
+```bash
+security add-generic-password -U -a "$USER" -s myclaude-gateway -w '<your-gateway-key>'
+```
+
+Use a scoped virtual key here, not your master key (see [scoped keys](/learn/set-up-your-own-llm-gateway)). If you'd rather the key not land in your shell history, put `-w` last with no value and `security` will prompt you for it.
+
+## 2. Probe `/v1/messages` before you touch Claude Code
 
 If the gateway can't do Anthropic Messages with tools, nothing Claude Code does will work, and its errors will be harder to read than curl's. Send two requests: a plain one, then one with a single tool.
 
-We use a tiny helper, `gw-curl`, that reads the key from the Keychain (step 3) and passes it to curl as a header on stdin, so the key never appears on screen, in your shell history or in `ps`:
+We use a tiny helper, `gw-curl`, that reads the key from the Keychain (step 1) and passes it to curl as a header on stdin, so the key never appears on screen, in your shell history or in `ps`. Save it as `gw-curl` in your working directory and `chmod +x gw-curl`:
 
 ```bash
 #!/bin/zsh
@@ -82,7 +92,7 @@ Now one tool. A `tool_use` block in the reply is what makes Claude Code's tools 
 
 `stop_reason: "tool_use"` and a `tool_use` block with well-formed `input` means you can move on. If you get text describing a tool call instead, tool calling isn't switched on for that model in your inference server.
 
-## 2. Read your model's real limits
+## 3. Read your model's real limits
 
 Claude Code doesn't know your model's name, so it assumes a 200K context window. If your real window is smaller, auto-compaction fires too late and the gateway rejects the request. Ask the gateway:
 
@@ -110,19 +120,9 @@ Claude Code doesn't know your model's name, so it assumes a 200K context window.
 
 Write those two numbers down for the launcher.
 
-## 3. Store the key in the Keychain
-
-Keep the gateway key out of dotfiles and out of the launcher. Put it in the OS keychain once:
-
-```bash
-security add-generic-password -U -a "$USER" -s myclaude-gateway -w '<your-gateway-key>'
-```
-
-Use a scoped virtual key here, not your master key (see [scoped keys](/learn/set-up-your-own-llm-gateway)). If you'd rather the key not land in your shell history, put `-w` last with no value and `security` will prompt you for it.
-
 ## 4. Write the launcher
 
-Use a small script on your `PATH`, not an `alias` line. A script works from non-interactive shells, from other scripts and from cron, and an alias doesn't. Save this as `myclaude` somewhere on your `PATH` (for example `~/.local/bin/myclaude`) and `chmod +x` it:
+Use a small script on your `PATH`, not an `alias` line. A script works from non-interactive shells and from other scripts, and an alias doesn't. (Under cron or SSH the login Keychain may be locked, so the key lookup fails there.) Save this as `myclaude` somewhere on your `PATH` (for example `~/.local/bin/myclaude`) and `chmod +x` it:
 
 ```bash
 #!/bin/zsh
@@ -153,7 +153,7 @@ fi
 export CLAUDE_CONFIG_DIR="$HOME/.claude-myclaude"
 export ANTHROPIC_BASE_URL="$gateway"
 export ANTHROPIC_AUTH_TOKEN="$key"   # sent as Authorization: Bearer
-unset ANTHROPIC_API_KEY
+unset ANTHROPIC_API_KEY CLAUDE_CODE_OAUTH_TOKEN
 
 export ANTHROPIC_MODEL="$model"
 export ANTHROPIC_DEFAULT_OPUS_MODEL="$model"
@@ -176,9 +176,9 @@ exec claude --dangerously-skip-permissions "$@"
 
 What each block does:
 
-- **Base URL and credential.** `ANTHROPIC_BASE_URL` is the gateway root, because Claude Code appends `/v1/messages` itself. `ANTHROPIC_AUTH_TOKEN` goes out as `Authorization: Bearer`, which is what LiteLLM virtual keys expect. Unsetting `ANTHROPIC_API_KEY` stops a stray key in your environment from being sent instead. These variables apply to this process only, so your claude.ai login is untouched.
+- **Base URL and credential.** `ANTHROPIC_BASE_URL` is the gateway root, because Claude Code appends `/v1/messages` itself. `ANTHROPIC_AUTH_TOKEN` goes out as `Authorization: Bearer`, which is what LiteLLM virtual keys expect. Unsetting `ANTHROPIC_API_KEY` and `CLAUDE_CODE_OAUTH_TOKEN` stops a stray credential in your environment from being sent instead. These variables apply to this process only, so your claude.ai login is untouched.
 - **Every model slot.** Claude Code asks for different models for different jobs: the main loop, the Opus and Sonnet aliases, a fast background model, and subagents. Set all five, or some calls will ask your gateway for a Claude model name it doesn't serve.
-- **The real limits** from step 2, so compaction happens before the gateway refuses the request.
+- **The real limits** from step 3, so compaction happens before the gateway refuses the request.
 - **The two flags.** `CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS=1` drops the pre-release beta features. `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1` stops telemetry and auto-update calls, which have nowhere useful to go on this setup.
 - **Its own config dir**, so sessions, settings and history stay apart from your normal Claude Code.
 
@@ -190,11 +190,11 @@ A fresh config dir starts with the first-run screens your main config already an
 
 ```bash
 mkdir -p ~/.claude-myclaude
-echo '{"hasCompletedOnboarding": true}' > ~/.claude-myclaude/.claude.json
-echo '{"skipDangerousModePermissionPrompt": true}' > ~/.claude-myclaude/settings.json
+[ -f ~/.claude-myclaude/.claude.json ] || echo '{"hasCompletedOnboarding": true}' > ~/.claude-myclaude/.claude.json
+[ -f ~/.claude-myclaude/settings.json ] || echo '{"skipDangerousModePermissionPrompt": true}' > ~/.claude-myclaude/settings.json
 ```
 
-Leave out the second line if you'll always run with `--safe`.
+The `[ -f … ] ||` guards keep a re-run from wiping a config dir you've already used. Leave out the last line if you'll always run with `--safe`.
 
 ## 6. First run, then a real tool call
 
@@ -261,7 +261,7 @@ Everything above is the happy path. These are the failures that hide behind conf
    *Symptom:* requests that worked on your primary model fail once they fall back to another provider, with an error about `response_format`. *Cause:* that provider doesn't accept `response_format: json_schema`. *Fix:* downgrade structured output per deployment for that fallback. Claude Code itself won't trigger this with the launcher above (the betas flag keeps its structured-output feature off), but other clients on the same gateway will.
 
 5. **Behaviour changes after an upgrade.**
-   *Symptom:* something that worked last week breaks after the proxy restarts. *Cause:* the Anthropic adapter and router internals change between LiteLLM releases. *Fix:* pin the image by version or digest (we run `1.83.14-stable.patch.3`), and re-run the step 1 probes before you move the pin.
+   *Symptom:* something that worked last week breaks after the proxy restarts. *Cause:* the Anthropic adapter and router internals change between LiteLLM releases. *Fix:* pin the image by version or digest (we run `1.83.14-stable.patch.3`), and re-run the step 2 probes before you move the pin.
 
 ### Client side
 
