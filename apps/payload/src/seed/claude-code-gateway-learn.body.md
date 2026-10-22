@@ -1,6 +1,6 @@
 Your [LiteLLM gateway](/learn/set-up-your-own-llm-gateway) can serve Claude Code, not just OpenAI clients. Its `/v1/messages` endpoint speaks Anthropic's API and translates it for whatever model sits behind it, tool calls included. By the end you'll have `myclaude`, a one-word command that runs Claude Code on your own model. Your normal `claude` keeps its claude.ai login.
 
-Anthropic doesn't officially support non-Claude models behind a gateway. Conversations and tool calls work (we tested on a Qwen-family model), but newer Claude Code features may not. The last section covers what broke for us.
+Anthropic doesn't officially support non-Claude models behind a gateway. Conversations and tool calls work (we tested on a Qwen-family model), but newer Claude Code features may not.
 
 Below, `$GW` is your gateway's root URL, and `protolabs/smart` and `protolabs/fast` are our model names. Use yours.
 
@@ -140,18 +140,16 @@ Now run `myclaude` on its own and ask it to do something with files. That's the 
 
 ![Interactive Claude Code on protolabs/smart: it lists the folder, reads hello.txt and answers from the result, with bypass permissions on](/learn/claude-code-gateway/interactive-session.png)
 
-## What broke for us
+## If you run several replicas
 
-Most client-side problems are already handled by the launcher. These are on the gateway side.
-
-**Slow turns on several replicas.** Each turn landing on a different replica means the whole conversation is processed again. Turn on session affinity; Claude Code already sends a session id with every request:
+**Slow turns.** Each turn landing on a different replica means the whole conversation is processed again. Turn on session affinity; Claude Code already sends a session id with every request:
 
 ```yaml
 router_settings:
   optional_pre_call_checks: ["session_affinity"]
 ```
 
-**All Claude Code traffic on one replica.** On LiteLLM 1.83.14, `least-busy` routing didn't spread `/v1/messages` requests at all, and that route also dropped `thinking`. Two settings fixed both:
+If your model uses an `openai/` backend, also add these. Without them, LiteLLM 1.83.14 sent every Claude Code request to the first replica and dropped `thinking`:
 
 ```yaml
 litellm_settings:
@@ -161,10 +159,6 @@ router_settings:
 ```
 
 **The whole model goes down after a burst.** Claude Code sends 50–115k-token prompts. A burst can time out every replica at once, and LiteLLM then takes them all out of rotation. Raise the timeout tolerance with `router_settings.allowed_fails_policy.TimeoutErrorAllowedFails`.
-
-**Empty replies.** A reasoning model sometimes stops mid-thought and returns nothing. We saw it on about 4% of long-context calls and added a gateway callback that retries them.
-
-**Things change on upgrade.** Pin your LiteLLM image version, and re-run the step 2 check before you move the pin.
 
 ## Next
 
