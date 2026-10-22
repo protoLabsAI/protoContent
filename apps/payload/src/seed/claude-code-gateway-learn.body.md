@@ -253,7 +253,9 @@ Everything above is the happy path. These are the failures that hide behind conf
      optional_pre_call_checks: ["session_affinity"]
    ```
 
-   This works for Claude Code without client changes. We pointed it at a local listener and logged what it sends: every request carries an `X-Claude-Code-Session-Id` header, the same id for every turn of a session. LiteLLM's routing docs list `x-claude-code-session-id` among the headers session affinity reads. The feature is recent, so check that your pinned LiteLLM version has it before relying on it.
+   This works for Claude Code without client changes. We pointed it at a local listener and logged what it sends: every request carries an `X-Claude-Code-Session-Id` header, the same id for every turn of a session. LiteLLM's routing docs list `x-claude-code-session-id` among the headers session affinity reads. The feature is recent, so check that your pinned LiteLLM version has it before relying on it (1.83.14 does).
+
+   Also check that your `/v1/messages` traffic spreads across replicas at all. On our gateway, chat-completions requests split across both replicas, but every `/v1/messages` request landed on the first one, so affinity had nothing to choose between. Fire a few concurrent requests and compare each replica's request counter (vLLM's `vllm:request_success_total`).
 
 4. **Structured output rejected by a fallback.**
    *Symptom:* requests that worked on your primary model fail once they fall back to another provider, with an error about `response_format`. *Cause:* that provider doesn't accept `response_format: json_schema`. *Fix:* downgrade structured output per deployment for that fallback. Claude Code itself won't trigger this with the launcher above (the betas flag keeps its structured-output feature off), but other clients on the same gateway will.
