@@ -105,3 +105,5 @@ Everything here is the happy path. These are the failures that hide behind confu
 ## Where to go next
 
 You have one endpoint, one key format, local and cloud behind the same call, traces and cost for free, and revocable scoped keys for anyone you share it with. The [blog breakdown](/blog/self-hosting-a-litellm-gateway) walks the reasoning behind each of these choices and the five failures we hit building ours.
+
+Want an agent on it too? [Run Claude Code on your own model](/learn/run-claude-code-on-your-own-model) points Claude Code at this same gateway with a one-word launcher, while your normal `claude` keeps its claude.ai login.
