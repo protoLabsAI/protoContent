@@ -239,3 +239,14 @@ pre {
   height: auto;
   margin: 1.25rem 0;
 }
+
+/* Long inline code (dotted config keys, URLs) wraps instead of widening the page on a phone;
+   code blocks scroll inside their own box. */
+.pl-prose :not(pre) > code {
+  overflow-wrap: anywhere;
+}
+
+.pl-prose pre {
+  max-width: 100%;
+  overflow-x: auto;
+}
