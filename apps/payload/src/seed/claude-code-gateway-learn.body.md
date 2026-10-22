@@ -71,24 +71,12 @@ Now one tool. A `tool_use` block in the reply is what makes Claude Code's tools 
        "tools":[{"name":"get_weather","description":"Get the current weather for a city",
                  "input_schema":{"type":"object","properties":{"city":{"type":"string"}},"required":["city"]}}],
        "messages":[{"role":"user","content":"What is the weather in Paris right now? Use the tool."}]}' \
-  | jq '{stop_reason, content: [.content[] | {type, name, input, text: (.text // "" | .[0:120])}]}'
+  | jq '{stop_reason, content: [.content[] | {type, name, input}]}'
 ```
 
-```json
-{
-  "stop_reason": "tool_use",
-  "content": [
-    {
-      "type": "tool_use",
-      "name": "get_weather",
-      "input": {
-        "city": "Paris"
-      },
-      "text": ""
-    }
-  ]
-}
-```
+![The tool probe in a terminal: stop_reason tool_use, a thinking block, then a get_weather tool_use block with input city Paris](/learn/claude-code-gateway/probe-tool-call.png)
+
+A `thinking` block before the tool call is normal for a reasoning model.
 
 `stop_reason: "tool_use"` and a `tool_use` block with well-formed `input` means you can move on. If you get text describing a tool call instead, tool calling isn't switched on for that model in your inference server.
 
@@ -211,6 +199,8 @@ myclaude -p "Reply with exactly: myclaude is working"
 myclaude is working
 ```
 
+![myclaude -p in a terminal: the unrecognized_model line, then "myclaude is working"](/learn/claude-code-gateway/first-run.png)
+
 The first line is expected. Claude Code prints it for any model name it doesn't recognise, and it's harmless. (The blank lines before the reply come from the model, not Claude Code.)
 
 Now make it use a tool. `--output-format stream-json` lets you see the tool call itself, not just the answer:
@@ -231,7 +221,9 @@ myclaude -p "Use the Bash tool to run: ls" --output-format stream-json --verbose
 
 On one of our runs the model first emitted a `Bash` call with empty `input`, which Claude Code rejected, and then retried with the right command in the same turn. If you see an `"input":{}` line before the real call, that's the model correcting itself, not a setup problem.
 
-Your model picked the Bash tool, Claude Code ran it, and the result went back to the model, which answered from it. That's the full loop. From here, `myclaude` on its own opens the normal interactive Claude Code, running on your model.
+Your model picked the Bash tool, Claude Code ran it, and the result went back to the model, which answered from it. That's the full loop. From here, `myclaude` on its own opens the normal interactive Claude Code, running on your model:
+
+![Interactive Claude Code on protolabs/smart: it lists the folder, reads hello.txt and answers from the result, with bypass permissions on](/learn/claude-code-gateway/interactive-session.png)
 
 ## The things that bite
 
