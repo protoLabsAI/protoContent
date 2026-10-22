@@ -28,7 +28,7 @@ const TITLE = "Run Claude Code on your own model: LiteLLM + a one-word alias";
 const PUBLISHED_AT = "2026-10-22T19:00:00.000Z";
 
 const EXCERPT =
-  "Point Claude Code at your own LiteLLM gateway and model with a one-word launcher, while your normal `claude` keeps its claude.ai login. Keep the key in the Keychain, probe /v1/messages, read the real limits, then run a real tool call — plus the things that bite on both sides.";
+  "Point Claude Code at your own LiteLLM gateway and model with a one-word launcher, while your normal claude command keeps its claude.ai login. Keep the key in the Keychain, probe /v1/messages, read the real limits, then run a real tool call — plus the things that bite on both sides.";
 
 export async function seedClaudeCodeGatewayLearn(payload: Payload): Promise<void> {
   payload.logger.info("[seed-claude-code-gateway-learn] starting");
