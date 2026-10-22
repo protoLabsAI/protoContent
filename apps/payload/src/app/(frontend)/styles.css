@@ -231,3 +231,11 @@ pre {
 .footer a:hover {
   color: var(--fg);
 }
+
+/* Markdown bodies (MarkdownBody): screenshots fit the column instead of overflowing it. */
+.pl-prose img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 1.25rem 0;
+}
