@@ -325,6 +325,25 @@ describe("r10 — token-only CSS", () => {
   });
 });
 
+// ── r10b ──────────────────────────────────────────────────────────────────────
+describe("r10b — the proposal scrolls in whole lines and says so", () => {
+  const css = readFileSync(resolve(srcDir, "../../ui-css/styles/ai.css"), "utf8");
+  const rule = css.slice(css.indexOf(".pl-confirm-chip__content {"), css.indexOf("}", css.indexOf(".pl-confirm-chip__content {")));
+
+  it("bounds the height in whole lines (a cut row read as clipped text on overlay scrollbars)", () => {
+    const lh = rule.match(/line-height:\s*([\d.]+)/);
+    const mh = rule.match(/max-height:\s*calc\(([\d.]+)em \* (\d+)\)/);
+    assert.ok(lh && mh, "line-height and a calc(<lh>em * N) max-height");
+    assert.equal(mh[1], lh[1], "max-height is a whole number of line-heights");
+  });
+
+  it("shows scroll shadows only while there is more to scroll (local covers over scroll shades)", () => {
+    assert.equal((rule.match(/no-repeat local/g) || []).length, 2, "two local covers");
+    assert.equal((rule.match(/no-repeat scroll/g) || []).length, 2, "two scroll shades");
+    assert.match(rule, /overflow:\s*auto/, "still scrolls, never clips");
+  });
+});
+
 // ── r11 ───────────────────────────────────────────────────────────────────────
 describe("r11 — stories", () => {
   const stories = readFileSync(resolve(srcDir, "ConfirmChip.stories.tsx"), "utf8");
