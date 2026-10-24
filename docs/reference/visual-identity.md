@@ -180,6 +180,10 @@ Off-scale radii snap to the nearest token — don't invent a value:
 
 **No bounce, no spring, no overshoot.** Professional tools don't bounce. `prefers-reduced-motion: reduce` disables non-essential animation.
 
+### Video bookends
+
+The brand's intro/outro video recipe — **protoLabs bookends v1** (one signature Edge Sweep, the restricted bumper fade, 600/300 ms and the brand video easing) — is documented separately in [brand-video.md](brand-video.md). The motion tokens (`--pl-motion-duration-shot`, `--pl-motion-duration-bumper-fade`, `--pl-motion-ease-video`) and the pure contract ship from [`@protolabsai/design`](../../packages/design-system/); the adjacent Storybook recipe gallery lives under **Components → Splash**.
+
 ## Theming & white-label
 
 The token **values** are the swap point — every surface is a `--pl-color-*` custom property, so a theme is just a different set of values. (Added 2026-06-09.)

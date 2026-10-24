@@ -9,6 +9,7 @@ If you want a guided walkthrough, see [Tutorials](../tutorials/). If you want th
 - **[Foundation](foundation.md)** — the brand source-of-truth in prose. Wordmark, tagline, purpose, audience filter, positioning, personality, voice principles V1–V9, north-stars P1–P8, tone spectrum, lexicon, style rules, operating guidelines, rejection list.
 - **[Voice playbook](voice-playbook.md)** — per-surface drafting templates with on/off-voice examples and diagnoses.
 - **[Visual identity](visual-identity.md)** — logos, color palette, typography, usage rules.
+- **[Brand video](brand-video.md)** — the *protoLabs bookends v1* intro/outro recipe: routing, the Edge Sweep + bumper fade, motion tokens, frame quantization, reduced-motion cuts, and capture rules.
 - **[Products](products.md)** — naming conventions and the inventory of substrates, experiments, agents.
 
 ## System contract
