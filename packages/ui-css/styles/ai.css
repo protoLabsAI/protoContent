@@ -743,11 +743,25 @@ button.pl-message__origin:focus-visible {
    unbroken tokens (URLs, hashes) wrap instead of forcing a sideways scrollbar. */
 .pl-confirm-chip__content {
   display: block;
-  max-height: calc(var(--pl-space-12) * 3);
+  /* Bounded in WHOLE lines (6), so the scroll viewport never slices a row in half: on a
+     system with overlay scrollbars (macOS) a cut row with no visible scrollbar read as
+     clipped text, not "scroll for more". */
+  line-height: 1.5;
+  max-height: calc(1.5em * 6);
   overflow: auto;
+  overscroll-behavior: contain;
   overflow-wrap: anywhere;
   white-space: pre-wrap;
   color: var(--pl-color-fg);
+  /* Scroll shadows, no JS: a soft shade at an edge only while there is more to scroll that
+     way. The two `local` covers scroll with the content and hide the two `scroll` shades
+     when that edge is reached; short content never shows either (each shade is a little
+     shorter than its cover so sub-pixel rounding can't leave a sliver). */
+  background:
+    linear-gradient(var(--pl-color-bg-raised), var(--pl-color-bg-raised)) top / 100% 0.9em no-repeat local,
+    linear-gradient(var(--pl-color-bg-raised), var(--pl-color-bg-raised)) bottom / 100% 0.9em no-repeat local,
+    linear-gradient(color-mix(in srgb, var(--pl-color-fg) 10%, transparent), transparent) top / 100% 0.7em no-repeat scroll,
+    linear-gradient(transparent, color-mix(in srgb, var(--pl-color-fg) 10%, transparent)) bottom / 100% 0.7em no-repeat scroll;
 }
 
 .pl-confirm-chip__controls {
