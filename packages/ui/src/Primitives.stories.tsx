@@ -127,6 +127,45 @@ export const Banners: Story = {
   },
 };
 
+/** Live-region semantics are chosen DELIBERATELY, never inferred from the visual
+ *  tone (WCAG 4.1.3). The default is `role="status"` (a polite live region) for
+ *  every banner — including a red `tone="error"` one; opt into `role="alert"`
+ *  (assertive, interrupts the user) only when the message is genuinely urgent.
+ *  The banners here are siblings in a plain grid, so no banner's live region is
+ *  nested inside another's. */
+export const BannerLiveRegions: Story = {
+  render: () => (
+    <div style={{ display: "grid", gap: 16, maxWidth: 640 }}>
+      {/* Deliberately urgent: an assertive alert that should interrupt. */}
+      <Banner
+        tone="error"
+        role="alert"
+        title="connection lost"
+        action={<Button size="sm">Reconnect</Button>}
+      >
+        Lost the gateway mid-run — unsaved work will be dropped in 30s. (role=alert)
+      </Banner>
+      {/* Same red tone, but NOT urgent → the polite default stays role=status. */}
+      <Banner tone="error" title="gateway down" action={<Button size="sm">Retry</Button>}>
+        The model gateway returned 503 — recall degraded to keyword-only. (default role=status)
+      </Banner>
+      {/* A quiet, stale-data notice — informational, so it keeps role=status too. */}
+      <Banner tone="warning" title="stale data">
+        Showing a cached fleet snapshot from 4m ago. (default role=status)
+      </Banner>
+    </div>
+  ),
+};
+
+// ── Type-level guard: Banner.role is a closed union ────────────────────────────
+// Visual tone must never widen into an arbitrary live-region role, so `role`
+// accepts only "status" | "alert". This asserts the compiler REJECTS anything
+// else: if the prop ever widens (e.g. to `string` or to accept "assertive"),
+// the @ts-expect-error below becomes unused and `tsc --noEmit` (the typecheck
+// gate) fails. Not exported → Storybook ignores it; it exists purely for tsc.
+// @ts-expect-error — "assertive" is not an assignable Banner role
+const _bannerRejectsUnsupportedRole = <Banner role="assertive" title="unsupported" />;
+
 export const Rule: Story = {
   render: () => (
     <div style={{ maxWidth: 560 }}>
