@@ -128,6 +128,7 @@ export function Callout({
  *  (e.g. "agent stopped — [Start]"); use Callout for an inline static note. */
 export function Banner({
   tone = "info",
+  role = "status",
   title,
   icon,
   action,
@@ -136,6 +137,12 @@ export function Banner({
   children,
 }: {
   tone?: Status;
+  /** ARIA live-region role on the banner root. Defaults to `"status"` — a polite
+   *  announcement that waits for a pause. Opt into `"alert"` ONLY for a
+   *  deliberately urgent, assertive message that should interrupt the user.
+   *  Visual `tone` must NOT drive this (WCAG 4.1.3): a `tone="error"` banner
+   *  stays `role="status"` unless the caller explicitly asks for `"alert"`. */
+  role?: "status" | "alert";
   /** Short mono label, rendered lowercase (matches Callout/Badge). */
   title?: ReactNode;
   /** Leading glyph; decorative only (aria-hidden). */
@@ -148,7 +155,7 @@ export function Banner({
   children?: ReactNode;
 }) {
   return (
-    <div className={cx("pl-banner", tone !== "neutral" && `pl-banner--${tone}`, className)} role="status">
+    <div className={cx("pl-banner", tone !== "neutral" && `pl-banner--${tone}`, className)} role={role}>
       {icon != null && (
         <span className="pl-banner__icon" aria-hidden>
           {icon}
