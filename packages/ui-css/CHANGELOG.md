@@ -1,5 +1,14 @@
 # @protolabsai/ui-css
 
+## 0.68.4
+
+### Patch Changes
+
+- 3fd8698: ConfirmChip: the proposal preview scrolls in whole lines, with scroll shadows. Its box was a fixed height that cut the last visible row in half, and with overlay scrollbars (macOS) that read as clipped text rather than "scroll for more". It now holds exactly six lines, and a soft shade appears at the top or bottom edge only while there's more to scroll that way. A short proposal shows no shade.
+- Updated dependencies [3f9ea1f]
+- Updated dependencies [ef41b9e]
+  - @protolabsai/design@0.14.0
+
 ## 0.68.3
 
 ## 0.68.2

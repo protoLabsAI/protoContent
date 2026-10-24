@@ -1,5 +1,22 @@
 # @protolabsai/ui
 
+## 0.68.4
+
+### Patch Changes
+
+- c981987: Banner: add a `role?: "status" | "alert"` prop (default `"status"`) applied on the root independently of `tone`. This preserves the polite live-region default for every banner — including a red `tone="error"` one — and exposes a deliberate assertive opt-in, so visual tone no longer implicitly chooses live-region urgency (WCAG 4.1.3). Classes, styles, DOM structure, and all existing defaults are unchanged; the prop is purely additive.
+- 42aadd7: Document the protoLabs bookends v1 video recipe beside the existing Splash stories (#606 slice 3). A new `docs/reference/brand-video.md` DS reference captures the approved intro/outro routing (splash —300ms bumper fade→ title —600ms Edge Sweep→ content; content, final caption held fully readable ≥4s / ceil(4·p/q) frames before the edit, —600ms Edge Sweep→ bumper —300ms bumper fade→ Star-on-GitHub end card), with the Edge Sweep as the sole signature transition and the fade restricted to exactly the `splash→title` and `bumper→endcard` boundaries. It documents the 600/300ms durations and the `--pl-motion-ease-video` easing, the edge-sweep geometry and the opaque-shot/no-dark-dip fade, frame quantization/CFR and endpoint ownership, reduced-motion hard cuts (both transitions, ceil(N/2), interval retained), controlled/static/offline capture rules (approved marks + Geist, clear space, safe bands, white-label tokens, no `navigator.webdriver` hack), and links the real generated foundation exports (`@protolabsai/design/video`, `/video.json`, `/video/frames.svg`), clearly separating the protocol/schema ids from the package version. Protocol/schema versions and the AA/pixel-diff status are cited verbatim from the generated manifest — nothing invented.
+
+  The `@protolabsai/ui` Storybook adds a `Components/Splash` → `Bookends` recipe gallery rendering the same routing/tokens on the real, unchanged `Splash`/`BootGate` APIs — controlled, static, non-autoplay, no new runtime component and no change to `splash.tsx` (the 450ms default and all existing Splash stories are untouched). A new `brand-video.test.mjs` binds the story and the doc to the generated contract so neither can drift, and discoverability links were added to `docs/reference/visual-identity.md` and `docs/reference/README.md`. Documentation only — no component behavior changes.
+
+- ef41b9e: Add the video-bookend motion-token foundation (protoLabs bookends v1, #606 slice 1). Three additive canonical tokens ship: `--pl-motion-duration-shot` (600ms), `--pl-motion-duration-bumper-fade` (300ms), and `--pl-motion-ease-video` — a CSS `linear()` easing serialized from 65 uniform samples of the exact easeInOutCubic. A new pure, acyclic `src/video-motion.js` is the single source for the easing: `videoEase(u)` is the exact finite-clamped runtime curve, and the emitted `linear()` is a faithful approximation of it (≥ 8-dp stops, exact 0/1 endpoints, ≤ 4e-4 error), never a cubic-bezier lookalike. Existing UI motion and all other tokens are unchanged; the new durations/easing are theme-invariant and have no renderer consumer yet (that lands in a later slice). The published `@protolabsai/ui` plugin-kit.css (the no-build DS bundle, which inlines the design tokens) is regenerated so its `--pl-*` set stays in sync — a patch-level additive change, no component behavior touched.
+- 3fd8698: ConfirmChip: the proposal preview scrolls in whole lines, with scroll shadows. Its box was a fixed height that cut the last visible row in half, and with overlay scrollbars (macOS) that read as clipped text rather than "scroll for more". It now holds exactly six lines, and a soft shade appears at the top or bottom edge only while there's more to scroll that way. A short proposal shows no shade.
+- Updated dependencies [3f9ea1f]
+- Updated dependencies [ef41b9e]
+- Updated dependencies [3fd8698]
+  - @protolabsai/design@0.14.0
+  - @protolabsai/ui-css@0.68.4
+
 ## 0.68.3
 
 ### Patch Changes
