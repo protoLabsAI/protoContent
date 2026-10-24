@@ -20,6 +20,8 @@
  * their own scope — our values are the default, theirs win where set.
  */
 
+import { VIDEO_MOTION_MS, videoEaseLinearStops } from "./video-motion.js";
+
 export const tokens = {
   color: {
     // ── Brand marks (theme-invariant — the literal brand colors) ──
@@ -144,9 +146,20 @@ export const tokens = {
     theme: "400ms", // theme switch
     loading: "1000ms",
     status: "2000ms", // status pulses
+    // ── Video bookends (protoLabs bookends v1, #606 slice 1) ──
+    // Additive foundation for the video motion contract; no renderer consumes
+    // these yet (that lands in a later slice). Durations and the easing are
+    // derived from the single pure source in ./video-motion.js so the exact
+    // runtime curve and this generated CSS can't drift apart.
+    durationShot: `${VIDEO_MOTION_MS.shot}ms`, // 600ms — Edge Sweep "shot"
+    durationBumperFade: `${VIDEO_MOTION_MS.bumperFade}ms`, // 300ms — bumper fade
     ease: "ease",
     easeInOut: "ease-in-out",
     linear: "linear",
+    // CSS `linear()` APPROXIMATION of the exact easeInOutCubic (videoEase).
+    // The runtime curve is videoEase() itself; this stop list is the browser-
+    // interpolated approximation — never a cubic-bezier lookalike.
+    easeVideo: videoEaseLinearStops(),
   },
 };
 

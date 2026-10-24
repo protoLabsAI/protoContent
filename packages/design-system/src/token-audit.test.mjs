@@ -31,7 +31,9 @@ const vars = Object.keys(flat);
 // 74 → 78: added the radius scale --pl-radius-{md,lg,xl,pill} (base --pl-radius unchanged).
 // 78 → 81: added the space half-steps --pl-space-{0_5,1_5,2_5}.
 // 81 → 82: added the opt-in display size for single-value readouts.
-const EXPECTED_VAR_COUNT = 82;
+// 82 → 85: added the video-bookend motion tokens --pl-motion-{duration-shot,
+//          duration-bumper-fade,ease-video} (#606 slice 1).
+const EXPECTED_VAR_COUNT = 85;
 
 // §A — orphaned at the "no live consumer" level (catalog/dist-only). Locking
 // the names keeps §A truthful; feature ds_tokens_prune_orphans updates this.
