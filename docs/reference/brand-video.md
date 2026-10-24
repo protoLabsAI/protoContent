@@ -13,9 +13,9 @@ Two kinds of version live on this page; keep them apart.
 | **Profile** | `protoLabs bookends v1` | — | The named recipe (this page). |
 | **Protocol** | `protolabs.bookends` | `1` | Routing/transition contract. Semantic — bumps when the *recipe* changes. |
 | **Fixture schema** | `protolabs.video-contract` | `1` | Shape of the machine manifest. Semantic — bumps when the *manifest shape* changes. |
-| **Package** | `@protolabsai/design` | `0.13.0` | The npm release that ships all of the above. Release artifact — bumps on every publish, independent of the two ids above. |
+| **Package** | `@protolabsai/design` | *(installed release — read from your lockfile)* | The npm release that ships all of the above. Release artifact — bumps on every publish, independent of the two ids above. |
 
-The protocol/schema ids are **not** the package version. `@protolabsai/design@0.13.0` is where `protolabs.bookends@1` currently ships; a later package release can carry the same protocol `1` unchanged.
+The protocol/schema ids are **not** the package version. The stable ids on this page (`protolabs.bookends@1`, `protolabs.video-contract@1`) are the contract; the `@protolabsai/design` **package version** is a release artifact that bumps on every publish, so this page deliberately does **not** name one — the video contract is an additive, pending-release facility, and the exact release that first carries the `./video*` exports is whatever version resolves them in your installed `package.json` / lockfile. Read the version there, never from this doc. A whole range of package releases can carry the same protocol `1` unchanged, until the *recipe* itself changes.
 
 ## Where it ships (published exports)
 

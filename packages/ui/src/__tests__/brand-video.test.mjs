@@ -147,9 +147,14 @@ describe("generated video contract (dist/video.json) — the single source", () 
 // ── The cited exports resolve to real generated foundation assets ──────────────
 
 describe("published exports resolve to real foundation assets", () => {
-  it("is @protolabsai/design@0.13.0 (the package version the doc/story cite)", () => {
+  it("is the @protolabsai/design package at a real semver (never a version pinned by the doc/story)", () => {
     assert.equal(designPkg.name, "@protolabsai/design");
-    assert.equal(designPkg.version, "0.13.0");
+    // The version is a release artifact — the pending `@protolabsai/design: minor`
+    // video changesets bump it on the next publish (0.13.0 → 0.14.0, …). Assert only
+    // that it is a real semver, so this gate never fails just because the package was
+    // released. The doc/story cite the package by NAME, not a pinned version (guarded
+    // below), so nothing here can go stale against a release.
+    assert.match(designPkg.version, /^\d+\.\d+\.\d+/, "a real semver, whatever release is current");
   });
 
   it("maps the three video exports to on-disk generated files", () => {
@@ -178,11 +183,15 @@ describe("published exports resolve to real foundation assets", () => {
 // ── The Storybook recipe gallery matches the generated contract ───────────────
 
 describe("Storybook Splash > Bookends — bound to the real contract", () => {
-  it("names the profile, protocol, schema, and package version", () => {
+  it("names the profile, protocol, schema, and the package by name (no pinned version)", () => {
     assert.match(storyText, /protoLabs bookends v1/);
     assert.match(storyText, /protolabs\.bookends/);
     assert.match(storyText, /protolabs\.video-contract/);
-    assert.match(storyText, /@protolabsai\/design@0\.13\.0/);
+    assert.match(storyText, /@protolabsai\/design/);
+    // Regression guard: the package version is a release artifact. The story must NOT
+    // pin a concrete `@protolabsai/design@X.Y.Z` — a pinned version goes stale the next
+    // time the package publishes (the pending video changesets bump it off 0.13.0).
+    assert.doesNotMatch(storyText, /@protolabsai\/design@\d+\.\d+\.\d+/);
   });
 
   it("cites the three published export paths", () => {
@@ -256,12 +265,20 @@ describe("Storybook Splash > Bookends — bound to the real contract", () => {
 // ── The reference doc stays bound to the contract (and stays honest) ───────────
 
 describe("docs/reference/brand-video.md — bound to the contract", () => {
-  it("names the profile, protocol+schema ids, and the package version separately", () => {
+  it("names the profile, protocol+schema ids, and the package by name — but pins no version", () => {
     assert.match(doc, /protoLabs bookends v1/);
     assert.match(doc, /protolabs\.bookends/);
     assert.match(doc, /protolabs\.video-contract/);
     assert.match(doc, /@protolabsai\/design/);
-    assert.match(doc, /0\.13\.0/);
+    // Regression guard: the doc separates the stable protocol/schema ids from the
+    // package version and must NOT pin a concrete `@protolabsai/design@X.Y.Z` — that
+    // version is a release artifact (the pending video changesets bump it off 0.13.0),
+    // so a pinned string here would go stale on the next publish.
+    assert.doesNotMatch(doc, /@protolabsai\/design@\d+\.\d+\.\d+/);
+    assert.doesNotMatch(doc, /\b0\.13\.0\b/);
+    // The stable protocol + schema versions ARE named (those don't change per release).
+    assert.match(doc, /`protolabs\.bookends@1`/);
+    assert.match(doc, /`protolabs\.video-contract@1`/);
   });
 
   it("cites the three published export paths", () => {

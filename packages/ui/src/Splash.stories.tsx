@@ -115,7 +115,12 @@ export const Boot: Story = {
  * `navigator.webdriver` hack. The sibling reference doc is docs/reference/brand-video.md.
  * ──────────────────────────────────────────────────────────────────────── */
 
-// Published identity — contract/protocol/schema ids vs. the npm package version.
+// Published identity — the stable contract/protocol/schema ids. The npm package
+// VERSION is deliberately absent: it is a release artifact that bumps on every
+// publish (the video contract ships as an additive, pending-release facility), so
+// read it from the installed `@protolabsai/design` package.json / your lockfile,
+// never pin it here. The ids below are the contract and stay fixed until the recipe
+// changes.
 const CONTRACT = {
   profile: "protoLabs bookends v1",
   protocol: "protolabs.bookends",
@@ -123,7 +128,6 @@ const CONTRACT = {
   schema: "protolabs.video-contract",
   schemaVersion: 1,
   pkg: "@protolabsai/design",
-  pkgVersion: "0.13.0",
 } as const;
 
 // Published exports (every one resolves to a real generated foundation asset).
@@ -207,7 +211,7 @@ export const Bookends: Story = {
             <tr><td style={th}>Profile</td><td style={cell}><code>{CONTRACT.profile}</code></td></tr>
             <tr><td style={th}>Protocol</td><td style={cell}><code>{CONTRACT.protocol}</code> v{CONTRACT.protocolVersion} — routing/transition contract (semantic)</td></tr>
             <tr><td style={th}>Fixture schema</td><td style={cell}><code>{CONTRACT.schema}</code> v{CONTRACT.schemaVersion} — manifest shape (semantic)</td></tr>
-            <tr><td style={th}>Package</td><td style={cell}><code>{CONTRACT.pkg}@{CONTRACT.pkgVersion}</code> — npm release that ships the above (distinct from the protocol/schema version)</td></tr>
+            <tr><td style={th}>Package</td><td style={cell}><code>{CONTRACT.pkg}</code> — the npm release that ships the above. Its version is a release artifact that bumps on every publish (distinct from the protocol/schema version); read it from your installed <code>package.json</code> / lockfile, not from this gallery.</td></tr>
           </tbody>
         </table>
       </section>
