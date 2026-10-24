@@ -1,5 +1,15 @@
 # @protolabsai/design
 
+## 0.14.0
+
+### Minor Changes
+
+- 3f9ea1f: Add the pure video contract and generated reference frames for the protoLabs bookends (protoLabs bookends v1, #606 slice 2). A new renderer-independent `src/video.js` — no DOM/React/ffmpeg — reuses the canonical easing and 600/300ms durations from `src/video-motion.js` (never re-derived) and exposes the exact edge-sweep geometry (x = W·E(u), stationary shots, the half-open [0,W·E) reveal clip and W/80 opaque leading band), the opaque-shot bumper-fade dissolve C = (1−E)·A + E·B, the frame quantization (N = max(1, floor(Dms·p/1000q + 0.5)), u = k/N), reduced-motion cut (ceil(N/2)), and the named routing profile (`protolabs.bookends`/1): one signature transition (edge-sweep) with the fade restricted to the splash→title and bumper→endcard boundaries.
+
+  `scripts/build.mjs` now GENERATES `dist/video.json` (the machine-readable manifest — schema/protocol/profile, easing, geometry, routing, quantization, reduced, token-resolved color roles, and the exact u 0/.25/.5/.75/1 → edge X 0/160/1280/2400/2560 and fade E 0/.0625/.5/.9375/1 reference table) and `dist/video-frames.svg` (a 30-symbol reference atlas: edge + fade × dark/light/synthetic-test, each a stable-id logical 2560×1440 symbol of font-independent abstract artwork). The package adds `./video`, `./video.json`, and `./video/frames.svg` exports. Additive only — no existing token, CSS, or component behavior changes, and nothing consumes the contract at runtime yet.
+
+- ef41b9e: Add the video-bookend motion-token foundation (protoLabs bookends v1, #606 slice 1). Three additive canonical tokens ship: `--pl-motion-duration-shot` (600ms), `--pl-motion-duration-bumper-fade` (300ms), and `--pl-motion-ease-video` — a CSS `linear()` easing serialized from 65 uniform samples of the exact easeInOutCubic. A new pure, acyclic `src/video-motion.js` is the single source for the easing: `videoEase(u)` is the exact finite-clamped runtime curve, and the emitted `linear()` is a faithful approximation of it (≥ 8-dp stops, exact 0/1 endpoints, ≤ 4e-4 error), never a cubic-bezier lookalike. Existing UI motion and all other tokens are unchanged; the new durations/easing are theme-invariant and have no renderer consumer yet (that lands in a later slice). The published `@protolabsai/ui` plugin-kit.css (the no-build DS bundle, which inlines the design tokens) is regenerated so its `--pl-*` set stays in sync — a patch-level additive change, no component behavior touched.
+
 ## 0.13.0
 
 ### Minor Changes
