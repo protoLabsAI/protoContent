@@ -36,7 +36,10 @@
     "./tokens": "./src/tokens.js",
     "./vega": "./src/vega.js",
     "./embed": "./src/embed.js",
+    "./video": "./src/video.js",
     "./tokens.json": "./dist/tokens.json",
+    "./video.json": "./dist/video.json",
+    "./video/frames.svg": "./dist/video-frames.svg",
     "./css": "./css/index.css",
     "./css/tokens": "./dist/tokens.css",
     "./css/base": "./css/base.css",
@@ -46,7 +49,7 @@
   },
   "scripts": {
     "build": "node scripts/build.mjs",
-    "test": "node --test src/tokens.test.mjs src/token-audit.test.mjs src/package-exports.test.mjs src/vega.test.mjs src/embed.test.mjs src/video-motion.test.mjs",
+    "test": "node --test src/tokens.test.mjs src/token-audit.test.mjs src/package-exports.test.mjs src/vega.test.mjs src/embed.test.mjs src/video-motion.test.mjs src/video.test.mjs",
     "prepublishOnly": "node scripts/build.mjs"
   },
   "devDependencies": {
