@@ -17,6 +17,7 @@
  */
 
 import { tokens, light, flatten } from "../src/tokens.js";
+import { buildVideoManifest, buildFramesSvg } from "../src/video.js";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -77,4 +78,17 @@ writeFileSync(join(dist, "tokens.css"), css);
 writeFileSync(join(dist, "tokens.json"), JSON.stringify({ ...tokens, light }, null, 2) + "\n");
 console.log(
   `[design] wrote dist/tokens.css (${Object.keys(flat).length} vars, +${Object.keys(lightFlat).length} light overrides) + dist/tokens.json`,
+);
+
+// ── Video contract (protoLabs bookends v1, #606 slice 2) ──────────────────
+// The manifest and the SVG reference atlas are GENERATED from src/video.js so a
+// rebuild is deterministic and the machine fixtures can't drift from the exact
+// arithmetic. The palette (color roles) is resolved ONCE here from the token
+// snapshots inside video.js — no second copy of the brand colors.
+const videoManifest = buildVideoManifest();
+const framesSvg = buildFramesSvg();
+writeFileSync(join(dist, "video.json"), JSON.stringify(videoManifest, null, 2) + "\n");
+writeFileSync(join(dist, "video-frames.svg"), framesSvg);
+console.log(
+  `[design] wrote dist/video.json (${videoManifest.profile}) + dist/video-frames.svg (${videoManifest.assets.symbolCount} frame symbols)`,
 );

@@ -1,0 +1,454 @@
+{
+  "schema": "protolabs.video-contract",
+  "schemaVersion": 1,
+  "protocol": "protolabs.bookends",
+  "protocolVersion": 1,
+  "profile": "protoLabs bookends v1",
+  "generator": "@protolabsai/design/src/video.js",
+  "easing": {
+    "name": "easeInOutCubic",
+    "form": "exact finite-clamped",
+    "samples": 65,
+    "css": "linear(0, 0.00001526, 0.00012207, 0.00041199, 0.00097656, 0.00190735, 0.00329590, 0.00523376, 0.00781250, 0.01112366, 0.01525879, 0.02030945, 0.02636719, 0.03352356, 0.04187012, 0.05149841, 0.06250000, 0.07496643, 0.08898926, 0.10466003, 0.12207031, 0.14131165, 0.16247559, 0.18565369, 0.21093750, 0.23841858, 0.26818848, 0.30033875, 0.33496094, 0.37214661, 0.41198730, 0.45457458, 0.50000000, 0.54542542, 0.58801270, 0.62785339, 0.66503906, 0.69966125, 0.73181152, 0.76158142, 0.78906250, 0.81434631, 0.83752441, 0.85868835, 0.87792969, 0.89533997, 0.91101074, 0.92503357, 0.93750000, 0.94850159, 0.95812988, 0.96647644, 0.97363281, 0.97969055, 0.98474121, 0.98887634, 0.99218750, 0.99476624, 0.99670410, 0.99809265, 0.99902344, 0.99958801, 0.99987793, 0.99998474, 1)",
+    "referenceU": [
+      0,
+      0.25,
+      0.5,
+      0.75,
+      1
+    ],
+    "referenceE": [
+      0,
+      0.0625,
+      0.5,
+      0.9375,
+      1
+    ]
+  },
+  "geometry": {
+    "canvas": {
+      "width": 2560,
+      "height": 1440
+    },
+    "edgeSweep": {
+      "signature": true,
+      "edgeX": "W * E(u)",
+      "stationary": [
+        "A",
+        "B"
+      ],
+      "bClip": "[0, W*E) × [0, H)",
+      "opaqueBand": "[max(0, W*E - W/80), W*E)",
+      "bandWidth": "W/80",
+      "bandWidthPx": 32,
+      "openIntervalOnly": true,
+      "endpoints": {
+        "0": "A-only",
+        "1": "B-only"
+      },
+      "referenceX": [
+        0,
+        160,
+        1280,
+        2400,
+        2560
+      ]
+    },
+    "bumperFade": {
+      "signature": false,
+      "dissolve": "C = (1-E)*A + E*B",
+      "opaqueShots": true,
+      "noDarkDip": true,
+      "referenceE": [
+        0,
+        0.0625,
+        0.5,
+        0.9375,
+        1
+      ]
+    }
+  },
+  "routing": {
+    "signatureTransition": "edge-sweep",
+    "transitionKinds": [
+      "edge-sweep",
+      "bumper-fade"
+    ],
+    "bumperFadeBoundaries": [
+      "splash->title",
+      "bumper->endcard"
+    ],
+    "montageBeats": "edge-sweep",
+    "segments": [
+      "splash",
+      "title",
+      "content",
+      "bumper",
+      "endcard"
+    ],
+    "intro": [
+      "splash",
+      "bumper-fade",
+      "title",
+      "edge-sweep",
+      "content"
+    ],
+    "outro": [
+      "content",
+      "edge-sweep",
+      "bumper",
+      "bumper-fade",
+      "endcard"
+    ],
+    "transitions": [
+      {
+        "from": "splash",
+        "to": "title",
+        "kind": "bumper-fade",
+        "durationMs": 300
+      },
+      {
+        "from": "title",
+        "to": "content",
+        "kind": "edge-sweep",
+        "durationMs": 600
+      },
+      {
+        "from": "content",
+        "to": "bumper",
+        "kind": "edge-sweep",
+        "durationMs": 600
+      },
+      {
+        "from": "bumper",
+        "to": "endcard",
+        "kind": "bumper-fade",
+        "durationMs": 300
+      }
+    ],
+    "finalCaption": {
+      "minReadableSeconds": 4,
+      "minReadableFrames": "ceil(4*p/q)",
+      "beforeOutgoingSweep": true,
+      "noTransitionOverlap": true
+    }
+  },
+  "durations": {
+    "shotMs": 600,
+    "bumperFadeMs": 300
+  },
+  "quantization": {
+    "frameCount": "N = max(1, floor(Dms*p/(1000q) + 0.5))",
+    "progress": "u = k/N for k in 0..N-1",
+    "endpointOwnership": "shot B owns u=1 as the next segment's frame 0; no duplicated endpoint",
+    "examples": {
+      "edgeSweep": {
+        "24": 14,
+        "30": 18,
+        "60": 36
+      },
+      "bumperFade": {
+        "24": 7,
+        "30": 9,
+        "60": 18
+      }
+    },
+    "raster": {
+      "sampling": "pixel-center",
+      "intervals": "half-open",
+      "compositing": "source-over, encoded sRGB",
+      "aaTolerance": "within 1 output pixel of the analytic boundary (same fixture + engine)",
+      "wholeImagePass": false
+    }
+  },
+  "reduced": {
+    "mode": "hard cut — no alpha or spatial animation",
+    "cutIndex": "ceil(N/2)",
+    "oddN": "shot A gets one frame more",
+    "n1": "A (B owns the next segment)",
+    "retainsInterval": true,
+    "holds": true
+  },
+  "colorRoles": {
+    "dark": {
+      "bg": "#0a0a0c",
+      "bgRaised": "#131316",
+      "fg": "#ededed",
+      "fgMuted": "#a1a1aa",
+      "accent": "#9b87f2",
+      "accentFg": "#b8a6f5",
+      "fgOnAccent": "#0a0a0c",
+      "border": "rgba(255, 255, 255, 0.08)"
+    },
+    "light": {
+      "bg": "#f6f7f9",
+      "bgRaised": "#ffffff",
+      "fg": "#18181b",
+      "fgMuted": "#52525b",
+      "accent": "#6164ef",
+      "accentFg": "#4f46e5",
+      "fgOnAccent": "#ffffff",
+      "border": "rgba(0, 0, 0, 0.10)"
+    },
+    "test": {
+      "bg": "#0b1a1a",
+      "bgRaised": "#13302e",
+      "fg": "#f2fff6",
+      "fgMuted": "#9fd6c4",
+      "accent": "#ff7a1a",
+      "accentFg": "#06231f",
+      "fgOnAccent": "#06231f",
+      "border": "rgba(255, 255, 255, 0.14)"
+    }
+  },
+  "assets": {
+    "framesSvg": "video-frames.svg",
+    "canvas": {
+      "width": 2560,
+      "height": 1440
+    },
+    "symbolCount": 30
+  },
+  "frames": [
+    {
+      "id": "edge-dark-u000",
+      "transition": "edge",
+      "palette": "dark",
+      "u": 0,
+      "e": 0,
+      "edgeX": 0
+    },
+    {
+      "id": "edge-dark-u025",
+      "transition": "edge",
+      "palette": "dark",
+      "u": 0.25,
+      "e": 0.0625,
+      "edgeX": 160
+    },
+    {
+      "id": "edge-dark-u050",
+      "transition": "edge",
+      "palette": "dark",
+      "u": 0.5,
+      "e": 0.5,
+      "edgeX": 1280
+    },
+    {
+      "id": "edge-dark-u075",
+      "transition": "edge",
+      "palette": "dark",
+      "u": 0.75,
+      "e": 0.9375,
+      "edgeX": 2400
+    },
+    {
+      "id": "edge-dark-u100",
+      "transition": "edge",
+      "palette": "dark",
+      "u": 1,
+      "e": 1,
+      "edgeX": 2560
+    },
+    {
+      "id": "fade-dark-u000",
+      "transition": "fade",
+      "palette": "dark",
+      "u": 0,
+      "e": 0,
+      "edgeX": null
+    },
+    {
+      "id": "fade-dark-u025",
+      "transition": "fade",
+      "palette": "dark",
+      "u": 0.25,
+      "e": 0.0625,
+      "edgeX": null
+    },
+    {
+      "id": "fade-dark-u050",
+      "transition": "fade",
+      "palette": "dark",
+      "u": 0.5,
+      "e": 0.5,
+      "edgeX": null
+    },
+    {
+      "id": "fade-dark-u075",
+      "transition": "fade",
+      "palette": "dark",
+      "u": 0.75,
+      "e": 0.9375,
+      "edgeX": null
+    },
+    {
+      "id": "fade-dark-u100",
+      "transition": "fade",
+      "palette": "dark",
+      "u": 1,
+      "e": 1,
+      "edgeX": null
+    },
+    {
+      "id": "edge-light-u000",
+      "transition": "edge",
+      "palette": "light",
+      "u": 0,
+      "e": 0,
+      "edgeX": 0
+    },
+    {
+      "id": "edge-light-u025",
+      "transition": "edge",
+      "palette": "light",
+      "u": 0.25,
+      "e": 0.0625,
+      "edgeX": 160
+    },
+    {
+      "id": "edge-light-u050",
+      "transition": "edge",
+      "palette": "light",
+      "u": 0.5,
+      "e": 0.5,
+      "edgeX": 1280
+    },
+    {
+      "id": "edge-light-u075",
+      "transition": "edge",
+      "palette": "light",
+      "u": 0.75,
+      "e": 0.9375,
+      "edgeX": 2400
+    },
+    {
+      "id": "edge-light-u100",
+      "transition": "edge",
+      "palette": "light",
+      "u": 1,
+      "e": 1,
+      "edgeX": 2560
+    },
+    {
+      "id": "fade-light-u000",
+      "transition": "fade",
+      "palette": "light",
+      "u": 0,
+      "e": 0,
+      "edgeX": null
+    },
+    {
+      "id": "fade-light-u025",
+      "transition": "fade",
+      "palette": "light",
+      "u": 0.25,
+      "e": 0.0625,
+      "edgeX": null
+    },
+    {
+      "id": "fade-light-u050",
+      "transition": "fade",
+      "palette": "light",
+      "u": 0.5,
+      "e": 0.5,
+      "edgeX": null
+    },
+    {
+      "id": "fade-light-u075",
+      "transition": "fade",
+      "palette": "light",
+      "u": 0.75,
+      "e": 0.9375,
+      "edgeX": null
+    },
+    {
+      "id": "fade-light-u100",
+      "transition": "fade",
+      "palette": "light",
+      "u": 1,
+      "e": 1,
+      "edgeX": null
+    },
+    {
+      "id": "edge-test-u000",
+      "transition": "edge",
+      "palette": "test",
+      "u": 0,
+      "e": 0,
+      "edgeX": 0
+    },
+    {
+      "id": "edge-test-u025",
+      "transition": "edge",
+      "palette": "test",
+      "u": 0.25,
+      "e": 0.0625,
+      "edgeX": 160
+    },
+    {
+      "id": "edge-test-u050",
+      "transition": "edge",
+      "palette": "test",
+      "u": 0.5,
+      "e": 0.5,
+      "edgeX": 1280
+    },
+    {
+      "id": "edge-test-u075",
+      "transition": "edge",
+      "palette": "test",
+      "u": 0.75,
+      "e": 0.9375,
+      "edgeX": 2400
+    },
+    {
+      "id": "edge-test-u100",
+      "transition": "edge",
+      "palette": "test",
+      "u": 1,
+      "e": 1,
+      "edgeX": 2560
+    },
+    {
+      "id": "fade-test-u000",
+      "transition": "fade",
+      "palette": "test",
+      "u": 0,
+      "e": 0,
+      "edgeX": null
+    },
+    {
+      "id": "fade-test-u025",
+      "transition": "fade",
+      "palette": "test",
+      "u": 0.25,
+      "e": 0.0625,
+      "edgeX": null
+    },
+    {
+      "id": "fade-test-u050",
+      "transition": "fade",
+      "palette": "test",
+      "u": 0.5,
+      "e": 0.5,
+      "edgeX": null
+    },
+    {
+      "id": "fade-test-u075",
+      "transition": "fade",
+      "palette": "test",
+      "u": 0.75,
+      "e": 0.9375,
+      "edgeX": null
+    },
+    {
+      "id": "fade-test-u100",
+      "transition": "fade",
+      "palette": "test",
+      "u": 1,
+      "e": 1,
+      "edgeX": null
+    }
+  ]
+}
