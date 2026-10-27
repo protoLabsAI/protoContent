@@ -248,6 +248,13 @@ async function pointerup(el, { pointerType = "touch", button = 0 } = {}) {
     el.dispatchEvent(new window.PointerEvent("pointerup", { pointerType, button, bubbles: true, cancelable: true })),
   );
 }
+// A touch gesture aborted on the trigger (a scroll that starts on it) — fires pointercancel and
+// NO click, the case that must disarm the deferred-open flag so a later open isn't toggled shut.
+async function pointercancel(el, { pointerType = "touch" } = {}) {
+  await act(async () =>
+    el.dispatchEvent(new window.PointerEvent("pointercancel", { pointerType, bubbles: true })),
+  );
+}
 /** A full touch tap: pointerdown → pointerup → the synthetic click the browser fires at the end. */
 async function touchTap(el) {
   await pointerdown(el, { pointerType: "touch" });
@@ -3002,6 +3009,60 @@ describe("DropdownSelect touch tap-to-open (protoAgent#4534)", () => {
       await m.cleanup();
     }
   });
+
+  // ── Hybrid-device regression: a touch press that NEVER produces our click (a scroll fires
+  // pointercancel; a slide-off / long-press lifts with no click) must not leave the deferred-open
+  // flag armed. If it did, the next interaction's trailing click would toggle a freshly-opened
+  // menu straight back shut — the open-then-close symptom, now on mouse/keyboard. Each test below
+  // fails on the pre-fix helper (which only cleared the flag inside onClick).
+  it("a cancelled touch (pointercancel) disarms the deferred open — a later stray click can't spuriously open it", async () => {
+    const m = await mountDropdownSelect();
+    await pointerdown(m.trigger(), { pointerType: "touch" }); // arms the deferred open…
+    await pointercancel(m.trigger()); // …but the gesture is cancelled (a scroll), no click follows
+    await flush();
+    assert.equal(m.content(), null, "the cancelled tap left the menu closed");
+    // onPointerCancel must have disarmed the flag; otherwise this trailing click would open it.
+    await clickEl(m.trigger());
+    await flush();
+    assert.equal(m.content(), null, "a click after the cancel does NOT open the menu (flag was cleared on pointercancel)");
+    assert.equal(m.trigger().getAttribute("aria-expanded"), "false", "trigger stays collapsed");
+  });
+
+  it("an aborted touch (no click) can't toggle a following MOUSE open shut", async () => {
+    const m = await mountDropdownSelect();
+    // A touch press arms the deferred open, then the finger slides off and lifts — pointerup, no click.
+    await pointerdown(m.trigger(), { pointerType: "touch" });
+    await pointerup(m.trigger(), { pointerType: "touch" });
+    await flush();
+    assert.equal(m.content(), null, "the slid-off tap never opened the menu");
+    // A mouse open follows (Radix opens on pointerdown). The fresh pointerdown disarms the stale
+    // flag, so the mouse's trailing click must NOT toggle the just-opened menu back shut.
+    await pointerdown(m.trigger(), { pointerType: "mouse", button: 0 });
+    await flush();
+    assert.ok(m.content(), "the mouse press opens the menu");
+    await clickEl(m.trigger());
+    await flush();
+    assert.ok(m.content(), "and the mouse's trailing click leaves it open (no stale touch flag)");
+    assert.equal(m.trigger().getAttribute("aria-expanded"), "true", "trigger stays expanded");
+  });
+
+  it("an aborted touch (no click) can't toggle a following KEYBOARD open shut", async () => {
+    const m = await mountDropdownSelect();
+    await pointerdown(m.trigger(), { pointerType: "touch" });
+    await pointerup(m.trigger(), { pointerType: "touch" });
+    await flush();
+    assert.equal(m.content(), null, "the aborted tap never opened the menu");
+    // A keyboard open follows (Radix opens on keydown). onKeyDown disarms first, so the click the
+    // browser synthesizes for Enter can't toggle through onClick and close the just-opened menu.
+    await act(async () => m.trigger().focus());
+    await keydown(m.trigger(), "Enter");
+    await flush();
+    assert.ok(m.content(), "Enter opens the menu");
+    await clickEl(m.trigger());
+    await flush();
+    assert.ok(m.content(), "and Enter's synthesized click leaves it open (stale touch flag cleared on keydown)");
+    assert.equal(m.trigger().getAttribute("aria-expanded"), "true", "trigger stays expanded");
+  });
 });
 
 describe("Menu touch tap-to-open with a consumer trigger (protoAgent#4534)", () => {
@@ -3019,8 +3080,9 @@ describe("Menu touch tap-to-open with a consumer trigger (protoAgent#4534)", () 
     const m = await mountMenuWithTrigger();
     await touchTap(m.trigger());
     assert.equal(m.items().length, 1, "the item renders");
-    await clickEl(m.items()[0]);
-    await flush();
+    // A REAL touch tap on the item (pointerdown → pointerup → click, pointerType touch), not a bare
+    // synthetic click, so this exercises Radix's pointer-driven item selection after the fix.
+    await touchTap(m.items()[0]);
     assert.equal(m.calls.select, 1, "the item's onSelect fired");
     assert.equal(m.content(), null, "and the menu closed");
   });
