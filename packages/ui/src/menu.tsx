@@ -18,6 +18,7 @@ import type { ReactNode } from "react";
 import { forwardRef, useCallback, useImperativeHandle, useRef, useState } from "react";
 import * as RDropdown from "@radix-ui/react-dropdown-menu";
 import { cx } from "./internal";
+import { useTouchTrigger } from "./touch-trigger.internal";
 import {
   collectScopedTokenOverrides,
   SCOPE_MOUNT_STYLE,
@@ -76,10 +77,15 @@ export const Menu = forwardRef<MenuHandle, MenuProps>(function Menu(
     }),
     [setOpenState],
   );
+  // Open on tap (not press-drag) on touch devices — see touch-trigger.internal. (#4534)
+  // Only the click trigger needs it; the imperative anchor is opened programmatically.
+  const touch = useTouchTrigger(() => setOpenState(!open));
   return (
     <RDropdown.Root open={open} onOpenChange={setOpenState} modal={false}>
       {trigger != null ? (
-        <RDropdown.Trigger asChild>{trigger}</RDropdown.Trigger>
+        <RDropdown.Trigger asChild {...touch}>
+          {trigger}
+        </RDropdown.Trigger>
       ) : (
         <RDropdown.Trigger asChild>
           <span
