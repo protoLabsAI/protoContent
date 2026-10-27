@@ -2,6 +2,7 @@ import type { CSSProperties, InputHTMLAttributes, ReactNode, SelectHTMLAttribute
 import { createContext, useContext, useEffect, useId, useRef, useState } from "react";
 import * as RDropdown from "@radix-ui/react-dropdown-menu";
 import { cx } from "./internal";
+import { useTouchTrigger } from "./touch-trigger.internal";
 
 /** A labeled input/textarea bound to a string value (form fields, editors). */
 export function Field({
@@ -205,9 +206,11 @@ export function DropdownSelect({
 }) {
   const [open, setOpen] = useState(false);
   const selected = options.find((o) => o.value === value);
+  // Open on tap (not press-drag) on touch devices — see touch-trigger.internal. (#4534)
+  const touch = useTouchTrigger(() => setOpen((o) => !o), disabled);
   return (
     <RDropdown.Root open={open} onOpenChange={setOpen} modal={false}>
-      <RDropdown.Trigger asChild disabled={disabled}>
+      <RDropdown.Trigger asChild disabled={disabled} {...touch}>
         <button
           type="button"
           id={id}
