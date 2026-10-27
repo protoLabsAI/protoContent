@@ -18,6 +18,7 @@ import type { ReactNode } from "react";
 import { forwardRef, useCallback, useImperativeHandle, useRef, useState } from "react";
 import * as RDropdown from "@radix-ui/react-dropdown-menu";
 import { cx } from "./internal";
+import { useTouchTriggerProps } from "./touch-trigger.internal";
 import {
   collectScopedTokenOverrides,
   SCOPE_MOUNT_STYLE,
@@ -76,12 +77,20 @@ export const Menu = forwardRef<MenuHandle, MenuProps>(function Menu(
     }),
     [setOpenState],
   );
+  // On touch/pen, open on the trailing click instead of Radix's pointerdown toggle, so a single
+  // tap doesn't open-then-immediately-close the menu (protoAgent#4534). Routed through
+  // setOpenState so onOpenChange still fires once per tap; composes with any handlers a consumer
+  // put on a custom `trigger` element (Slot/asChild). Mouse/keyboard behaviour is unchanged, and
+  // the anchor-only imperative open({x,y}) path is untouched.
+  const touchTrigger = useTouchTriggerProps({ open, setOpen: setOpenState });
   return (
     <RDropdown.Root open={open} onOpenChange={setOpenState} modal={false}>
       {trigger != null ? (
-        <RDropdown.Trigger asChild>{trigger}</RDropdown.Trigger>
+        <RDropdown.Trigger asChild {...touchTrigger}>
+          {trigger}
+        </RDropdown.Trigger>
       ) : (
-        <RDropdown.Trigger asChild>
+        <RDropdown.Trigger asChild {...touchTrigger}>
           <span
             aria-hidden
             className="pl-menu__anchor"

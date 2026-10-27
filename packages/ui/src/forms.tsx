@@ -2,6 +2,7 @@ import type { CSSProperties, InputHTMLAttributes, ReactNode, SelectHTMLAttribute
 import { createContext, useContext, useEffect, useId, useRef, useState } from "react";
 import * as RDropdown from "@radix-ui/react-dropdown-menu";
 import { cx } from "./internal";
+import { useTouchTriggerProps } from "./touch-trigger.internal";
 
 /** A labeled input/textarea bound to a string value (form fields, editors). */
 export function Field({
@@ -205,9 +206,12 @@ export function DropdownSelect({
 }) {
   const [open, setOpen] = useState(false);
   const selected = options.find((o) => o.value === value);
+  // On touch/pen, open on the trailing click instead of Radix's pointerdown toggle, so a single
+  // tap doesn't open-then-immediately-close the menu (protoAgent#4534). Mouse/keyboard unchanged.
+  const touchTrigger = useTouchTriggerProps({ open, setOpen, disabled });
   return (
     <RDropdown.Root open={open} onOpenChange={setOpen} modal={false}>
-      <RDropdown.Trigger asChild disabled={disabled}>
+      <RDropdown.Trigger asChild disabled={disabled} {...touchTrigger}>
         <button
           type="button"
           id={id}
