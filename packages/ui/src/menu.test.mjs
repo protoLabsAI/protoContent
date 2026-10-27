@@ -29,6 +29,9 @@ globalThis.Event = window.Event;
 globalThis.CustomEvent = window.CustomEvent;
 globalThis.MouseEvent = window.MouseEvent;
 globalThis.KeyboardEvent = window.KeyboardEvent;
+// Touch tap-to-open (protoAgent#4534) drives the trigger with real PointerEvents carrying a
+// pointerType; React reads nativeEvent.pointerType from these.
+globalThis.PointerEvent = window.PointerEvent;
 globalThis.getComputedStyle = window.getComputedStyle.bind(window);
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -125,6 +128,19 @@ await build({
   outfile: tabbarOutfile,
 });
 
+// DropdownSelect (./forms) shares the touch tap-to-open helper the public Menu uses
+// (protoAgent#4534). Bundle it the same way — our own src inlined (the ./touch-trigger.internal
+// helper included), packages external so Radix/React share the test's single instances.
+const formsOutfile = resolve(cacheDir, "forms.touch.bundle.mjs");
+await build({
+  entryPoints: [resolve(__dirname, "forms.tsx")],
+  bundle: true,
+  packages: "external",
+  format: "esm",
+  jsx: "automatic",
+  outfile: formsOutfile,
+});
+
 const React = (await import("react")).default;
 const { act } = await import("react");
 const { createRoot } = await import("react-dom/client");
@@ -134,6 +150,7 @@ const { NavigationMenu, RadioGroup, RadioItem, useEditorHandoff, RenameMenuItem 
 // The public navigation consumers (TabBar ds-z33; Tabs + SideNav ds-o0k) + the server renderer
 // for the byte-identity proof. All three are bundled from the same ./navigation entry above.
 const { TabBar, Tabs, SideNav } = await import(tabbarOutfile);
+const { DropdownSelect } = await import(formsOutfile);
 const { renderToStaticMarkup } = await import("react-dom/server");
 // The forwarding helper is exercised directly (below) against a fake real-browser computed
 // style, because happy-dom exposes NO custom properties on getComputedStyle — see that block.
@@ -216,6 +233,27 @@ async function keydown(el, key) {
 }
 async function clickEl(el) {
   await act(async () => el.dispatchEvent(new window.MouseEvent("click", { bubbles: true })));
+}
+// Pointer helpers for the touch tap-to-open fix (protoAgent#4534). cancelable:true so a
+// preventDefault() in the trigger's onPointerDown registers (Radix's composeEventHandlers then
+// skips its own toggle). pointerType selects the device: "touch"/"pen" defer the open to the
+// click, "mouse" opens on pointerdown as before.
+async function pointerdown(el, { pointerType = "touch", button = 0 } = {}) {
+  await act(async () =>
+    el.dispatchEvent(new window.PointerEvent("pointerdown", { pointerType, button, bubbles: true, cancelable: true })),
+  );
+}
+async function pointerup(el, { pointerType = "touch", button = 0 } = {}) {
+  await act(async () =>
+    el.dispatchEvent(new window.PointerEvent("pointerup", { pointerType, button, bubbles: true, cancelable: true })),
+  );
+}
+/** A full touch tap: pointerdown → pointerup → the synthetic click the browser fires at the end. */
+async function touchTap(el) {
+  await pointerdown(el, { pointerType: "touch" });
+  await pointerup(el, { pointerType: "touch" });
+  await clickEl(el);
+  await flush();
 }
 // Radix defers typeahead (and some focus) to a macrotask; flush real timers so it lands.
 async function flush() {
@@ -2800,5 +2838,267 @@ describe("collapsed Tabs/SideNav switcher — tokenized styling (navigation.css,
     assert.ok(block, "the grouped .pl-tabs__switcher, .pl-sidenav__switcher rule exists");
     assert.match(block, /font-size:\s*var\(--pl-font-size-sm\)/, "font-size uses the live design token");
     assert.doesNotMatch(block, /font-size:\s*\d+px/, "no hardcoded font-size px remains");
+  });
+});
+
+// ── Touch tap-to-open for DropdownSelect + Menu (protoAgent#4534) ───────────────────────────────
+// Radix's DropdownMenu.Trigger toggles open in its own pointerdown for every pointer type; on a
+// touch device the rest of that same tap (pointerup, the synthetic click, the non-modal
+// dismissable layer's outside-pointer handling) then closed the menu it just opened. The
+// ./touch-trigger.internal helper preventDefaults the pointerdown for touch/pen (so Radix's
+// composeEventHandlers skips its own toggle) and opens on the trailing click instead — after the
+// opening tap has finished. These drive the REAL public Menu + DropdownSelect through Radix in
+// happy-dom with real PointerEvents (pointerType touch/pen/mouse). Mouse + keyboard paths are
+// asserted unchanged; a disabled DropdownSelect stays shut; the imperative handle is untouched.
+
+/** Mount a controlled DropdownSelect; `calls` records onValueChange values in order. */
+async function mountDropdownSelect({ initialValue, disabled, options } = {}) {
+  const calls = [];
+  const opts = options ?? [
+    { value: "a", label: "Apple" },
+    { value: "b", label: "Banana" },
+  ];
+  const container = document.createElement("div");
+  document.body.appendChild(container);
+  const root = createRoot(container);
+  function Host() {
+    const [value, setValue] = React.useState(initialValue);
+    return h(DropdownSelect, {
+      options: opts,
+      value,
+      disabled,
+      "aria-label": "Fruit",
+      onValueChange: (v) => {
+        calls.push(v);
+        setValue(v);
+      },
+    });
+  }
+  await act(async () => root.render(h(Host)));
+  const record = { root, container };
+  mounts.push(record);
+  const content = () => document.querySelector(".pl-dropselect__menu");
+  return {
+    calls,
+    container,
+    trigger: () => container.querySelector(".pl-dropselect"),
+    content,
+    items: () => [...(content()?.querySelectorAll('[role="menuitemradio"]') ?? [])],
+    cleanup: async () => {
+      await act(async () => root.unmount());
+      container.remove();
+      const i = mounts.indexOf(record);
+      if (i >= 0) mounts.splice(i, 1);
+    },
+  };
+}
+
+/** Mount a Menu driven by a consumer-owned <button> trigger that carries its OWN
+ *  onClick/onPointerDown; `calls` records those, onOpenChange transitions, and item selects. */
+async function mountMenuWithTrigger({ className = "pl-test-touch" } = {}) {
+  const calls = { open: [], triggerClick: 0, triggerPointerDown: 0, select: 0 };
+  const container = document.createElement("div");
+  document.body.appendChild(container);
+  const root = createRoot(container);
+  const trigger = h(
+    "button",
+    {
+      type: "button",
+      className: `${className}-trigger`,
+      onClick: () => (calls.triggerClick += 1),
+      onPointerDown: () => (calls.triggerPointerDown += 1),
+    },
+    "Open",
+  );
+  await act(async () =>
+    root.render(
+      h(
+        Menu,
+        { className, trigger, onOpenChange: (o) => calls.open.push(o) },
+        h(MenuItem, { onSelect: () => (calls.select += 1) }, "Only item"),
+      ),
+    ),
+  );
+  const record = { root, container };
+  mounts.push(record);
+  const content = () => document.querySelector(`.pl-menu.${className}`);
+  return {
+    calls,
+    container,
+    trigger: () => container.querySelector(`.${className}-trigger`),
+    content,
+    items: () => [...(content()?.querySelectorAll('[role="menuitem"]') ?? [])],
+    cleanup: async () => {
+      await act(async () => root.unmount());
+      container.remove();
+      const i = mounts.indexOf(record);
+      if (i >= 0) mounts.splice(i, 1);
+    },
+  };
+}
+
+describe("DropdownSelect touch tap-to-open (protoAgent#4534)", () => {
+  it("a one-finger touch tap opens the menu and it STAYS open after the click", async () => {
+    const m = await mountDropdownSelect();
+    assert.equal(m.trigger().getAttribute("aria-expanded"), "false", "closed before the tap");
+    await touchTap(m.trigger());
+    assert.equal(m.trigger().getAttribute("aria-expanded"), "true", "a single tap leaves the trigger expanded");
+    assert.ok(m.content(), "the option list is rendered and stays open");
+  });
+
+  it("with it open, a touch tap on an option fires onValueChange and closes the menu", async () => {
+    const m = await mountDropdownSelect();
+    await touchTap(m.trigger());
+    const items = m.items();
+    assert.equal(items.length, 2, "both options render");
+    await touchTap(items[1]); // Banana
+    assert.deepEqual(m.calls, ["b"], "the tapped option fires onValueChange with its value");
+    assert.equal(m.content(), null, "and selecting closes the menu");
+  });
+
+  it("with it open, a pointerdown + click outside closes it", async () => {
+    const m = await mountDropdownSelect();
+    await touchTap(m.trigger());
+    assert.ok(m.content(), "the menu is open");
+    const outside = document.createElement("button");
+    outside.textContent = "elsewhere";
+    document.body.appendChild(outside);
+    await pointerdown(outside, { pointerType: "touch" });
+    await clickEl(outside);
+    await flush();
+    assert.equal(m.content(), null, "tapping outside the content dismisses it");
+    outside.remove();
+  });
+
+  it("a mouse pointerdown still opens on pointerdown (desktop behaviour unchanged)", async () => {
+    const m = await mountDropdownSelect();
+    await pointerdown(m.trigger(), { pointerType: "mouse", button: 0 });
+    await flush();
+    assert.equal(m.trigger().getAttribute("aria-expanded"), "true", "a mouse press opens immediately on pointerdown");
+    assert.ok(m.content(), "the content is rendered on the mouse pointerdown, before any click");
+  });
+
+  it("a disabled DropdownSelect never opens on a touch tap", async () => {
+    const m = await mountDropdownSelect({ disabled: true });
+    await touchTap(m.trigger());
+    assert.equal(m.content(), null, "a disabled control stays closed on a tap");
+    assert.equal(m.trigger().getAttribute("aria-expanded"), "false", "and is never expanded");
+    assert.deepEqual(m.calls, [], "and never changes value");
+  });
+
+  it("keyboard Enter / Space / ArrowDown each open exactly once; a trailing synthetic click never double-toggles", async () => {
+    for (const key of ["Enter", " ", "ArrowDown"]) {
+      const m = await mountDropdownSelect();
+      await act(async () => m.trigger().focus());
+      await keydown(m.trigger(), key);
+      await flush();
+      assert.ok(m.content(), `${key === " " ? "Space" : key} opens the menu`);
+      assert.equal(m.trigger().getAttribute("aria-expanded"), "true", "and marks the trigger expanded");
+      // The browser fires a click after Enter/Space activation of a <button>; the touch guard
+      // means that click must NOT toggle the menu back shut (it would, if onClick toggled blindly).
+      await clickEl(m.trigger());
+      await flush();
+      assert.ok(m.content(), `a keyboard-synthesized click after ${key === " " ? "Space" : key} does not close the just-opened menu`);
+      await m.cleanup();
+    }
+  });
+});
+
+describe("Menu touch tap-to-open with a consumer trigger (protoAgent#4534)", () => {
+  it("a touch tap opens and stays open; the consumer's own handlers still fire; onOpenChange(true) fires exactly once", async () => {
+    const m = await mountMenuWithTrigger();
+    await touchTap(m.trigger());
+    assert.ok(m.content(), "the menu is open after the tap");
+    assert.equal(m.trigger().getAttribute("aria-expanded"), "true", "the trigger is expanded");
+    assert.equal(m.calls.triggerPointerDown, 1, "the consumer's own onPointerDown still fired (composed, not overwritten)");
+    assert.equal(m.calls.triggerClick, 1, "the consumer's own onClick still fired");
+    assert.deepEqual(m.calls.open, [true], "onOpenChange(true) fires exactly once per tap-open");
+  });
+
+  it("a touch tap on a menu item selects it and closes", async () => {
+    const m = await mountMenuWithTrigger();
+    await touchTap(m.trigger());
+    assert.equal(m.items().length, 1, "the item renders");
+    await clickEl(m.items()[0]);
+    await flush();
+    assert.equal(m.calls.select, 1, "the item's onSelect fired");
+    assert.equal(m.content(), null, "and the menu closed");
+  });
+
+  it("with it open, a pointerdown + click outside closes it", async () => {
+    const m = await mountMenuWithTrigger();
+    await touchTap(m.trigger());
+    assert.ok(m.content(), "the menu is open");
+    const outside = document.createElement("button");
+    document.body.appendChild(outside);
+    await pointerdown(outside, { pointerType: "touch" });
+    await clickEl(outside);
+    await flush();
+    assert.equal(m.content(), null, "tapping outside dismisses it");
+    outside.remove();
+  });
+
+  it("a pen tap behaves like touch — defers the open to the click", async () => {
+    const m = await mountMenuWithTrigger({ className: "pl-test-pen" });
+    await pointerdown(m.trigger(), { pointerType: "pen" });
+    await flush();
+    assert.equal(m.content(), null, "a pen press does NOT open on pointerdown (deferred, like touch)");
+    await pointerup(m.trigger(), { pointerType: "pen" });
+    await clickEl(m.trigger());
+    await flush();
+    assert.ok(m.content(), "a pen tap opens on the trailing click");
+    assert.deepEqual(m.calls.open, [true], "and fires onOpenChange(true) exactly once");
+  });
+
+  it("a mouse pointerdown still opens on pointerdown, firing onOpenChange(true) once", async () => {
+    const m = await mountMenuWithTrigger({ className: "pl-test-mouse" });
+    await pointerdown(m.trigger(), { pointerType: "mouse", button: 0 });
+    await flush();
+    assert.ok(m.content(), "a mouse press opens immediately on pointerdown (unchanged)");
+    assert.equal(m.calls.triggerPointerDown, 1, "the consumer's onPointerDown fired");
+    assert.deepEqual(m.calls.open, [true], "onOpenChange(true) fired once for the mouse open");
+  });
+
+  it("keyboard Enter / Space / ArrowDown open exactly once, and Escape closes and returns focus to the trigger", async () => {
+    for (const [i, key] of ["Enter", " ", "ArrowDown"].entries()) {
+      const m = await mountMenuWithTrigger({ className: `pl-test-kbd-${i}` });
+      await act(async () => m.trigger().focus());
+      await keydown(m.trigger(), key);
+      await flush();
+      assert.ok(m.content(), `${key === " " ? "Space" : key} opens the menu`);
+      assert.deepEqual(m.calls.open, [true], `${key === " " ? "Space" : key} opens exactly once (no double toggle)`);
+      await keydown(document.activeElement ?? document.body, "Escape");
+      await flush();
+      assert.equal(m.content(), null, "Escape closes the menu");
+      assert.equal(document.activeElement === m.trigger(), true, "focus returns to the trigger (WCAG 2.4.3)");
+      await m.cleanup();
+    }
+  });
+
+  it("the imperative open() / close() handle is unchanged by the touch helper", async () => {
+    const ref = React.createRef();
+    const container = document.createElement("div");
+    document.body.appendChild(container);
+    const root = createRoot(container);
+    const openChanges = [];
+    await act(async () =>
+      root.render(h(Menu, { ref, className: "pl-test-imp", onOpenChange: (o) => openChanges.push(o) }, h(MenuItem, {}, "Only item"))),
+    );
+    mounts.push({ root, container });
+    await act(async () => ref.current.open());
+    await flush();
+    assert.ok(document.querySelector(".pl-menu.pl-test-imp"), "open() renders the content");
+    assert.deepEqual(openChanges, [true], "open() fires onOpenChange(true) once");
+    await act(async () => ref.current.close());
+    await flush();
+    assert.equal(document.querySelector(".pl-menu.pl-test-imp"), null, "close() tears the content down");
+    assert.deepEqual(openChanges, [true, false], "close() fires onOpenChange(false) once");
+    // The anchor-only open-at-coordinates path still positions the ghost anchor.
+    await act(async () => ref.current.open({ x: 40, y: 60 }));
+    await flush();
+    const anchor = container.querySelector(".pl-menu__anchor");
+    assert.ok(anchor, "the imperative coordinate anchor still renders");
+    assert.equal(anchor.style.left, "40px", "x coordinate applied");
+    assert.equal(anchor.style.top, "60px", "y coordinate applied");
   });
 });
