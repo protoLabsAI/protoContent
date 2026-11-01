@@ -7,7 +7,7 @@ import type {
   PointerEvent as ReactPointerEvent,
   ReactNode,
 } from "react";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import {
   DndContext,
   DragOverlay,
@@ -373,6 +373,11 @@ export type AppShellProps = {
   className?: string;
 };
 
+// A stable default for the item props: a fresh `[]` per render changes `propOrder`
+// every render, and the rail-order re-sync effect then re-renders forever in a host
+// that omits the prop (measuring the shell on mount re-triggers it every time).
+const NO_RAIL_ITEMS: RailItem[] = [];
+
 /** The full dual-rail operator shell:
  *  `[left rail][left column][resize handle][right column][right rail]`,
  *  collapsing to `MobileNav` below `mobileBreakpoint`. Controlled — the host
@@ -405,7 +410,7 @@ export function AppShell({
   moreTab,
   header,
   utilityBar,
-  bottomItems = [],
+  bottomItems = NO_RAIL_ITEMS,
   activeBottom = "",
   bottomContent,
   bottomHeight = 0,
@@ -515,6 +520,69 @@ export function AppShell({
   // Drag axis: "x" = the side divider (col-resize), "y" = the bottom handle (row-resize).
   const [dragging, setDragging] = useState<false | "x" | "y">(false);
 
+  // ── bound the right column to the space actually available (protoAgent#4686) ──
+  // `rightWidth` is the user's STORED size and stays verbatim — PROTO.md forbids
+  // re-clamping the store (it breaks drag-to-collapse). But the panel must never
+  // render wider than the row can hold, or it + the right rail run off-screen and
+  // the main column drops to 0px. A ResizeObserver measures the content row's inner
+  // span minus its fixed siblings (the rails, the resize handle, any reopen strip —
+  // all peers in the flex row); the right column then renders at
+  // `min(rightWidth, span − minLeftWidth)`, so the left column keeps ≥ minLeftWidth
+  // and the right edge stays inside the window. The store is NEVER written for a
+  // resize, so widening the window restores the stored width verbatim. A zero span
+  // (SSR / no ResizeObserver / hidden shell) means "unmeasured" → no bound, as before.
+  const rowRef = useRef<HTMLDivElement | null>(null);
+  const [columnSpan, setColumnSpan] = useState(0);
+  // A live divider drag is EXEMPT from the bound: the gesture is already capped to the
+  // real span, and the left must stay free to overdrag past its min into the collapse
+  // zone. Lifted on the first pointer MOVE (not on press) so a press alone can't jump
+  // the panel, and never commits the bounded width over the stored one (see `up`).
+  const [freeDrag, setFreeDrag] = useState(false);
+  // The px the two columns share: the row minus everything else in it (rails, the
+  // divider, reopen strips). Measured, not hardcoded — which of those render, and their
+  // widths, depend on collapse state and host CSS. `width` comes from the RO entry when
+  // present (happy-dom has no layout), else the live DOM.
+  const measureColumnSpan = useCallback((row: HTMLElement, width?: number) => {
+    let s = width ?? row.clientWidth;
+    if (!(s > 0)) return 0;
+    for (const child of Array.from(row.children) as HTMLElement[]) {
+      if (!child.classList.contains("pl-appshell__col")) s -= child.offsetWidth;
+    }
+    return Math.max(0, Math.round(s));
+  }, []);
+  // Layout effect: the bound is applied before paint, so a stored width wider than the
+  // window never flashes off-screen on mount. Collapse state is a dep because it swaps
+  // the divider for a reopen strip without resizing the row, which the observer wouldn't
+  // report. A zero measurement (not laid out) never clobbers a known span.
+  useLayoutEffect(() => {
+    const row = rowRef.current;
+    if (!row || typeof ResizeObserver === "undefined") return; // SSR / unsupported → no bound
+    const measure = (width?: number) => {
+      const next = measureColumnSpan(row, width);
+      if (next > 0) setColumnSpan(next);
+    };
+    measure();
+    const observer = new ResizeObserver((entries) => {
+      const entry = entries[entries.length - 1];
+      measure(entry?.borderBoxSize?.[0]?.inlineSize ?? entry?.contentRect?.width);
+    });
+    observer.observe(row);
+    return () => observer.disconnect();
+  }, [measureColumnSpan, isMobile, leftCollapsed, rightCollapsed, rightItems.length]);
+
+  // The right column's RENDERED width. Bounded at rest; during a drag it tracks the
+  // stored width (the pointer) so both sides still drag-collapse. The store is untouched
+  // either way. Only bounds when the left column is present — a collapsed left lets the
+  // right fill (no inline width).
+  const boundedRightWidth =
+    columnSpan > 0 && !leftCollapsed ? Math.min(rightWidth, Math.max(0, columnSpan - minLeftWidth)) : rightWidth;
+  const shownRight = freeDrag ? rightWidth : boundedRightWidth;
+  // Too little room for both mins ⇒ render the right side collapsed for this frame
+  // (the existing collapse UI — reopen strip + no panel), WITHOUT writing the store.
+  // Never while a drag owns the width.
+  const widthForcesCollapse =
+    !freeDrag && columnSpan > 0 && !leftCollapsed && boundedRightWidth < minRightWidth;
+
   /** rightWidth snapped back into the valid open range (left keeps its min). Caps
    *  at maxRightWidth — used for DEFAULT / reopen sizing so a panel doesn't come
    *  back wider than its intended max. */
@@ -549,6 +617,7 @@ export function AppShell({
     }
     drag.current = null;
     setDragging(false);
+    setFreeDrag(false);
   }, []);
 
   const beginDrag = useCallback(
@@ -556,7 +625,9 @@ export function AppShell({
       e.preventDefault();
       const leftW = leftColRef.current?.clientWidth ?? 0;
       // Reopen reveals the side first so it can grow from the edge under the pointer.
-      const startW = kind === "reopen-right" ? 0 : rightWidth;
+      // A divider drag starts from the width ON SCREEN (the bounded/effective width),
+      // not the stored one, so the handle doesn't jump when a bounded panel is grabbed.
+      const startW = kind === "reopen-right" ? 0 : shownRight;
       if (kind === "reopen-right") {
         onCollapse?.(false);
         onRightWidthChange(0);
@@ -571,10 +642,17 @@ export function AppShell({
 
       const move = (ev: PointerEvent) => {
         if (kind === "reopen-left") return; // left is the flex column — reopening is binary
+        setFreeDrag(true); // the gesture now owns the width → lift the render bound
         onRightWidthChange(rightFromPointer(ev.clientX));
       };
       const up = (ev: PointerEvent) => {
         if (kind === "reopen-left") {
+          endGesture();
+          return;
+        }
+        // A press with no drag on a BOUNDED panel must not commit the bounded width over
+        // the (wider) stored one — otherwise a grab-and-release shrinks the saved size.
+        if (kind === "divider" && startW < rightWidth && ev.clientX === startX) {
           endGesture();
           return;
         }
@@ -604,7 +682,7 @@ export function AppShell({
       window.addEventListener("pointercancel", up);
       setDragging("x");
     },
-    [rightWidth, minRightWidth, minLeftWidth, maxRightWidth, onRightWidthChange, onCollapse, onLeftCollapse, clampOpen, clampDrag, endGesture, COLLAPSE_RIGHT, COLLAPSE_LEFT],
+    [rightWidth, shownRight, minRightWidth, minLeftWidth, maxRightWidth, onRightWidthChange, onCollapse, onLeftCollapse, clampOpen, clampDrag, endGesture, COLLAPSE_RIGHT, COLLAPSE_LEFT],
   );
 
   const onKeyDown = useCallback(
@@ -612,12 +690,16 @@ export function AppShell({
       if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
       e.preventDefault();
       const step = e.shiftKey ? 48 : 16;
-      const spanW = rightWidth + (leftColRef.current?.clientWidth ?? minLeftWidth);
+      // Resize from the width ON SCREEN (the bounded/effective width) so keyboard nudges
+      // track what the user sees, not a stored width the window can't currently hold.
+      const spanW = shownRight + (leftColRef.current?.clientWidth ?? minLeftWidth);
       // ArrowLeft grows the right column (shrinks the left); ArrowRight reverses.
       // Keyboard is a user drive → clampDrag (size to either min, not maxRightWidth).
-      onRightWidthChange(clampDrag(rightWidth + (e.key === "ArrowLeft" ? step : -step), spanW));
+      const next = clampDrag(shownRight + (e.key === "ArrowLeft" ? step : -step), spanW);
+      // At the bound a grow keypress moves nothing — don't overwrite the stored width.
+      if (next !== shownRight) onRightWidthChange(next);
     },
-    [rightWidth, onRightWidthChange, clampDrag, minLeftWidth],
+    [shownRight, onRightWidthChange, clampDrag, minLeftWidth],
   );
 
   // ── rail drag-and-drop (only when onRailReorder is provided) ──
@@ -717,7 +799,7 @@ export function AppShell({
     );
   }
 
-  const showRight = !rightCollapsed && rightItems.length > 0;
+  const showRight = !rightCollapsed && !widthForcesCollapse && rightItems.length > 0;
   const showLeft = !leftCollapsed;
   const showHandle = showLeft && showRight;
   const ctxLeft = onRailContextMenu ? (e: ReactMouseEvent, id: string) => onRailContextMenu("left", e, id) : undefined;
@@ -779,7 +861,7 @@ export function AppShell({
       )}
     >
       {header != null && <div className="pl-appshell__header">{header}</div>}
-      <div className="pl-appshell">
+      <div className="pl-appshell" ref={rowRef}>
         {leftRail}
         {canReopenLeft && (
           <button
@@ -806,10 +888,10 @@ export function AppShell({
             role="separator"
             aria-orientation="vertical"
             aria-label="Resize panels"
-            aria-valuenow={rightWidth}
+            aria-valuenow={shownRight}
             aria-valuemin={minRightWidth}
             aria-valuemax={maxRightWidth}
-            aria-valuetext={`Right panel ${rightWidth}px`}
+            aria-valuetext={`Right panel ${shownRight}px`}
             tabIndex={0}
             onPointerDown={(e) => beginDrag("divider", e)}
             onKeyDown={onKeyDown}
@@ -818,7 +900,7 @@ export function AppShell({
         {showRight && (
           <aside
             className={cx("pl-appshell__col pl-appshell__col--right", !showLeft && "pl-appshell__col--fill")}
-            style={showLeft ? { flex: `0 0 ${rightWidth}px`, width: rightWidth } : undefined}
+            style={showLeft ? { flex: `0 0 ${shownRight}px`, width: shownRight } : undefined}
           >
             {rightContent}
           </aside>
