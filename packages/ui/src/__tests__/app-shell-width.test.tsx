@@ -3,7 +3,7 @@
 // measures the row's available span and the right column renders at
 // `min(rightWidth, span − minLeftWidth)` so its edge + the right rail never run
 // off-screen and the main column never drops to 0px. Crucially the STORE is never
-// re-clamped by a resize — PROTO.md keeps stored rail widths verbatim.
+// re-clamped by a resize — AppShell is controlled and keeps stored widths verbatim.
 //
 // Same harness shape as theming.test.tsx: node --test can't parse TSX, so the
 // sibling app-shell-width.test.mjs shim esbuild-compiles this file and imports the
@@ -138,15 +138,69 @@ test("widening the span back restores the stored width, still without touching t
   assert.deepEqual(ui.calls.collapse, []);
 });
 
-test("a span below minLeft+minRight takes the collapse path without mutating the store", async (t) => {
+test("a span below minLeft+minRight hides the right panel without a strip or a store write", async (t) => {
   const ui = await mount(t);
   // Span 500 ⇒ min(600, 220) = 220 < minRightWidth (280) ⇒ render collapsed.
   await ui.resize(500);
   assert.equal(ui.rightCol(), null, "right panel is not rendered (collapse fallback)");
   assert.equal(ui.handle(), null, "no resize handle while collapsed");
-  assert.ok(ui.reopenRight(), "the existing reopen strip is shown instead");
+  // The store is still OPEN (rightCollapsed is false) — this is a width-forced hide, not a
+  // user collapse. A reopen strip here could not reopen (no room for both mins) and its
+  // gesture would corrupt the stored width, so none is shown; the panel returns on its own.
+  assert.equal(ui.reopenRight(), null, "no reopen strip for a width-forced hide (store still open)");
   assert.deepEqual(ui.calls.collapse, [], "store collapse flag is NOT written");
   assert.deepEqual(ui.calls.width, [], "store width is NOT written");
+});
+
+test("a width-forced hide never writes the store, and widening restores the stored width", async (t) => {
+  const ui = await mount(t);
+  // Narrow enough that even the bounded width is below minRightWidth ⇒ the panel hides,
+  // but the store stays open at its stored 600 (the exact state protoAgent#4686 broke).
+  await ui.resize(500);
+  assert.equal(ui.rightCol(), null, "panel hidden while there is no room");
+  assert.equal(ui.reopenRight(), null, "no store-mutating reopen strip in this state");
+  // Widen past minLeft+minRight ⇒ the stored 600 renders again, bounded only by the span.
+  await ui.resize(1200);
+  assert.equal(ui.rendered(), 600, "stored width restored verbatim once the window fits it");
+  assert.deepEqual(ui.calls.width, [], "the whole narrow→wide cycle never wrote the store");
+  assert.deepEqual(ui.calls.collapse, [], "and never toggled collapse");
+});
+
+test("a genuine store collapse still shows a working reopen strip", async (t) => {
+  // A user collapse (rightCollapsed) with plenty of room is NOT a width-forced hide — the
+  // reopen strip must still render and still reopen, so the fix above didn't over-remove it.
+  const ui = await mount(t, { rightCollapsed: true });
+  await ui.resize(1200);
+  const strip = ui.reopenRight();
+  assert.ok(strip, "the reopen strip renders for a real (store) collapse");
+  await act(async () => strip!.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true })));
+  assert.deepEqual(ui.calls.collapse, [false], "Enter on the strip reopens the collapsed panel");
+});
+
+test("a grow keypress at the bound does not overwrite the stored width; a shrink does", async (t) => {
+  const ui = await mount(t);
+  await ui.resize(760); // bounded: rendered 480, stored 600
+  // happy-dom does no layout, so pin the left column's width to its 280 min — then the
+  // shared span (480 + 280 = 760) matches the measured span and the bound is real.
+  const leftCol = ui.container.querySelector(".pl-appshell__col--left")!;
+  Object.defineProperty(leftCol, "clientWidth", { configurable: true, get: () => 280 });
+  const handle = ui.handle()!;
+  // ArrowLeft grows the right column, but it is already at the span's limit (480) — the
+  // keypress moves nothing, so the stored width must stay untouched.
+  await act(async () => handle.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowLeft", bubbles: true })));
+  assert.deepEqual(ui.calls.width, [], "a grow keypress at the bound writes nothing");
+  // ArrowRight shrinks the right column — a real move, so it commits the new width.
+  await act(async () => handle.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true })));
+  assert.deepEqual(ui.calls.width, [464], "a shrink keypress writes the new (smaller) width");
+});
+
+test("omitting bottomItems uses the stable default and does not loop the re-sync effect", async (t) => {
+  // A fresh `[]` default per render would change propOrder every render and spin the
+  // rail-order re-sync effect until React throws "Maximum update depth exceeded". The
+  // shared NO_RAIL_ITEMS default keeps it stable — mounting without the prop must not throw.
+  const ui = await mount(t, { bottomItems: undefined });
+  await ui.resize(760);
+  assert.equal(ui.rendered(), 480, "shell renders normally with the default bottomItems");
 });
 
 test("drag-to-collapse still fires, starting from the effective width", async (t) => {
