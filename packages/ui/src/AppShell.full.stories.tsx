@@ -304,6 +304,39 @@ const iframePanel = (label: string) => (
   <iframe title={`${label} view`} src={iframeDoc(label)} style={{ flex: 1, width: "100%", border: "none" }} />
 );
 
+/** A saved width wider than the window (protoAgent#4686). Narrow the viewport: the panel
+ *  and the right rail stay inside it, and the stored 884 comes back when it widens. */
+export const SavedWidthPastWindow: Story = {
+  render: () => {
+    function Demo() {
+      const [rightWidth, setRightWidth] = useState(884);
+      const [collapsed, setCollapsed] = useState(false);
+      const [leftCollapsed, setLeftCollapsed] = useState(false);
+      return (
+        <div style={{ height: 480, border: "1px solid var(--pl-color-border)", borderRadius: 4, overflow: "hidden" }}>
+          <AppShell
+            leftItems={LEFT}
+            rightItems={RIGHT}
+            activeLeft="chat"
+            activeRight="inbox"
+            onSelect={() => {}}
+            rightWidth={rightWidth}
+            onRightWidthChange={setRightWidth}
+            rightCollapsed={collapsed}
+            onCollapse={setCollapsed}
+            leftCollapsed={leftCollapsed}
+            onLeftCollapse={setLeftCollapsed}
+            minLeftWidth={200}
+            leftContent={surfaceBody("chat")}
+            rightContent={iframePanel(`Saved ${rightWidth}px`)}
+          />
+        </div>
+      );
+    }
+    return <Demo />;
+  },
+};
+
 export const WithIframePanels: Story = {
   render: () => {
     function Demo() {
