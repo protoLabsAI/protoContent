@@ -521,9 +521,9 @@ export function AppShell({
   const [dragging, setDragging] = useState<false | "x" | "y">(false);
 
   // ── bound the right column to the space actually available (protoAgent#4686) ──
-  // `rightWidth` is the user's STORED size and stays verbatim — PROTO.md forbids
-  // re-clamping the store (it breaks drag-to-collapse). But the panel must never
-  // render wider than the row can hold, or it + the right rail run off-screen and
+  // `rightWidth` is the user's STORED size and stays verbatim — AppShell is
+  // controlled, so re-clamping the store would break drag-to-collapse. But the panel
+  // must never render wider than the row can hold, or it + the right rail run off-screen and
   // the main column drops to 0px. A ResizeObserver measures the content row's inner
   // span minus its fixed siblings (the rails, the resize handle, any reopen strip —
   // all peers in the flex row); the right column then renders at
@@ -810,8 +810,12 @@ export function AppShell({
   const ctxBgBottom = onRailBackgroundContextMenu ? (e: ReactMouseEvent) => onRailBackgroundContextMenu("bottom", e) : undefined;
 
   // Collapsed-but-present sides expose a reopen handle (drag in to size it open, or
-  // tap to pop it to min) — VS Code style.
-  const canReopenRight = !showRight && rightItems.length > 0 && showLeft;
+  // tap to pop it to min) — VS Code style. Only a STORE collapse (rightCollapsed)
+  // gets the strip: a width-forced hide (widthForcesCollapse, store still open) has
+  // no room to reopen into, and its drag/press would only corrupt the stored width —
+  // so no strip there. The panel comes back on its own when the window widens, and
+  // the store is never written for the hide.
+  const canReopenRight = rightCollapsed && !widthForcesCollapse && rightItems.length > 0 && showLeft;
   const canReopenLeft = leftCollapsed && showRight;
 
   // Bottom-dock handle (drag to resize/collapse) — shown open as the panel's top edge,
