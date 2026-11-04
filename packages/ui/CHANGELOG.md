@@ -1,5 +1,12 @@
 # @protolabsai/ui
 
+## 0.69.1
+
+### Patch Changes
+
+- 8d3d5a8: menu: a `MenuItem` trailing `action` no longer also selects its row. Its click stopped `pointerdown` from reaching the item but not `pointerup`, which Radix answered with a synthetic click on the item; in the protoAgent fleet switcher, starring an agent navigated to it.
+  - @protolabsai/ui-css@0.69.1
+
 ## 0.69.0
 
 ### Minor Changes
