@@ -200,6 +200,10 @@ export function MenuItem({
           // menu's close-on-select) from firing by stopping the event before it reaches
           // the Radix Item; Enter/Space activate the action directly.
           onPointerDown={(e) => e.stopPropagation()}
+          // Stop pointerup too: having stopped pointerdown, the Item would otherwise see a
+          // pointerup with no pointerdown, which Radix answers with a synthetic click on the
+          // Item, selecting the row (protoAgent#4732: starring an agent navigated to it).
+          onPointerUp={(e) => e.stopPropagation()}
           onClick={(e) => {
             e.stopPropagation();
             e.preventDefault();
