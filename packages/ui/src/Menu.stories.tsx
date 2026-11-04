@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react";
-import { useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Button } from "./primitives";
-import { Menu, MenuHandle, MenuItem, MenuLabel, MenuSeparator, MenuSub } from "./menu";
+import { Menu, MenuFilter, MenuGroup, MenuHandle, MenuItem, MenuLabel, MenuSeparator, MenuSub } from "./menu";
 
 const meta: Meta = { title: "Components/Menu" };
 export default meta;
@@ -146,5 +146,125 @@ export const CustomClassName: Story = {
         <Items />
       </Menu>
     </>
+  ),
+};
+
+// MenuFilter (a filter box inside the menu) + MenuGroup (collapsible sections), the two
+// pieces the fleet switcher needs. Type to filter: collapsed groups open while there's
+// text, and Enter switches to the top match (here it just clears the box). Down Arrow
+// from the box moves into the rows; Up Arrow from the first row comes back. Collapse a
+// section by clicking its header or pressing Left Arrow on it — the menu stays open.
+const FLEET = {
+  Work: ["projectManager", "designSystem", "analyst", "brandLaunch"],
+  Personal: ["jobCoach", "gymBro", "warBoss"],
+};
+
+function FleetSwitcherDemo({ openOnMount = false }: { openOnMount?: boolean }) {
+  const menu = useRef<MenuHandle>(null);
+  const [query, setQuery] = useState("");
+  // Personal starts collapsed; while filtering it opens so its matches show (the
+  // collapsed state is controlled, so the filter can override it without losing it).
+  const [personalCollapsed, setPersonalCollapsed] = useState(true);
+  const q = query.trim().toLowerCase();
+  const filtering = q.length > 0;
+  const rows = (names: string[]) => (filtering ? names.filter((n) => n.toLowerCase().includes(q)) : names);
+  const work = rows(FLEET.Work);
+  const personal = rows(FLEET.Personal);
+  const top = [...work, ...personal][0];
+
+  useEffect(() => {
+    if (openOnMount) menu.current?.open();
+  }, [openOnMount]);
+
+  return (
+    <Menu ref={menu} trigger={<Button>designSystem ▾</Button>}>
+      <MenuFilter
+        value={query}
+        onValueChange={setQuery}
+        onSubmit={() => setQuery("")}
+        placeholder="Find an agent"
+        aria-label="Find an agent by name or group"
+      />
+      {!filtering && (
+        <MenuItem icon={<Dot />} onSelect={() => {}}>
+          protoagent
+        </MenuItem>
+      )}
+      {work.length > 0 && (
+        <MenuGroup label="Work" count={work.length}>
+          {work.map((n) => (
+            <MenuItem key={n} icon={<Dot />} onSelect={() => {}}>
+              {n}
+            </MenuItem>
+          ))}
+        </MenuGroup>
+      )}
+      {personal.length > 0 && (
+        <MenuGroup
+          label="Personal"
+          count={personal.length}
+          collapsed={filtering ? false : personalCollapsed}
+          onCollapsedChange={setPersonalCollapsed}
+        >
+          {personal.map((n) => (
+            <MenuItem key={n} icon={<Dot />} onSelect={() => {}}>
+              {n}
+            </MenuItem>
+          ))}
+        </MenuGroup>
+      )}
+      {filtering && work.length + personal.length === 0 && (
+        <MenuItem disabled>No agents match “{query.trim()}”</MenuItem>
+      )}
+      <MenuSeparator />
+      <MenuItem icon={<Dot />} onSelect={() => {}}>
+        New agent
+      </MenuItem>
+      <MenuItem icon={<Dot />} onSelect={() => {}}>
+        Fleet settings
+      </MenuItem>
+    </Menu>
+  );
+}
+
+export const GroupsAndFilter: Story = {
+  render: () => <FleetSwitcherDemo />,
+};
+
+// Both components together, in light and dark at once. Each menu lives inside its own
+// `data-theme` scope; the Menu portals its content into that scope, so the open menu
+// paints the matching theme (not the page's). Both open on mount so the sections and
+// filter box are visible side by side.
+export const LightAndDark: Story = {
+  parameters: { layout: "fullscreen" },
+  render: () => (
+    <div style={{ display: "flex", gap: 0, minHeight: "32rem" }}>
+      {(["light", "dark"] as const).map((theme) => (
+        <div
+          key={theme}
+          data-theme={theme}
+          style={{
+            flex: 1,
+            padding: "var(--pl-space-6)",
+            background: "var(--pl-color-bg)",
+            color: "var(--pl-color-fg)",
+          }}
+        >
+          <p
+            style={{
+              margin: "0 0 var(--pl-space-4)",
+              fontFamily: "var(--pl-font-mono)",
+              fontSize: "var(--pl-font-size-xs)",
+              textTransform: "uppercase",
+              letterSpacing: "0.06em",
+              color: "var(--pl-color-fg-muted)",
+            }}
+          >
+            {theme}
+          </p>
+          <FleetSwitcherDemo openOnMount />
+        </div>
+      ))}
+    </div>
   ),
 };

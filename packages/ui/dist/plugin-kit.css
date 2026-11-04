@@ -3796,6 +3796,33 @@ a.pl-changelog__version:hover {
   color: var(--pl-color-fg-muted);
 }
 
+/* Collapsible section header (MenuGroup). Reuses the shared .pl-menu__item row — so it
+   gets the same hover fill and :focus-visible ring — plus a leading chevron that rotates
+   from pointing right (collapsed) to pointing down (expanded) off aria-expanded. */
+.pl-menu__group-chevron {
+  display: inline-flex;
+  align-items: center;
+  color: var(--pl-color-fg-muted);
+  transition: transform 120ms ease;
+}
+
+.pl-menu__group-chevron svg {
+  width: 14px;
+  height: 14px;
+}
+
+.pl-menu__group-head[aria-expanded="true"] .pl-menu__group-chevron {
+  transform: rotate(90deg);
+}
+
+/* Filter box pinned at the top of a Menu (MenuFilter). A thin separator sets the box off
+   from the rows below; the box itself is a DS Input (its own forms.css styles apply). */
+.pl-menu__filter {
+  padding: var(--pl-space-0_5) var(--pl-space-0_5) var(--pl-space-1_5);
+  margin-bottom: var(--pl-space-1);
+  border-bottom: var(--pl-border-width) solid var(--pl-color-border);
+}
+
 /* ── ui component: app-shell.css ───────────────────────────────────────────── */
 /* @protolabsai/ui — app-shell styles (over @protolabsai/design --pl-* tokens). */
 
