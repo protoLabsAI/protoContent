@@ -146,6 +146,7 @@ const { act } = await import("react");
 const { createRoot } = await import("react-dom/client");
 const { Menu, MenuItem } = await import(outfile);
 const { MenuSub, MenuSeparator, MenuLabel } = await import(outfile);
+const { MenuGroup, MenuFilter } = await import(outfile);
 const { NavigationMenu, RadioGroup, RadioItem, useEditorHandoff, RenameMenuItem } = await import(navOutfile);
 // The public navigation consumers (TabBar ds-z33; Tabs + SideNav ds-o0k) + the server renderer
 // for the byte-identity proof. All three are bundled from the same ./navigation entry above.
@@ -3162,5 +3163,271 @@ describe("Menu touch tap-to-open with a consumer trigger (protoAgent#4534)", () 
     assert.ok(anchor, "the imperative coordinate anchor still renders");
     assert.equal(anchor.style.left, "40px", "x coordinate applied");
     assert.equal(anchor.style.top, "60px", "y coordinate applied");
+  });
+});
+
+// ── MenuGroup — collapsible section header (fleet switcher, card 1 of the DS gap) ─────
+// The header is a Radix MenuItem (role="menuitem"), so it joins the roving-focus cycle and
+// gets the shared row styling. Toggling it must NOT dismiss the menu: onSelect prevents
+// Radix's close-on-select. When collapsed the children are simply not rendered, so Radix's
+// Collection never sees them and arrow navigation skips straight past. These drive the real
+// composition through Radix in happy-dom (the same harness the radio block uses).
+async function mountGroupMenu({ groupProps = {}, className = "pl-test-group" } = {}) {
+  const calls = { collapsed: [] };
+  const container = document.createElement("div");
+  document.body.appendChild(container);
+  const root = createRoot(container);
+  const ref = React.createRef();
+  await act(async () =>
+    root.render(
+      h(
+        Menu,
+        { ref, className },
+        h(MenuItem, { onSelect: () => {} }, "Above"),
+        h(
+          MenuGroup,
+          { label: "Work", count: 2, onCollapsedChange: (c) => calls.collapsed.push(c), ...groupProps },
+          h(MenuItem, { onSelect: () => {} }, "Alpha"),
+          h(MenuItem, { onSelect: () => {} }, "Beta"),
+        ),
+        h(MenuItem, { onSelect: () => {} }, "Below"),
+      ),
+    ),
+  );
+  await act(async () => ref.current.open());
+  await flush();
+  const record = { root, container };
+  mounts.push(record);
+  const content = () => document.querySelector(`.pl-menu.${className}`);
+  return {
+    calls,
+    content,
+    header: () => content()?.querySelector(".pl-menu__group-head") ?? null,
+    rowByText: (t) =>
+      [...(content()?.querySelectorAll('[role="menuitem"]') ?? [])].find((n) => labelText(n) === t) ?? null,
+    cleanup: async () => {
+      await act(async () => root.unmount());
+      container.remove();
+      const i = mounts.indexOf(record);
+      if (i >= 0) mounts.splice(i, 1);
+    },
+  };
+}
+
+describe("MenuGroup — header, aria-expanded, count (fleet switcher DS gap)", () => {
+  it("renders a focusable header row with aria-expanded and a count Badge, children visible when expanded", async () => {
+    const m = await mountGroupMenu();
+    const header = m.header();
+    assert.ok(header, "the group renders a header row");
+    assert.equal(header.getAttribute("role"), "menuitem", "the header is a menu row (focusable in the roving cycle)");
+    assert.equal(header.getAttribute("aria-expanded"), "true", "an expanded group exposes aria-expanded=true");
+    const badge = header.querySelector(".pl-badge");
+    assert.ok(badge, "the count renders as a Badge");
+    assert.equal(badge.textContent, "2", "the Badge shows the count");
+    assert.ok(m.rowByText("Alpha"), "an expanded group renders its children");
+    assert.ok(m.rowByText("Beta"));
+  });
+});
+
+describe("MenuGroup — toggles without closing the menu", () => {
+  it("click toggles aria-expanded, hides/shows children, and keeps the menu open", async () => {
+    const m = await mountGroupMenu();
+    await clickEl(m.header());
+    await flush();
+    assert.ok(m.content(), "toggling the header does NOT close the menu");
+    assert.equal(m.header().getAttribute("aria-expanded"), "false", "collapsed after the click");
+    assert.equal(m.rowByText("Alpha"), null, "collapsed children are removed from the DOM");
+    assert.equal(m.rowByText("Beta"), null);
+    await clickEl(m.header());
+    await flush();
+    assert.ok(m.content(), "still open");
+    assert.equal(m.header().getAttribute("aria-expanded"), "true", "expanded again");
+    assert.ok(m.rowByText("Alpha"), "children return on expand");
+    assert.deepEqual(m.calls.collapsed, [true, false], "onCollapsedChange fires once per toggle");
+  });
+
+  it("Enter and Space on the header toggle it (and still never close the menu)", async () => {
+    const m = await mountGroupMenu();
+    await act(async () => m.header().focus());
+    await keydown(m.header(), "Enter");
+    await flush();
+    assert.ok(m.content(), "Enter keeps the menu open");
+    assert.equal(m.header().getAttribute("aria-expanded"), "false", "Enter toggles collapsed");
+    await keydown(m.header(), " ");
+    await flush();
+    assert.ok(m.content(), "Space keeps the menu open");
+    assert.equal(m.header().getAttribute("aria-expanded"), "true", "Space toggles expanded");
+  });
+});
+
+describe("MenuGroup — Left/Right Arrow collapse/expand", () => {
+  it("Left Arrow collapses an open group; Right Arrow expands a collapsed one; the menu stays open", async () => {
+    const m = await mountGroupMenu();
+    await act(async () => m.header().focus());
+    await keydown(m.header(), "ArrowLeft");
+    await flush();
+    assert.equal(m.header().getAttribute("aria-expanded"), "false", "Left Arrow collapses");
+    assert.equal(m.rowByText("Alpha"), null, "collapsed children are gone");
+    assert.ok(m.content(), "the menu is still open");
+    await keydown(m.header(), "ArrowRight");
+    await flush();
+    assert.equal(m.header().getAttribute("aria-expanded"), "true", "Right Arrow expands");
+    assert.ok(m.rowByText("Alpha"), "children return");
+  });
+});
+
+describe("MenuGroup — collapsed children are skipped by arrow navigation", () => {
+  it("roving focus steps over a collapsed group's (unrendered) children", async () => {
+    const m = await mountGroupMenu({ groupProps: { defaultCollapsed: true } });
+    assert.equal(m.header().getAttribute("aria-expanded"), "false", "starts collapsed");
+    assert.equal(m.rowByText("Alpha"), null, "collapsed children are not rendered");
+    await act(async () => m.content().focus());
+    await keydown(m.content(), "ArrowDown");
+    await flush();
+    assert.equal(labelText(document.activeElement), "Above", "first row is the item above the group");
+    await keydown(document.activeElement, "ArrowDown");
+    await flush();
+    assert.equal(labelText(document.activeElement), "Work", "next focus is the group header");
+    await keydown(document.activeElement, "ArrowDown");
+    await flush();
+    assert.equal(labelText(document.activeElement), "Below", "focus skips the collapsed children straight to the next row");
+  });
+
+  it("an expanded group's children ARE in the arrow cycle", async () => {
+    const m = await mountGroupMenu();
+    await act(async () => m.content().focus());
+    await keydown(m.content(), "ArrowDown");
+    await flush(); // Above
+    await keydown(document.activeElement, "ArrowDown");
+    await flush(); // Work header
+    await keydown(document.activeElement, "ArrowDown");
+    await flush(); // Alpha (a child of the expanded group)
+    assert.equal(labelText(document.activeElement), "Alpha", "arrow navigation enters the expanded group's children");
+  });
+});
+
+// ── MenuFilter — a filter box inside a Menu (fleet switcher, the second DS gap) ───────
+// Radix's typeahead would otherwise swallow every keystroke, so the box stops printable
+// keys from reaching it; Down/Up hand focus between the box and the first row; Enter calls
+// onSubmit; Escape clears the text first and, once the box is empty, closes the menu (via
+// the Menu's onEscapeKeyDown delegate). The Host owns the controlled `value` so a test can
+// read what onValueChange produced and set it directly.
+async function mountFilterMenu({ className = "pl-test-filter", items = ["Alpha", "Zebra"] } = {}) {
+  const calls = { value: [], submit: 0 };
+  const container = document.createElement("div");
+  document.body.appendChild(container);
+  const root = createRoot(container);
+  const ref = React.createRef();
+  let setValueExternal;
+  function Host() {
+    const [value, setValue] = React.useState("");
+    setValueExternal = setValue;
+    return h(
+      Menu,
+      { ref, className },
+      h(MenuFilter, {
+        value,
+        onValueChange: (v) => (calls.value.push(v), setValue(v)),
+        onSubmit: () => (calls.submit += 1),
+        placeholder: "Find",
+        "aria-label": "Find an agent",
+      }),
+      ...items.map((t) => h(MenuItem, { key: t, onSelect: () => {} }, t)),
+    );
+  }
+  await act(async () => root.render(h(Host)));
+  await act(async () => ref.current.open());
+  await flush();
+  const record = { root, container };
+  mounts.push(record);
+  const content = () => document.querySelector(`.pl-menu.${className}`);
+  return {
+    calls,
+    content,
+    input: () => content()?.querySelector("input") ?? null,
+    firstItem: () => content()?.querySelector('[role="menuitem"]') ?? null,
+    setValue: async (v) => act(async () => setValueExternal(v)),
+    cleanup: async () => {
+      await act(async () => root.unmount());
+      container.remove();
+      const i = mounts.indexOf(record);
+      if (i >= 0) mounts.splice(i, 1);
+    },
+  };
+}
+
+// Set the input value through the native setter so React's value tracker fires onChange on
+// the following `input` event (same technique as forms.test.mjs's `type`).
+async function typeInto(el, value) {
+  await act(async () => {
+    const desc = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, "value");
+    desc.set.call(el, value);
+    el.dispatchEvent(new window.Event("input", { bubbles: true }));
+  });
+}
+
+describe("MenuFilter — typed text bypasses the menu's typeahead", () => {
+  it("a character typed in the box stays in the box and never jumps roving focus to a matching row", async () => {
+    // The radio block proves Radix typeahead DOES move focus to a label-matching row; here
+    // the same keystroke must be absorbed by the box instead.
+    const m = await mountFilterMenu({ items: ["Alpha", "Zebra"] });
+    const input = m.input();
+    assert.ok(input, "the filter renders a text box");
+    await act(async () => input.focus());
+    assert.equal(document.activeElement === input, true, "focus is in the box");
+    await keydown(input, "z"); // would typeahead to "Zebra" if it reached the menu
+    await flush();
+    assert.equal(document.activeElement === input, true, "the letter stays in the box — typeahead did not steal focus");
+  });
+
+  it("wires onChange to onValueChange", async () => {
+    const m = await mountFilterMenu();
+    await typeInto(m.input(), "ze");
+    assert.equal(m.calls.value.at(-1), "ze", "typing drives onValueChange");
+  });
+});
+
+describe("MenuFilter — Down/Up Arrow hand focus between the box and the rows", () => {
+  it("Down Arrow enters the first row; Up Arrow from that first row returns to the box", async () => {
+    const m = await mountFilterMenu({ items: ["Alpha", "Zebra"] });
+    const input = m.input();
+    await act(async () => input.focus());
+    await keydown(input, "ArrowDown");
+    await flush();
+    const first = m.firstItem();
+    assert.equal(labelText(first), "Alpha", "the first row is Alpha");
+    assert.equal(document.activeElement === first, true, "Down Arrow moves focus into the first row");
+    await keydown(first, "ArrowUp");
+    await flush();
+    assert.equal(document.activeElement === input, true, "Up Arrow from the first row returns focus to the box");
+  });
+});
+
+describe("MenuFilter — Enter submits", () => {
+  it("Enter in the box calls onSubmit", async () => {
+    const m = await mountFilterMenu();
+    const input = m.input();
+    await act(async () => input.focus());
+    await keydown(input, "Enter");
+    await flush();
+    assert.equal(m.calls.submit, 1, "Enter calls onSubmit exactly once");
+  });
+});
+
+describe("MenuFilter — Escape clears first, then closes", () => {
+  it("a first Escape clears the text and keeps the menu open; a second (empty box) closes it", async () => {
+    const m = await mountFilterMenu();
+    const input = m.input();
+    await act(async () => input.focus());
+    await m.setValue("ze");
+    assert.ok(m.content(), "menu open with text in the box");
+    await keydown(input, "Escape");
+    await flush();
+    assert.equal(m.calls.value.at(-1), "", "the first Escape clears the filter text");
+    assert.ok(m.content(), "...and does NOT close the menu");
+    // Box is now empty — a second Escape falls through to Radix's dismiss.
+    await keydown(m.input() ?? document.body, "Escape");
+    await flush();
+    assert.equal(m.content(), null, "a second Escape on the empty box closes the menu");
   });
 });
