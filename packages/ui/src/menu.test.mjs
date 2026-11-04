@@ -3431,3 +3431,50 @@ describe("MenuFilter — Escape clears first, then closes", () => {
     assert.equal(m.content(), null, "a second Escape on the empty box closes the menu");
   });
 });
+
+describe("MenuItem trailing action never selects the row (protoAgent#4732)", () => {
+  // A full mouse click on the action: pointerdown → pointerup → click. The action stops
+  // pointerdown from reaching the Radix Item, so the Item sees a pointerup WITHOUT a prior
+  // pointerdown — which Radix treats as "pointer dragged in" and answers with a synthetic
+  // click on the Item, selecting the row (in the fleet switcher: starring an agent navigated
+  // to it). The pointerup must be stopped too.
+  async function mountWithAction() {
+    const ref = React.createRef();
+    const calls = { select: 0, action: 0 };
+    const container = document.createElement("div");
+    document.body.appendChild(container);
+    const root = createRoot(container);
+    await act(async () =>
+      root.render(
+        h(
+          Menu,
+          { ref },
+          h(
+            MenuItem,
+            {
+              onSelect: () => calls.select++,
+              action: { icon: "★", label: "Pin agent", onClick: () => calls.action++ },
+            },
+            "Agent",
+          ),
+        ),
+      ),
+    );
+    await act(async () => ref.current.open());
+    mounts.push({ root, container });
+    return { calls, action: document.querySelector(".pl-menu__action") };
+  }
+
+  for (const pointerType of ["mouse", "touch", "pen"]) {
+    it(`a ${pointerType} click on the action runs it once and does not select the row`, async () => {
+      const { calls, action } = await mountWithAction();
+      assert.ok(action, "the trailing action renders");
+      await pointerdown(action, { pointerType });
+      await pointerup(action, { pointerType });
+      await clickEl(action);
+      await flush();
+      assert.equal(calls.action, 1, "the action ran exactly once");
+      assert.equal(calls.select, 0, "the row's onSelect did not fire");
+    });
+  }
+});
