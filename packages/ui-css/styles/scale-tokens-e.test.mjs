@@ -89,8 +89,8 @@ describe("ui-css #525/#547 · E — literals swapped onto half-step + radius tok
   // same px in tokens.css (0_5=2, 1_5=6, 2_5=10, space-2=8), so these lock the swap.
   it("markdown.css: chrome clusters + code-block padding use the half-steps", () => {
     const css = readCss("markdown.css");
-    // three action clusters (image / table / mermaid): padding 2px → --pl-space-0_5
-    assert.equal((css.match(/padding: var\(--pl-space-0_5\);/g) || []).length, 3);
+    // four action clusters (image / table / mermaid / quote): padding 2px → --pl-space-0_5
+    assert.equal((css.match(/padding: var\(--pl-space-0_5\);/g) || []).length, 4);
     assert.match(css, /gap: var\(--pl-space-0_5\);/); // code-block-actions gap 2px
     assert.match(css, /right: var\(--pl-space-1_5\);/); // code-block-actions right 6px
     assert.match(css, /padding: 0 76px 0 var\(--pl-space-2_5\);/); // header 10px inset
