@@ -6,11 +6,21 @@ import rehypeKatex from "rehype-katex";
 import remarkMath from "remark-math";
 import { cx } from "./internal";
 import { ImageControlsContext, MarkdownImage, type ImageControlsConfig } from "./markdown-image";
+import { BlockquoteCopyContext, MarkdownBlockquote } from "./markdown-blockquote";
 
 // Surface streamdown's config types so consumers configure `Markdown` without
 // reaching into the peer dep directly (and so the `./ai` re-export carries them).
 export type { ControlsConfig, IconMap, ThemeInput };
 export type { ImageControlsConfig };
+
+/** The DS `controls` shape: streamdown's `ControlsConfig` (code / table / mermaid
+ *  chrome) plus the DS-owned `blockquote` quote-copy button. `false` turns all chrome
+ *  off; an object configures per surface. The `blockquote` key is DS-only (stripped
+ *  before reaching streamdown) — `blockquote: false` or `{ copy: false }` drops the
+ *  quote copy button, every other form keeps it on. */
+export type MarkdownControlsConfig =
+  | boolean
+  | (Exclude<ControlsConfig, boolean> & { blockquote?: boolean | { copy?: boolean } });
 
 /** Default Shiki theme pair `[light, dark]`. The DS renders the *dark* palette in
  *  both themes (see markdown.css) — code wells stay a dark surface, a deliberate,
@@ -59,11 +69,13 @@ function mermaidToCodeBlock() {
  *  `.pl-markdown` that the DS scope can't theme. Pass `controls={true}` for the full
  *  set, or your own `ControlsConfig` per surface. (Image chrome is separate: the
  *  DS-owned action cluster on every image, gated by the `imageControls` prop — its
- *  fullscreen is safe because the DS `Lightbox` is styled by global `pl-*` rules.) */
-const DEFAULT_CONTROLS: ControlsConfig = {
+ *  fullscreen is safe because the DS `Lightbox` is styled by global `pl-*` rules.)
+ *  Blockquotes get a DS-owned quote-copy button (on by default). */
+const DEFAULT_CONTROLS: MarkdownControlsConfig = {
   code: { copy: true, download: false },
   table: { copy: true, download: false, fullscreen: false },
   mermaid: { copy: true, download: false, fullscreen: false, panZoom: true },
+  blockquote: { copy: true },
 };
 
 /** External links open directly (new tab, `rel="noopener"`). streamdown's
@@ -72,11 +84,17 @@ const DEFAULT_CONTROLS: ControlsConfig = {
  *  `linkSafety={{ enabled: true }}` to bring the gate back. */
 const DEFAULT_LINK_SAFETY = { enabled: false };
 
-export type MarkdownProps = Omit<ComponentProps<typeof Streamdown>, "children"> & {
+export type MarkdownProps = Omit<ComponentProps<typeof Streamdown>, "children" | "controls"> & {
   /** Markdown source. Pass the *growing* string while streaming — incomplete
    *  tokens are hardened (`parseIncompleteMarkdown`, streamdown's default) so a
    *  half-written code fence / table / link doesn't flash broken mid-stream. */
   children: string;
+  /** Interactive-chrome switches: code/table/mermaid copy-download-fullscreen (as
+   *  streamdown's `ControlsConfig`) plus the DS blockquote quote-copy button. Defaults
+   *  to copy-only chrome with the quote button on. `false` turns all of it off; pass
+   *  `true` for streamdown's full set, or an object per surface. Disable just the quote
+   *  button with `{ blockquote: false }` or `{ blockquote: { copy: false } }`. */
+  controls?: MarkdownControlsConfig;
   /** Render ```mermaid fences as live diagrams (streamdown's mermaid engine).
    *  **Off by default**: mermaid is the heaviest dependency and does async DOM work
    *  that can lock up the tab on re-render or a failed render — so fences render as a
@@ -140,10 +158,14 @@ export type MarkdownProps = Omit<ComponentProps<typeof Streamdown>, "children"> 
  *
  * **Chrome controls** default to copy-only (download + fullscreen off — a chat bubble
  * rarely needs them, and fullscreen opens a portal outside `.pl-markdown` the DS can't
- * theme). Pass `controls={true}` for the full set, or a `ControlsConfig` per surface:
+ * theme), plus a DS-owned **quote-copy** button on every blockquote (copies the quote
+ * as plain text). Pass `controls={true}` for streamdown's full set, or a
+ * `MarkdownControlsConfig` per surface:
  * ```tsx
  * <Markdown controls={true}>{text}</Markdown> // copy + download + fullscreen back on
+ * <Markdown controls={{ blockquote: false }}>{text}</Markdown> // drop the quote button
  * ```
+ * The `blockquote` key is DS-only — it's stripped before the config reaches streamdown.
  *
  * **Images** get a DS-owned action cluster (top-right, hover/focus-revealed, always
  * visible on touch): **download**, **fullscreen** (the DS `Lightbox` overlay — safe
@@ -232,32 +254,53 @@ export function Markdown({
     }),
     [imageControls?.download, imageControls?.fullscreen, imageControls?.openInNewTab],
   );
+  // The blockquote quote-copy button is a DS-only control, so resolve its flag here and
+  // flow it to MarkdownBlockquote via context (same stable-component reason as images).
+  // On unless explicitly off: `controls={false}`, `blockquote: false`, or
+  // `blockquote: { copy: false }` turn it off; every other shape keeps it on.
+  const blockquoteCopy = useMemo(() => {
+    if (controls === false) return false;
+    if (controls === true || controls == null) return true;
+    const bq = controls.blockquote;
+    if (bq === undefined || bq === true) return true;
+    if (bq === false) return false;
+    return bq.copy !== false;
+  }, [controls]);
+  // streamdown knows nothing about the `blockquote` key — strip it before it reaches
+  // `<Streamdown>` so its own chrome config stays exactly what it understands.
+  const streamdownControls = useMemo<ControlsConfig>(() => {
+    if (typeof controls !== "object" || controls === null) return controls;
+    const { blockquote: _blockquote, ...chrome } = controls;
+    return chrome;
+  }, [controls]);
   return (
     <div className={cx("pl-markdown", className)}>
-      <ImageControlsContext.Provider value={imageControlsValue}>
-        <Streamdown
-          shikiTheme={shikiTheme}
-          // `code` first so it's the default highlighter, then any consumer plugins
-          // (mermaid / math / cjk / a custom `code`) win on merge.
-          plugins={{ code, ...plugins }}
-          controls={controls}
-          linkSafety={linkSafety}
-          lineNumbers={lineNumbers}
-          // DS image renderer first (action cluster + Lightbox), consumer overrides win.
-          components={{ img: MarkdownImage, ...components }}
-          // Defaults (GFM + math) first, then the mermaid→code guard (unless opted in),
-          // then consumer plugins.
-          remarkPlugins={[
-            ...defaultRemarkPluginsWithMath,
-            ...(renderMermaid ? [] : [mermaidToCodeBlock]),
-            ...(remarkPlugins ?? []),
-          ]}
-          rehypePlugins={[...DEFAULT_REHYPE_PLUGINS, ...(rehypePlugins ?? [])]}
-          {...rest}
-        >
-          {source}
-        </Streamdown>
-      </ImageControlsContext.Provider>
+      <BlockquoteCopyContext.Provider value={blockquoteCopy}>
+        <ImageControlsContext.Provider value={imageControlsValue}>
+          <Streamdown
+            shikiTheme={shikiTheme}
+            // `code` first so it's the default highlighter, then any consumer plugins
+            // (mermaid / math / cjk / a custom `code`) win on merge.
+            plugins={{ code, ...plugins }}
+            controls={streamdownControls}
+            linkSafety={linkSafety}
+            lineNumbers={lineNumbers}
+            // DS image + blockquote renderers first, consumer `components` override wins.
+            components={{ img: MarkdownImage, blockquote: MarkdownBlockquote, ...components }}
+            // Defaults (GFM + math) first, then the mermaid→code guard (unless opted in),
+            // then consumer plugins.
+            remarkPlugins={[
+              ...defaultRemarkPluginsWithMath,
+              ...(renderMermaid ? [] : [mermaidToCodeBlock]),
+              ...(remarkPlugins ?? []),
+            ]}
+            rehypePlugins={[...DEFAULT_REHYPE_PLUGINS, ...(rehypePlugins ?? [])]}
+            {...rest}
+          >
+            {source}
+          </Streamdown>
+        </ImageControlsContext.Provider>
+      </BlockquoteCopyContext.Provider>
     </div>
   );
 }
