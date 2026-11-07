@@ -1,5 +1,16 @@
 # @protolabsai/ui
 
+## 0.70.0
+
+### Minor Changes
+
+- 5dd43b3: Markdown: blockquotes in `<Markdown>` now get a hover/focus copy button (the same `CodeBlockCopyButton` and copied confirmation as code blocks) that copies the quote's plain text. It renders on the outermost quote only and is on by default; opt out with `controls={{ blockquote: false }}` (or `controls={{ blockquote: { copy: false } }}`).
+
+### Patch Changes
+
+- Updated dependencies [5dd43b3]
+  - @protolabsai/ui-css@0.70.0
+
 ## 0.69.1
 
 ### Patch Changes
