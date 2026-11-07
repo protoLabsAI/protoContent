@@ -212,3 +212,33 @@ export const Streaming: Story = {
     return <Demo />;
   },
 };
+
+/** Blockquote copy button (upstream protoLabsAI/protoAgent#4773): hover or focus a
+ *  quote to reveal the copy button (always visible on touch); it copies plain text
+ *  (no `>` or formatting); only the outermost quote gets a button; opt out with
+ *  `controls={{ blockquote: false }}`. */
+export const BlockquoteCopy: Story = {
+  render: () => (
+    <div style={{ maxWidth: 760, padding: 24, display: "grid", gap: 8 }}>
+      <Markdown>
+        {`The default copy button — hover or focus the quote:
+
+> The button lifts the quote out as **plain text** — *formatting* dropped,
+> a [link](https://example.com) flattened to its label.
+>
+> A second paragraph, blank-line separated, copies along with the first.`}
+      </Markdown>
+      <Markdown>
+        {`A nested quote — only the outermost quote gets a button:
+
+> outer
+> > inner`}
+      </Markdown>
+      <Markdown controls={{ blockquote: false }}>
+        {`\`controls={{ blockquote: false }}\` — opt out, no copy button:
+
+> A quote with no copy chrome at all.`}
+      </Markdown>
+    </div>
+  ),
+};
