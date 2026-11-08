@@ -1,10 +1,12 @@
 import type {
   HTMLAttributes,
+  KeyboardEvent as ReactKeyboardEvent,
   ReactNode,
   TableHTMLAttributes,
   TdHTMLAttributes,
   ThHTMLAttributes,
 } from "react";
+import { createContext, Fragment, useContext, useRef, useState } from "react";
 import { cx } from "./internal";
 import type { Status } from "./internal";
 
@@ -269,6 +271,242 @@ export function Alert({
           </svg>
         </button>
       )}
+    </div>
+  );
+}
+
+/* ── ImageThumb + ThumbnailStrip (thumbnails / filmstrip) ─────────────────────── */
+
+export type ImageThumbProps = {
+  /** Image URL. Omitted (or when `pruned`) renders the placeholder instead. */
+  src?: string;
+  /** Accessible name of the tile (consumers pass op + time). */
+  alt: string;
+  selected?: boolean;
+  /** Show the DS Spinner and set aria-busy. */
+  loading?: boolean;
+  /** Render an image-less placeholder; "pruned" is added to the accessible name. */
+  pruned?: boolean;
+  /** Corner slot (status chip, index, …). */
+  badge?: ReactNode;
+  /** Show a star marker (its state is folded into the accessible name). */
+  starred?: boolean;
+  onSelect?: () => void;
+  size?: "sm" | "md";
+  className?: string;
+};
+
+/** Per-item wiring handed down by ThumbnailStrip so a thumb renders as a listbox
+ *  `option` (roving tabindex + aria-selected) instead of a standalone button. */
+type StripItemCtx = {
+  selected: boolean;
+  tabIndex: number;
+  branches?: number;
+  onSelect: () => void;
+  itemRef: (el: HTMLDivElement | null) => void;
+};
+const StripItemContext = createContext<StripItemCtx | null>(null);
+
+/** Compose the tile's accessible name: `alt`, then any state words the visual
+ *  markers convey (kept out of the DOM as aria-hidden so the name is the single
+ *  source of truth). */
+function thumbLabel(
+  alt: string,
+  { pruned, starred, branches }: { pruned?: boolean; starred?: boolean; branches?: number },
+) {
+  const parts = [alt];
+  if (pruned) parts.push("pruned");
+  if (starred) parts.push("starred");
+  if (branches && branches > 0) parts.push(`${branches} ${branches === 1 ? "branch" : "branches"}`);
+  return parts.join(", ");
+}
+
+/** Square image tile. Standalone it is a `<button aria-pressed>`; inside a
+ *  ThumbnailStrip it is a `role="option"` with `aria-selected` + roving tabindex.
+ *  `loading` shows the DS Spinner (and sets aria-busy), `pruned` swaps the image
+ *  for a placeholder, `badge`/`starred` add decorative corner markers whose meaning
+ *  is folded into the accessible name. */
+export function ImageThumb(props: ImageThumbProps) {
+  const strip = useContext(StripItemContext);
+  const { src, alt, loading, pruned, badge, starred, size = "md", className } = props;
+  const inStrip = strip != null;
+  const selected = inStrip ? strip.selected : props.selected;
+  const branches = inStrip ? strip.branches : undefined;
+  const handleSelect = inStrip ? strip.onSelect : props.onSelect;
+  const label = thumbLabel(alt, { pruned, starred, branches });
+
+  const inner = (
+    <>
+      {pruned ? (
+        <span className="pl-thumb__placeholder" aria-hidden>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round">
+            <path d="M5 5l14 14M5 19L19 5" />
+          </svg>
+        </span>
+      ) : (
+        src != null && <img className="pl-thumb__img" src={src} alt="" aria-hidden draggable={false} />
+      )}
+      {loading && (
+        <span className="pl-thumb__spinner">
+          <Spinner />
+        </span>
+      )}
+      {starred && (
+        <span className="pl-thumb__star" aria-hidden>
+          ★
+        </span>
+      )}
+      {branches != null && branches > 0 && (
+        <span className="pl-thumb__branches" aria-hidden>
+          {branches}
+        </span>
+      )}
+      {badge != null && (
+        <span className="pl-thumb__badge" aria-hidden>
+          {badge}
+        </span>
+      )}
+    </>
+  );
+
+  const classes = cx("pl-thumb", `pl-thumb--${size}`, selected && "pl-thumb--selected", className);
+
+  if (inStrip) {
+    return (
+      <div
+        ref={strip.itemRef}
+        role="option"
+        aria-selected={!!selected}
+        aria-label={label}
+        aria-busy={loading || undefined}
+        tabIndex={strip.tabIndex}
+        className={classes}
+        onClick={handleSelect}
+      >
+        {inner}
+      </div>
+    );
+  }
+
+  return (
+    <button
+      type="button"
+      aria-pressed={!!selected}
+      aria-label={label}
+      aria-busy={loading || undefined}
+      className={classes}
+      onClick={handleSelect}
+    >
+      {inner}
+    </button>
+  );
+}
+
+export type ThumbnailStripItem = ImageThumbProps & {
+  id: string;
+  /** Count of downstream branches; rendered as a chip and folded into the name. */
+  branches?: number;
+};
+
+/** Horizontal filmstrip of ImageThumbs — a `role="listbox"` with roving tabindex
+ *  (exactly one tabbable item). ArrowLeft/Right (and Up/Down) + Home/End move
+ *  focus; Enter/Space select the focused item and call `onValueChange`. Overflow
+ *  scrolls horizontally, reusing the DS ScrollArea (`.pl-scroll`). `connectors`
+ *  draws a decorative "→" between items. */
+export function ThumbnailStrip({
+  items,
+  value,
+  onValueChange,
+  ariaLabel,
+  orientation = "horizontal",
+  connectors,
+  className,
+}: {
+  items: ThumbnailStripItem[];
+  value?: string;
+  onValueChange?: (id: string) => void;
+  ariaLabel: string;
+  orientation?: "horizontal";
+  connectors?: boolean;
+  className?: string;
+}) {
+  const refs = useRef<Array<HTMLDivElement | null>>([]);
+  const selectedIndex = items.findIndex((it) => it.id === value);
+  const [activeIndex, setActiveIndex] = useState(selectedIndex >= 0 ? selectedIndex : 0);
+
+  const clampIndex = (i: number) => Math.max(0, Math.min(items.length - 1, i));
+  const active = clampIndex(activeIndex);
+
+  const focusItem = (i: number) => {
+    const idx = clampIndex(i);
+    setActiveIndex(idx);
+    refs.current[idx]?.focus();
+  };
+
+  const onKeyDown = (e: ReactKeyboardEvent<HTMLDivElement>) => {
+    switch (e.key) {
+      case "ArrowRight":
+      case "ArrowDown":
+        e.preventDefault();
+        focusItem(active + 1);
+        break;
+      case "ArrowLeft":
+      case "ArrowUp":
+        e.preventDefault();
+        focusItem(active - 1);
+        break;
+      case "Home":
+        e.preventDefault();
+        focusItem(0);
+        break;
+      case "End":
+        e.preventDefault();
+        focusItem(items.length - 1);
+        break;
+      case "Enter":
+      case " ":
+        e.preventDefault();
+        if (items[active]) onValueChange?.(items[active].id);
+        break;
+      default:
+    }
+  };
+
+  return (
+    <div
+      className={cx("pl-thumbstrip", "pl-scroll", className)}
+      role="listbox"
+      aria-label={ariaLabel}
+      aria-orientation={orientation}
+      onKeyDown={onKeyDown}
+    >
+      {items.map((item, i) => {
+        const { id, branches, ...thumbProps } = item;
+        const ctx: StripItemCtx = {
+          selected: value != null && id === value,
+          tabIndex: i === active ? 0 : -1,
+          branches,
+          onSelect: () => {
+            setActiveIndex(i);
+            onValueChange?.(id);
+          },
+          itemRef: (el) => {
+            refs.current[i] = el;
+          },
+        };
+        return (
+          <Fragment key={id}>
+            {connectors && i > 0 && (
+              <span className="pl-thumbstrip__connector" aria-hidden>
+                →
+              </span>
+            )}
+            <StripItemContext.Provider value={ctx}>
+              <ImageThumb {...thumbProps} />
+            </StripItemContext.Provider>
+          </Fragment>
+        );
+      })}
     </div>
   );
 }
