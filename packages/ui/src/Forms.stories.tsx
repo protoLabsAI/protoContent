@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react";
 import { useState } from "react";
 import { Button } from "./primitives";
-import { Checkbox, Combobox, DropdownSelect, Field, FormField, Input, Radio, RadioCard, RadioCardGroup, RadioGroup, SecretInput, Select, Switch, Textarea } from "./forms";
+import { Checkbox, Combobox, DropdownSelect, Field, FormField, Input, Radio, RadioCard, RadioCardGroup, RadioGroup, SecretInput, Select, Slider, Switch, Textarea } from "./forms";
 
 // Inline demo glyph — the DS is icon-agnostic, so stories don't pull an icon lib.
 const Glyph = ({ d }: { d: string }) => (
@@ -12,6 +12,9 @@ const Glyph = ({ d }: { d: string }) => (
 const cpuIcon = "M9 9h6v6H9zM4 9h2M4 15h2M18 9h2M18 15h2M9 4v2M15 4v2M9 18v2M15 18v2";
 const botIcon = "M12 8V4M8 8h8a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2v-6a2 2 0 0 1 2-2zM9 13h.01M15 13h.01";
 const searchIcon = "M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-3.6-3.6";
+// Image-toolbar glyphs for the SmallInToolbar story (zoom out / zoom in).
+const zoomOutIcon = "M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-3.6-3.6M8 11h6";
+const zoomInIcon = "M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-3.6-3.6M11 8v6M8 11h6";
 
 const meta: Meta = { title: "Components/Forms" };
 export default meta;
@@ -239,6 +242,116 @@ export const RadioCards: Story = {
               action={<Button size="sm" variant="ghost" onClick={() => setPreview("Coding agent includes CLI integration.")}>What's included →</Button>} />
           </RadioCardGroup>
           <p role="status" style={{ margin: 0, fontSize: "var(--pl-font-size-sm)", color: "var(--pl-color-fg-muted)" }}>{preview}</p>
+        </div>
+      );
+    }
+    return <Demo />;
+  },
+};
+
+// ── Slider (range) ───────────────────────────────────────────────────────────
+// Four stories exercising the real `Slider`: a labelled 0–100 default, a
+// formatted readout over a custom range/step, a compact size="sm" in an image
+// toolbar next to ghost xs Buttons, and a disabled slider. Each holds its own
+// value in useState so dragging / arrow keys move the thumb. Widths use `rem`
+// and all gaps use --pl-space-* tokens (no literal colours or px spacing).
+
+export const SliderDefault: Story = {
+  name: "Slider — default",
+  render: () => {
+    function Demo() {
+      const [value, setValue] = useState(40);
+      return (
+        <div style={{ maxWidth: "22rem" }}>
+          <Slider label="Volume" value={value} onValueChange={setValue} />
+        </div>
+      );
+    }
+    return <Demo />;
+  },
+};
+
+export const SliderWithValue: Story = {
+  name: "Slider — with value",
+  render: () => {
+    function Demo() {
+      // showValue + formatValue render a live "<n>px" readout; the range runs
+      // 512–1536 in steps of 64 (a typical export-width control).
+      const [width, setWidth] = useState(768);
+      return (
+        <div style={{ maxWidth: "22rem" }}>
+          <Slider
+            label="Export width"
+            value={width}
+            onValueChange={setWidth}
+            min={512}
+            max={1536}
+            step={64}
+            showValue
+            formatValue={(v) => v + "px"}
+          />
+        </div>
+      );
+    }
+    return <Demo />;
+  },
+};
+
+export const SliderSmallInToolbar: Story = {
+  name: "Slider — small in toolbar",
+  render: () => {
+    function Demo() {
+      // size="sm" with an ariaLabel (no visible label) sits in a compact image
+      // toolbar, flanked by ghost xs icon Buttons — zoom out / slider / zoom in.
+      const [zoom, setZoom] = useState(100);
+      return (
+        <div style={{ display: "flex", alignItems: "center", gap: "var(--pl-space-2)" }}>
+          <Button
+            variant="ghost"
+            size="xs"
+            icon
+            aria-label="Zoom out"
+            onClick={() => setZoom((z) => Math.max(50, z - 10))}
+          >
+            <Glyph d={zoomOutIcon} />
+          </Button>
+          <div style={{ width: "10rem" }}>
+            <Slider
+              size="sm"
+              ariaLabel="Zoom"
+              value={zoom}
+              onValueChange={setZoom}
+              min={50}
+              max={200}
+              step={10}
+            />
+          </div>
+          <Button
+            variant="ghost"
+            size="xs"
+            icon
+            aria-label="Zoom in"
+            onClick={() => setZoom((z) => Math.min(200, z + 10))}
+          >
+            <Glyph d={zoomInIcon} />
+          </Button>
+        </div>
+      );
+    }
+    return <Demo />;
+  },
+};
+
+export const SliderDisabled: Story = {
+  name: "Slider — disabled",
+  render: () => {
+    function Demo() {
+      // Still controlled — the value is held in state even though the thumb is
+      // locked, so the story matches the shape of the interactive ones.
+      const [value, setValue] = useState(30);
+      return (
+        <div style={{ maxWidth: "22rem" }}>
+          <Slider label="Opacity" value={value} onValueChange={setValue} showValue formatValue={(v) => v + "%"} disabled />
         </div>
       );
     }
