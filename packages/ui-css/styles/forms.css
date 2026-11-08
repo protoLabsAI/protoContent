@@ -243,6 +243,111 @@
   color: var(--pl-color-fg);
 }
 
+/* ── Slider (single-thumb range, over Radix Slider) ──
+   Mirrors the .pl-switch treatment: subtle track with a strong border, accent
+   range fill, a token-coloured thumb, pill radius, and the same focus-visible
+   outline. The role=slider thumb is a transparent 24×24 WCAG 2.5.8 hit target
+   (both sizes); the visible dot is drawn smaller via ::before. Colours are tokens
+   only — no literals. */
+.pl-slider {
+  display: flex;
+  flex-direction: column;
+  gap: var(--pl-space-1_5);
+}
+.pl-slider--disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.pl-slider__header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--pl-space-2);
+}
+.pl-slider__label {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--pl-color-fg-muted);
+}
+.pl-slider__value {
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  color: var(--pl-color-fg);
+}
+
+/* Radix Root — the interactive row. Kept ≥24px tall so the touch target never
+   falls below the thumb's own hit area. */
+.pl-slider__root {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  height: 24px;
+  touch-action: none;
+  user-select: none;
+}
+
+.pl-slider__track {
+  position: relative;
+  flex: 1;
+  height: 6px;
+  background: var(--pl-color-bg-subtle);
+  border: var(--pl-border-width) solid var(--pl-color-border-strong);
+  border-radius: var(--pl-radius-pill);
+}
+.pl-slider--sm .pl-slider__track {
+  height: 4px;
+}
+
+.pl-slider__range {
+  position: absolute;
+  height: 100%;
+  background: var(--pl-color-accent);
+  border-radius: var(--pl-radius-pill);
+}
+
+/* Thumb: the role=slider element is a transparent 24×24 box (the hit target); the
+   visible dot is a smaller centred ::before, so the control stays WCAG-compliant
+   while the dot sits neatly on the track. */
+.pl-slider__thumb {
+  display: block;
+  width: 24px;
+  height: 24px;
+  background: transparent;
+  border: 0;
+  border-radius: var(--pl-radius-pill);
+  outline: none;
+  cursor: pointer;
+}
+.pl-slider--disabled .pl-slider__thumb {
+  cursor: not-allowed;
+}
+.pl-slider__thumb::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 16px;
+  height: 16px;
+  transform: translate(-50%, -50%);
+  background: var(--pl-color-fg-on-accent);
+  border: var(--pl-border-width) solid var(--pl-color-accent);
+  border-radius: var(--pl-radius-pill);
+  transition:
+    border-color var(--pl-motion-fast) var(--pl-motion-ease),
+    background var(--pl-motion-fast) var(--pl-motion-ease);
+}
+.pl-slider--sm .pl-slider__thumb::before {
+  width: 12px;
+  height: 12px;
+}
+/* Focus ring hugs the visible dot (same outline treatment as the switch). */
+.pl-slider__thumb:focus-visible::before {
+  outline: 2px solid var(--pl-color-border-strong);
+  outline-offset: 2px;
+}
+
 /* Checkbox */
 .pl-checkbox {
   display: inline-flex;

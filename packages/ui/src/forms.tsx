@@ -1,6 +1,7 @@
 import type { CSSProperties, InputHTMLAttributes, ReactNode, SelectHTMLAttributes, TextareaHTMLAttributes } from "react";
 import { createContext, useContext, useEffect, useId, useRef, useState } from "react";
 import * as RDropdown from "@radix-ui/react-dropdown-menu";
+import * as RSlider from "@radix-ui/react-slider";
 import { cx } from "./internal";
 import { useTouchTriggerProps } from "./touch-trigger.internal";
 
@@ -330,6 +331,90 @@ export function Switch({
       </span>
       {label != null && <span className="pl-switch__label">{label}</span>}
     </label>
+  );
+}
+
+/** Single-thumb range slider. Controlled via `value` / `onValueChange` (the DS
+ *  convention — cf. `Switch`, `RadioGroup`). Built on Radix Slider, so the thumb is a
+ *  real `role="slider"` with full keyboard support out of the box: arrow keys move by
+ *  `step`, PageUp/PageDown by a larger step, Home/End jump to `min`/`max`. `label`
+ *  renders a visible, associated label; when there is no visible label pass `ariaLabel`
+ *  for the accessible name. `showValue` adds a live readout, and `formatValue` formats
+ *  both that readout and the thumb's `aria-valuetext`. (#643) */
+export function Slider({
+  value,
+  onValueChange,
+  min = 0,
+  max = 100,
+  step = 1,
+  label,
+  ariaLabel,
+  showValue,
+  formatValue,
+  size = "md",
+  disabled,
+  className,
+  id,
+  name,
+}: {
+  value: number;
+  onValueChange: (value: number) => void;
+  min?: number;
+  max?: number;
+  step?: number;
+  label?: ReactNode;
+  /** Accessible name used when there is no visible `label`. */
+  ariaLabel?: string;
+  /** Render a visible value readout next to the label. */
+  showValue?: boolean;
+  /** Format the readout and the thumb's `aria-valuetext` (e.g. "70%"). */
+  formatValue?: (value: number) => string;
+  size?: "md" | "sm";
+  disabled?: boolean;
+  className?: string;
+  id?: string;
+  /** When set, mirrors `value` into a hidden input so the control submits in a form. */
+  name?: string;
+}) {
+  const labelId = useId();
+  const hasLabel = label != null;
+  const display = formatValue ? formatValue(value) : String(value);
+  return (
+    <div className={cx("pl-slider", size === "sm" && "pl-slider--sm", disabled && "pl-slider--disabled", className)}>
+      {(hasLabel || showValue) && (
+        <div className="pl-slider__header">
+          {hasLabel && (
+            <span className="pl-slider__label" id={labelId}>
+              {label}
+            </span>
+          )}
+          {showValue && <span className="pl-slider__value">{display}</span>}
+        </div>
+      )}
+      <RSlider.Root
+        className="pl-slider__root"
+        id={id}
+        name={name}
+        value={[value]}
+        onValueChange={([next]) => onValueChange(next)}
+        min={min}
+        max={max}
+        step={step}
+        disabled={disabled}
+      >
+        <RSlider.Track className="pl-slider__track">
+          <RSlider.Range className="pl-slider__range" />
+        </RSlider.Track>
+        {/* aria-labelledby wins over Radix's auto aria-label; aria-valuetext is set only
+            when formatValue is given, so default sliders keep a bare aria-valuenow. */}
+        <RSlider.Thumb
+          className="pl-slider__thumb"
+          aria-label={hasLabel ? undefined : ariaLabel}
+          aria-labelledby={hasLabel ? labelId : undefined}
+          aria-valuetext={formatValue ? display : undefined}
+        />
+      </RSlider.Root>
+    </div>
   );
 }
 
