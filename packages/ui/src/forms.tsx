@@ -845,12 +845,13 @@ export function ImageDropzone({
     setError(null);
     const reader = new FileReader();
     reader.onload = () => onFile(file, typeof reader.result === "string" ? reader.result : "");
+    // A failed read must not silently drop the file — surface it in the alert region.
+    reader.onerror = () => setError("Couldn't read that file. Please try again.");
     reader.readAsDataURL(file);
   };
 
   const wrapClass = cx(
     "pl-dropzone",
-    compact && "pl-dropzone--compact",
     disabled && "pl-dropzone--disabled",
     className,
   );
@@ -871,7 +872,9 @@ export function ImageDropzone({
     />
   );
 
-  if (value != null) {
+  // A non-empty `value` switches to the filled preview. An empty string (the common
+  // `useState("")` "no image yet" state) stays on the drop target, not a broken <img>.
+  if (value) {
     return (
       <div className={wrapClass}>
         <div className="pl-dropzone__filled">
@@ -931,7 +934,9 @@ export function ImageDropzone({
             <path d="M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" />
           </svg>
         </span>
-        {!compact && <span className="pl-dropzone__label">{label}</span>}
+        {/* Always render the label so a non-string ReactNode still names the
+            role=button; compact hides it visually (aria-label names it for strings). */}
+        <span className={cx("pl-dropzone__label", compact && "pl-dropzone__label--sr")}>{label}</span>
         {showHint && (
           <span className="pl-dropzone__hint" id={hintId}>
             {hint}

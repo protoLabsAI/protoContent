@@ -282,6 +282,52 @@ describe("ImageDropzone — filled state", () => {
   });
 });
 
+describe("ImageDropzone — edge cases", () => {
+  it("treats an empty-string value as 'no image' (stays on the drop target)", async () => {
+    // The common `useState("")` state must show the picker, not a broken filled <img>.
+    const c = await render(h(ImageDropzone, { label: "Upload image", value: "", onFile() {} }));
+    assert.ok(target(c), "the drop target is still rendered");
+    assert.equal(c.querySelector("img"), null, "no empty preview image");
+    assert.ok(fileInput(c), "the file input is still available");
+  });
+
+  it("compact still has an accessible name when label is a non-string node", async () => {
+    // A ReactNode label can't ride aria-label; the (visually-hidden) label text must
+    // stay in the a11y tree so the thumb-sized role=button is still named.
+    const c = await render(
+      h(ImageDropzone, { label: h("span", null, "Brand logo"), compact: true, onFile() {} }),
+    );
+    const t = target(c);
+    assert.equal(t.getAttribute("aria-label"), null, "no aria-label for a non-string label");
+    const lbl = t.querySelector(".pl-dropzone__label");
+    assert.ok(lbl, "the label element is rendered as the name source");
+    assert.ok(lbl.classList.contains("pl-dropzone__label--sr"), "and visually hidden in compact");
+    assert.equal(lbl.textContent, "Brand logo", "carrying the label text");
+  });
+
+  it("surfaces a FileReader error in role=alert and does not call onFile", async () => {
+    const orig = globalThis.FileReader;
+    class ErroringFileReader {
+      readAsDataURL() {
+        setTimeout(() => this.onerror && this.onerror(new window.Event("error")), 0);
+      }
+    }
+    globalThis.FileReader = ErroringFileReader;
+    try {
+      const calls = [];
+      const c = await render(h(ImageDropzone, { label: "Upload image", onFile: () => calls.push(1) }));
+      await fireWithFiles(target(c), "drop", pngFile());
+      await flushReader();
+      const alert = c.querySelector('[role="alert"]');
+      assert.ok(alert, "a read failure is announced in role=alert");
+      assert.ok(alert.querySelector(".pl-callout--error"), "with the DS Callout error tone");
+      assert.equal(calls.length, 0, "a failed read never reaches onFile");
+    } finally {
+      globalThis.FileReader = orig;
+    }
+  });
+});
+
 // Static CSS checks — happy-dom does no layout, so the tokens-only rule, the inset
 // surface, the dashed border-strong, the drag-over accent and the focus ring are
 // pinned by reading the stylesheet partial the component ships with.

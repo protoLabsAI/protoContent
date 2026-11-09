@@ -650,6 +650,19 @@
   font-size: var(--pl-font-size-sm);
   color: var(--pl-color-fg);
 }
+/* Compact hides the label text visually but keeps it in the a11y tree so the
+   thumb-sized role=button still has an accessible name (sr-only pattern). */
+.pl-dropzone__label--sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
 .pl-dropzone__hint {
   font-size: var(--pl-font-size-xs);
   color: var(--pl-color-fg-muted);
