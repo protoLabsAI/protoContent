@@ -1,7 +1,23 @@
 import type { Meta, StoryObj } from "@storybook/react";
 import { useState } from "react";
 import { Badge, Button } from "./primitives";
-import { Alert, Progress, ScrollArea, Spinner, StatusDot, TBody, THead, Table, Td, Th, Tr } from "./data";
+import { Grid as LayoutGrid } from "./layout";
+import {
+  Alert,
+  ImageThumb,
+  Progress,
+  ScrollArea,
+  Spinner,
+  StatusDot,
+  TBody,
+  THead,
+  Table,
+  Td,
+  Th,
+  ThumbnailStrip,
+  Tr,
+} from "./data";
+import type { ThumbnailStripItem } from "./data";
 
 const meta: Meta = { title: "Components/Data" };
 export default meta;
@@ -183,6 +199,133 @@ export const Alerts: Story = {
               Tap the × to dismiss this one.
             </Alert>
           )}
+        </div>
+      );
+    }
+    return <Demo />;
+  },
+};
+
+/* ── ImageThumb + ThumbnailStrip ─────────────────────────────────────────────── */
+
+// Tiny inline SVG "frames" — image CONTENT only, never a remote URL. Tone comes
+// from fill-opacity over the default fill (the viewBox numbers are image geometry,
+// not layout), so the stories themselves carry no colour literals; the tile chrome
+// (background, rings, radius, spacing) is all token-driven in the component CSS.
+const frame = (seed: number) =>
+  "data:image/svg+xml," +
+  encodeURIComponent(
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">' +
+      '<rect width="48" height="48" fill-opacity="0.05"/>' +
+      `<circle cx="${14 + (seed % 3) * 10}" cy="16" r="${5 + (seed % 3) * 2}" fill-opacity="0.3"/>` +
+      `<rect x="6" y="30" width="${12 + (seed % 4) * 7}" height="4" rx="2" fill-opacity="0.22"/>` +
+      `<rect x="6" y="38" width="${8 + (seed % 3) * 9}" height="4" rx="2" fill-opacity="0.15"/>` +
+      "</svg>",
+  );
+
+// Accessible names follow the "op · time" pattern consumers pass down.
+const STRIP_ITEMS: ThumbnailStripItem[] = [
+  { id: "s1", alt: "upload · 14:00", src: frame(0) },
+  { id: "s2", alt: "edit · 14:02", src: frame(1) },
+  { id: "s3", alt: "recolor · 14:05", src: frame(2) },
+  { id: "s4", alt: "upscale · 14:09", src: frame(3) },
+  { id: "s5", alt: "export · 14:12", src: frame(4) },
+];
+
+/** Horizontal filmstrip — five frames, connectors, controlled selection. */
+export const Strip: Story = {
+  render: () => {
+    function Demo() {
+      const [value, setValue] = useState("s3");
+      return (
+        <ThumbnailStrip
+          ariaLabel="Edit history"
+          items={STRIP_ITEMS}
+          value={value}
+          onValueChange={setValue}
+          connectors
+        />
+      );
+    }
+    return <Demo />;
+  },
+};
+
+/** A single frame that forked downstream — `branches={2}` adds the chip and folds
+ *  the count into the tile's accessible name. */
+export const StripWithBranch: Story = {
+  render: () => {
+    function Demo() {
+      const [value, setValue] = useState("fork");
+      return (
+        <ThumbnailStrip
+          ariaLabel="Branch point"
+          items={[{ id: "fork", alt: "fork · 15:30", src: frame(2), branches: 2 }]}
+          value={value}
+          onValueChange={setValue}
+        />
+      );
+    }
+    return <Demo />;
+  },
+};
+
+const GRID_ITEMS = [
+  { id: "g1", alt: "render · 09:01", src: frame(0) },
+  { id: "g2", alt: "render · 09:03", src: frame(1) },
+  { id: "g3", alt: "render · 09:05", src: frame(2) },
+  { id: "g4", alt: "render · 09:07", src: frame(3) },
+  { id: "g5", alt: "render · 09:09", src: frame(4) },
+  { id: "g6", alt: "render · 09:11", src: frame(5) },
+];
+
+/** Standalone ImageThumbs in an auto-fill `Grid` (md) — each tile is an
+ *  `aria-pressed` toggle; click to add/remove it from the selection. */
+export const Grid: Story = {
+  render: () => {
+    function Demo() {
+      const [picked, setPicked] = useState<string[]>(["g2"]);
+      const toggle = (id: string) =>
+        setPicked((p) => (p.includes(id) ? p.filter((x) => x !== id) : [...p, id]));
+      return (
+        <LayoutGrid min="6rem" gap="md">
+          {GRID_ITEMS.map((it) => (
+            <ImageThumb
+              key={it.id}
+              size="md"
+              alt={it.alt}
+              src={it.src}
+              selected={picked.includes(it.id)}
+              onSelect={() => toggle(it.id)}
+            />
+          ))}
+        </LayoutGrid>
+      );
+    }
+    return <Demo />;
+  },
+};
+
+/** The transient tile states side by side: one still generating (Spinner +
+ *  aria-busy), one pruned to its placeholder, and one starred + badged that stays
+ *  selectable. */
+export const LoadingAndPruned: Story = {
+  render: () => {
+    function Demo() {
+      const [selected, setSelected] = useState(true);
+      return (
+        <div style={{ display: "flex", gap: "var(--pl-space-3)", alignItems: "center" }}>
+          <ImageThumb size="md" alt="generating · 16:20" loading />
+          <ImageThumb size="md" alt="frame 7 · 16:18" pruned />
+          <ImageThumb
+            size="md"
+            alt="hero · 16:15"
+            src={frame(1)}
+            starred
+            badge={<Badge status="success">new</Badge>}
+            selected={selected}
+            onSelect={() => setSelected((s) => !s)}
+          />
         </div>
       );
     }
