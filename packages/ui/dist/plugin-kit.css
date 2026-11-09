@@ -3137,6 +3137,17 @@ a.pl-changelog__version:hover {
   height: calc(100dvh - 2 * var(--pl-space-4));
 }
 
+/* Opt-in near-full-screen width (Dialog `size="wide"`). Mirrors `--fill` on the inline
+   axis: a viewport-wide dialog less a `--pl-space-4` gutter each side — the same gutter
+   the `.pl-overlay` scrim pads with, so `size="wide" height="fill"` leaves an even
+   `--pl-space-4` margin on all four sides. `.pl-dialog`'s `max-width: 100%` keeps it
+   inside that scrim padding. `dvw` (not `vw`) matches the dvh height axis; the `vw` line
+   first is the fallback for browsers without dvw. An explicit `width` prop (inline) wins. */
+.pl-dialog--wide {
+  width: calc(100vw - 2 * var(--pl-space-4)); /* fallback for browsers without dvw */
+  width: calc(100dvw - 2 * var(--pl-space-4));
+}
+
 /* Body of a tall/fill dialog: a flex column that fills the leftover height and scrolls
    its own overflow (base `.pl-dialog__body` already sets overflow-y: auto). `min-height: 0`
    lets it shrink below its content so the head/foot stay pinned instead of being pushed
