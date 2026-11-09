@@ -3728,6 +3728,122 @@ a.pl-changelog__version:hover {
   color: var(--pl-color-fg-muted);
 }
 
+/* ── ImageThumb (square image tile) ──────────────────────────────────────────── */
+.pl-thumb {
+  --pl-thumb-size: calc(var(--pl-space-12) + var(--pl-space-8)); /* md → 80px */
+  position: relative;
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: var(--pl-thumb-size);
+  height: var(--pl-thumb-size);
+  padding: 0;
+  overflow: hidden;
+  background: var(--pl-color-bg-inset);
+  border: var(--pl-border-width) solid var(--pl-color-border);
+  border-radius: var(--pl-radius-md);
+  color: var(--pl-color-fg-muted);
+  cursor: pointer;
+  transition:
+    border-color var(--pl-motion-fast) var(--pl-motion-ease),
+    box-shadow var(--pl-motion-fast) var(--pl-motion-ease);
+}
+/* Both sizes come straight off the space scale. */
+.pl-thumb--sm {
+  --pl-thumb-size: var(--pl-space-12); /* 48px */
+}
+.pl-thumb--md {
+  --pl-thumb-size: calc(var(--pl-space-12) + var(--pl-space-8)); /* 80px */
+}
+.pl-thumb:hover {
+  border-color: var(--pl-color-border-strong);
+}
+/* Selected: a 2px accent ring (same emphasis token the other DS controls use). */
+.pl-thumb--selected {
+  border-color: var(--pl-color-accent);
+  box-shadow: 0 0 0 2px var(--pl-color-accent);
+}
+/* Focus-visible: a distinct focus-token ring offset OUTSIDE the selected ring, so
+   a focused+selected tile shows both at once. */
+.pl-thumb:focus-visible {
+  outline: 2px solid var(--pl-color-focus);
+  outline-offset: 2px;
+}
+
+.pl-thumb__img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.pl-thumb__placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  background: var(--pl-color-bg-subtle);
+  color: var(--pl-color-fg-subtle);
+}
+.pl-thumb__placeholder svg {
+  width: var(--pl-space-5);
+  height: var(--pl-space-5);
+}
+/* Loading veil over the tile; the DS Spinner inside already respects reduced-motion. */
+.pl-thumb__spinner {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--pl-color-bg-inset);
+}
+.pl-thumb__star {
+  position: absolute;
+  top: var(--pl-space-1);
+  left: var(--pl-space-1);
+  line-height: 1;
+  font-size: var(--pl-font-size-xs);
+  color: var(--pl-color-accent);
+}
+.pl-thumb__badge {
+  position: absolute;
+  top: var(--pl-space-1);
+  right: var(--pl-space-1);
+  display: inline-flex;
+}
+.pl-thumb__branches {
+  position: absolute;
+  right: var(--pl-space-1);
+  bottom: var(--pl-space-1);
+  min-width: var(--pl-space-4);
+  padding: 0 var(--pl-space-1);
+  font-family: var(--pl-font-mono);
+  font-size: var(--pl-font-size-3xs);
+  line-height: var(--pl-space-4);
+  text-align: center;
+  color: var(--pl-color-fg);
+  background: var(--pl-color-bg-raised);
+  border: var(--pl-border-width) solid var(--pl-color-border);
+  border-radius: var(--pl-radius-pill);
+}
+
+/* ── ThumbnailStrip (filmstrip listbox) ──────────────────────────────────────── */
+.pl-thumbstrip {
+  display: flex;
+  align-items: center;
+  gap: var(--pl-space-3);
+  /* padding keeps the focus ring (outline-offset:2px) off the scroll edge. */
+  padding: var(--pl-space-2);
+}
+.pl-thumbstrip__connector {
+  flex: 0 0 auto;
+  color: var(--pl-color-fg-subtle);
+  font-size: var(--pl-font-size-sm);
+  user-select: none;
+}
+
 /* ── ui component: menu.css ────────────────────────────────────────────────── */
 /* @protolabsai/ui — menu styles (over @protolabsai/design --pl-* tokens). */
 
