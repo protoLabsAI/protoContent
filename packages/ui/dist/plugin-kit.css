@@ -2933,6 +2933,98 @@ a.pl-changelog__version:hover {
   color: var(--pl-color-fg-muted);
 }
 
+/* ── ImageDropzone (drop / paste / browse) ───────────────────────────────────── */
+.pl-dropzone {
+  display: block;
+}
+.pl-dropzone--disabled {
+  opacity: 0.5;
+}
+
+/* The drop target: a focusable role=button over an inset surface with a dashed
+   border. Click / Enter / Space open the hidden file input (the always-available
+   non-drag path, WCAG 2.5.7); dragging over accents the border. */
+.pl-dropzone__target {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--pl-space-2);
+  width: 100%;
+  padding: var(--pl-space-6) var(--pl-space-4);
+  background: var(--pl-color-bg-inset);
+  border: var(--pl-border-width) dashed var(--pl-color-border-strong);
+  border-radius: var(--pl-radius-md);
+  color: var(--pl-color-fg-muted);
+  text-align: center;
+  cursor: pointer;
+  transition:
+    border-color var(--pl-motion-fast) var(--pl-motion-ease),
+    background var(--pl-motion-fast) var(--pl-motion-ease);
+}
+.pl-dropzone__target:hover {
+  border-color: var(--pl-color-accent);
+}
+/* Drag-over: accent dashed border (+ a subtle surface shift) to signal a live target. */
+.pl-dropzone__target--dragover {
+  border-color: var(--pl-color-accent);
+  background: var(--pl-color-bg-subtle);
+}
+/* Focus ring matches the other form controls' focus-token outline. */
+.pl-dropzone__target:focus-visible {
+  outline: 2px solid var(--pl-color-focus);
+  outline-offset: 2px;
+}
+.pl-dropzone--disabled .pl-dropzone__target {
+  cursor: not-allowed;
+}
+
+/* Compact: a square slot sized to match ImageThumb md (same space-scale calc). */
+.pl-dropzone__target--compact {
+  width: calc(var(--pl-space-12) + var(--pl-space-8));
+  height: calc(var(--pl-space-12) + var(--pl-space-8));
+  padding: 0;
+}
+
+.pl-dropzone__icon {
+  display: inline-flex;
+  color: var(--pl-color-fg-subtle);
+}
+.pl-dropzone__icon svg {
+  width: var(--pl-space-6);
+  height: var(--pl-space-6);
+}
+.pl-dropzone__label {
+  font-size: var(--pl-font-size-sm);
+  color: var(--pl-color-fg);
+}
+.pl-dropzone__hint {
+  font-size: var(--pl-font-size-xs);
+  color: var(--pl-color-fg-muted);
+}
+.pl-dropzone__input {
+  display: none;
+}
+
+/* Filled state: the preview beside a labelled Clear button. */
+.pl-dropzone__filled {
+  display: flex;
+  align-items: center;
+  gap: var(--pl-space-3);
+}
+.pl-dropzone__img {
+  display: block;
+  max-width: 100%;
+  max-height: calc(var(--pl-space-12) * 3);
+  object-fit: contain;
+  background: var(--pl-color-bg-inset);
+  border: var(--pl-border-width) solid var(--pl-color-border);
+  border-radius: var(--pl-radius-md);
+}
+.pl-dropzone__error {
+  margin-top: var(--pl-space-2);
+}
+
 /* ── ui component: overlays.css ────────────────────────────────────────────── */
 /* @protolabsai/ui — overlays styles (over @protolabsai/design --pl-* tokens). */
 
