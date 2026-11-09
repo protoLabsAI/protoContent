@@ -67,6 +67,7 @@ export function Dialog({
   children,
   footer,
   width,
+  size = "default",
   padding = "default",
   height = "content",
   className,
@@ -77,7 +78,15 @@ export function Dialog({
   children?: ReactNode;
   /** Action row pinned to the dialog foot (e.g. Cancel / Confirm buttons). */
   footer?: ReactNode;
+  /** Explicit width, applied inline (and so wins over the `size` prop below). */
   width?: number | string;
+  /** Dialog width. `"default"` (or omitted) keeps the 480px DS default and adds no
+   *  class, so existing markup is byte-for-byte unchanged. `"wide"` adds
+   *  `pl-dialog--wide`, a near-full-screen width (`100dvw` less a `--pl-space-4`
+   *  gutter each side) for app views like a full-bleed editor; pair with
+   *  `height="fill"` for an even `--pl-space-4` margin on all four sides. An explicit
+   *  `width` prop still wins — it's an inline style, so it overrides the class. */
+  size?: "default" | "wide";
   /** Body padding. `"default"` (or omitted) keeps the DS default (`--pl-space-4`);
    *  `"roomy"` opts into `--pl-space-6` for airier content dialogs; `"none"` flushes
    *  it to 0 for edge-to-edge bodies. */
@@ -106,6 +115,7 @@ export function Dialog({
         ref={ref}
         className={cx(
           "pl-dialog",
+          size === "wide" && "pl-dialog--wide",
           height === "tall" && "pl-dialog--tall",
           height === "fill" && "pl-dialog--fill",
           className,

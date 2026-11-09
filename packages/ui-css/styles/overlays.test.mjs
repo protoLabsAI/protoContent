@@ -111,6 +111,44 @@ describe("overlays.css Dialog height variants (DS-503)", () => {
   }
 });
 
+/* protoAgent#4955: an opt-in Dialog `size="wide"` variant — a near-full-screen width for app
+   views. It mirrors `--fill` on the inline axis: `calc(100dvw - 2 * var(--pl-space-4))` with a
+   `100vw` fallback line FIRST (so dvw-capable browsers win the cascade), the gutter the same
+   `--pl-space-4` token the scrim pads with, and no literal px. Checked in the source partial AND
+   the generated plugin-kit.css so the two can't drift. */
+describe("overlays.css Dialog wide width variant (protoAgent#4955)", () => {
+  const files = [
+    { name: "@protolabsai/ui-css/styles/overlays.css", css: readCss("overlays.css") },
+    { name: "@protolabsai/ui/dist/plugin-kit.css", css: readCss("../../ui/dist/plugin-kit.css") },
+  ];
+
+  for (const { name, css } of files) {
+    describe(name, () => {
+      it(".pl-dialog--wide grows the dialog to the viewport width with a vw fallback", () => {
+        const body = findRuleBody(css, ".pl-dialog--wide");
+        assert.ok(body, ".pl-dialog--wide rule not found");
+        assert.match(
+          body,
+          /width:\s*calc\(100dvw\s*-\s*2\s*\*\s*var\(--pl-space-4\)\)/,
+          "wide must grow to the dvw viewport width less the --pl-space-4 gutter",
+        );
+        assert.match(
+          body,
+          /width:\s*calc\(100vw\s*-\s*2\s*\*\s*var\(--pl-space-4\)\)/,
+          "wide must carry the vw fallback for browsers without dvw",
+        );
+      });
+
+      it(".pl-dialog--wide uses the --pl-space-4 token and no literal px", () => {
+        const body = findRuleBody(css, ".pl-dialog--wide");
+        assert.ok(body, ".pl-dialog--wide rule not found");
+        assert.match(body, /var\(--pl-space-4\)/, "wide must gutter with the --pl-space-4 token");
+        assert.doesNotMatch(body, /\d+px/, "wide must not hard-code a px length");
+      });
+    });
+  }
+});
+
 /* DS-2TN: a host-offset hook for the toast stack. `--pl-toast-offset-top` (default 0) is ADDED to
    the DS top inset on the three top-anchored stacks, alongside the top safe-area inset, so a host
    can push toasts below a fixed header without restyling `.pl-toast-stack`. With the variable unset
