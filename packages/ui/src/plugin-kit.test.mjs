@@ -6,7 +6,18 @@
 import assert from "node:assert/strict";
 import { beforeEach, test } from "node:test";
 
-function fakeDom({ embedded }) {
+// A Map-backed sessionStorage stub. Pass one into two fakeDom() calls to persist it
+// across a simulated remount (a fresh module instance, same session storage).
+function makeStorage() {
+  const m = new Map();
+  return {
+    getItem: (k) => (m.has(k) ? m.get(k) : null),
+    setItem: (k, v) => void m.set(k, String(v)),
+    removeItem: (k) => void m.delete(k),
+  };
+}
+
+function fakeDom({ embedded, storage, pathname = "/plugins/friction/view" } = {}) {
   const listeners = new Map();
   const parentPosts = [];
   const win = {
@@ -17,14 +28,16 @@ function fakeDom({ embedded }) {
   win.parent = embedded ? { postMessage: (m) => parentPosts.push(m) } : win;
   globalThis.window = win;
   globalThis.document = { documentElement: { style: { setProperty() {} } } };
-  globalThis.location = { pathname: "/plugins/friction/view" };
+  globalThis.location = { pathname };
+  globalThis.sessionStorage = storage || makeStorage();
   const fetches = [];
   globalThis.fetch = async (url, init) => {
     fetches.push({ url, auth: init.headers.get("Authorization") });
     return { ok: true };
   };
   const consolePosts = (data) => listeners.get("message")({ data });
-  return { fetches, parentPosts, consolePosts };
+  const posts = (type) => parentPosts.filter((m) => m.type === type);
+  return { fetches, parentPosts, posts, consolePosts };
 }
 
 // A fresh module instance per test (module state: token, handshakeDone, listening).
@@ -109,4 +122,136 @@ test("after the handshake, later calls resolve immediately and still prefix the 
   assert.deepEqual(dom.fetches, [
     { url: "/agents/proto/api/friction", auth: "Bearer tok" },
   ]);
+});
+
+// --- event bus bridge (protoAgent#4805) -------------------------------------
+
+test("publish qualifies the topic with the plugin id only when the prefix is missing", async () => {
+  const dom = fakeDom({ embedded: true });
+  const kit = await freshKit();
+  kit.publish("updated", { n: 1 }); // bare → prefixed
+  kit.publish("friction:ready", { n: 2 }); // already prefixed → unchanged
+  const names = dom.posts("protoagent:publish").map((m) => m.name);
+  assert.deepEqual(names, ["friction:updated", "friction:ready"]);
+});
+
+test("publish coalesces to a single trailing send within coalesceMs", async () => {
+  const dom = fakeDom({ embedded: true });
+  const kit = await freshKit();
+  kit.publish("tick", { n: 1 }, { coalesceMs: 30 });
+  kit.publish("tick", { n: 2 }, { coalesceMs: 30 });
+  kit.publish("tick", { n: 3 }, { coalesceMs: 30 });
+  assert.equal(dom.posts("protoagent:publish").length, 0, "nothing sent during the window");
+  await new Promise((r) => setTimeout(r, 60));
+  const sent = dom.posts("protoagent:publish");
+  assert.equal(sent.length, 1);
+  assert.equal(sent[0].name, "friction:tick");
+  assert.deepEqual(sent[0].data, { n: 3 });
+});
+
+test("subscribe delivers matching frames, filters own-publish echoes, and ignores non-matches", async () => {
+  const dom = fakeDom({ embedded: true });
+  const kit = await freshKit();
+  const got = [];
+  kit.subscribe("friction:*", (ev) => got.push(ev));
+  kit.publish("updated", { n: 1 });
+  const pub = dom.posts("protoagent:publish")[0];
+
+  // The host echoes our own publish back carrying our source — must be dropped.
+  dom.consolePosts({ type: "protoagent:event", seq: 1, name: "friction:updated", data: { n: 1 }, source: pub.source });
+  // A frame from another view — must be delivered.
+  dom.consolePosts({ type: "protoagent:event", seq: 2, name: "friction:updated", data: { n: 2 }, source: "other-view" });
+  // A topic outside the pattern — must be ignored.
+  dom.consolePosts({ type: "protoagent:event", seq: 3, name: "other:thing", data: {}, source: "other-view" });
+
+  assert.deepEqual(got, [{ name: "friction:updated", data: { n: 2 }, seq: 2 }]);
+});
+
+test("unsubscribe stops delivery and notifies the host", async () => {
+  const dom = fakeDom({ embedded: true });
+  const kit = await freshKit();
+  const got = [];
+  const off = kit.subscribe("friction:*", (ev) => got.push(ev));
+  const subId = dom.posts("protoagent:subscribe")[0].id;
+  dom.consolePosts({ type: "protoagent:event", seq: 1, name: "friction:a", data: {}, source: "h" });
+  off();
+  dom.consolePosts({ type: "protoagent:event", seq: 2, name: "friction:a", data: {}, source: "h" });
+  assert.equal(got.length, 1, "no delivery after unsubscribe");
+  assert.deepEqual(dom.posts("protoagent:unsubscribe"), [{ type: "protoagent:unsubscribe", id: subId }]);
+});
+
+test("onEvent is a raw tap that sees every frame, including own-publish echoes", async () => {
+  const dom = fakeDom({ embedded: true });
+  const kit = await freshKit();
+  const frames = [];
+  kit.onEvent((f) => frames.push(f.name));
+  kit.publish("x", { a: 1 });
+  const pub = dom.posts("protoagent:publish")[0];
+  dom.consolePosts({ type: "protoagent:event", seq: 1, name: "friction:x", data: { a: 1 }, source: pub.source });
+  dom.consolePosts({ type: "protoagent:event", seq: 2, name: "friction:y", data: {}, source: "h" });
+  assert.deepEqual(frames, ["friction:x", "friction:y"]);
+});
+
+test("subscribe persists the seq high-water mark and resubscribes with since after a remount", async () => {
+  const storage = makeStorage();
+  // First mount: no since yet; see events up to seq 3 (out of order, highest wins).
+  {
+    const dom = fakeDom({ embedded: true, storage });
+    const kit = await freshKit();
+    kit.subscribe("friction:*", () => {});
+    assert.equal(dom.posts("protoagent:subscribe")[0].since, undefined, "nothing seen yet → no since");
+    dom.consolePosts({ type: "protoagent:event", seq: 1, name: "friction:a", data: {}, source: "h" });
+    dom.consolePosts({ type: "protoagent:event", seq: 3, name: "friction:b", data: {}, source: "h" });
+    dom.consolePosts({ type: "protoagent:event", seq: 2, name: "friction:c", data: {}, source: "h" });
+  }
+  // Remount: a fresh module instance against the same session storage.
+  {
+    const dom = fakeDom({ embedded: true, storage });
+    const kit = await freshKit();
+    kit.subscribe("friction:*", () => {});
+    assert.equal(dom.posts("protoagent:subscribe")[0].since, 3, "resubscribes past what it already saw");
+  }
+});
+
+test("an explicit since overrides the stored high-water mark", async () => {
+  const storage = makeStorage();
+  storage.setItem("protoagent:seq:/plugins/friction/view", "9");
+  const dom = fakeDom({ embedded: true, storage });
+  const kit = await freshKit();
+  kit.subscribe("friction:*", () => {}, { since: 0, background: true });
+  const sub = dom.posts("protoagent:subscribe")[0];
+  assert.equal(sub.since, 0);
+  assert.equal(sub.background, true);
+});
+
+test("getState and setState fall back to undefined when the host does not answer", async () => {
+  const dom = fakeDom({ embedded: true });
+  const kit = await freshKit();
+  assert.equal(await kit.getState({ timeoutMs: 20 }), undefined);
+  assert.equal(await kit.setState({ a: 1 }, { timeoutMs: 20 }), undefined);
+});
+
+test("getState/setState resolve with the host's answer, keyed per view", async () => {
+  const dom = fakeDom({ embedded: true });
+  const kit = await freshKit();
+  const pending = kit.getState({ timeoutMs: 1000 });
+  const req = dom.posts("protoagent:state:get")[0];
+  assert.equal(req.key, "/plugins/friction/view");
+  assert.ok(req.requestId, "carries a requestId to match the answer");
+  dom.consolePosts({ type: "protoagent:state", requestId: req.requestId, state: { count: 7 } });
+  assert.deepEqual(await pending, { count: 7 });
+
+  const setPending = kit.setState({ count: 8 }, { timeoutMs: 1000 });
+  const setReq = dom.posts("protoagent:state:set")[0];
+  assert.deepEqual(setReq.state, { count: 8 });
+  dom.consolePosts({ type: "protoagent:state", requestId: setReq.requestId });
+  assert.equal(await setPending, undefined);
+});
+
+test("getState/setState on a top-level page (no host) resolve to undefined without posting", async () => {
+  const dom = fakeDom({ embedded: false });
+  const kit = await freshKit();
+  assert.equal(await kit.getState(), undefined);
+  assert.equal(await kit.setState({ a: 1 }), undefined);
+  assert.deepEqual(dom.parentPosts, []);
 });
