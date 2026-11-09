@@ -3,6 +3,8 @@ import { createContext, useContext, useEffect, useId, useRef, useState } from "r
 import * as RDropdown from "@radix-ui/react-dropdown-menu";
 import * as RSlider from "@radix-ui/react-slider";
 import { cx } from "./internal";
+import { Button, Callout } from "./primitives";
+import { ImageThumb } from "./data";
 import { useTouchTriggerProps } from "./touch-trigger.internal";
 
 /** A labeled input/textarea bound to a string value (form fields, editors). */
@@ -762,5 +764,191 @@ export function EditableText({
         }
       }}
     />
+  );
+}
+
+/** Image/file picker with three equivalent input paths: click / Enter / Space open a
+ *  hidden file browser (the always-available non-drag path, WCAG 2.5.7), drag-and-drop,
+ *  and paste (while focused, via the paste event's clipboard files). The chosen file is
+ *  read to a data URL and handed to `onFile(file, dataUrl)`. A file whose type does not
+ *  match `accept` is rejected inline — a DS `Callout` (error tone) inside a
+ *  `role="alert"` region — and never reaches `onFile`.
+ *
+ *  Passing `value` (a data URL or `src`) switches to the filled state: the preview plus
+ *  a labelled Clear button (`onClear`). `compact` renders a square thumb-sized slot sized
+ *  to match `ImageThumb` md, and reuses `ImageThumb` for the filled preview. The drop
+ *  target is a focusable `role="button"`, named from `label`, with a visible focus ring.
+ *
+ *  It deliberately never renders a free-text media-reference field — picking from history
+ *  is the consumer's job (cf. `ThumbnailStrip`). (#641) */
+export function ImageDropzone({
+  onFile,
+  accept = "image/*",
+  label,
+  hint,
+  compact,
+  value,
+  onClear,
+  disabled,
+  className,
+  id,
+}: {
+  /** Receives the chosen file and its data URL (read via `FileReader.readAsDataURL`). */
+  onFile: (file: File, dataUrl: string) => void;
+  /** Accept filter — same grammar as `<input accept>`: MIME types, `type/*`, or `.ext`. */
+  accept?: string;
+  label: ReactNode;
+  hint?: ReactNode;
+  /** Render a square thumb-sized slot (matches `ImageThumb` md). */
+  compact?: boolean;
+  /** Data URL (or `src`) of the current image — switches to the filled preview. */
+  value?: string;
+  onClear?: () => void;
+  disabled?: boolean;
+  className?: string;
+  id?: string;
+}) {
+  const inputRef = useRef<HTMLInputElement>(null);
+  const hintId = useId();
+  const [dragOver, setDragOver] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const labelText = typeof label === "string" ? label : undefined;
+  const showHint = hint != null && !compact;
+
+  const openPicker = () => {
+    if (disabled) return;
+    inputRef.current?.click();
+  };
+
+  // Match a file against `accept`'s comma list: `type/*` prefixes, exact MIME, or `.ext`
+  // suffixes — the same grammar the native input honors. An empty filter accepts all.
+  const accepted = (file: File) => {
+    const specs = accept.split(",").map((s) => s.trim().toLowerCase()).filter(Boolean);
+    if (specs.length === 0) return true;
+    const type = (file.type || "").toLowerCase();
+    const name = (file.name || "").toLowerCase();
+    return specs.some((spec) =>
+      spec.endsWith("/*")
+        ? type.startsWith(spec.slice(0, -1))
+        : spec.startsWith(".")
+          ? name.endsWith(spec)
+          : type === spec,
+    );
+  };
+
+  const deliver = (file: File | null | undefined) => {
+    if (disabled || !file) return;
+    if (!accepted(file)) {
+      setError(`That file type isn't supported. Expected ${accept}.`);
+      return;
+    }
+    setError(null);
+    const reader = new FileReader();
+    reader.onload = () => onFile(file, typeof reader.result === "string" ? reader.result : "");
+    // A failed read must not silently drop the file — surface it in the alert region.
+    reader.onerror = () => setError("Couldn't read that file. Please try again.");
+    reader.readAsDataURL(file);
+  };
+
+  const wrapClass = cx(
+    "pl-dropzone",
+    disabled && "pl-dropzone--disabled",
+    className,
+  );
+
+  // Hidden native input — the real file source behind every path; `.click()` opens it.
+  const fileInput = (
+    <input
+      ref={inputRef}
+      type="file"
+      accept={accept}
+      className="pl-dropzone__input"
+      disabled={disabled}
+      onChange={(e) => {
+        deliver(e.target.files?.[0]);
+        // Reset so picking the same file again still fires `change`.
+        e.target.value = "";
+      }}
+    />
+  );
+
+  // A non-empty `value` switches to the filled preview. An empty string (the common
+  // `useState("")` "no image yet" state) stays on the drop target, not a broken <img>.
+  if (value) {
+    return (
+      <div className={wrapClass}>
+        <div className="pl-dropzone__filled">
+          {compact ? (
+            <ImageThumb src={value} alt={labelText ?? "Selected image"} size="md" />
+          ) : (
+            <img className="pl-dropzone__img" src={value} alt={labelText ?? "Selected image"} />
+          )}
+          <Button type="button" variant="ghost" size="sm" onClick={onClear} disabled={disabled}>
+            Clear
+          </Button>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className={wrapClass}>
+      <div
+        id={id}
+        role="button"
+        tabIndex={disabled ? -1 : 0}
+        aria-label={labelText}
+        aria-describedby={showHint ? hintId : undefined}
+        aria-disabled={disabled || undefined}
+        className={cx(
+          "pl-dropzone__target",
+          compact && "pl-dropzone__target--compact",
+          dragOver && "pl-dropzone__target--dragover",
+        )}
+        onClick={openPicker}
+        onKeyDown={(e) => {
+          // role=button has no native activation — Enter / Space open the picker here
+          // (the keyboard half of the non-drag path). preventDefault stops Space scroll.
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            openPicker();
+          }
+        }}
+        onDragOver={(e) => {
+          if (disabled) return;
+          e.preventDefault();
+          setDragOver(true);
+        }}
+        onDragLeave={() => setDragOver(false)}
+        onDrop={(e) => {
+          e.preventDefault();
+          setDragOver(false);
+          deliver(e.dataTransfer?.files?.[0]);
+        }}
+        onPaste={(e) => deliver(e.clipboardData?.files?.[0])}
+      >
+        <span className="pl-dropzone__icon" aria-hidden>
+          {/* DS-owned upload glyph (no icon-package dependency — plugin iframes have none). */}
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+            <path d="M12 16V4M7 9l5-5 5 5" />
+            <path d="M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" />
+          </svg>
+        </span>
+        {/* Always render the label so a non-string ReactNode still names the
+            role=button; compact hides it visually (aria-label names it for strings). */}
+        <span className={cx("pl-dropzone__label", compact && "pl-dropzone__label--sr")}>{label}</span>
+        {showHint && (
+          <span className="pl-dropzone__hint" id={hintId}>
+            {hint}
+          </span>
+        )}
+      </div>
+      {fileInput}
+      {error != null && (
+        <div role="alert" className="pl-dropzone__error">
+          <Callout tone="error">{error}</Callout>
+        </div>
+      )}
+    </div>
   );
 }
