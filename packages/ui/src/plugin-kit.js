@@ -76,6 +76,15 @@ function onMessage(e) {
     }
   } else if (d.type === "protoagent:theme") {
     applyTheme(d.theme);
+  } else if (d.type === "protoagent:event") {
+    // A forwarded bus frame (protoAgent#4805). Routed to onEvent taps + matching
+    // subscriptions — never to the init/theme listeners below.
+    handleEventFrame(d);
+    return;
+  } else if (d.type === "protoagent:state") {
+    // The host's answer to a getState/setState request, matched by requestId.
+    handleStateResponse(d);
+    return;
   } else {
     return;
   }
@@ -177,10 +186,258 @@ export async function apiFetch(input, init) {
   return fetch(typeof input === "string" ? apiUrl(input) : input, { ...opts, headers });
 }
 
+// ---------------------------------------------------------------------------
+// Event bus bridge (protoAgent#4805 — DS half)
+//
+// Before this, a view hand-rolled the bus over raw postMessage and got the fiddly
+// bits wrong: topic naming, the `since` high-water mark on remount, its own-publish
+// echo, and throttling. These helpers own that wire protocol so a view calls
+// kit.subscribe/publish/onEvent instead.
+//
+// Wire protocol (the protoAgent console half is a separate card):
+//   view → host  { type: "protoagent:subscribe",   id, patterns, since?, background? }
+//   view → host  { type: "protoagent:unsubscribe", id }
+//   view → host  { type: "protoagent:publish",     name, data, source }
+//   host → view  { type: "protoagent:event",       seq, name, data, source? }
+// The host stamps each forwarded frame with a monotonic `seq` and echoes the
+// publisher's `source` so a view can drop its own publishes. `data` is opaque.
+//
+// Host-kept view state (needs a host that implements it — older hosts never answer,
+// so these fall back to `undefined` rather than throw):
+//   view → host  { type: "protoagent:state:get", key, requestId }
+//   view → host  { type: "protoagent:state:set", key, state, requestId }
+//   host → view  { type: "protoagent:state",     requestId, state? }
+
+const STATE_WAIT_MS = 2000;
+const subscriptions = new Set(); // { id, pats: string[], handler }
+const eventTaps = new Set(); // raw onEvent(handler) taps — every forwarded frame
+const pendingState = new Map(); // requestId -> finish(value)
+const coalesceTimers = new Map(); // qualified topic -> pending setTimeout handle
+let busSeq = 0; // local counter for subscription / request / publish ids
+// This view instance's identity. Stamped on every publish as `source`; the host
+// echoes it back on forwarded frames so subscribe can filter out own-publish echoes.
+// Fresh per module instance (so a remount is a distinct publisher).
+const SELF = makeSourceId();
+
+function makeSourceId() {
+  try {
+    if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
+      return "v-" + crypto.randomUUID();
+    }
+  } catch (_) {
+    /* no crypto — fall through */
+  }
+  return "v-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 10);
+}
+
+// The plugin id from the view's own URL (`/plugins/<id>/...`), host window or fleet
+// proxy alike — the namespace the host's registry.emit qualifies topics with (#4801).
+function pluginId() {
+  if (typeof location === "undefined") return "";
+  const m = /\/plugins\/([^/]+)/.exec(location.pathname || "");
+  return m ? m[1] : "";
+}
+
+// Identity of THIS view for per-view state (sessionStorage seq, host-kept state):
+// the slug-base-stripped path, so the host window and the fleet proxy key the same.
+function viewKey() {
+  if (typeof location === "undefined") return "";
+  const p = location.pathname || "";
+  const i = p.indexOf("/plugins/");
+  return i >= 0 ? p.slice(i) : p;
+}
+
+// Qualify a topic with the plugin id, but only when the id prefix is missing — the
+// host's registry.emit does the same (#4801), so pre-qualified names pass through.
+function qualifyTopic(name) {
+  const id = pluginId();
+  if (!id || typeof name !== "string") return name;
+  return name === id || name.startsWith(id + ":") ? name : id + ":" + name;
+}
+
+function postToParent(msg) {
+  ensureListening();
+  try {
+    if (embedded()) window.parent.postMessage(msg, "*");
+  } catch (_) {
+    /* cross-origin / detached parent — best effort */
+  }
+}
+
+function escapeRegex(s) {
+  return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+// Topic patterns support `*` as a wildcard (any run of characters), e.g. `friction:*`.
+// The host filters too, but a view can hold several subscriptions on one window, so
+// the kit re-matches each frame locally to route it to the right handler(s).
+function topicMatches(pattern, name) {
+  if (typeof name !== "string" || typeof pattern !== "string") return false;
+  if (pattern === name) return true;
+  if (!pattern.includes("*")) return false;
+  const rx = new RegExp("^" + pattern.split("*").map(escapeRegex).join(".*") + "$");
+  return rx.test(name);
+}
+
+function seqKey() {
+  return "protoagent:seq:" + viewKey();
+}
+
+function readSeq() {
+  try {
+    const raw = sessionStorage.getItem(seqKey());
+    if (raw == null) return null;
+    const n = Number(raw);
+    return Number.isFinite(n) ? n : null;
+  } catch (_) {
+    return null; // no sessionStorage (top-level node, private mode) — no high-water mark
+  }
+}
+
+function recordSeq(seq) {
+  if (typeof seq !== "number" || !Number.isFinite(seq)) return;
+  try {
+    const cur = readSeq();
+    if (cur == null || seq > cur) sessionStorage.setItem(seqKey(), String(seq));
+  } catch (_) {
+    /* no sessionStorage — skip the high-water mark, resubscribe replays */
+  }
+}
+
+function safeCall(fn, arg) {
+  try {
+    fn(arg);
+  } catch (_) {
+    /* a listener throwing must not break bus dispatch */
+  }
+}
+
+function handleEventFrame(d) {
+  recordSeq(d.seq); // advance the per-view high-water mark before any filtering
+  for (const tap of eventTaps) safeCall(tap, d); // raw taps see EVERY frame…
+  if (d.source && d.source === SELF) return; // …but subscribers never get own-echoes
+  const event = { name: d.name, data: d.data, seq: d.seq };
+  for (const sub of subscriptions) {
+    for (const p of sub.pats) {
+      if (topicMatches(p, d.name)) {
+        safeCall(sub.handler, event);
+        break; // one delivery per subscription even if several patterns match
+      }
+    }
+  }
+}
+
+function handleStateResponse(d) {
+  const finish = d && d.requestId != null ? pendingState.get(d.requestId) : null;
+  if (finish) finish(d.state);
+}
+
+/** Subscribe to one or more topic patterns (string or string[], `*` wildcard). The
+ *  host forwards matching bus frames as `protoagent:event`; `handler({ name, data, seq })`
+ *  runs for each, minus this view's own publishes. On a remount the kit resubscribes
+ *  with the stored `seq` high-water mark as `since` (unless you pass an explicit one),
+ *  so the host replays only what this view hasn't seen. `background: true` asks the host
+ *  to keep forwarding while the view is hidden. Returns an unsubscribe function. */
+export function subscribe(patterns, handler, { since, background } = {}) {
+  ensureListening();
+  const pats = (Array.isArray(patterns) ? patterns : [patterns]).filter((p) => typeof p === "string");
+  const sub = { id: SELF + ":s" + ++busSeq, pats, handler };
+  if (typeof handler === "function") subscriptions.add(sub);
+  const effectiveSince = since != null ? since : readSeq();
+  const msg = { type: "protoagent:subscribe", id: sub.id, patterns: pats };
+  if (effectiveSince != null) msg.since = effectiveSince;
+  if (background) msg.background = true;
+  postToParent(msg);
+  return function unsubscribe() {
+    subscriptions.delete(sub);
+    postToParent({ type: "protoagent:unsubscribe", id: sub.id });
+  };
+}
+
+/** Publish `data` on a bus topic. The topic is qualified with this plugin's id unless
+ *  it is already prefixed (mirrors the host registry, #4801). With `coalesceMs` set,
+ *  only the last publish to a given topic within that window is actually sent (trailing
+ *  edge) — handy for high-rate state. The frame is stamped with this view's `source`
+ *  so subscribe can filter the host's echo of it back to us. */
+export function publish(name, data, { coalesceMs } = {}) {
+  const topic = qualifyTopic(name);
+  const msg = { type: "protoagent:publish", name: topic, data, source: SELF };
+  if (coalesceMs > 0) {
+    const prev = coalesceTimers.get(topic);
+    if (prev) clearTimeout(prev);
+    coalesceTimers.set(
+      topic,
+      setTimeout(() => {
+        coalesceTimers.delete(topic);
+        postToParent(msg);
+      }, coalesceMs),
+    );
+    return;
+  }
+  postToParent(msg);
+}
+
+/** Raw tap on every forwarded bus frame (`{ type, seq, name, data, source }`),
+ *  including this view's own publish echoes — a low-level escape hatch beneath
+ *  `subscribe`. Returns a function that removes the tap. */
+export function onEvent(handler) {
+  ensureListening();
+  if (typeof handler !== "function") return () => {};
+  eventTaps.add(handler);
+  return () => eventTaps.delete(handler);
+}
+
+function requestState(type, extra, timeoutMs) {
+  ensureListening();
+  if (!embedded()) return Promise.resolve(undefined); // no host to ask
+  const requestId = SELF + ":r" + ++busSeq;
+  return new Promise((resolve) => {
+    let done = false;
+    const finish = (value) => {
+      if (done) return;
+      done = true;
+      pendingState.delete(requestId);
+      resolve(value);
+    };
+    pendingState.set(requestId, finish);
+    try {
+      window.parent.postMessage({ type, key: viewKey(), requestId, ...extra }, "*");
+    } catch (_) {
+      /* detached parent — the timeout below still resolves */
+    }
+    setTimeout(() => finish(undefined), timeoutMs); // a host that never answers → undefined
+  });
+}
+
+/** Read this view's host-kept state (keyed per view). Needs a host that supports
+ *  `protoagent:state:get`; resolves to `undefined` (without throwing) on a host that
+ *  doesn't answer or when not embedded. */
+export function getState({ timeoutMs = STATE_WAIT_MS } = {}) {
+  return requestState("protoagent:state:get", {}, timeoutMs);
+}
+
+/** Persist this view's host-kept state (keyed per view). Needs a host that supports
+ *  `protoagent:state:set`; resolves to `undefined` (without throwing) on a host that
+ *  doesn't answer or when not embedded. */
+export function setState(state, { timeoutMs = STATE_WAIT_MS } = {}) {
+  return requestState("protoagent:state:set", { state }, timeoutMs);
+}
+
 // Side-effect global, set when this module loads — handy for devtools poking. NOT a
 // classic-`<script src>` path: the top-level `export`s above make this an ES module,
 // so a non-module script tag fails to parse and never reaches this line. Consume the
 // kit via dynamic `import()` (see the header).
 if (typeof window !== "undefined") {
-  window.protoPluginView = { initPluginView, getToken, whenReady, apiFetch, apiUrl };
+  window.protoPluginView = {
+    initPluginView,
+    getToken,
+    whenReady,
+    apiFetch,
+    apiUrl,
+    subscribe,
+    publish,
+    onEvent,
+    getState,
+    setState,
+  };
 }
