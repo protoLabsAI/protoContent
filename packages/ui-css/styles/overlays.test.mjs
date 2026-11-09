@@ -149,6 +149,57 @@ describe("overlays.css Dialog wide width variant (protoAgent#4955)", () => {
   }
 });
 
+/* Work view B4 (protoAgent#4955): an opt-in full-screen top/bottom sheet (Drawer `fullScreen`).
+   `.pl-drawer--full` overrides the 85dvh cap of `.pl-drawer--top`/`--bottom` with a full-viewport
+   100dvh (vh fallback line FIRST so dvh-capable browsers win the cascade), max-height: none, and
+   safe-area-inset padding on all four sides (0px fallback off notched viewports). It must sit AFTER
+   `.pl-drawer--bottom` in source order so, at equal specificity, it wins. Checked in the source
+   partial AND the generated plugin-kit.css so the two can't drift. */
+describe("overlays.css Drawer full-screen sheet (protoAgent#4955)", () => {
+  const files = [
+    { name: "@protolabsai/ui-css/styles/overlays.css", css: readCss("overlays.css") },
+    { name: "@protolabsai/ui/dist/plugin-kit.css", css: readCss("../../ui/dist/plugin-kit.css") },
+  ];
+
+  for (const { name, css } of files) {
+    describe(name, () => {
+      it(".pl-drawer--full fills the viewport at 100dvh with a 100vh fallback", () => {
+        const body = findRuleBody(css, ".pl-drawer--full");
+        assert.ok(body, ".pl-drawer--full rule not found");
+        assert.match(body, /height:\s*100dvh/, "full must fill the dvh viewport height");
+        assert.match(body, /height:\s*100vh/, "full must carry the 100vh fallback for browsers without dvh");
+      });
+
+      it(".pl-drawer--full drops the 85dvh cap (max-height: none)", () => {
+        const body = findRuleBody(css, ".pl-drawer--full");
+        assert.ok(body, ".pl-drawer--full rule not found");
+        assert.match(body, /max-height:\s*none/, "full must override the .pl-drawer--bottom 85dvh cap");
+      });
+
+      it(".pl-drawer--full pads all four sides from env(safe-area-inset-*) with a 0px fallback", () => {
+        const body = findRuleBody(css, ".pl-drawer--full");
+        assert.ok(body, ".pl-drawer--full rule not found");
+        for (const edge of ["top", "right", "bottom", "left"]) {
+          assert.match(
+            body,
+            new RegExp(`padding-${edge}:\\s*env\\(safe-area-inset-${edge},\\s*0px\\)`),
+            `full must pad ${edge} from env(safe-area-inset-${edge}) with a 0px fallback`,
+          );
+        }
+      });
+
+      it(".pl-drawer--full is declared after .pl-drawer--bottom so it wins the cascade", () => {
+        const clean = stripComments(css);
+        const full = clean.indexOf(".pl-drawer--full");
+        const bottom = clean.indexOf(".pl-drawer--bottom");
+        assert.ok(full > -1, ".pl-drawer--full rule not found");
+        assert.ok(bottom > -1, ".pl-drawer--bottom rule not found");
+        assert.ok(full > bottom, ".pl-drawer--full must come after .pl-drawer--bottom to override its max-height at equal specificity");
+      });
+    });
+  }
+});
+
 /* DS-2TN: a host-offset hook for the toast stack. `--pl-toast-offset-top` (default 0) is ADDED to
    the DS top inset on the three top-anchored stacks, alongside the top safe-area inset, so a host
    can push toasts below a fixed header without restyling `.pl-toast-stack`. With the variable unset

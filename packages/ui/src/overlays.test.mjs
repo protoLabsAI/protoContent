@@ -134,6 +134,34 @@ describe("Drawer side variants", () => {
   });
 });
 
+// Work view B4 (protoAgent#4955): an opt-in `fullScreen` prop for a full-screen top/bottom
+// sheet. The class mapping is the contract — `fullScreen` adds `pl-drawer--full` alongside
+// the side modifier AND drops the inline extent (so the CSS 100dvh / env-inset rule, pinned
+// in ui-css/styles/overlays.test.mjs, is what sizes it). Omitted, markup is byte-for-byte
+// unchanged.
+describe("Drawer fullScreen prop (protoAgent#4955)", () => {
+  it("fullScreen adds pl-drawer--full alongside pl-drawer--bottom", async () => {
+    await render(h(Drawer, { open: true, side: "bottom", fullScreen: true, title: "Sheet" }, "body"));
+    const sheet = document.querySelector(".pl-drawer");
+    assert.ok(sheet, "fullScreen should render a drawer");
+    assert.equal(sheet.classList.contains("pl-drawer--full"), true, "fullScreen should add the --full modifier");
+    assert.equal(sheet.classList.contains("pl-drawer--bottom"), true, "the side modifier still rides the sheet");
+  });
+
+  it("fullScreen ignores `size` — the sheet has no inline height or width", async () => {
+    await render(h(Drawer, { open: true, side: "bottom", fullScreen: true, size: 300, title: "Sheet" }, "body"));
+    const sheet = document.querySelector(".pl-drawer");
+    assert.equal(sheet.style.height, "", "fullScreen must not pin an inline height from size");
+    assert.equal(sheet.style.width, "", "fullScreen must not pin an inline width");
+  });
+
+  it("omitting fullScreen adds no modifier (markup unchanged)", async () => {
+    await render(h(Drawer, { open: true, side: "bottom", title: "Sheet" }, "body"));
+    const sheet = document.querySelector(".pl-drawer");
+    assert.equal(sheet.classList.contains("pl-drawer--full"), false, "omitting fullScreen must not add --full");
+  });
+});
+
 // #523 part 2: an opt-in body-padding variant. The class mapping is the contract —
 // `roomy` adds `pl-dialog__body--roomy`, `none` adds `pl-dialog__body--flush`, and
 // `default`/omitted add neither so existing consumers are byte-for-byte unchanged.

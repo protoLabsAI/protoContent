@@ -192,6 +192,29 @@
   align-items: flex-start;
 }
 
+/* Opt-in full-screen sheet (Drawer `fullScreen`). For the top/bottom mobile
+   sheet in app views that must cover the whole screen — it overrides the 85dvh
+   cap of `.pl-drawer--top`/`--bottom` above. Placed AFTER those rules so, at
+   equal specificity, it wins the cascade. `dvh` (not `vh`) so mobile browser
+   chrome doesn't clip the foot; the `vh` line first is the fallback for browsers
+   without dvh. Edge-to-edge (no border/radius), padded by the safe-area insets
+   so the head/foot clear a notch or home indicator; the slide-in animation from
+   the chosen side stays. No tokens here — these are viewport/device quantities,
+   not DS spacing. */
+.pl-drawer--full {
+  width: 100%;
+  height: 100vh; /* fallback for browsers without dvh */
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  border: 0;
+  border-radius: 0;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-right: env(safe-area-inset-right, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  padding-left: env(safe-area-inset-left, 0px);
+}
+
 @keyframes pl-drawer-in {
   from {
     transform: translateX(100%);

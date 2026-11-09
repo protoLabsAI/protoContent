@@ -203,7 +203,13 @@ export function ConfirmDialog({
  *  side; `top`/`bottom` slide a full-width sheet in from the top/bottom edge
  *  (mobile bottom-sheet). `size` sets the extent along the slide axis — width
  *  for left/right, height for top/bottom — capped by CSS so a sheet never
- *  exceeds the viewport. */
+ *  exceeds the viewport (a top/bottom sheet at 85dvh).
+ *
+ *  `fullScreen` opts a top/bottom sheet out of that 85dvh cap into a full-screen
+ *  sheet (`.pl-drawer--full`): 100dvh tall, edge-to-edge, with safe-area insets,
+ *  and `size`/`width` ignored (no inline extent). Because a full-screen sheet
+ *  fills the viewport it leaves no backdrop to tap, so give it a `title` — that
+ *  renders the close (×) button, the only way out besides Esc. */
 export function Drawer({
   open,
   onClose,
@@ -213,6 +219,7 @@ export function Drawer({
   footer,
   size,
   width,
+  fullScreen = false,
   className,
 }: {
   open: boolean;
@@ -223,10 +230,16 @@ export function Drawer({
   footer?: ReactNode;
   /** Extent along the slide axis: width for `left`/`right`, height for
    *  `top`/`bottom`. Defaults to the CSS size (420px wide / auto up to 85dvh
-   *  tall). */
+   *  tall). Ignored when `fullScreen` is set. */
   size?: number | string;
   /** @deprecated Alias for `size` on `left`/`right`. Prefer `size`. */
   width?: number | string;
+  /** Full-screen sheet — adds `pl-drawer--full` and ignores `size`/`width` (no
+   *  inline extent), covering the whole viewport with safe-area insets. For the
+   *  top/bottom mobile sheet in app views that need the full screen. Default
+   *  false, leaving markup byte-for-byte unchanged. Pair with a `title` so there
+   *  is a close button — a full-screen sheet has no backdrop to tap. */
+  fullScreen?: boolean;
   className?: string;
 }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -236,7 +249,7 @@ export function Drawer({
   const vertical = side === "top" || side === "bottom";
   const extent = size ?? width;
   const sheetStyle =
-    extent != null
+    !fullScreen && extent != null
       ? vertical
         ? { height: extent, maxHeight: "100%" }
         : { width: extent, maxWidth: "100%" }
@@ -251,7 +264,7 @@ export function Drawer({
     >
       <div
         ref={ref}
-        className={cx("pl-drawer", `pl-drawer--${side}`, className)}
+        className={cx("pl-drawer", `pl-drawer--${side}`, fullScreen && "pl-drawer--full", className)}
         role="dialog"
         aria-modal="true"
         aria-labelledby={title != null ? labelId : undefined}
