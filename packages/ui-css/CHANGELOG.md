@@ -1,5 +1,19 @@
 # @protolabsai/ui-css
 
+## 0.71.0
+
+### Minor Changes
+
+- 9b12a45: Add `ImageDropzone` to `@protolabsai/ui/forms` — an image/file picker with three equivalent input paths: click / Enter / Space open a hidden file browser (the always-available non-drag path, WCAG 2.5.7), drag-and-drop, and paste (while focused, via the clipboard files). The chosen file is read to a data URL and handed to `onFile(file, dataUrl)`; a file whose type doesn't match `accept` (default `image/*`) is rejected inline — a DS `Callout` error tone inside a `role="alert"` region — and never reaches `onFile`. The drop target is a focusable `role="button"` named from `label`, with a visible focus ring and an optional `hint`. Passing `value` (a data URL or `src`) switches to a filled preview plus a labelled Clear button (`onClear`); `compact` renders a square thumb-sized slot and reuses `ImageThumb` md for the filled preview. It never renders a free-text media-reference field — picking from history is the consumer's job. Styled with `.pl-dropzone*` over `--pl-*` tokens (inset surface, dashed `border-strong`, accent drag-over border, focus-token ring).
+- 1a24e0e: Add `ImageThumb` and `ThumbnailStrip` to `@protolabsai/ui/data`. `ImageThumb` is a square image tile — standalone it renders as a `<button aria-pressed>`, inside a `ThumbnailStrip` it renders as a `role="option"` with `aria-selected` and roving tabindex. It supports `loading` (DS `Spinner` + `aria-busy`), `pruned` (image-less placeholder), `badge`, `starred`, `onSelect`, and `size` (`"sm"` | `"md"`); state conveyed by visual markers is folded into the accessible name (base name is `alt`). `ThumbnailStrip` is a `role="listbox"` with `aria-label`/`aria-orientation` and roving tabindex (exactly one item tabbable): ArrowLeft/Right (and Up/Down) + Home/End move focus, Enter/Space select and call `onValueChange`; `connectors` draws a decorative `→` between items and `branches` renders a count chip. Overflow scrolls horizontally, reusing the DS `ScrollArea` (`.pl-scroll`). Styled with `.pl-thumb*` / `.pl-thumbstrip*` over `--pl-*` tokens (accent selected ring, focus-token focus-visible ring, sizes off the space scale).
+- 2b968c4: Add a `Slider` (single-thumb range) primitive to `@protolabsai/ui/forms`, built on Radix Slider. Controlled via `value` / `onValueChange` (DS convention), with `min`/`max`/`step`, an optional visible `label` (or `ariaLabel` when there's no visible label), `showValue` readout, `formatValue` (used for the readout and the thumb's `aria-valuetext`), `size` (`"md"` | `"sm"`), plus `disabled`/`className`/`id`/`name`. The thumb is a real `role="slider"` with full keyboard support and a ≥24×24 WCAG 2.5.8 hit target; styled with `.pl-slider*` classes over `--pl-*` tokens.
+
+### Patch Changes
+
+- 67ba0e0: Ship the MIT `LICENSE` file in the repo root and in each published package tarball (`@protolabsai/ui`, `@protolabsai/ui-css`, `@protolabsai/design`). The manifests already declared `"license": "MIT"` but shipped no license text, so downstream bundles could not satisfy MIT's notice requirement. No code, token, or CSS changes.
+- Updated dependencies [67ba0e0]
+  - @protolabsai/design@0.14.1
+
 ## 0.70.0
 
 ### Minor Changes
