@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Button } from "./primitives";
-import { Checkbox, Combobox, DropdownSelect, Field, FormField, Input, Radio, RadioCard, RadioCardGroup, RadioGroup, SecretInput, Select, Slider, Switch, Textarea } from "./forms";
+import { Checkbox, Combobox, DropdownSelect, Field, FormField, ImageDropzone, Input, Radio, RadioCard, RadioCardGroup, RadioGroup, SecretInput, Select, Slider, Switch, Textarea } from "./forms";
 
 // Inline demo glyph — the DS is icon-agnostic, so stories don't pull an icon lib.
 const Glyph = ({ d }: { d: string }) => (
@@ -352,6 +352,133 @@ export const SliderDisabled: Story = {
       return (
         <div style={{ maxWidth: "22rem" }}>
           <Slider label="Opacity" value={value} onValueChange={setValue} showValue formatValue={(v) => v + "%"} disabled />
+        </div>
+      );
+    }
+    return <Demo />;
+  },
+};
+
+// ── ImageDropzone ──────────────────────────────────────────────────────────────
+// Five stories exercising the real `ImageDropzone`: an empty target (label +
+// hint), a forced drag-over visual, a filled preview whose Clear button resets a
+// useState value, a Row of three `compact` slots (multi-reference input), and the
+// invalid-file-type error. Sample images are small inline data-URIs (base64 SVG —
+// the colour lives in the image data, not the story source), so there are no
+// remote URLs and no colour literals; all spacing uses --pl-space-* tokens.
+
+// Tiny inline thumbnails reused across the filled + compact stories.
+const sampleImageA =
+  "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI5NiIgaGVpZ2h0PSI5NiIgdmlld0JveD0iMCAwIDk2IDk2Ij48cmVjdCB3aWR0aD0iOTYiIGhlaWdodD0iOTYiIGZpbGw9IiNkN2UzZjQiLz48Y2lyY2xlIGN4PSIyOCIgY3k9IjI4IiByPSIxMiIgZmlsbD0iI2YzYzQ0YiIvPjxwYXRoIGQ9Ik0wIDk2IEwzNiA1MiBMNTYgNzQgTDcyIDU4IEw5NiA5NiBaIiBmaWxsPSIjNmFhNjc4Ii8+PC9zdmc+";
+const sampleImageB =
+  "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI5NiIgaGVpZ2h0PSI5NiIgdmlld0JveD0iMCAwIDk2IDk2Ij48cmVjdCB3aWR0aD0iOTYiIGhlaWdodD0iOTYiIGZpbGw9IiNlN2Q5ZjIiLz48cGF0aCBkPSJNMCAwIEg5NiBWOTYgWiIgZmlsbD0iIzhhNmZiMCIvPjwvc3ZnPg==";
+
+export const Empty: Story = {
+  name: "ImageDropzone — empty",
+  render: () => (
+    <div style={{ maxWidth: "22rem" }}>
+      <ImageDropzone
+        label="Upload image"
+        hint="PNG, JPG or SVG — drop, paste, or browse"
+        onFile={() => {}}
+      />
+    </div>
+  ),
+};
+
+export const DragOver: Story = {
+  name: "ImageDropzone — drag-over",
+  render: () => {
+    function Demo() {
+      // The drag-over accent is internal state with no prop to force it, so fire a
+      // real `dragover` at the target after mount — the same visual the component
+      // paints mid-drag, driving its own handler (no new component API).
+      const wrapRef = useRef<HTMLDivElement>(null);
+      useEffect(() => {
+        wrapRef.current
+          ?.querySelector(".pl-dropzone__target")
+          ?.dispatchEvent(new Event("dragover", { bubbles: true, cancelable: true }));
+      }, []);
+      return (
+        <div ref={wrapRef} style={{ maxWidth: "22rem" }}>
+          <ImageDropzone label="Drop an image" hint="Release to upload" onFile={() => {}} />
+        </div>
+      );
+    }
+    return <Demo />;
+  },
+};
+
+export const Filled: Story = {
+  name: "ImageDropzone — filled",
+  render: () => {
+    function Demo() {
+      // onClear resets the value to "" (the "no image yet" state), so Clear returns
+      // the control to the empty drop target; a fresh pick refills it via onFile.
+      const [value, setValue] = useState(sampleImageA);
+      return (
+        <div style={{ maxWidth: "22rem" }}>
+          <ImageDropzone
+            label="Upload image"
+            value={value}
+            onClear={() => setValue("")}
+            onFile={(_file, dataUrl) => setValue(dataUrl)}
+          />
+        </div>
+      );
+    }
+    return <Demo />;
+  },
+};
+
+export const CompactSet: Story = {
+  name: "ImageDropzone — compact set",
+  render: () => {
+    function Demo() {
+      // Three compact thumb-sized slots in a row — a multi-reference input (e.g.
+      // style references). Each slot owns its value, so Clear / refill is independent.
+      const [refs, setRefs] = useState<string[]>([sampleImageA, sampleImageB, ""]);
+      const setAt = (i: number, v: string) => setRefs((prev) => prev.map((r, idx) => (idx === i ? v : r)));
+      return (
+        <div style={{ display: "flex", gap: "var(--pl-space-3)", flexWrap: "wrap" }}>
+          {refs.map((value, i) => (
+            <ImageDropzone
+              key={i}
+              compact
+              label={`Reference ${i + 1}`}
+              value={value}
+              onClear={() => setAt(i, "")}
+              onFile={(_file, dataUrl) => setAt(i, dataUrl)}
+            />
+          ))}
+        </div>
+      );
+    }
+    return <Demo />;
+  },
+};
+
+export const Error: Story = {
+  name: "ImageDropzone — error",
+  render: () => {
+    function Demo() {
+      // The invalid-type error is internal state, raised only when a rejected file
+      // is delivered — so drop a text/plain file onto an image-only target after
+      // mount to surface the DS Callout error (role="alert"); onFile never fires.
+      const wrapRef = useRef<HTMLDivElement>(null);
+      useEffect(() => {
+        const target = wrapRef.current?.querySelector(".pl-dropzone__target");
+        if (!target) return;
+        const ev = new Event("drop", { bubbles: true, cancelable: true });
+        Object.defineProperty(ev, "dataTransfer", {
+          value: { files: [new File(["notes"], "notes.txt", { type: "text/plain" })] },
+          configurable: true,
+        });
+        target.dispatchEvent(ev);
+      }, []);
+      return (
+        <div ref={wrapRef} style={{ maxWidth: "22rem" }}>
+          <ImageDropzone label="Upload image" accept="image/*" hint="PNG, JPG or SVG" onFile={() => {}} />
         </div>
       );
     }
