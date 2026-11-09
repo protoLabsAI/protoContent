@@ -210,6 +210,47 @@ describe("Dialog height prop maps to root + body modifier classes (DS-503)", () 
   });
 });
 
+// protoAgent#4955: an opt-in Dialog `size` prop for near-full-screen app views. The class
+// mapping is the contract — `wide` tags the dialog `pl-dialog--wide`; the default `default`/
+// omitted adds nothing, so today's dialog is byte-for-byte unchanged. It composes with
+// `height="fill"` (both classes ride the root), and an explicit `width` prop still wins as the
+// inline width. The actual width value (100dvw less the --pl-space-4 gutter) lives in the CSS
+// partial + plugin-kit.css and is pinned by ui-css/styles/overlays.test.mjs.
+describe("Dialog size prop maps to a root modifier class (protoAgent#4955)", () => {
+  it('size="wide" tags the dialog pl-dialog--wide', async () => {
+    await render(h(Dialog, { open: true, title: "Wide", size: "wide" }, "body"));
+    const dialog = document.querySelector(".pl-dialog");
+    assert.ok(dialog, "dialog should render");
+    assert.equal(dialog.classList.contains("pl-dialog--wide"), true, "wide should add the --wide modifier");
+  });
+
+  it('size="default" adds no size modifier (markup unchanged)', async () => {
+    await render(h(Dialog, { open: true, title: "Default", size: "default" }, "body"));
+    const dialog = document.querySelector(".pl-dialog");
+    assert.equal(dialog.className, "pl-dialog", "default should leave the dialog with only the base class");
+  });
+
+  it("omitting size adds no size modifier (markup unchanged)", async () => {
+    await render(h(Dialog, { open: true, title: "Omitted" }, "body"));
+    const dialog = document.querySelector(".pl-dialog");
+    assert.equal(dialog.classList.contains("pl-dialog--wide"), false, "omitting size must not add --wide");
+  });
+
+  it('size="wide" and height="fill" carry both modifiers together', async () => {
+    await render(h(Dialog, { open: true, title: "Wide fill", size: "wide", height: "fill" }, "body"));
+    const dialog = document.querySelector(".pl-dialog");
+    assert.equal(dialog.classList.contains("pl-dialog--wide"), true, "should carry --wide");
+    assert.equal(dialog.classList.contains("pl-dialog--fill"), true, "should carry --fill");
+  });
+
+  it("an explicit width prop is still applied as the inline width", async () => {
+    await render(h(Dialog, { open: true, title: "Fixed", size: "wide", width: 640 }, "body"));
+    const dialog = document.querySelector(".pl-dialog");
+    assert.equal(dialog.style.width, "640px", "an explicit width wins as the inline width");
+    assert.equal(dialog.classList.contains("pl-dialog--wide"), true, "the --wide class still rides the root");
+  });
+});
+
 describe("scoped surface styles no longer reach nested overlays (protoAgent#2019)", () => {
   it("a surface styling .pl-dialog__body does not restyle a dialog opened from within it", async () => {
     // The exact consumer rule that caused the bug: a descendant selector, intended for
