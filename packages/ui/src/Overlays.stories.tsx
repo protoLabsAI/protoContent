@@ -204,6 +204,58 @@ export const DialogHeightContent: Story = {
   render: () => <DialogHeightDemo height="content" />,
 };
 
+// A focused Dialog `size="wide"` + `height="fill"` demo — opens on the real component so the
+// pairing is directly visible: `wide` widens it to 100dvw less a --pl-space-4 gutter each side,
+// `fill` grows it to the viewport cap, and together they leave an even --pl-space-4 margin on all
+// four sides — a full-bleed app view (e.g. an editor). Reuses the DialogHeightDemo shape: a tall
+// paragraph stack overflows the body so the internal scroll is obvious while head/footer stay pinned.
+function DialogWideFillDemo() {
+  const [open, setOpen] = useState(true);
+  return (
+    <>
+      <Button variant="primary" onClick={() => setOpen(true)}>
+        Open size=&quot;wide&quot; height=&quot;fill&quot;
+      </Button>
+      <Dialog
+        open={open}
+        onClose={() => setOpen(false)}
+        title={'size="wide" height="fill"'}
+        size="wide"
+        height="fill"
+        footer={
+          <>
+            <Button onClick={() => setOpen(false)}>Cancel</Button>
+            <Button variant="primary" onClick={() => setOpen(false)}>
+              Save
+            </Button>
+          </>
+        }
+      >
+        <p style={{ marginTop: 0 }}>
+          This dialog pairs <code>size=&quot;wide&quot;</code> (near-full-screen width —{" "}
+          <code>100dvw</code> less a <code>--pl-space-4</code> gutter each side) with{" "}
+          <code>height=&quot;fill&quot;</code> (grown to the viewport cap), leaving an even{" "}
+          <code>--pl-space-4</code> margin on all four sides. The head and footer stay pinned
+          while this body flex-fills and scrolls independently.
+        </p>
+        {Array.from({ length: 30 }, (_, i) => (
+          <p key={i}>
+            Row {i + 1} — the head and footer stay pinned while this body scrolls independently.
+          </p>
+        ))}
+      </Dialog>
+    </>
+  );
+}
+
+/** Dialog `size="wide"` + `height="fill"` — a near-full-screen app view (width is `100dvw` less a
+ *  `--pl-space-4` gutter each side, height grown to the viewport cap) with an even `--pl-space-4`
+ *  margin on all four sides; the body flex-fills and scrolls while the head/footer stay pinned. */
+export const DialogWideFill: Story = {
+  name: "Dialog size — wide + fill",
+  render: () => <DialogWideFillDemo />,
+};
+
 export const Confirm: Story = {
   render: () => {
     function Demo() {
@@ -255,6 +307,62 @@ export const SidePanel: Story = {
     }
     return <Demo />;
   },
+};
+
+// A focused Drawer `side="bottom"` + `fullScreen` demo — opens the real bottom sheet at full screen
+// (100dvh, edge-to-edge, with safe-area insets) so the contract is directly visible: a full-screen
+// sheet fills the viewport and leaves no backdrop to tap, so the `title` supplies the close (×) button
+// — the only way out besides Esc. A tall paragraph stack overflows the body so it scrolls while the
+// head/footer stay pinned. The trailing muted note calls out the viewport-fit=cover requirement.
+function DrawerFullScreenSheetDemo() {
+  const [open, setOpen] = useState(true);
+  return (
+    <>
+      <Button variant="primary" onClick={() => setOpen(true)}>
+        Open full-screen sheet
+      </Button>
+      <Drawer
+        open={open}
+        onClose={() => setOpen(false)}
+        side="bottom"
+        fullScreen
+        title="Full-screen sheet"
+        footer={
+          <>
+            <Button onClick={() => setOpen(false)}>Cancel</Button>
+            <Button variant="primary" onClick={() => setOpen(false)}>
+              Save
+            </Button>
+          </>
+        }
+      >
+        <p style={{ marginTop: 0 }}>
+          A <code>side=&quot;bottom&quot;</code> sheet with <code>fullScreen</code> covers the whole
+          viewport (100dvh, edge-to-edge) with safe-area insets — for an app view that needs the full
+          screen. It leaves no backdrop to tap, so the <code>title</code> supplies the close (×) button:
+          the only way out besides Esc. The head and footer stay pinned while this body scrolls.
+        </p>
+        {Array.from({ length: 30 }, (_, i) => (
+          <p key={i}>
+            Row {i + 1} — the head and footer stay pinned while this body scrolls independently.
+          </p>
+        ))}
+        <p style={{ marginTop: "var(--pl-space-4)", color: "var(--pl-color-fg-muted)", fontSize: "var(--pl-font-size-sm)" }}>
+          The safe-area insets only take effect when the consumer opts its viewport into the display
+          cutout — set <code>viewport-fit=cover</code> on the page&apos;s viewport meta tag.
+        </p>
+      </Drawer>
+    </>
+  );
+}
+
+/** Drawer `side="bottom"` + `fullScreen` — a full-screen bottom sheet (100dvh, edge-to-edge, with
+ *  safe-area insets). The safe-area insets need `viewport-fit=cover` on the consumer's viewport meta
+ *  tag; because a full-screen sheet has no backdrop to tap, the `title` supplies the close (×) button
+ *  (the only way out besides Esc). */
+export const DrawerFullScreenSheet: Story = {
+  name: "Drawer — full-screen sheet",
+  render: () => <DrawerFullScreenSheetDemo />,
 };
 
 export const LightboxStory: Story = {
