@@ -66,6 +66,7 @@ type RailButtonProps = {
   active: boolean;
   onSelect: (id: string) => void;
   onContextMenu?: (e: ReactMouseEvent, id: string) => void;
+  onDoubleClick?: (e: ReactMouseEvent, id: string) => void;
 };
 
 // Fire a rail-*background* context-menu handler only when the right-click misses an
@@ -88,6 +89,7 @@ export function SurfaceRail({
   activeId,
   onSelect,
   onContextMenu,
+  onDoubleClick,
   onBackgroundContextMenu,
 }: {
   side: "left" | "right" | "bottom";
@@ -96,6 +98,9 @@ export function SurfaceRail({
   activeId: string;
   onSelect: (id: string) => void;
   onContextMenu?: (e: ReactMouseEvent, id: string) => void;
+  /** Native double-click on a rail icon, with its id — e.g. open that surface in a
+   *  modal. Fires once per double-click; single-click still runs `onSelect`. */
+  onDoubleClick?: (e: ReactMouseEvent, id: string) => void;
   /** Right-click on empty rail space (not an icon button) — e.g. a "restore hidden
    *  views" menu. Fires only when the click misses a `.pl-rail__btn`. */
   onBackgroundContextMenu?: (e: ReactMouseEvent) => void;
@@ -116,6 +121,7 @@ export function SurfaceRail({
           aria-current={it.id === activeId ? "page" : undefined}
           onClick={() => onSelect(it.id)}
           onContextMenu={onContextMenu ? (e) => onContextMenu(e, it.id) : undefined}
+          onDoubleClick={onDoubleClick ? (e) => onDoubleClick(e, it.id) : undefined}
         >
           <RailItemInner item={it} />
         </button>
@@ -128,7 +134,7 @@ export function SurfaceRail({
 
 const railDropId = (side: "left" | "right" | "bottom") => `__rail__:${side}`;
 
-function SortableRailButton({ item, active, onSelect, onContextMenu }: RailButtonProps) {
+function SortableRailButton({ item, active, onSelect, onContextMenu, onDoubleClick }: RailButtonProps) {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: item.id });
   return (
     <button
@@ -145,6 +151,7 @@ function SortableRailButton({ item, active, onSelect, onContextMenu }: RailButto
       aria-current={active ? "page" : undefined}
       onClick={() => onSelect(item.id)}
       onContextMenu={onContextMenu ? (e) => onContextMenu(e, item.id) : undefined}
+      onDoubleClick={onDoubleClick ? (e) => onDoubleClick(e, item.id) : undefined}
       {...attributes}
       {...listeners}
     >
@@ -160,6 +167,7 @@ function SortableRail({
   activeId,
   onSelect,
   onContextMenu,
+  onDoubleClick,
   onBackgroundContextMenu,
 }: {
   side: "left" | "right" | "bottom";
@@ -168,6 +176,7 @@ function SortableRail({
   activeId: string;
   onSelect: (id: string) => void;
   onContextMenu?: (e: ReactMouseEvent, id: string) => void;
+  onDoubleClick?: (e: ReactMouseEvent, id: string) => void;
   onBackgroundContextMenu?: (e: ReactMouseEvent) => void;
 }) {
   const { setNodeRef, isOver } = useDroppable({ id: railDropId(side) });
@@ -191,6 +200,7 @@ function SortableRail({
             active={it.id === activeId}
             onSelect={onSelect}
             onContextMenu={onContextMenu}
+            onDoubleClick={onDoubleClick}
           />
         ))}
       </SortableContext>
@@ -313,6 +323,11 @@ export type AppShellProps = {
   onSelect: (side: "left" | "right" | "bottom", id: string) => void;
   /** Right-click on a rail icon — wire to a DS `Menu` for move/reorder etc. */
   onRailContextMenu?: (side: "left" | "right" | "bottom", e: ReactMouseEvent, id: string) => void;
+  /** Native double-click on a rail icon, with its id — e.g. open that surface's view
+   *  in a modal. Fires once per native double-click, active or not; a single click
+   *  still calls `onSelect`, and keyboard selection and drag are unaffected. Additive;
+   *  omit for no double-click behaviour. */
+  onRailDoubleClick?: (side: "left" | "right" | "bottom", e: ReactMouseEvent, id: string) => void;
   /** Right-click on *empty* rail space (not an icon) — e.g. a "restore hidden views"
    *  menu. Fires only when the click misses a rail icon, so it never overlaps
    *  `onRailContextMenu`. Additive; omit for no background menu. */
@@ -389,6 +404,7 @@ export function AppShell({
   activeRight,
   onSelect,
   onRailContextMenu,
+  onRailDoubleClick,
   onRailBackgroundContextMenu,
   onRailReorder,
   leftContent,
@@ -762,6 +778,9 @@ export function AppShell({
   const ctxLeft = onRailContextMenu ? (e: ReactMouseEvent, id: string) => onRailContextMenu("left", e, id) : undefined;
   const ctxRight = onRailContextMenu ? (e: ReactMouseEvent, id: string) => onRailContextMenu("right", e, id) : undefined;
   const ctxBottom = onRailContextMenu ? (e: ReactMouseEvent, id: string) => onRailContextMenu("bottom", e, id) : undefined;
+  const dblLeft = onRailDoubleClick ? (e: ReactMouseEvent, id: string) => onRailDoubleClick("left", e, id) : undefined;
+  const dblRight = onRailDoubleClick ? (e: ReactMouseEvent, id: string) => onRailDoubleClick("right", e, id) : undefined;
+  const dblBottom = onRailDoubleClick ? (e: ReactMouseEvent, id: string) => onRailDoubleClick("bottom", e, id) : undefined;
   const ctxBgLeft = onRailBackgroundContextMenu ? (e: ReactMouseEvent) => onRailBackgroundContextMenu("left", e) : undefined;
   const ctxBgRight = onRailBackgroundContextMenu ? (e: ReactMouseEvent) => onRailBackgroundContextMenu("right", e) : undefined;
   const ctxBgBottom = onRailBackgroundContextMenu ? (e: ReactMouseEvent) => onRailBackgroundContextMenu("bottom", e) : undefined;
@@ -907,10 +926,10 @@ export function AppShell({
 
   if (!dndEnabled) {
     return renderShell(
-      <SurfaceRail side="left" ariaLabel="Left surfaces" items={leftItems} activeId={activeLeft} onSelect={(id) => onSelect("left", id)} onContextMenu={ctxLeft} onBackgroundContextMenu={ctxBgLeft} />,
-      <SurfaceRail side="right" ariaLabel="Right surfaces" items={rightItems} activeId={activeRight} onSelect={(id) => onSelect("right", id)} onContextMenu={ctxRight} onBackgroundContextMenu={ctxBgRight} />,
+      <SurfaceRail side="left" ariaLabel="Left surfaces" items={leftItems} activeId={activeLeft} onSelect={(id) => onSelect("left", id)} onContextMenu={ctxLeft} onDoubleClick={dblLeft} onBackgroundContextMenu={ctxBgLeft} />,
+      <SurfaceRail side="right" ariaLabel="Right surfaces" items={rightItems} activeId={activeRight} onSelect={(id) => onSelect("right", id)} onContextMenu={ctxRight} onDoubleClick={dblRight} onBackgroundContextMenu={ctxBgRight} />,
       hasBottom ? (
-        <SurfaceRail side="bottom" ariaLabel="Bottom surfaces" items={bottomItems} activeId={activeBottom} onSelect={(id) => onSelect("bottom", id)} onContextMenu={ctxBottom} onBackgroundContextMenu={ctxBgBottom} />
+        <SurfaceRail side="bottom" ariaLabel="Bottom surfaces" items={bottomItems} activeId={activeBottom} onSelect={(id) => onSelect("bottom", id)} onContextMenu={ctxBottom} onDoubleClick={dblBottom} onBackgroundContextMenu={ctxBgBottom} />
       ) : undefined,
     );
   }
@@ -930,9 +949,9 @@ export function AppShell({
       onDragCancel={handleDragCancel}
     >
       {renderShell(
-        <SortableRail side="left" ariaLabel="Left surfaces" items={leftRailItems} activeId={activeLeft} onSelect={(id) => onSelect("left", id)} onContextMenu={ctxLeft} onBackgroundContextMenu={ctxBgLeft} />,
-        <SortableRail side="right" ariaLabel="Right surfaces" items={rightRailItems} activeId={activeRight} onSelect={(id) => onSelect("right", id)} onContextMenu={ctxRight} onBackgroundContextMenu={ctxBgRight} />,
-        <SortableRail side="bottom" ariaLabel="Bottom surfaces" items={bottomRailItems} activeId={activeBottom} onSelect={(id) => onSelect("bottom", id)} onContextMenu={ctxBottom} onBackgroundContextMenu={ctxBgBottom} />,
+        <SortableRail side="left" ariaLabel="Left surfaces" items={leftRailItems} activeId={activeLeft} onSelect={(id) => onSelect("left", id)} onContextMenu={ctxLeft} onDoubleClick={dblLeft} onBackgroundContextMenu={ctxBgLeft} />,
+        <SortableRail side="right" ariaLabel="Right surfaces" items={rightRailItems} activeId={activeRight} onSelect={(id) => onSelect("right", id)} onContextMenu={ctxRight} onDoubleClick={dblRight} onBackgroundContextMenu={ctxBgRight} />,
+        <SortableRail side="bottom" ariaLabel="Bottom surfaces" items={bottomRailItems} activeId={activeBottom} onSelect={(id) => onSelect("bottom", id)} onContextMenu={ctxBottom} onDoubleClick={dblBottom} onBackgroundContextMenu={ctxBgBottom} />,
       )}
       <DragOverlay>
         {activeItem ? (
