@@ -43,7 +43,9 @@ function Panel({ active }: { active: string }) {
   );
 }
 
-/** Default — the 11-section Workspace rail, controlled like Tabs. */
+/** Default — the 11-section Workspace rail, controlled like Tabs. The Tools (`8`) and Plugins
+ *  (`3`) badges pass a RAW number: SideNav wraps the value in `Count` itself, so never pass a
+ *  `<Count>` element (that would nest a pill inside a pill). */
 export const Default: Story = {
   render: () => {
     function Demo() {

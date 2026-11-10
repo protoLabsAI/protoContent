@@ -53,7 +53,11 @@ export function Badge({ status = "neutral", children }: { status?: Status; child
 
 /** Numeric indicator — the round mono count pill (`.pl-count`, e.g. unread / tab
  *  counts). `variant="rail"` is the position delta for the vertical SurfaceRail.
- *  Distinct from {@link Badge}, the lowercase text/status label — keep them apart. */
+ *  Distinct from {@link Badge}, the lowercase text/status label — keep them apart.
+ *
+ *  The nav components (`Tabs`/`SideNav`/`TabBar`) wrap their `badge` slot in `Count`
+ *  themselves, so pass those a RAW value (a number or short string), not a `<Count>`
+ *  element — wrapping it yourself would nest a pill inside a pill. */
 export function Count({ variant, className, ...rest }: ComponentProps<"span"> & { variant?: "rail" }) {
   return <span className={cx("pl-count", variant === "rail" && "pl-count--rail", className)} {...rest} />;
 }
