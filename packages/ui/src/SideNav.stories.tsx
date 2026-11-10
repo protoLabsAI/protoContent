@@ -171,3 +171,51 @@ export const Responsive: Story = {
     return <Demo />;
   },
 };
+
+/** Collapsed — `collapsed` forces the compact ghost-trigger picker (radio `Menu`) at ANY width,
+ *  with no section rail. The wide container proves it stays compact even far past the responsive
+ *  ~15rem threshold — the Work view header pattern, where there's no room for a column. Groups
+ *  become `MenuLabel` headings in the menu; raw-number badges, a `disabled` row, and a `locked`
+ *  (gated) row all survive the collapse. */
+export const Collapsed: Story = {
+  render: () => {
+    function Demo() {
+      const [active, setActive] = useState("members");
+      return (
+        <div style={{ width: 520, minHeight: 240, padding: 16, border: "1px dashed var(--pl-color-border)", borderRadius: "var(--pl-radius)" }}>
+          <div style={{ maxWidth: 320 }}>
+            <SideNav
+              collapsed
+              ariaLabel="Workspace sections"
+              active={active}
+              onSelect={setActive}
+              groups={[
+                {
+                  label: "Account",
+                  items: [
+                    { id: "profile", label: "Profile", icon: <Dot /> },
+                    { id: "billing", label: "Billing", icon: <Square />, badge: 2 },
+                    { id: "security", label: "Security", icon: <Dot /> },
+                  ],
+                },
+                {
+                  label: "Workspace",
+                  items: [
+                    { id: "members", label: "Members", icon: <Square />, badge: 12 },
+                    { id: "integrations", label: "Integrations", icon: <Dot /> },
+                    { id: "audit", label: "Audit log", icon: <Square />, locked: true },
+                    { id: "danger", label: "Danger zone", icon: <Dot />, disabled: true },
+                  ],
+                },
+              ]}
+            />
+          </div>
+          <div style={{ paddingTop: 12, color: "var(--pl-color-fg-muted)", fontSize: "0.8rem" }}>
+            compact picker at full width — no rail, regardless of container size
+          </div>
+        </div>
+      );
+    }
+    return <Demo />;
+  },
+};

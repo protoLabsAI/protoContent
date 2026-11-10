@@ -309,7 +309,8 @@ export type SideNavGroup = {
  *  scope toggle. With `responsive` the rail collapses to a quiet ghost trigger that opens a
  *  themed DS `Menu` (radio rows that switch the active section) when its *container* is narrow
  *  (a CSS container query — its own width, not the viewport, so it collapses inside a narrow
- *  column), the same idiom as responsive `Tabs`. */
+ *  column), the same idiom as responsive `Tabs`. `collapsed` forces that compact picker at any
+ *  width (see its prop doc) and wins over `responsive`. */
 export function SideNav({
   items,
   groups,
@@ -317,6 +318,7 @@ export function SideNav({
   onSelect,
   header,
   responsive = false,
+  collapsed = false,
   ariaLabel,
   className,
 }: {
@@ -332,6 +334,9 @@ export function SideNav({
    *  *container* is narrow (a CSS container query — responds to its own width, not the
    *  viewport). Opt-in. */
   responsive?: boolean;
+  /** Always show the compact picker (ghost trigger + radio Menu), regardless of container
+   *  width. For layouts with no section rail. Wins over `responsive` when both are set. */
+  collapsed?: boolean;
   /** Accessible name for the rail + the collapsed switcher. Required: SideNav is
    *  primary section navigation, so the tablist must always be named (stricter
    *  than `Tabs`' optional label, which often sits in an already-labeled panel). */
@@ -363,47 +368,60 @@ export function SideNav({
       ) : null}
     </button>
   );
-  return (
-    <div className={cx("pl-sidenav-wrap", responsive && "pl-sidenav-wrap--responsive", className)}>
-      {header != null && <div className="pl-sidenav__header">{header}</div>}
-      <div className="pl-sidenav" role="tablist" aria-orientation="vertical" aria-label={ariaLabel}>
+  // The collapsed branch: the same ghost trigger + themed radio DS Menu as responsive Tabs/TabBar,
+  // in place of the OS <select>. The pinned `header` above stays put; the rail's group headings are
+  // preserved as MenuLabel section headings inside the single radio group (flat items render
+  // ungrouped). SideNav has no per-item handlers, so the menu is radio-only. Shared verbatim by the
+  // `responsive` collapse (shown only under the 15rem container query) and by `collapsed` (forced at
+  // every width) — one source, not duplicated.
+  const collapsedSwitcher = (
+    <div className="pl-sidenav__collapsed">
+      <NavCollapsedSwitcher
+        prefix="pl-sidenav"
+        menuClassName="pl-sidenav__menu"
+        menuLabel={ariaLabel}
+        active={active}
+        activeItem={flat.find((item) => item.id === active)}
+        onSelect={onSelect}
+      >
         {groups
           ? groups.map((g, i) => (
-              <div className="pl-sidenav__group" key={i}>
-                {g.label != null && <div className="pl-sidenav__group-label">{g.label}</div>}
-                {g.items.map(renderItem)}
-              </div>
+              <Fragment key={i}>
+                {g.label != null && <MenuLabel>{g.label}</MenuLabel>}
+                {g.items.map((item) => (
+                  <NavSwitcherItem key={item.id} item={item} />
+                ))}
+              </Fragment>
             ))
-          : flat.map(renderItem)}
-      </div>
-      {responsive && (
-        // Collapsed branch (container narrower than the 15rem threshold): the same ghost trigger +
-        // themed radio DS Menu as responsive Tabs/TabBar, in place of the OS <select>. The pinned
-        // `header` above stays put; the rail's group headings are preserved as MenuLabel section
-        // headings inside the single radio group (flat items render ungrouped). SideNav has no
-        // per-item handlers, so the menu is radio-only.
-        <div className="pl-sidenav__collapsed">
-          <NavCollapsedSwitcher
-            prefix="pl-sidenav"
-            menuClassName="pl-sidenav__menu"
-            menuLabel={ariaLabel}
-            active={active}
-            activeItem={flat.find((item) => item.id === active)}
-            onSelect={onSelect}
-          >
-            {groups
-              ? groups.map((g, i) => (
-                  <Fragment key={i}>
-                    {g.label != null && <MenuLabel>{g.label}</MenuLabel>}
-                    {g.items.map((item) => (
-                      <NavSwitcherItem key={item.id} item={item} />
-                    ))}
-                  </Fragment>
-                ))
-              : flat.map((item) => <NavSwitcherItem key={item.id} item={item} />)}
-          </NavCollapsedSwitcher>
+          : flat.map((item) => <NavSwitcherItem key={item.id} item={item} />)}
+      </NavCollapsedSwitcher>
+    </div>
+  );
+  return (
+    <div
+      className={cx(
+        "pl-sidenav-wrap",
+        // `collapsed` wins: when set we force the picker at every width and never arm the
+        // responsive container query (so the two modifiers are mutually exclusive on the wrap).
+        collapsed && "pl-sidenav-wrap--collapsed",
+        responsive && !collapsed && "pl-sidenav-wrap--responsive",
+        className,
+      )}
+    >
+      {header != null && <div className="pl-sidenav__header">{header}</div>}
+      {!collapsed && (
+        <div className="pl-sidenav" role="tablist" aria-orientation="vertical" aria-label={ariaLabel}>
+          {groups
+            ? groups.map((g, i) => (
+                <div className="pl-sidenav__group" key={i}>
+                  {g.label != null && <div className="pl-sidenav__group-label">{g.label}</div>}
+                  {g.items.map(renderItem)}
+                </div>
+              ))
+            : flat.map(renderItem)}
         </div>
       )}
+      {(responsive || collapsed) && collapsedSwitcher}
     </div>
   );
 }
