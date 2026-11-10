@@ -1,5 +1,18 @@
 # @protolabsai/ui
 
+## 0.73.0
+
+### Minor Changes
+
+- 072d909: AppShell: add an additive `onRailDoubleClick(side, e, id)` hook that fires once per native double-click on a rail icon (left/right/bottom, active or not), mirroring `onRailContextMenu`. A single click still runs `onSelect`; keyboard selection and drag are unaffected. The underlying `SurfaceRail` gains a matching `onDoubleClick(e, id)` prop, wired on both the plain and drag-to-reorder rail paths. Omit the prop for no double-click behaviour.
+- 9832b0b: SideNav: add an additive `collapsed` prop that forces the compact ghost-trigger picker (radio DS `Menu`) at ANY container width, with no section rail. Previously the ghost trigger + radio Menu only appeared with `responsive` set AND the container under ~15rem; `collapsed` renders only that collapsed branch (plus the `header`) regardless of width, for layouts with no room for a rail (e.g. a wide modal header). The wrap gains `pl-sidenav-wrap--collapsed` (CSS: `.pl-sidenav-wrap--collapsed > .pl-sidenav__collapsed { display: flex }`), and `collapsed` wins over `responsive` when both are set. The whole preserved menu contract is reused verbatim — `aria-labelledby` trigger name (visible label + hidden context, WCAG 2.5.3/4.1.2), Radix roving focus / typeahead / Enter-Space-Escape-Home-End, focus return to the trigger on close, disabled/locked rows unselectable, group labels as `MenuLabel` headings. Non-breaking: omitting `collapsed` leaves both responsive and non-responsive output byte-identical.
+
+### Patch Changes
+
+- 9da0724: Docs + types: clarify that `TabItem.badge`, `SideNavItem.badge`, and `TabBarItem.badge` take a RAW value (a number or short string, e.g. `3` or `"New"`), never a `<Count>` element. `Tabs`/`SideNav`/`TabBar` wrap the value in `Count` themselves in the expanded strip/rail, and the collapsed responsive switcher menu renders the same raw value in its aria-hidden `.pl-menu__badge` slot — so passing a `<Count>` nested a pill inside a pill. Adds an exported `NavBadgeValue = string | number` documentation alias referenced by the JSDoc, and a note on `Count`. No runtime or CSS change; `badge` stays typed `ReactNode`, so this is non-breaking.
+- Updated dependencies [9832b0b]
+  - @protolabsai/ui-css@0.73.0
+
 ## 0.72.0
 
 ### Minor Changes
