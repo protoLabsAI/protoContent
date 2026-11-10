@@ -2838,6 +2838,51 @@ describe("Tabs/SideNav responsive switcher is additive — server output unchang
   });
 });
 
+// ── Nav badge is a RAW value wrapped in ONE Count — never a pill inside a pill (navigation) ─
+// Tabs/SideNav wrap `item.badge` in <Count> themselves in the expanded strip/rail. The docs now
+// tell consumers to pass the raw number/string (e.g. 3), not a <Count> element — so a badged row
+// must render EXACTLY one `.pl-count` carrying that raw value, with no `.pl-count` nested inside
+// another. These mount the real (non-responsive) components in happy-dom and assert on the DOM.
+describe("nav badge wraps a raw value in exactly one Count — no nested pill (navigation)", () => {
+  const renderInto = async (el) => {
+    const c = document.createElement("div");
+    document.body.appendChild(c);
+    const r = createRoot(c);
+    await act(async () => r.render(el));
+    mounts.push({ root: r, container: c });
+    return c;
+  };
+
+  // Two badged rows (both `3`) plus an un-badged row: proves "exactly one Count per badged item"
+  // (not merely one total) and that an item with no badge adds none.
+  for (const [name, Component, baseProps] of [
+    ["SideNav", SideNav, { ariaLabel: "Workspace sections" }],
+    ["Tabs", Tabs, { ariaLabel: "Section" }],
+  ]) {
+    it(`${name}: badge: 3 renders one .pl-count containing "3" per item and never nests a Count`, async () => {
+      const c = await renderInto(
+        h(Component, {
+          ...baseProps,
+          active: "a",
+          onSelect: () => {},
+          items: [
+            { id: "a", label: "Alpha", badge: 3 },
+            { id: "b", label: "Beta", badge: 3 },
+            { id: "c", label: "Gamma" },
+          ],
+        }),
+      );
+      const counts = [...c.querySelectorAll(".pl-count")];
+      assert.equal(counts.length, 2, "one Count per badged item — the un-badged row adds none");
+      for (const count of counts) {
+        assert.equal(count.textContent, "3", "the Count carries the raw value verbatim");
+        assert.equal(count.querySelector(".pl-count"), null, "a Count is never nested inside the Count");
+      }
+      assert.equal(c.querySelector(".pl-count .pl-count"), null, "no .pl-count is nested inside another .pl-count anywhere");
+    });
+  }
+});
+
 // ── Shared switcher styling is tokenized, not hardcoded (ui-css/navigation.css, #609 ds-o0k) ─
 describe("collapsed Tabs/SideNav switcher — tokenized styling (navigation.css, #609)", () => {
   const css = readFileSync(resolve(__dirname, "../../ui-css/styles/navigation.css"), "utf8");

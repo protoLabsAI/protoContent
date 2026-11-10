@@ -21,12 +21,23 @@ import { Count } from "./primitives";
 import { MenuItem, MenuLabel, MenuSeparator, MenuSub } from "./menu";
 import { NavigationMenu, RadioGroup, RadioItem, RenameMenuItem, useEditorHandoff } from "./navigation-menu.internal";
 
+/** Recommended shape for a nav item's badge ({@link TabItem.badge} / {@link TabBarItem.badge}):
+ *  a RAW number or short string (e.g. `3` or `"New"`) — never a `<Count>` element, which the nav
+ *  components add themselves. A documentation alias only; the fields stay typed `ReactNode`, so
+ *  this is non-breaking and never narrows `badge`. */
+export type NavBadgeValue = string | number;
+
 export type TabItem = {
   id: string;
   label: ReactNode;
   /** Leading icon (e.g. a Lucide glyph). */
   icon?: ReactNode;
-  /** Trailing badge / count (e.g. unread inbox count). */
+  /** Trailing badge / count — pass the RAW value (a {@link NavBadgeValue}: a number or short
+   *  string, e.g. `3` or `"New"` for an unread inbox count), NEVER a `<Count>` element. `Tabs`
+   *  and `SideNav` wrap it in {@link Count} themselves in the expanded strip/rail, and their
+   *  collapsed responsive switcher menu renders the same raw value in each radio row's
+   *  aria-hidden `.pl-menu__badge` slot — so passing a `<Count>` here would nest a pill inside a
+   *  pill. Stays `ReactNode` for back-compat; `NavBadgeValue` is the recommended shape. */
   badge?: ReactNode;
   disabled?: boolean;
   locked?: boolean;
@@ -401,6 +412,12 @@ export type TabBarItem = {
   id: string;
   label: string;
   icon?: ReactNode;
+  /** Trailing badge / count — pass the RAW value (a {@link NavBadgeValue}: a number or short
+   *  string, e.g. `3` or `"New"`), NEVER a `<Count>` element. `TabBar` wraps it in {@link Count}
+   *  itself in the expanded tab strip, and its collapsed responsive switcher menu renders the
+   *  same raw value in each radio row's aria-hidden `.pl-menu__badge` slot — so passing a
+   *  `<Count>` here would nest a pill inside a pill. Stays `ReactNode` for back-compat;
+   *  `NavBadgeValue` is the recommended shape. */
   badge?: ReactNode;
 };
 
