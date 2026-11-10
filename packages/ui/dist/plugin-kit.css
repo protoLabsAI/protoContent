@@ -1902,6 +1902,12 @@ a.pl-changelog__version:hover {
     display: flex;
   }
 }
+/* Forced collapse (opt-in via `collapsed`): show the compact ghost switcher at EVERY width — the
+   component renders only the collapsed branch (no rail), for layouts with no section column (e.g. a
+   wide modal header). No container query; `collapsed` wins over `responsive`. */
+.pl-sidenav-wrap--collapsed > .pl-sidenav__collapsed {
+  display: flex;
+}
 
 /* ── Collapsed switcher ghost trigger — responsive Tabs + SideNav (protoContent#609 ds-o0k) ─
    The same quiet ghost trigger + themed radio DS Menu the responsive TabBar (ds-z33) ships,
