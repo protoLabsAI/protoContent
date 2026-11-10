@@ -2594,7 +2594,7 @@ const SIDENAV_GROUPS = [
   { label: "Workspace", items: [{ id: "members", label: "Members", badge: 12 }, { id: "audit", label: "Audit log", locked: true }, { id: "danger", label: "Danger zone", disabled: true }] },
 ];
 
-async function mountSideNav({ items, groups, initialActive, ariaLabel = "Workspace sections", header, responsive = true } = {}) {
+async function mountSideNav({ items, groups, initialActive, ariaLabel = "Workspace sections", header, responsive = true, collapsed = false } = {}) {
   const calls = { select: [] };
   const container = document.createElement("div");
   document.body.appendChild(container);
@@ -2603,6 +2603,7 @@ async function mountSideNav({ items, groups, initialActive, ariaLabel = "Workspa
     const [active, setActive] = React.useState(initialActive);
     return h(SideNav, {
       responsive,
+      collapsed,
       ariaLabel,
       items,
       groups,
@@ -2835,6 +2836,109 @@ describe("Tabs/SideNav responsive switcher is additive — server output unchang
     assert.ok(nrRail && rRail, "both SideNav rails render");
     assert.equal(rRail.outerHTML, nrRail.outerHTML, "the responsive expanded SideNav rail equals the non-responsive rail");
     assert.ok(rSide.querySelector(".pl-sidenav__collapsed .pl-sidenav__switcher"), "the responsive SideNav wrap additionally renders the collapsed ghost switcher");
+  });
+});
+
+// ── Collapsed SideNav — the FORCED compact picker (navigation, Work view second pass) ──────────
+// `collapsed` renders ONLY the shared collapsed branch (ghost trigger + radio DS Menu) at EVERY
+// width — no section rail — for layouts with no room for a column (a wide modal header). It reuses
+// the responsive collapse's branch verbatim, so the menu contract (aria-labelledby accessible name,
+// group MenuLabel headings, disabled/locked refusal, SVG lock) is preserved; it just drops the
+// container query and the tablist. `collapsed` wins over `responsive`. These mount the real
+// component through Radix in happy-dom (CSS display is irrelevant — the rail's ABSENCE from the DOM
+// is the proof, independent of any stylesheet).
+describe("collapsed SideNav (forced picker) — switcher at any width, no rail (navigation)", () => {
+  it("renders the ghost switcher + marks the wrap collapsed, omits the tablist rail, and switches on select", async () => {
+    const m = await mountSideNav({ items: SIDENAV_ITEMS, initialActive: "identity", collapsed: true, responsive: false });
+    const wrap = m.container.querySelector(".pl-sidenav-wrap");
+    assert.equal(wrap.classList.contains("pl-sidenav-wrap--collapsed"), true, "the wrap carries the collapsed modifier");
+    assert.ok(m.container.querySelector(".pl-sidenav__collapsed .pl-sidenav__switcher"), "the collapsed ghost trigger renders");
+    assert.equal(m.container.querySelector(".pl-sidenav[role='tablist']"), null, "the vertical tablist rail is NOT rendered");
+    assert.equal(m.container.querySelector("select"), null, "no native <select> either");
+    assert.equal(m.trigger().querySelector(".pl-sidenav__switcher-label").textContent, "Identity", "the trigger shows the active section");
+
+    await m.openMenu();
+    assert.ok(m.menu(), "the forced switcher opens the themed DS menu");
+    assert.equal(labelText(m.checkedRadio()), "Identity", "the checked row is the active section");
+    await clickEl(m.radios()[1]); // Tools
+    await flush();
+    assert.deepEqual(m.calls.select, ["tools"], "selecting a radio row switches the active section");
+    assert.equal(m.menu(), null, "and closes the menu");
+  });
+
+  it("collapsed wins over responsive — collapsed output even when responsive is also set", async () => {
+    const m = await mountSideNav({ items: SIDENAV_ITEMS, initialActive: "identity", collapsed: true, responsive: true });
+    const wrap = m.container.querySelector(".pl-sidenav-wrap");
+    assert.equal(wrap.classList.contains("pl-sidenav-wrap--collapsed"), true, "the collapsed modifier is applied");
+    assert.equal(wrap.classList.contains("pl-sidenav-wrap--responsive"), false, "collapsed wins — the responsive container query is not armed");
+    assert.equal(m.container.querySelector(".pl-sidenav[role='tablist']"), null, "no rail renders despite responsive being set");
+    assert.ok(m.container.querySelector(".pl-sidenav__collapsed .pl-sidenav__switcher"), "the forced ghost trigger still renders");
+  });
+});
+
+describe("collapsed SideNav (forced picker) — preserved menu contract (navigation)", () => {
+  it("names the trigger via aria-labelledby: the visible active-label span, then the ariaLabel context span", async () => {
+    const m = await mountSideNav({ items: SIDENAV_ITEMS, initialActive: "identity", collapsed: true, responsive: false });
+    const trigger = m.trigger();
+    const labelSpan = trigger.querySelector(".pl-sidenav__switcher-label");
+    const contextSpan = trigger.querySelector(".pl-nav-switcher__context");
+    const ids = (trigger.getAttribute("aria-labelledby") ?? "").split(/\s+/).filter(Boolean);
+    assert.deepEqual(ids, [labelSpan.id, contextSpan.id], "labelledby references the active-label span first, then the context span");
+    assert.equal(labelSpan.textContent, "Identity", "the visible label span is the active section");
+    assert.equal(contextSpan.textContent, "Workspace sections", "the context span carries the required ariaLabel");
+    assert.equal(trigger.getAttribute("aria-label"), null, "named by composition, not an overriding aria-label");
+    const name = accName(trigger);
+    assert.ok(name.indexOf("Identity") < name.indexOf("Workspace sections"), "the visible label leads the ariaLabel context (WCAG 2.5.3/4.1.2)");
+  });
+
+  it("renders each group label as a MenuLabel heading, lets groups win, and refuses a disabled OR locked row", async () => {
+    const m = await mountSideNav({ groups: SIDENAV_GROUPS, items: [{ id: "ignored", label: "Ignored" }], initialActive: "profile", collapsed: true, responsive: false });
+    await m.openMenu();
+    const headings = [...m.menu().querySelectorAll(".pl-menu__group-label")].map((n) => n.textContent);
+    assert.deepEqual(headings, ["Account", "Workspace"], "each labeled group becomes a MenuLabel heading in the forced menu");
+    assert.equal(m.radios().length, 5, "one radio row per grouped item (the flat items prop is ignored — groups win)");
+    assert.equal(m.radios().some((r) => labelText(r) === "Ignored"), false, "the flat items are not rendered when groups are given");
+
+    const audit = m.radios()[3]; // locked
+    const danger = m.radios()[4]; // disabled
+    assert.equal(audit.getAttribute("aria-disabled"), "true", "a locked section is disabled");
+    assert.equal(danger.getAttribute("aria-disabled"), "true", "a disabled section is disabled");
+    assert.ok(audit.querySelector(".pl-menu__badge .pl-nav-switcher__lock"), "the locked row shows the collapsed SVG lock");
+    assert.equal(/🔒/.test(m.menu().textContent), false, "the forced menu never renders the rail's 🔒 emoji");
+    await clickEl(audit);
+    await keydown(audit, "Enter");
+    await clickEl(danger);
+    await keydown(danger, "Enter");
+    await flush();
+    assert.deepEqual(m.calls.select, [], "neither pointer nor Enter selects a disabled/locked section through the forced menu");
+  });
+
+  it("keeps the pinned header above the forced switcher", async () => {
+    const m = await mountSideNav({
+      items: SIDENAV_ITEMS,
+      initialActive: "identity",
+      collapsed: true,
+      responsive: false,
+      header: h("div", { className: "demo-header" }, "scope toggle"),
+    });
+    const headerEl = m.container.querySelector(".pl-sidenav__header");
+    assert.ok(headerEl?.querySelector(".demo-header"), "the header slot still renders when collapsed");
+    const collapsedEl = m.container.querySelector(".pl-sidenav__collapsed");
+    assert.ok(collapsedEl, "the forced switcher renders alongside it");
+    assert.ok(
+      headerEl.compareDocumentPosition(collapsedEl) & window.Node.DOCUMENT_POSITION_FOLLOWING,
+      "the collapsed switcher comes after (below) the pinned header in the DOM",
+    );
+  });
+});
+
+describe("collapsed SideNav (forced picker) — tokenized CSS (navigation.css)", () => {
+  const css = readFileSync(resolve(__dirname, "../../ui-css/styles/navigation.css"), "utf8");
+  const block = css.match(/\.pl-sidenav-wrap--collapsed > \.pl-sidenav__collapsed \{([^}]*)\}/)?.[1] ?? "";
+  it("shows the collapsed switcher as flex under the collapsed wrap, with no hardcoded values", () => {
+    assert.ok(block, "the .pl-sidenav-wrap--collapsed > .pl-sidenav__collapsed rule exists");
+    assert.match(block, /display:\s*flex/, "the collapsed switcher is display:flex");
+    assert.doesNotMatch(block, /\d/, "the rule carries no hardcoded numeric values");
   });
 });
 
