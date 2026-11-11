@@ -1,7 +1,7 @@
 name: Review at head
 
 # Ported from protoAgent (.github/workflows/review-at-head.yml + scripts/review_at_head.py).
-# Adapted for this repo in three places: the Namespace runner used everywhere here, an explicit
+# Adapted for this repo in two places: an explicit
 # setup-python step (CI here provisions pnpm/Node while the gate script is stdlib Python), and
 # @v4 action pins to match the repo's convention — 8x checkout@v4, 6x setup-node@v4 — rather
 # than the @v7 pins carried over from protoAgent.
@@ -74,7 +74,7 @@ jobs:
     # required-check context would then be ambiguous between a check-run that only says "the
     # job executed" and the status that carries the actual answer. One name, one meaning.
     name: Assert a panel verdict at head
-    runs-on: ${{ vars.NSC_RUNNER || 'namespace-profile-protolabs-linux' }}
+    runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
