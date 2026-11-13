@@ -7,7 +7,7 @@
 
 .pl-field__label {
   display: block;
-  font-size: 11px;
+  font-size: var(--pl-font-size-2xs);
   text-transform: uppercase;
   letter-spacing: 0.05em;
   color: var(--pl-color-fg-muted);
@@ -41,7 +41,7 @@
   padding: 9px 11px;
   font: inherit;
   font-family: var(--pl-font-sans);
-  font-size: 13px;
+  font-size: var(--pl-font-size-sm);
 }
 
 .pl-input::placeholder {
@@ -239,7 +239,7 @@
 }
 
 .pl-switch__label {
-  font-size: 13px;
+  font-size: var(--pl-font-size-sm);
   color: var(--pl-color-fg);
 }
 
@@ -265,13 +265,13 @@
   gap: var(--pl-space-2);
 }
 .pl-slider__label {
-  font-size: 11px;
+  font-size: var(--pl-font-size-2xs);
   text-transform: uppercase;
   letter-spacing: 0.05em;
   color: var(--pl-color-fg-muted);
 }
 .pl-slider__value {
-  font-size: 13px;
+  font-size: var(--pl-font-size-sm);
   font-variant-numeric: tabular-nums;
   color: var(--pl-color-fg);
 }
@@ -404,7 +404,7 @@
 }
 
 .pl-checkbox__label {
-  font-size: 13px;
+  font-size: var(--pl-font-size-sm);
   color: var(--pl-color-fg);
 }
 
@@ -465,7 +465,7 @@
   outline-offset: 2px;
 }
 .pl-radio__label {
-  font-size: 13px;
+  font-size: var(--pl-font-size-sm);
   color: var(--pl-color-fg);
 }
 
@@ -500,7 +500,7 @@
 .pl-field__hint {
   display: block;
   margin-top: var(--pl-space-1_5);
-  font-size: 12px;
+  font-size: var(--pl-font-size-xs);
   line-height: 1.4;
   color: var(--pl-color-fg-muted);
 }
@@ -576,11 +576,11 @@
   color: var(--pl-color-accent);
 }
 .pl-radiocard__title {
-  font-size: 13px;
+  font-size: var(--pl-font-size-sm);
   font-weight: 600;
 }
 .pl-radiocard__blurb {
-  font-size: 12px;
+  font-size: var(--pl-font-size-xs);
   line-height: 1.4;
   color: var(--pl-color-fg-muted);
 }
