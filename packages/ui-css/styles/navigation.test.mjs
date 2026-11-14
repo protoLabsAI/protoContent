@@ -230,3 +230,43 @@ describe("plugin-kit.css bundle tracks the wave-D tokenized partials", () => {
       /border-radius:\s*var\(--pl-radius\)/);
   });
 });
+
+/* Pinned TabBar item (protoContent ds-tk8.g1): a fixed first tab gets a divider before the
+   rest and a --pinned modifier that holds its width and, inside a sortable strip, overrides
+   the grab affordance back to a plain pointer. Tokens only — no color or length literals.
+   Both the source partial and the flattened plugin-kit bundle must carry the rules. */
+describe("navigation.css pinned tab + divider", () => {
+  const files = [
+    { name: "@protolabsai/ui-css/styles/navigation.css", css: readCss("navigation.css") },
+    { name: "@protolabsai/ui/dist/plugin-kit.css", css: readCss("../../ui/dist/plugin-kit.css") },
+  ];
+
+  for (const { name, css } of files) {
+    describe(name, () => {
+      it(".pl-tabbar__divider is a token-driven hairline between the groups", () => {
+        const body = findRuleBody(css, ".pl-tabbar__divider");
+        assert.ok(body, ".pl-tabbar__divider rule not found");
+        assert.match(body, /flex:\s*none/, "the divider never grows or shrinks");
+        assert.match(body, /width:\s*var\(--pl-border-width\)/, "width is the border-width token");
+        assert.match(body, /align-self:\s*stretch/, "it stretches to the strip height");
+        assert.match(body, /margin-block:\s*var\(--pl-space-1_5\)/, "inset vertically via the half-step space token");
+        assert.match(body, /background:\s*var\(--pl-color-border\)/, "colored with the border token");
+        assert.ok(!/#[0-9a-f]{3,}|rgb/i.test(body), "no hard-coded colors");
+        assert.ok(!/\d+px/.test(body), "no hard-coded lengths — tokens only");
+      });
+
+      it(".pl-tabbar__tab--pinned holds its width", () => {
+        const body = findRuleBody(css, ".pl-tabbar__tab--pinned");
+        assert.ok(body, ".pl-tabbar__tab--pinned rule not found");
+        assert.match(body, /flex-shrink:\s*0/, "the pinned tab never shrinks away");
+      });
+
+      it(".pl-tabbar--sortable .pl-tabbar__tab--pinned does not look draggable", () => {
+        const body = findRuleBody(css, ".pl-tabbar--sortable .pl-tabbar__tab--pinned");
+        assert.ok(body, "the sortable pinned override rule not found");
+        assert.match(body, /cursor:\s*pointer/, "a plain pointer, not grab");
+        assert.match(body, /touch-action:\s*auto/, "touch scrolling/selection is not captured for drag");
+      });
+    });
+  }
+});
