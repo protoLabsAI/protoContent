@@ -629,6 +629,25 @@
   opacity: 0.5;
   cursor: grabbing;
 }
+/* Pinned tab (TabBarItem.pinned) — a fixed first slot (e.g. a Conversations tab): no close,
+   no rename, never draggable. It holds its width; inside a sortable strip it overrides the
+   grab affordance back to a plain pointer so it never reads as draggable. */
+.pl-tabbar__tab--pinned {
+  flex-shrink: 0;
+}
+.pl-tabbar--sortable .pl-tabbar__tab--pinned {
+  cursor: pointer;
+  touch-action: auto;
+}
+/* Divider between the pinned group and the rest — a hairline the width of a border, inset
+   vertically. Rendered only when both the pinned and the unpinned group are non-empty. */
+.pl-tabbar__divider {
+  flex: none;
+  width: var(--pl-border-width);
+  align-self: stretch;
+  margin-block: var(--pl-space-1_5);
+  background: var(--pl-color-border);
+}
 .pl-tabbar__icon {
   display: inline-flex;
   align-items: center;

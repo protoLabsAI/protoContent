@@ -226,6 +226,107 @@ export const ResponsiveSwitcher: Story = {
   },
 };
 
+/** `pinned` — a fixed first tab (here a "Conversations" tab with an icon + raw-number badge)
+ *  that always renders before every chat tab, followed by a divider. It selects and fires
+ *  `onTabContextMenu`, but has no close ✕, ignores double-click rename, and is never draggable
+ *  or a drop target — reorder keeps it pinned in place. The three chat tabs close, rename and
+ *  drag as usual. */
+export const PinnedFirst: Story = {
+  render: () => {
+    function Demo() {
+      const [tabs, setTabs] = useState<TabBarItem[]>([
+        { id: "b", label: "research" },
+        { id: "conv", label: "Conversations", icon: "💬", badge: 2, pinned: true },
+        { id: "c", label: "draft", badge: 3 },
+        { id: "d", label: "review" },
+      ]);
+      const [active, setActive] = useState("conv");
+      const [lastMenu, setLastMenu] = useState<string | null>(null);
+      let seq = tabs.length;
+      return (
+        <div style={{ maxWidth: 560 }}>
+          <TabBar
+            ariaLabel="Sessions"
+            items={tabs}
+            activeId={active}
+            onSelect={setActive}
+            onReorder={setTabs}
+            onClose={(id) => {
+              setTabs((ts) => {
+                const next = ts.filter((t) => t.id !== id);
+                if (id === active && next[0]) setActive(next[0].id);
+                return next;
+              });
+            }}
+            onRename={(id, label) => setTabs((ts) => ts.map((t) => (t.id === id ? { ...t, label } : t)))}
+            onTabContextMenu={(id, e) => {
+              e.preventDefault();
+              setLastMenu(id);
+            }}
+            onAdd={() => {
+              const id = `s${++seq}`;
+              setTabs((ts) => [...ts, { id, label: `session ${seq}` }]);
+              setActive(id);
+            }}
+          />
+          <p style={{ fontFamily: "var(--pl-font-mono)", fontSize: 12, color: "var(--pl-color-fg-muted)" }}>
+            active: {active} · order: {tabs.map((t) => t.id).join(" → ")} · right-clicked:{" "}
+            {lastMenu ?? "—"} · the pinned tab never closes/renames/moves
+          </p>
+        </div>
+      );
+    }
+    return <Demo />;
+  },
+};
+
+/** `pinned` under the responsive collapse: pinned at a container narrower than the ~26rem
+ *  threshold. The strip collapses to the ghost trigger + DS menu — the pinned "Conversations"
+ *  tab is the FIRST radio row and is absent from the per-session Manage section (it has no
+ *  rename/close), while the chat tabs keep theirs. */
+export const PinnedResponsive: Story = {
+  render: () => {
+    function Demo() {
+      const [tabs, setTabs] = useState<TabBarItem[]>([
+        { id: "conv", label: "Conversations", icon: "💬", badge: 2, pinned: true },
+        { id: "a", label: "research", icon: "🔎" },
+        { id: "b", label: "draft responses to the onboarding thread", badge: 3, icon: "✍️" },
+        { id: "c", label: "review", icon: "✅" },
+      ]);
+      const [active, setActive] = useState("conv");
+      let seq = tabs.length;
+      return (
+        <div style={{ width: 300, padding: 12, border: "1px dashed var(--pl-color-border)", borderRadius: 8 }}>
+          <TabBar
+            responsive
+            ariaLabel="Sessions"
+            items={tabs}
+            activeId={active}
+            onSelect={setActive}
+            onClose={(id) => {
+              setTabs((ts) => {
+                const next = ts.filter((t) => t.id !== id);
+                if (id === active && next[0]) setActive(next[0].id);
+                return next;
+              });
+            }}
+            onRename={(id, label) => setTabs((ts) => ts.map((t) => (t.id === id ? { ...t, label } : t)))}
+            onAdd={() => {
+              const id = `s${++seq}`;
+              setTabs((ts) => [...ts, { id, label: `session ${seq}` }]);
+              setActive(id);
+            }}
+          />
+          <p style={{ fontFamily: "var(--pl-font-mono)", fontSize: 12, color: "var(--pl-color-fg-muted)" }}>
+            active: {active} · open the switcher → Conversations leads; Manage lists only the chats
+          </p>
+        </div>
+      );
+    }
+    return <Demo />;
+  },
+};
+
 /** `addDisabled` — the "+" is present but dimmed and refuses the click; `addDisabledLabel`
  *  says why (e.g. a blank tab is reused instead of duplicated). */
 export const DisabledAdd: Story = {

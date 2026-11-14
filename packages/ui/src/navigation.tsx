@@ -10,7 +10,6 @@ import {
 } from "@dnd-kit/core";
 import {
   SortableContext,
-  arrayMove,
   horizontalListSortingStrategy,
   useSortable,
 } from "@dnd-kit/sortable";
@@ -20,6 +19,7 @@ import { EditableText } from "./forms";
 import { Count } from "./primitives";
 import { MenuItem, MenuLabel, MenuSeparator, MenuSub } from "./menu";
 import { NavigationMenu, RadioGroup, RadioItem, RenameMenuItem, useEditorHandoff } from "./navigation-menu.internal";
+import { reorderUnpinned } from "./tabbar-reorder.internal";
 
 /** Recommended shape for a nav item's badge ({@link TabItem.badge} / {@link TabBarItem.badge}):
  *  a RAW number or short string (e.g. `3` or `"New"`) — never a `<Count>` element, which the nav
@@ -437,6 +437,11 @@ export type TabBarItem = {
    *  `<Count>` here would nest a pill inside a pill. Stays `ReactNode` for back-compat;
    *  `NavBadgeValue` is the recommended shape. */
   badge?: ReactNode;
+  /** Fixed tab: always rendered first (before every unpinned item, in the order pinned items
+   *  appear in `items`), followed by a divider. It has no close ✕, ignores double-click rename,
+   *  is never draggable and is never a drop target, and is left out of the collapsed menu's
+   *  Manage section. It still selects, takes `icon` and `badge`, and fires `onTabContextMenu`. */
+  pinned?: boolean;
 };
 
 // Sortable wiring handed to a tab when drag-to-reorder is enabled.
@@ -542,15 +547,22 @@ export function TabBar({
 }) {
   // Which tab is mid-rename; the inline editor itself is the shared EditableText.
   const [editingId, setEditingId] = useState<string | null>(null);
+  // Partition into fixed `pinned` tabs and the ordinary `rest`, each in stable `items` order.
+  // Pinned tabs render first, then a divider, then the rest; they never close/rename/drag and
+  // stay out of the collapsed Manage section. With nothing pinned, `rest` is every item in its
+  // original order, so every render path below is byte-identical to the pre-pinned output.
+  const pinned = items.filter((t) => t.pinned);
+  const rest = items.filter((t) => !t.pinned);
   // Pointer-only sensor — keeps the existing Enter/Space keyboard-select handler
   // intact (a keyboard sensor would shadow it). 5px slop so a click still selects.
   const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 5 } }));
   const handleDragEnd = ({ active, over }: DragEndEvent) => {
     if (!over || active.id === over.id) return;
-    const from = items.findIndex((i) => i.id === active.id);
-    const to = items.findIndex((i) => i.id === over.id);
-    if (from < 0 || to < 0 || from === to) return;
-    onReorder?.(arrayMove(items, from, to));
+    // Reorder within the unpinned set only, keeping every pinned tab first in its original order
+    // (see reorderUnpinned) — so a pinned tab can never move and nothing drops before it. With
+    // nothing pinned this is exactly `arrayMove(items, from, to)`.
+    const next = reorderUnpinned(items, String(active.id), String(over.id));
+    if (next) onReorder?.(next);
   };
 
   // Close-autofocus handoff shared by the collapsed switcher's rename row and the single
@@ -660,11 +672,12 @@ export function TabBar({
       className={cx(
         "pl-tabbar__tab",
         t.id === activeId && "pl-tabbar__tab--active",
+        t.pinned && "pl-tabbar__tab--pinned",
         drag?.isDragging && "pl-tabbar__tab--dragging",
       )}
       style={drag?.style}
       onClick={() => editingId !== t.id && onSelect(t.id)}
-      onDoubleClick={() => onRename && setEditingId(t.id)}
+      onDoubleClick={() => !t.pinned && onRename && setEditingId(t.id)}
       onContextMenu={onTabContextMenu ? (e) => onTabContextMenu(t.id, e) : undefined}
       onKeyDown={(e) => {
         if (editingId === t.id) return;
@@ -694,7 +707,7 @@ export function TabBar({
         <span className="pl-tabbar__label">{t.label}</span>
       )}
       {t.badge != null && <Count>{t.badge}</Count>}
-      {onClose && editingId !== t.id && (
+      {onClose && !t.pinned && editingId !== t.id && (
         <button
           type="button"
           className="pl-iconbtn pl-tabbar__close"
@@ -718,23 +731,33 @@ export function TabBar({
   // non-responsive strip keeps the inline rename editor, the responsive expanded strip
   // defers to the shared editor (below) so a rename is never mounted twice.
   const renderStrip = (inlineEdit: boolean) => {
-    const tabEls = onReorder
-      ? items.map((t) => (
+    // Pinned tabs always render plainly (never sortable) before the rest; only `rest` becomes
+    // the SortableContext when reorder is on, so a pinned tab is neither draggable nor a drop
+    // target. The divider sits between the two groups only when both are non-empty.
+    const pinnedEls = pinned.map((t) => renderTab(t, null, inlineEdit));
+    const divider =
+      pinned.length > 0 && rest.length > 0 ? (
+        <span key="__pinned-divider" className="pl-tabbar__divider" aria-hidden="true" />
+      ) : null;
+    const restEls = onReorder
+      ? rest.map((t) => (
           <SortableTab key={t.id} id={t.id} disabled={editingId === t.id}>
             {(drag) => renderTab(t, drag, inlineEdit)}
           </SortableTab>
         ))
-      : items.map((t) => renderTab(t, null, inlineEdit));
+      : rest.map((t) => renderTab(t, null, inlineEdit));
     return (
       <div className={cx("pl-tabbar", onReorder && "pl-tabbar--sortable")} role="tablist" aria-label={ariaLabel}>
+        {pinnedEls}
+        {divider}
         {onReorder ? (
           <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
-            <SortableContext items={items.map((i) => i.id)} strategy={horizontalListSortingStrategy}>
-              {tabEls}
+            <SortableContext items={rest.map((i) => i.id)} strategy={horizontalListSortingStrategy}>
+              {restEls}
             </SortableContext>
           </DndContext>
         ) : (
-          tabEls
+          restEls
         )}
         {addButton}
       </div>
@@ -750,7 +773,11 @@ export function TabBar({
   // it. The existing add "+" stays beside the trigger.
   const menuLabel = ariaLabel ?? "Select tab";
   const activeTab = items.find((t) => t.id === activeId);
-  const canManage = Boolean(onRename || onClose);
+  // Radio rows list pinned tabs first (same partition order as the strip); the Manage section
+  // only ever lists unpinned tabs. Omit Manage entirely when no unpinned tab can be managed —
+  // either no rename/close callback, or nothing unpinned to act on.
+  const switcherItems = [...pinned, ...rest];
+  const canManage = Boolean(onRename || onClose) && rest.length > 0;
   // Accessible name for the ghost trigger. The button visibly shows the active session's label
   // (CSS-ellipsized, but the FULL string is in the DOM), so the computed name must CONTAIN that
   // visible text — WCAG 2.5.3 Label in Name — not replace it with the bare menu label. Put the
@@ -775,7 +802,7 @@ export function TabBar({
   const switcherMenu = (
     <NavigationMenu label={menuLabel} trigger={switcherTrigger} handoff={handoff} className="pl-tabbar__menu">
       <RadioGroup label={menuLabel} value={activeId} onValueChange={onSelect}>
-        {items.map((t) => (
+        {switcherItems.map((t) => (
           <RadioItem key={t.id} value={t.id} textValue={t.label} icon={t.icon} badge={t.badge}>
             {t.label}
           </RadioItem>
@@ -785,7 +812,7 @@ export function TabBar({
         <>
           <MenuSeparator />
           <MenuLabel>Manage</MenuLabel>
-          {items.map((t) => (
+          {rest.map((t) => (
             // Per-session Actions submenu — ordinary management rows, OUTSIDE the radio
             // group, so acting on a background session never changes the selection. Each
             // affordance renders only where its callback exists.

@@ -128,6 +128,18 @@ await build({
   outfile: tabbarOutfile,
 });
 
+// TabBar's drag-end reorder, extracted to a module-private helper (tabbar-reorder.internal) so
+// the pinned-first reordering contract is unit-testable without driving a full pointer drag
+// through dnd-kit in a layout-less DOM. Bundled on its own; @dnd-kit/sortable stays external.
+const reorderOutfile = resolve(cacheDir, "tabbar-reorder.internal.bundle.mjs");
+await build({
+  entryPoints: [resolve(__dirname, "tabbar-reorder.internal.ts")],
+  bundle: true,
+  packages: "external",
+  format: "esm",
+  outfile: reorderOutfile,
+});
+
 // DropdownSelect (./forms) shares the touch tap-to-open helper the public Menu uses
 // (protoAgent#4534). Bundle it the same way — our own src inlined (the ./touch-trigger.internal
 // helper included), packages external so Radix/React share the test's single instances.
@@ -152,6 +164,7 @@ const { NavigationMenu, RadioGroup, RadioItem, useEditorHandoff, RenameMenuItem 
 // for the byte-identity proof. All three are bundled from the same ./navigation entry above.
 const { TabBar, Tabs, SideNav } = await import(tabbarOutfile);
 const { DropdownSelect } = await import(formsOutfile);
+const { reorderUnpinned } = await import(reorderOutfile);
 const { renderToStaticMarkup } = await import("react-dom/server");
 // The forwarding helper is exercised directly (below) against a fake real-browser computed
 // style, because happy-dom exposes NO custom properties on getComputedStyle — see that block.
@@ -3626,4 +3639,236 @@ describe("MenuItem trailing action never selects the row (protoAgent#4732)", () 
       assert.equal(calls.select, 0, "the row's onSelect did not fire");
     });
   }
+});
+
+// ── Pinned TabBar item (navigation + tabbar-reorder.internal, ds-tk8.g1) ─────────────────────
+// `TabBarItem.pinned` adds a fixed first slot (protoAgent's Conversations tab): it renders before
+// every unpinned tab, followed by a divider; it never closes/renames/drags and is left out of the
+// collapsed Manage section — but still selects, takes icon/badge, and fires onTabContextMenu.
+// The reordering contract is pinned via the extracted pure helper (deterministic, no layout); the
+// render/selection/menu contracts drive the REAL public TabBar in happy-dom.
+
+async function dblclick(el) {
+  await act(async () => el.dispatchEvent(new window.MouseEvent("dblclick", { bubbles: true })));
+}
+async function contextmenu(el) {
+  await act(async () => el.dispatchEvent(new window.MouseEvent("contextmenu", { bubbles: true, cancelable: true })));
+}
+
+// A non-responsive TabBar mount tailored to the pinned cases: supports pinned items plus
+// reorder/context-menu handlers the shared `mountTabBar` harness above doesn't expose.
+async function mountPinned({
+  items,
+  initialActive = "conv",
+  withRename = true,
+  withClose = true,
+  withReorder = false,
+  withContextMenu = false,
+} = {}) {
+  const calls = { select: [], rename: [], close: [], reorder: [], context: [] };
+  const container = document.createElement("div");
+  document.body.appendChild(container);
+  const root = createRoot(container);
+  function Host() {
+    const [its, setIts] = React.useState(items);
+    const [active, setActive] = React.useState(initialActive);
+    return h(TabBar, {
+      ariaLabel: "Sessions",
+      items: its,
+      activeId: active,
+      onSelect: (id) => {
+        calls.select.push(id);
+        setActive(id);
+      },
+      onRename: withRename
+        ? (id, label) => {
+            calls.rename.push([id, label]);
+            setIts((ts) => ts.map((t) => (t.id === id ? { ...t, label } : t)));
+          }
+        : undefined,
+      onClose: withClose
+        ? (id) => {
+            calls.close.push(id);
+            setIts((ts) => ts.filter((t) => t.id !== id));
+          }
+        : undefined,
+      onReorder: withReorder
+        ? (next) => {
+            calls.reorder.push(next.map((t) => t.id));
+            setIts(next);
+          }
+        : undefined,
+      onTabContextMenu: withContextMenu ? (id) => calls.context.push(id) : undefined,
+    });
+  }
+  await act(async () => root.render(h(Host)));
+  const record = { root, container };
+  mounts.push(record);
+  const tabs = () => [...container.querySelectorAll(".pl-tabbar .pl-tabbar__tab")];
+  const tabByLabel = (label) =>
+    tabs().find((t) => t.querySelector(".pl-tabbar__label")?.textContent === label) ?? null;
+  return {
+    calls,
+    container,
+    tabs,
+    tabByLabel,
+    tabLabels: () => tabs().map((t) => t.querySelector(".pl-tabbar__label")?.textContent),
+    divider: () => container.querySelector(".pl-tabbar__divider"),
+    editors: () => [...container.querySelectorAll(".pl-editable__input")],
+  };
+}
+
+describe("TabBar pinned reorder logic (tabbar-reorder.internal, ds-tk8.g1)", () => {
+  const items = [
+    { id: "conv", label: "Conversations", pinned: true },
+    { id: "a", label: "research" },
+    { id: "b", label: "draft" },
+    { id: "c", label: "review" },
+  ];
+
+  it("moves within the unpinned set and keeps the pinned tab first in its original order", () => {
+    const next = reorderUnpinned(items, "a", "c");
+    assert.deepEqual(next.map((t) => t.id), ["conv", "b", "c", "a"], "'a' moved to 'c''s slot; 'conv' stays pinned first");
+  });
+
+  it("re-prefixes EVERY pinned item in its original items order", () => {
+    const two = [{ id: "p1", pinned: true }, { id: "x" }, { id: "p2", pinned: true }, { id: "y" }];
+    const next = reorderUnpinned(two, "y", "x");
+    assert.deepEqual(next.map((t) => t.id), ["p1", "p2", "y", "x"], "both pinned lead in items order; only x/y reorder");
+  });
+
+  it("refuses to move a pinned tab (its id is not in the sortable set) → null", () => {
+    assert.equal(reorderUnpinned(items, "conv", "a"), null, "dragging a pinned tab is a no-op");
+  });
+
+  it("refuses a drop onto/before a pinned tab (over a pinned id) → null", () => {
+    assert.equal(reorderUnpinned(items, "a", "conv"), null, "nothing can be dropped onto/before a pinned tab");
+  });
+
+  it("is a no-op when source and target resolve to the same slot → null", () => {
+    assert.equal(reorderUnpinned(items, "a", "a"), null);
+  });
+
+  it("with nothing pinned behaves exactly like arrayMove(items) (byte-compatible with the old path)", () => {
+    const plain = [{ id: "a" }, { id: "b" }, { id: "c" }];
+    assert.deepEqual(reorderUnpinned(plain, "a", "c").map((t) => t.id), ["b", "c", "a"]);
+    assert.equal(reorderUnpinned(plain, "zz", "a"), null, "an unknown id is a no-op");
+  });
+});
+
+describe("TabBar pinned item — strip order, divider, no close/rename (navigation, ds-tk8.g1)", () => {
+  const PINNED_MIXED = [
+    { id: "a", label: "research" },
+    { id: "conv", label: "Conversations", icon: "C", badge: 2, pinned: true },
+    { id: "c", label: "draft" },
+    { id: "d", label: "review" },
+  ];
+
+  it("renders the pinned tab first regardless of its index, with a divider before the rest", async () => {
+    const m = await mountPinned({ items: PINNED_MIXED, initialActive: "conv" });
+    assert.deepEqual(m.tabLabels(), ["Conversations", "research", "draft", "review"], "pinned leads despite being at index 1");
+    const first = m.tabs()[0];
+    assert.ok(first.classList.contains("pl-tabbar__tab--pinned"), "the first tab carries the pinned modifier class");
+    const divider = m.divider();
+    assert.ok(divider, "a divider renders between the pinned group and the rest");
+    assert.equal(divider.getAttribute("aria-hidden"), "true", "the divider is aria-hidden (not an invalid tablist child)");
+    assert.ok(divider.previousElementSibling.classList.contains("pl-tabbar__tab--pinned"), "the divider sits right after the pinned tab");
+    assert.ok(
+      divider.nextElementSibling.classList.contains("pl-tabbar__tab") &&
+        !divider.nextElementSibling.classList.contains("pl-tabbar__tab--pinned"),
+      "and right before the first unpinned tab",
+    );
+  });
+
+  it("omits the divider when there are no unpinned tabs (all pinned) and when there are no pinned tabs", async () => {
+    const allPinned = await mountPinned({
+      items: [{ id: "conv", label: "Conversations", pinned: true }, { id: "logs", label: "Logs", pinned: true }],
+      initialActive: "conv",
+    });
+    assert.equal(allPinned.divider(), null, "no divider with nothing unpinned");
+
+    const nonePinned = await mountPinned({
+      items: [{ id: "a", label: "research" }, { id: "b", label: "draft" }],
+      initialActive: "a",
+    });
+    assert.equal(nonePinned.divider(), null, "no divider with nothing pinned");
+    assert.equal(nonePinned.container.querySelector(".pl-tabbar__tab--pinned"), null, "and no pinned modifier anywhere");
+  });
+
+  it("renders no close ✕ on the pinned tab even with onClose set, while unpinned tabs keep theirs", async () => {
+    const m = await mountPinned({ items: PINNED_MIXED, initialActive: "conv" });
+    assert.equal(m.tabByLabel("Conversations").querySelector(".pl-tabbar__close"), null, "the pinned tab has no close button");
+    assert.ok(m.tabByLabel("research").querySelector(".pl-tabbar__close"), "an unpinned tab still has its close button");
+  });
+
+  it("ignores double-click rename on the pinned tab even with onRename set, while unpinned tabs still rename", async () => {
+    const m = await mountPinned({ items: PINNED_MIXED, initialActive: "conv" });
+    await dblclick(m.tabByLabel("Conversations"));
+    assert.equal(m.editors().length, 0, "double-clicking the pinned tab opens no rename editor");
+    await dblclick(m.tabByLabel("research"));
+    assert.equal(m.editors().length, 1, "double-clicking an unpinned tab still opens the inline editor");
+  });
+});
+
+describe("TabBar pinned item — selection + context menu still fire (navigation, ds-tk8.g1)", () => {
+  const PINNED_MIXED = [
+    { id: "conv", label: "Conversations", icon: "C", badge: 2, pinned: true },
+    { id: "a", label: "research" },
+  ];
+
+  it("selects the pinned tab on click and on Enter / Space", async () => {
+    const m = await mountPinned({ items: PINNED_MIXED, initialActive: "a" });
+    const conv = m.tabByLabel("Conversations");
+    await clickEl(conv);
+    await keydown(conv, "Enter");
+    await keydown(conv, " ");
+    assert.deepEqual(m.calls.select, ["conv", "conv", "conv"], "click + Enter + Space all select the pinned tab");
+  });
+
+  it("fires onTabContextMenu with the pinned tab's id", async () => {
+    const m = await mountPinned({ items: PINNED_MIXED, initialActive: "a", withContextMenu: true });
+    await contextmenu(m.tabByLabel("Conversations"));
+    assert.deepEqual(m.calls.context, ["conv"], "right-clicking the pinned tab still fires onTabContextMenu with its id");
+  });
+});
+
+describe("collapsed TabBar switcher — pinned leads the radios and is absent from Manage (navigation, ds-tk8.g1)", () => {
+  const PINNED_MENU_ITEMS = [
+    { id: "a", label: "research" },
+    { id: "conv", label: "Conversations", icon: "C", badge: 2, pinned: true },
+    { id: "c", label: "review" },
+  ];
+
+  it("lists the pinned tab as the first radio row and omits it from the per-session Manage section", async () => {
+    const m = await mountTabBar({ items: PINNED_MENU_ITEMS, initialActive: "conv" });
+    await m.openMenu();
+    const radios = m.radios();
+    assert.equal(labelText(radios[0]), "Conversations", "the pinned tab is the first radio row");
+    assert.deepEqual(radios.map(labelText), ["Conversations", "research", "review"], "pinned leads, then the rest in order");
+    const subLabels = [...m.menu().querySelectorAll(".pl-menu__subtrigger")].map(
+      (s) => s.querySelector(".pl-menu__label")?.textContent,
+    );
+    assert.deepEqual(subLabels, ["research", "review"], "Manage lists only the unpinned tabs");
+    assert.equal(subLabels.includes("Conversations"), false, "the pinned tab never appears in Manage");
+  });
+
+  it("selecting the pinned radio row switches to it and closes the menu", async () => {
+    const m = await mountTabBar({ items: PINNED_MENU_ITEMS, initialActive: "a" });
+    await m.openMenu();
+    await clickEl(m.radios()[0]); // Conversations
+    await flush();
+    assert.deepEqual(m.calls.select, ["conv"], "selecting the pinned radio switches to it");
+    assert.equal(m.menu(), null, "and closes the menu");
+  });
+
+  it("omits the Manage section entirely when every tab is pinned (nothing to manage)", async () => {
+    const m = await mountTabBar({
+      items: [{ id: "conv", label: "Conversations", pinned: true }, { id: "logs", label: "Logs", pinned: true }],
+      initialActive: "conv",
+    });
+    await m.openMenu();
+    assert.equal(m.radios().length, 2, "both pinned tabs are radio rows");
+    assert.equal(m.menu().querySelectorAll(".pl-menu__subtrigger").length, 0, "no Manage submenus when all tabs are pinned");
+    assert.equal(/Manage/.test(m.menu().textContent), false, "no Manage label/separator is rendered");
+  });
 });
