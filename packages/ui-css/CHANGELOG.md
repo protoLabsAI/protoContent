@@ -1,5 +1,20 @@
 # @protolabsai/ui-css
 
+## 0.74.0
+
+### Minor Changes
+
+- 9ee395a: TabBar: `TabBarItem.pinned` — a fixed first tab with no close, rename or drag, followed by a
+  divider; listed first in the responsive menu and left out of Manage.
+
+### Patch Changes
+
+- bba252e: forms.css now uses the `--pl-font-size-*` type-scale tokens instead of hardcoded
+  px literals (`11px` → `--pl-font-size-2xs`, `12px` → `--pl-font-size-xs`,
+  `13px` → `--pl-font-size-sm`). Computed sizes are unchanged; the regenerated
+  plugin-kit.css bundle reflects the same swap. `@protolabsai/ui` bumps alongside
+  via the fixed group.
+
 ## 0.73.0
 
 ### Minor Changes

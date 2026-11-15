@@ -1,5 +1,18 @@
 # @protolabsai/ui
 
+## 0.74.0
+
+### Minor Changes
+
+- 9ee395a: TabBar: `TabBarItem.pinned` — a fixed first tab with no close, rename or drag, followed by a
+  divider; listed first in the responsive menu and left out of Manage.
+
+### Patch Changes
+
+- Updated dependencies [bba252e]
+- Updated dependencies [9ee395a]
+  - @protolabsai/ui-css@0.74.0
+
 ## 0.73.0
 
 ### Minor Changes
