@@ -3610,6 +3610,9 @@ a.pl-changelog__version:hover {
 /* ── Status dot ──────────────────────────────────────────────────────────────── */
 .pl-dot {
   display: inline-block;
+  /* Never shrink as a flex item: beside a title that wraps, the default
+     flex-shrink squeezed the 8px width while the height held, giving an oval. */
+  flex: none;
   width: 8px;
   height: 8px;
   border-radius: 50%;
