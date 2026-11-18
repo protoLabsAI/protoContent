@@ -15,8 +15,8 @@
 
 import { describe, it, beforeEach, afterEach } from "node:test";
 import assert from "node:assert/strict";
-import { mkdirSync, readFileSync } from "node:fs";
-import { dirname, resolve } from "node:path";
+import { existsSync, mkdirSync, readFileSync } from "node:fs";
+import { dirname, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { buildSync } from "esbuild";
 import { Window } from "happy-dom";
@@ -47,7 +47,7 @@ globalThis.ResizeObserver = class {
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 
 // ── Compile the component (bundle only our own src; packages stay external) ────
-const outfile = resolve(__dirname, "../node_modules/.cache/pl-ui-tests/forms.slider.bundle.mjs");
+const outfile = resolve(__dirname, "../../node_modules/.cache/pl-ui-tests/forms.slider.bundle.mjs");
 mkdirSync(dirname(outfile), { recursive: true });
 buildSync({
   entryPoints: [resolve(__dirname, "../forms.tsx")],
@@ -249,5 +249,23 @@ describe("Slider — .pl-slider CSS (tokens, hit target, focus ring)", () => {
     assert.ok(focusRule, "a :focus-visible rule targets the thumb");
     assert.match(focusRule.body, /outline:\s*2px\s+solid\s+var\(--pl-/, "a 2px token-coloured outline ring");
     assert.match(focusRule.body, /outline-offset:\s*2px/, "offset by 2px (matching the switch)");
+  });
+});
+
+// The bundle cache must live in the package's own node_modules (packages/ui/node_modules),
+// like every sibling test — never in a stray src/node_modules, which pnpm install can't
+// recreate and which blocks the board's environment preparation.
+describe("Slider — test bundle cache location", () => {
+  it("writes the bundle under packages/ui/node_modules/.cache/pl-ui-tests, not src/node_modules", () => {
+    const packageRoot = resolve(__dirname, "../..");
+    assert.equal(
+      outfile,
+      resolve(packageRoot, "node_modules/.cache/pl-ui-tests/forms.slider.bundle.mjs"),
+    );
+    assert.ok(
+      !outfile.startsWith(resolve(packageRoot, "src") + sep),
+      "the bundle is not written inside src/",
+    );
+    assert.ok(existsSync(outfile), "the bundle was built at that path");
   });
 });
