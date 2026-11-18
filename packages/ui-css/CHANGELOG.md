@@ -1,5 +1,36 @@
 # @protolabsai/ui-css
 
+## 0.74.1
+
+### Patch Changes
+
+- 3281b82: `.pl-dot` no longer shrinks as a flex item (`flex: none`). In a flex row beside
+  text that wraps, the dot's width was squeezed below 8px while its height held,
+  so it rendered as an oval (seen in the protoAgent GitHub view's issue list at
+  narrow widths). The regenerated plugin-kit.css bundle carries the same rule.
+  `@protolabsai/ui` bumps alongside via the fixed group.
+- 408abf2: ToolCard a11y: the running spinner (`.pl-toolcard__spin`) now stops under
+  `@media (prefers-reduced-motion: reduce)` — matching data.css's opt-out for
+  `.pl-spinner` and friends — while the static arc glyph plus its
+  `aria-label="running"` still signals the call is in flight. The 10px mono section
+  labels (`.pl-toolcard__label`, "input"/"result") move from `--pl-color-fg-subtle`
+  to `--pl-color-fg-muted`: fg-subtle on `--pl-color-bg-raised` measured 3.84:1
+  (dark) / 3.42:1 (light), below WCAG 2.2 SC 1.4.3's 4.5:1 for small text; fg-muted
+  clears it (7.24:1 / 7.73:1). Tokens only — `--pl-color-fg-subtle` is unchanged and
+  the decorative caret keeps it. The regenerated plugin-kit.css bundle carries both
+  rules. `@protolabsai/ui` bumps alongside via the fixed group.
+- 5e12c42: ToolCardSummary: only the "· N failed" suffix is coloured red, not the whole label.
+  A folded chip with one failure among many successes ("17 tools · 1 failed") used to
+  render the entire text in `--pl-color-status-error`, which read as if the whole block
+  had failed. The count now stays in the head's `--pl-color-fg-muted` (`--pl-color-fg`
+  on hover), same as a successful chip, and the suffix is wrapped in a new
+  `.pl-toolcard-summary__failed` span that carries `--pl-color-status-error`. The
+  `.pl-toolcard-summary--error .pl-toolcard-summary__text` rule is removed. The span
+  sits inside `.pl-toolcard-summary__text`, so ellipsis truncation still applies and the
+  element's textContent — and the button's accessible name — is unchanged
+  ("17 tools · 1 failed"). The aggregate ✕ status glyph is unchanged. Tokens only; the
+  regenerated plugin-kit.css bundle carries the new rule.
+
 ## 0.74.0
 
 ### Minor Changes

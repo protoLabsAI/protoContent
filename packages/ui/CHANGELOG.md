@@ -1,5 +1,33 @@
 # @protolabsai/ui
 
+## 0.74.1
+
+### Patch Changes
+
+- 51fc30e: TabBar `responsive`: double-clicking a tab in the expanded strip edits its name in place
+  inside the tab again, as the non-responsive TabBar does. Since the collapsed switcher landed
+  (#609) that double-click opened the shared full-width `.pl-tabbar__editor` row under the whole
+  strip. The TabBar now tracks where a rename started: a double-click mounts the inline
+  `EditableText` inside that tab (Enter/Escape return focus to the tab; if a resize collapses
+  the strip mid-rename the edit ends without committing and focus moves to the visible
+  switcher), while the "Rename…" item in the collapsed switcher's Manage submenu still uses the
+  single shared editor. At most one rename input is mounted at a time. No CSS change.
+- 5e12c42: ToolCardSummary: only the "· N failed" suffix is coloured red, not the whole label.
+  A folded chip with one failure among many successes ("17 tools · 1 failed") used to
+  render the entire text in `--pl-color-status-error`, which read as if the whole block
+  had failed. The count now stays in the head's `--pl-color-fg-muted` (`--pl-color-fg`
+  on hover), same as a successful chip, and the suffix is wrapped in a new
+  `.pl-toolcard-summary__failed` span that carries `--pl-color-status-error`. The
+  `.pl-toolcard-summary--error .pl-toolcard-summary__text` rule is removed. The span
+  sits inside `.pl-toolcard-summary__text`, so ellipsis truncation still applies and the
+  element's textContent — and the button's accessible name — is unchanged
+  ("17 tools · 1 failed"). The aggregate ✕ status glyph is unchanged. Tokens only; the
+  regenerated plugin-kit.css bundle carries the new rule.
+- Updated dependencies [3281b82]
+- Updated dependencies [408abf2]
+- Updated dependencies [5e12c42]
+  - @protolabsai/ui-css@0.74.1
+
 ## 0.74.0
 
 ### Minor Changes
