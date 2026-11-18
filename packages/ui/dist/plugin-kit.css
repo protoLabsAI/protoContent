@@ -5285,7 +5285,8 @@ a.pl-changelog__version:hover {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.pl-toolcard-summary--error .pl-toolcard-summary__text {
+/* only the "· N failed" suffix is red — the count keeps the head's muted/hover colour */
+.pl-toolcard-summary__failed {
   color: var(--pl-color-status-error);
 }
 .pl-toolcard-summary__body {
