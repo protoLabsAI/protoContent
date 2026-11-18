@@ -2281,6 +2281,203 @@ describe("collapsed TabBar switcher — focus restoration when a rename ends (na
   });
 });
 
+// ── Responsive TabBar — double-click renames IN PLACE inside the expanded tab (navigation) ─
+// A rename has an origin. Started from the collapsed switcher's "Rename…" row it uses the single
+// shared `.pl-tabbar__editor` (proved above). Started by double-clicking a tab in the expanded
+// strip it must edit in place inside that tab — exactly like the non-responsive TabBar — and
+// never open the full-width shared row. Either way at most ONE editor input exists.
+// (`dblclick` is the shared helper declared with the pinned-tab harness below — hoisted.)
+const stripTabs = (m) => [...m.container.querySelectorAll(".pl-tabbar .pl-tabbar__tab")];
+async function typeDraft(input, value) {
+  await act(async () => {
+    input.value = value;
+    input.dispatchEvent(new window.Event("input", { bubbles: true }));
+  });
+}
+
+describe("responsive TabBar — double-click renames in place inside the expanded tab (navigation)", () => {
+  it("mounts the rename input INSIDE the double-clicked tab — no shared editor row, exactly one input, focused", async () => {
+    const m = await mountTabBar({ initialActive: "a" });
+    const tab = stripTabs(m)[2]; // "review" — a background session
+    await dblclick(tab);
+    await flush();
+    const inputs = m.allEditors();
+    assert.equal(inputs.length, 1, "exactly ONE editor input exists in the TabBar");
+    assert.equal(tab.contains(inputs[0]), true, "the input is mounted inside the double-clicked .pl-tabbar__tab");
+    assert.equal(inputs[0].value, "review", "it edits that tab's label");
+    assert.equal(m.container.querySelector(".pl-tabbar__editor"), null, "the shared full-width editor row does not render");
+    assert.equal(tab.querySelector(".pl-tabbar__label"), null, "the input replaces the tab's label");
+    assert.equal(document.activeElement === inputs[0], true, "the inline input has focus");
+    assert.deepEqual(m.calls.rename, [], "no rename fires until the edit is committed");
+    const others = stripTabs(m)
+      .filter((t) => t !== tab)
+      .map((t) => t.querySelector(".pl-tabbar__label")?.textContent);
+    assert.deepEqual(others, ["research", "draft"], "the other tabs keep their plain labels");
+  });
+
+  it("Enter commits once via onRename with the edited id + value, and focus returns to that tab", async () => {
+    const m = await mountTabBar({ initialActive: "a" });
+    const tab = stripTabs(m)[2];
+    await dblclick(tab);
+    await flush();
+    const input = m.allEditors()[0];
+    await typeDraft(input, "reviewed");
+    await keydown(input, "Enter");
+    await flush();
+    assert.deepEqual(m.calls.rename, [["c", "reviewed"]], "Enter commits exactly once with the edited id and value");
+    assert.equal(m.allEditors().length, 0, "the inline editor closes after commit");
+    assert.equal(m.container.querySelector(".pl-tabbar__editor"), null, "the shared editor never appears");
+    assert.equal(stripTabs(m)[2] === tab, true, "the edited tab element survives the rename");
+    assert.equal(tab.querySelector(".pl-tabbar__label").textContent, "reviewed", "the tab shows the new label");
+    assert.equal(document.activeElement === tab, true, "focus returns to the edited tab — not <body>, not the ghost trigger");
+    assert.deepEqual(m.calls.select, [], "renaming a background tab never selects it");
+  });
+
+  it("Escape cancels with no onRename call, and focus returns to that tab", async () => {
+    const m = await mountTabBar({ initialActive: "a" });
+    const tab = stripTabs(m)[1]; // "draft"
+    await dblclick(tab);
+    await flush();
+    const input = m.allEditors()[0];
+    await typeDraft(input, "scrapped");
+    await keydown(input, "Escape");
+    await flush();
+    assert.deepEqual(m.calls.rename, [], "Escape cancels — no rename fires");
+    assert.equal(m.allEditors().length, 0, "the inline editor closes on cancel");
+    assert.equal(tab.querySelector(".pl-tabbar__label").textContent, "draft", "the label is unchanged");
+    assert.equal(document.activeElement === tab, true, "focus returns to the edited tab");
+    assert.deepEqual(m.calls.select, [], "cancelling never selects");
+  });
+
+  it("a deliberate blur to another control is NOT stolen back to the tab", async () => {
+    const m = await mountTabBar({ initialActive: "a" });
+    const tab = stripTabs(m)[1];
+    await dblclick(tab);
+    await flush();
+    const input = m.allEditors()[0];
+    const other = document.createElement("button");
+    other.textContent = "elsewhere";
+    m.container.appendChild(other);
+    await act(async () => other.focus());
+    await act(async () => input.dispatchEvent(new window.Event("focusout", { bubbles: true })));
+    await flush();
+    assert.equal(m.allEditors().length, 0, "the blur ended the edit");
+    assert.equal(document.activeElement === other, true, "focus stays on the deliberately-focused control");
+  });
+
+  it("double-clicking a pinned tab still mounts no editor", async () => {
+    const m = await mountTabBar({
+      initialActive: "a",
+      items: [
+        { id: "p", label: "home", pinned: true },
+        { id: "a", label: "research" },
+      ],
+    });
+    const pinnedTab = m.container.querySelector(".pl-tabbar .pl-tabbar__tab--pinned");
+    assert.ok(pinnedTab, "the pinned tab renders in the expanded strip");
+    await dblclick(pinnedTab);
+    await flush();
+    assert.equal(m.allEditors().length, 0, "a pinned tab cannot be renamed — no inline editor");
+    assert.equal(m.container.querySelector(".pl-tabbar__editor"), null, "and no shared editor row");
+  });
+
+  it("a menu-origin rename after a strip-origin one still uses the single shared editor (origin does not leak)", async () => {
+    const m = await mountTabBar({ initialActive: "a" });
+    const tab = stripTabs(m)[2];
+    await dblclick(tab);
+    await flush();
+    await keydown(m.allEditors()[0], "Escape");
+    await flush();
+    await m.openMenu();
+    await m.renameSession("review");
+    assert.ok(m.editor(), "the Rename menu row mounts the shared editor");
+    assert.equal(m.allEditors().length, 1, "still exactly one editor input");
+    assert.equal(tab.contains(m.editor()), false, "and it is not inside the expanded tab");
+    assert.equal(document.activeElement === m.editor(), true, "the shared editor receives focus");
+  });
+
+  it("removing the tab being renamed in place tears the editor down and does not resurrect it on re-add", async () => {
+    const m = await mountTabBar({ initialActive: "a" });
+    await dblclick(stripTabs(m)[2]);
+    await flush();
+    assert.equal(m.allEditors().length, 1, "editing started in place");
+    await m.setItems(TABBAR_ITEMS.slice(0, 2));
+    await flush();
+    assert.equal(m.allEditors().length, 0, "the editor unmounts with its tab");
+    assert.notEqual(document.activeElement, document.body, "focus is restored to a surviving nav control");
+    await m.setItems(TABBAR_ITEMS);
+    await flush();
+    assert.equal(m.allEditors().length, 0, "re-adding the id does not resurrect the editor");
+  });
+
+  it("ends the rename WITHOUT committing and focuses the visible switcher when the strip is hidden mid-rename (resize)", async () => {
+    // Capture the component's ResizeObserver so the test can deliver a resize notification.
+    const RealRO = globalThis.ResizeObserver;
+    const observers = [];
+    globalThis.ResizeObserver = class {
+      constructor(cb) {
+        this.cb = cb;
+        this.targets = [];
+        this.disconnected = false;
+        observers.push(this);
+      }
+      observe(el) {
+        this.targets.push(el);
+      }
+      unobserve() {}
+      disconnect() {
+        this.disconnected = true;
+      }
+    };
+    try {
+      const m = await mountTabBar({ initialActive: "a" });
+      const wrap = m.container.querySelector(".pl-tabbar-wrap--responsive");
+      const live = () => observers.filter((o) => !o.disconnected && o.targets.includes(wrap));
+      assert.equal(live().length, 0, "nothing observes the wrap while no strip-origin rename is active");
+      const tab = stripTabs(m)[2];
+      await dblclick(tab);
+      await flush();
+      const input = m.allEditors()[0];
+      await typeDraft(input, "half-typed");
+      assert.equal(live().length, 1, "the wrap is observed while a strip-origin rename is active");
+      const observer = live()[0];
+      // A resize that leaves the strip visible changes nothing.
+      await act(async () => observer.cb([]));
+      assert.equal(m.allEditors().length, 1, "a resize that keeps the strip visible keeps the rename going");
+      // The container query swaps to the collapsed branch: the expanded strip is hidden.
+      await act(async () => {
+        m.container.querySelector(".pl-tabbar").style.display = "none";
+      });
+      await act(async () => observer.cb([]));
+      await flush();
+      assert.equal(m.allEditors().length, 0, "the in-place rename ended");
+      assert.deepEqual(m.calls.rename, [], "…without committing the draft");
+      assert.equal(document.activeElement === m.trigger(), true, "focus moved to the visible ghost switcher");
+      assert.equal(observer.disconnected, true, "the observer is disconnected once the rename ends");
+    } finally {
+      globalThis.ResizeObserver = RealRO;
+    }
+  });
+});
+
+describe("non-responsive TabBar — double-click still renames in place (navigation)", () => {
+  it("mounts the inline editor in the tab and commits once on Enter", async () => {
+    const m = await mountTabBar({ responsive: false, initialActive: "a" });
+    const tab = stripTabs(m)[1];
+    await dblclick(tab);
+    await flush();
+    const inputs = m.allEditors();
+    assert.equal(inputs.length, 1, "one inline editor");
+    assert.equal(tab.contains(inputs[0]), true, "inside the double-clicked tab");
+    assert.equal(m.container.querySelector(".pl-tabbar__editor"), null, "no shared editor on the non-responsive path");
+    await typeDraft(inputs[0], "drafted");
+    await keydown(inputs[0], "Enter");
+    await flush();
+    assert.deepEqual(m.calls.rename, [["b", "drafted"]], "Enter commits once");
+    assert.equal(m.allEditors().length, 0, "the editor closes");
+  });
+});
+
 // ── Switcher styling is tokenized, not hardcoded (ui-css/navigation.css, #609) ─
 describe("collapsed TabBar switcher — font-size is a live token (navigation.css, #609)", () => {
   const css = readFileSync(resolve(__dirname, "../../ui-css/styles/navigation.css"), "utf8");
