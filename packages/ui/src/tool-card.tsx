@@ -157,7 +157,6 @@ export function ToolCardSummary({
   className?: string;
 }) {
   const [open, setOpen] = useState(defaultOpen);
-  const text = failedCount ? `${count} ${label} · ${failedCount} failed` : `${count} ${label}`;
   return (
     <div className={cx("pl-toolcard-summary", `pl-toolcard-summary--${status}`, className)}>
       <button
@@ -172,7 +171,18 @@ export function ToolCardSummary({
           </svg>
         </span>
         <StatusGlyph status={status} />
-        <span className="pl-toolcard-summary__text">{text}</span>
+        {/* Only the "· N failed" suffix takes the error colour — the count stays muted so one
+            failure among many doesn't read as the whole block failing. The suffix stays INSIDE
+            __text (ellipsis still applies) and textContent stays "17 tools · 1 failed". */}
+        <span className="pl-toolcard-summary__text">
+          {`${count} ${label}`}
+          {failedCount ? (
+            <>
+              {" "}
+              <span className="pl-toolcard-summary__failed">{`· ${failedCount} failed`}</span>
+            </>
+          ) : null}
+        </span>
       </button>
       {open && <div className="pl-toolcard-summary__body">{children}</div>}
     </div>
