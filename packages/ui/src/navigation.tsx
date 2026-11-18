@@ -547,6 +547,15 @@ export function TabBar({
 }) {
   // Which tab is mid-rename; the inline editor itself is the shared EditableText.
   const [editingId, setEditingId] = useState<string | null>(null);
+  // WHERE that rename started, so exactly one editor mounts and it mounts in the right place:
+  // "strip" — a double-click on a tab → the inline EditableText inside that tab (both the
+  // non-responsive strip and the responsive EXPANDED strip); "menu" — the collapsed switcher's
+  // "Rename…" row → the single shared editor outside both responsive branches.
+  const [editOrigin, setEditOrigin] = useState<"strip" | "menu" | null>(null);
+  const stopEditing = useCallback(() => {
+    setEditingId(null);
+    setEditOrigin(null);
+  }, []);
   // Partition into fixed `pinned` tabs and the ordinary `rest`, each in stable `items` order.
   // Pinned tabs render first, then a divider, then the rest; they never close/rename/drag and
   // stay out of the collapsed Manage section. With nothing pinned, `rest` is every item in its
@@ -566,27 +575,29 @@ export function TabBar({
   };
 
   // Close-autofocus handoff shared by the collapsed switcher's rename row and the single
-  // external editor below. On an explicit rename the menu suppresses its return-to-trigger
+  // external editor below (menu-origin renames only — a strip-origin rename edits in place). On an explicit rename the menu suppresses its return-to-trigger
   // autofocus for exactly one close and hands focus to the editor once it mounts (the private
   // navigation-menu composition owns the mechanism). Created unconditionally (hooks rule); it
   // is only wired up on the responsive path and is an inert no-op otherwise.
   const handoff = useEditorHandoff();
-  // Exactly ONE rename editor, mounted OUTSIDE the menu and keyed to editingId — never one per
-  // hidden responsive branch (that would double-mount and fight over autofocus). An effect
-  // registers its input as the handoff target so focus lands on it post-mount, deterministically
-  // (no requestAnimationFrame guess); it also survives the expanded↔collapsed resize swap
-  // because it sits outside both branches.
+  // Exactly ONE rename editor at a time. A rename started from the collapsed menu mounts the
+  // shared editor OUTSIDE the menu and keyed to editingId — never one per hidden responsive
+  // branch (that would double-mount and fight over autofocus). An effect registers its input as
+  // the handoff target so focus lands on it post-mount, deterministically (no
+  // requestAnimationFrame guess); it also survives the expanded↔collapsed resize swap because it
+  // sits outside both branches. A strip-origin rename never mounts the shared editor (its inline
+  // input autofocuses itself), so it registers no handoff target.
   const editorWrapRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (!responsive) return;
-    if (editingId == null) {
+    if (editingId == null || editOrigin === "strip") {
       handoff.registerTarget(null);
       return;
     }
     const input = editorWrapRef.current?.querySelector("input") ?? null;
     handoff.registerTarget(input ? { focus: () => input.focus() } : null);
     return () => handoff.registerTarget(null);
-  }, [responsive, editingId, handoff]);
+  }, [responsive, editingId, editOrigin, handoff]);
 
   // Close-autofocus covers menu→editor; this covers editor→navigation. When an in-progress
   // rename ends, the editor unmounts — if it still held focus, focus would fall to <body>
@@ -595,6 +606,12 @@ export function TabBar({
   // deliberate blur to another control is never stolen back.
   const wrapRef = useRef<HTMLDivElement>(null);
   const restoreFocusRef = useRef(false);
+  // Strip-origin (double-click, responsive) rename bookkeeping. `stripEditTabRef` is the
+  // `.pl-tabbar__tab` element being renamed in place (it survives the rename — same key);
+  // `restoreTabRef` is the one-shot "return focus to that tab" intent, armed only when the inline
+  // editor still held focus as the rename ended.
+  const stripEditTabRef = useRef<HTMLElement | null>(null);
+  const restoreTabRef = useRef<HTMLElement | null>(null);
   const restoreNavFocus = useCallback(() => {
     const wrap = wrapRef.current;
     if (!wrap) return;
@@ -622,8 +639,21 @@ export function TabBar({
         const orphaned = ae == null || ae === document.body || !document.body.contains(ae);
         if (orphaned) restoreFocusRef.current = true;
       }
-      setEditingId(null);
+      restoreTabRef.current = null;
+      stopEditing();
       return;
+    }
+    if (editingId == null) {
+      // A strip-origin rename just ended with focus still in its inline editor → hand focus back
+      // to the edited tab itself now that the input has unmounted. If that tab is gone or no
+      // longer on screen, fall back to a visible nav control instead.
+      const tab = restoreTabRef.current;
+      restoreTabRef.current = null;
+      stripEditTabRef.current = null;
+      if (tab) {
+        if (tab.isConnected && isNavControlVisible(tab)) tab.focus();
+        else restoreFocusRef.current = true;
+      }
     }
     // A rename just ended with a restore owed → focus a surviving visible nav control now that
     // the editor has unmounted. Deterministic (post-commit effect), no requestAnimationFrame.
@@ -631,16 +661,60 @@ export function TabBar({
       restoreFocusRef.current = false;
       restoreNavFocus();
     }
-  }, [responsive, editingId, items, restoreNavFocus]);
-  // End an in-progress rename (Enter/Escape/blur via EditableText's onEditingChange). Arm the
+  }, [responsive, editingId, items, restoreNavFocus, stopEditing]);
+  // End an in-progress MENU-origin rename (Enter/Escape/blur via EditableText's onEditingChange). Arm the
   // focus restore ONLY while focus still rests inside the editor — Enter/Escape keep it there,
   // whereas a deliberate blur has already moved activeElement onto the clicked/focused control,
   // which we must not steal back.
   const endEditing = () => {
     restoreFocusRef.current =
       typeof document !== "undefined" && (editorWrapRef.current?.contains(document.activeElement) ?? false);
-    setEditingId(null);
+    stopEditing();
   };
+  // Is the tab being renamed in place still on screen? False once the container query has
+  // swapped the expanded strip out for the collapsed switcher mid-rename.
+  const stripEditVisible = () => {
+    const tab = stripEditTabRef.current;
+    return tab != null && tab.isConnected && isNavControlVisible(tab);
+  };
+  // End an in-progress STRIP-origin rename on the responsive path (Enter/Escape/blur via the
+  // inline EditableText's onEditingChange, or the strip being hidden by a resize). Same rule as
+  // `endEditing`: focus is only restored if the inline editor still owned it — a deliberate blur
+  // to another control is never stolen back. While the tab is visible the restore target is the
+  // edited tab itself; if the strip has been hidden, it is whichever nav control is visible now
+  // (hiding the strip may already have dropped focus to <body>, which counts as editor-owned).
+  const endStripEditing = useCallback(() => {
+    const tab = stripEditTabRef.current;
+    const ae = typeof document !== "undefined" ? document.activeElement : null;
+    const inEditor = tab != null && ae != null && ae !== tab && tab.contains(ae);
+    if (tab != null && tab.isConnected && isNavControlVisible(tab)) {
+      restoreTabRef.current = inEditor ? tab : null;
+    } else {
+      restoreTabRef.current = null;
+      const orphaned =
+        typeof document !== "undefined" && (ae == null || ae === document.body || !document.body.contains(ae));
+      restoreFocusRef.current = inEditor || orphaned;
+    }
+    stopEditing();
+  }, [stopEditing]);
+  // Resize mid-rename (strip origin only — the shared menu-origin editor sits outside both
+  // branches and simply survives). If the container query swaps the expanded strip out from
+  // under an in-place rename, end it WITHOUT committing and move focus to the visible nav
+  // control. Observed only while such a rename is active; environments without ResizeObserver
+  // skip this entirely.
+  useEffect(() => {
+    if (!responsive || editOrigin !== "strip" || editingId == null) return;
+    if (typeof ResizeObserver === "undefined") return;
+    const wrap = wrapRef.current;
+    if (!wrap) return;
+    const observer = new ResizeObserver(() => {
+      const tab = stripEditTabRef.current;
+      if (tab != null && tab.isConnected && isNavControlVisible(tab)) return;
+      endStripEditing();
+    });
+    observer.observe(wrap);
+    return () => observer.disconnect();
+  }, [responsive, editOrigin, editingId, endStripEditing]);
 
   const addButton = onAdd && (
     <button
@@ -659,9 +733,11 @@ export function TabBar({
 
   // One tab. `drag` carries the sortable wiring when reorder is enabled (null
   // otherwise); the markup is identical either way. `inlineEdit` renders the inline
-  // EditableText in place of the label while this tab is mid-rename — true for the
-  // (non-responsive) strip, false on the responsive path, where the single shared editor
-  // below owns renaming so the collapsed and expanded branches never double-mount it.
+  // EditableText in place of the label while this tab is mid-rename — always true for the
+  // non-responsive strip. The responsive expanded strip passes false and edits in place only
+  // for a rename that STARTED in the strip (double-click → `editOrigin === "strip"`); a rename
+  // started from the collapsed menu belongs to the single shared editor below, so the two
+  // branches never double-mount an editor.
   const renderTab = (t: TabBarItem, drag: SortableTabBits | null, inlineEdit: boolean) => (
     <div
       key={t.id}
@@ -677,7 +753,15 @@ export function TabBar({
       )}
       style={drag?.style}
       onClick={() => editingId !== t.id && onSelect(t.id)}
-      onDoubleClick={() => !t.pinned && onRename && setEditingId(t.id)}
+      onDoubleClick={(e) => {
+        if (t.pinned || !onRename) return;
+        if (responsive) {
+          stripEditTabRef.current = e.currentTarget;
+          restoreTabRef.current = null;
+        }
+        setEditingId(t.id);
+        setEditOrigin("strip");
+      }}
       onContextMenu={onTabContextMenu ? (e) => onTabContextMenu(t.id, e) : undefined}
       onKeyDown={(e) => {
         if (editingId === t.id) return;
@@ -693,14 +777,21 @@ export function TabBar({
           {t.icon}
         </span>
       )}
-      {inlineEdit && editingId === t.id ? (
+      {(inlineEdit || editOrigin === "strip") && editingId === t.id ? (
         <EditableText
           editing
           value={t.label}
           aria-label="Rename tab"
-          onCommit={(v) => onRename?.(t.id, v)}
+          onCommit={(v) => {
+            // Responsive: a blur caused by the strip being hidden mid-rename (resize) must not
+            // commit — that rename ends without saving.
+            if (responsive && !stripEditVisible()) return;
+            onRename?.(t.id, v);
+          }}
           onEditingChange={(e) => {
-            if (!e) setEditingId(null);
+            if (e) return;
+            if (responsive) endStripEditing();
+            else stopEditing();
           }}
         />
       ) : (
@@ -728,8 +819,9 @@ export function TabBar({
   );
 
   // The horizontal strip. `inlineEdit` is passed straight through to each tab; the
-  // non-responsive strip keeps the inline rename editor, the responsive expanded strip
-  // defers to the shared editor (below) so a rename is never mounted twice.
+  // non-responsive strip always keeps the inline rename editor; the responsive expanded strip
+  // passes false and renames in place only for a double-click (strip origin), deferring to the
+  // shared editor (below) for a menu-origin rename so a rename is never mounted twice.
   const renderStrip = (inlineEdit: boolean) => {
     // Pinned tabs always render plainly (never sortable) before the rest; only `rest` becomes
     // the SortableContext when reorder is on, so a pinned tab is neither draggable nor a drop
@@ -826,7 +918,11 @@ export function TabBar({
                       <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" />
                     </svg>
                   }
-                  onSelect={() => setEditingId(t.id)}
+                  onSelect={() => {
+                    restoreTabRef.current = null;
+                    setEditingId(t.id);
+                    setEditOrigin("menu");
+                  }}
                 >
                   Rename…
                 </RenameMenuItem>
@@ -850,11 +946,13 @@ export function TabBar({
       )}
     </NavigationMenu>
   );
-  // One shared rename editor, mounted OUTSIDE the menu and keyed to editingId — present for
-  // whichever branch is visible, so it survives a resize mid-rename and is never double-mounted
-  // across the hidden expanded/collapsed branches. Renders nothing unless a still-present
-  // session is being renamed (safe against item removal while editing).
-  const editingTab = editingId != null ? items.find((t) => t.id === editingId) : undefined;
+  // One shared rename editor for MENU-origin renames, mounted OUTSIDE the menu and keyed to
+  // editingId — present for whichever branch is visible, so it survives a resize mid-rename and
+  // is never double-mounted across the hidden expanded/collapsed branches. Renders nothing
+  // unless a still-present session is being renamed (safe against item removal while editing),
+  // and nothing for a strip-origin rename — that one edits in place inside its tab.
+  const editingTab =
+    editingId != null && editOrigin !== "strip" ? items.find((t) => t.id === editingId) : undefined;
   return (
     <div className="pl-tabbar-wrap pl-tabbar-wrap--responsive" ref={wrapRef}>
       {renderStrip(false)}
