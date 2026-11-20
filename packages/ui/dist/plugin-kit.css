@@ -664,7 +664,7 @@ a:hover {
 .pl-btn--danger:hover {
   background: var(--pl-color-status-error);
   border-color: var(--pl-color-status-error);
-  color: var(--pl-color-bg);
+  color: var(--pl-color-fg-on-accent);
 }
 
 /* Ghost — transparent until hover, for toolbars / inline actions. */
