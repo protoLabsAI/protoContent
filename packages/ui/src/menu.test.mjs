@@ -1956,6 +1956,106 @@ describe("collapsed TabBar switcher — selection (navigation, #609)", () => {
   });
 });
 
+// `TabBarItem.ariaLabel` — an explicit accessible name for one tab. The strip's `role="tab"` would
+// otherwise be named from content (label + Count → "Home 3") while the collapsed radio row hides
+// its badge (→ "Home"); `ariaLabel` gives both the SAME name, and is strictly additive.
+describe("TabBarItem ariaLabel — names the tab and its collapsed radio row (navigation)", () => {
+  const ARIA_ITEMS = [
+    { id: "home", label: "Home", badge: 3, pinned: true, ariaLabel: "Home, 3 new" },
+    { id: "b", label: "draft", badge: 3 },
+    { id: "c", label: "review" },
+  ];
+  const tabByLabel = (container, label) =>
+    [...container.querySelectorAll('.pl-tabbar__scroll [role="tab"], [role="tab"]')].find(
+      (t) => t.querySelector(".pl-tabbar__label")?.textContent === label,
+    ) ?? null;
+
+  it("puts aria-label on the role=tab element and leaves the visible label + Count unchanged", async () => {
+    for (const responsive of [false, true]) {
+      const m = await mountTabBar({ items: ARIA_ITEMS, initialActive: "b", responsive });
+      const tab = tabByLabel(m.container, "Home");
+      assert.ok(tab, `the Home tab renders (responsive=${responsive})`);
+      assert.equal(tab.getAttribute("role"), "tab");
+      assert.equal(tab.getAttribute("aria-label"), "Home, 3 new", "the tab carries the explicit accessible name");
+      assert.equal(tab.querySelector(".pl-tabbar__label").textContent, "Home", "the visible label text is still the label");
+      assert.equal(tab.querySelector(".pl-count").textContent, "3", "the visible Count badge is unchanged");
+      await m.cleanup();
+    }
+  });
+
+  it("keeps the close button named from the label, not from ariaLabel", async () => {
+    const m = await mountTabBar({
+      items: [{ id: "x", label: "Inbox", badge: 2, ariaLabel: "Inbox, 2 new" }, ...TABBAR_ITEMS],
+      responsive: false,
+    });
+    const tab = tabByLabel(m.container, "Inbox");
+    assert.equal(tab.getAttribute("aria-label"), "Inbox, 2 new");
+    assert.equal(tab.querySelector(".pl-tabbar__close").getAttribute("aria-label"), "Close Inbox", "close stays `Close ${label}`");
+    await m.cleanup();
+  });
+
+  it("collapsed branch: the matching menuitemradio row carries the same aria-label; typeahead still tracks the label", async () => {
+    const m = await mountTabBar({ items: ARIA_ITEMS, initialActive: "b" });
+    await m.openMenu();
+    const row = m.radios().find((r) => labelText(r) === "Home");
+    assert.ok(row, "the Home radio row renders");
+    assert.equal(row.getAttribute("role"), "menuitemradio");
+    assert.equal(row.getAttribute("aria-label"), "Home, 3 new", "the radio row carries the explicit accessible name");
+    assert.equal(labelText(row), "Home", "the row's visible primary label is unchanged");
+    assert.equal(row.querySelector(".pl-menu__badge").getAttribute("aria-hidden"), "true", "the badge slot stays aria-hidden");
+
+    // Typeahead textValue is still the label ("Home"): "h" lands on the row, "ho" keeps it there,
+    // and nothing from the aria-label ("…, 3 new") is matchable.
+    await act(async () => m.menu().focus());
+    await keydown(m.menu(), "h");
+    await flush();
+    assert.equal(document.activeElement, row, "typing 'h' jumps to the Home row (textValue = label)");
+    await keydown(document.activeElement, "o");
+    await flush();
+    assert.equal(document.activeElement, row, "'ho' still matches the label-only textValue");
+    await m.cleanup();
+
+    const n = await mountTabBar({ items: ARIA_ITEMS, initialActive: "b" });
+    await n.openMenu();
+    await act(async () => n.menu().focus());
+    await keydown(n.menu(), "ArrowDown");
+    await flush();
+    const parked = document.activeElement;
+    assert.equal(parked.getAttribute("role"), "menuitemradio", "focus parked on a row before the no-match probe");
+    await keydown(parked, "3");
+    await flush();
+    assert.equal(document.activeElement, parked, "'3' (only in the aria-label) matches nothing — the aria-label never drives typeahead");
+    await n.cleanup();
+  });
+
+  it("regression guard: an item without ariaLabel renders no aria-label on its tab or its radio row", async () => {
+    const m = await mountTabBar({ items: ARIA_ITEMS, initialActive: "b" });
+    for (const label of ["draft", "review"]) {
+      const tab = tabByLabel(m.container, label);
+      assert.ok(tab, `the ${label} tab renders`);
+      assert.equal(tab.hasAttribute("aria-label"), false, `the ${label} tab has no aria-label attribute`);
+    }
+    await m.openMenu();
+    for (const label of ["draft", "review"]) {
+      const row = m.radios().find((r) => labelText(r) === label);
+      assert.ok(row, `the ${label} radio row renders`);
+      assert.equal(row.hasAttribute("aria-label"), false, `the ${label} radio row has no aria-label attribute`);
+    }
+    await m.cleanup();
+
+    // Server output: an explicit `ariaLabel: undefined` is byte-for-byte the same as omitting it.
+    const base = { ariaLabel: "Sessions", activeId: "a", onSelect: () => {}, onClose: () => {} };
+    for (const responsive of [false, true]) {
+      const without = renderToStaticMarkup(h(TabBar, { ...base, responsive, items: TABBAR_ITEMS }));
+      const withUndefined = renderToStaticMarkup(
+        h(TabBar, { ...base, responsive, items: TABBAR_ITEMS.map((t) => ({ ...t, ariaLabel: undefined })) }),
+      );
+      assert.equal(withUndefined, without, `no ariaLabel → unchanged markup (responsive=${responsive})`);
+      assert.equal(/role="tab"[^>]*aria-label=/.test(without), false, "no role=tab carries an aria-label");
+    }
+  });
+});
+
 describe("collapsed TabBar switcher — background management never selects (navigation, #609)", () => {
   it("closing a background session calls onClose for that id and never selects it", async () => {
     const m = await mountTabBar({ initialActive: "a" });
