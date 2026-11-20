@@ -280,6 +280,48 @@ export const PinnedFirst: Story = {
   },
 };
 
+/** `ariaLabel` — an explicit accessible name for one tab. Without it the pinned "Home" tab is
+ *  named from its content ("Home 3") in the strip and just "Home" in the collapsed menu's radio
+ *  row (the row's badge slot is aria-hidden), so the unread count is lost there. With
+ *  `ariaLabel: "Home, 3 new"` both the `role="tab"` and the `role="menuitemradio"` row announce
+ *  "Home, 3 new"; the visible label and Count are unchanged. Narrow the canvas to see the
+ *  collapsed switcher. */
+export const WithAriaLabel: Story = {
+  render: () => {
+    function Demo() {
+      const [tabs, setTabs] = useState<TabBarItem[]>([
+        { id: "home", label: "Home", badge: 3, pinned: true, ariaLabel: "Home, 3 new" },
+        { id: "a", label: "research" },
+        { id: "b", label: "draft" },
+      ]);
+      const [active, setActive] = useState("a");
+      return (
+        <div style={{ maxWidth: 520 }}>
+          <TabBar
+            responsive
+            ariaLabel="Sessions"
+            items={tabs}
+            activeId={active}
+            onSelect={setActive}
+            onClose={(id) => {
+              setTabs((ts) => {
+                const next = ts.filter((t) => t.id !== id);
+                if (id === active && next[0]) setActive(next[0].id);
+                return next;
+              });
+            }}
+            onRename={(id, label) => setTabs((ts) => ts.map((t) => (t.id === id ? { ...t, label } : t)))}
+          />
+          <p style={{ fontFamily: "var(--pl-font-mono)", fontSize: 12, color: "var(--pl-color-fg-muted)" }}>
+            active: {active} · the pinned Home tab is announced as "Home, 3 new"
+          </p>
+        </div>
+      );
+    }
+    return <Demo />;
+  },
+};
+
 /** `pinned` under the responsive collapse: pinned at a container narrower than the ~26rem
  *  threshold. The strip collapses to the ghost trigger + DS menu — the pinned "Conversations"
  *  tab is the FIRST radio row and is absent from the per-session Manage section (it has no
