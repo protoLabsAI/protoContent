@@ -271,6 +271,10 @@ export type RadioItemProps = {
   icon?: ReactNode;
   /** Trailing decorative badge — e.g. a count or "New" (excluded from name + typeahead). */
   badge?: ReactNode;
+  /** Accessible name for the row. Overrides the name built from the primary label — use it to
+   *  fold the (aria-hidden) badge's meaning into the name, e.g. "Home, 3 new". Typeahead still
+   *  follows `textValue`. Omitted → no `aria-label` attribute is rendered. */
+  ariaLabel?: string;
   disabled?: boolean;
   /** Rich primary label slot — may be any ReactNode (emphasis, truncation, etc.). */
   children: ReactNode;
@@ -280,12 +284,13 @@ export type RadioItemProps = {
  *  selection on pointer / Enter / Space (skipping disabled rows). The check indicator,
  *  icon and badge are `aria-hidden` so only the primary label contributes to the
  *  accessible name; `textValue` keeps typeahead label-only for the same reason. */
-export function RadioItem({ value, textValue, icon, badge, disabled, children }: RadioItemProps) {
+export function RadioItem({ value, textValue, icon, badge, ariaLabel, disabled, children }: RadioItemProps) {
   return (
     <RDropdown.RadioItem
       className="pl-menu__item pl-menu__item--radio"
       value={value}
       textValue={textValue}
+      aria-label={ariaLabel}
       disabled={disabled}
     >
       <span className="pl-menu__radio-check" aria-hidden>

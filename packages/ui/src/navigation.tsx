@@ -442,6 +442,10 @@ export type TabBarItem = {
    *  is never draggable and is never a drop target, and is left out of the collapsed menu's
    *  Manage section. It still selects, takes `icon` and `badge`, and fires `onTabContextMenu`. */
   pinned?: boolean;
+  /** Accessible name for this tab. Overrides the name built from label + badge, in the strip
+   *  AND in the collapsed menu's radio row. Include the badge meaning yourself
+   *  (e.g. 'Home, 3 new'). */
+  ariaLabel?: string;
 };
 
 // Sortable wiring handed to a tab when drag-to-reorder is enabled.
@@ -745,6 +749,7 @@ export function TabBar({
       role="tab"
       tabIndex={0}
       aria-selected={t.id === activeId}
+      aria-label={t.ariaLabel}
       className={cx(
         "pl-tabbar__tab",
         t.id === activeId && "pl-tabbar__tab--active",
@@ -895,7 +900,7 @@ export function TabBar({
     <NavigationMenu label={menuLabel} trigger={switcherTrigger} handoff={handoff} className="pl-tabbar__menu">
       <RadioGroup label={menuLabel} value={activeId} onValueChange={onSelect}>
         {switcherItems.map((t) => (
-          <RadioItem key={t.id} value={t.id} textValue={t.label} icon={t.icon} badge={t.badge}>
+          <RadioItem key={t.id} value={t.id} textValue={t.label} icon={t.icon} badge={t.badge} ariaLabel={t.ariaLabel}>
             {t.label}
           </RadioItem>
         ))}
