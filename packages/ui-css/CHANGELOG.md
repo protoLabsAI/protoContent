@@ -1,5 +1,7 @@
 # @protolabsai/ui-css
 
+## 0.75.0
+
 ## 0.74.1
 
 ### Patch Changes
