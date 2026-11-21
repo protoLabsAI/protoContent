@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useId, useState } from "react";
+import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { converter, formatHex, formatRgb, parse } from "culori";
 import { Badge, Button } from "./primitives";
 import { cx } from "./internal";
@@ -358,13 +358,21 @@ export function ThemePanel({
   className,
   presets: extraPresets = [],
   families: extraFamilies = [],
+  onChange,
 }: {
   className?: string;
   /** Extra read-only single-mode presets, listed under "Saved" with the user's own. */
   presets?: ThemePreset[];
   /** Extra theme families, listed after the built-ins in their group. */
   families?: ThemeFamily[];
+  /** Fires after each change the panel saves, with the blob it saved; not on mount.
+   *  The blob is the one written to `localStorage["pl-theme"]` (it fires even when that
+   *  write fails), so a host can compare it against its own saved theme. */
+  onChange?: (theme: StoredTheme) => void;
 }) {
+  // The latest `onChange`, so `persist` stays stable and never calls a stale callback.
+  const onChangeRef = useRef(onChange);
+  onChangeRef.current = onChange;
   const [mode, setMode] = useState<ThemeMode>("dark");
   const [overrides, setOverrides] = useState<Record<string, string>>({});
   // The active theme family (drives the toggle), the tokens edited on top of it, and the
@@ -418,17 +426,18 @@ export function ThemePanel({
   type Look = { mode: ThemeMode; overrides: Record<string, string>; preset: string | null; edits: string[]; saved: string | null };
 
   const persist = useCallback((look: Look) => {
+    const blob: StoredTheme = { mode: look.mode, overrides: look.overrides };
+    if (look.preset) {
+      blob.preset = look.preset;
+      blob.edits = look.edits;
+    }
+    if (look.saved) blob.saved = look.saved;
     try {
-      const blob: StoredTheme = { mode: look.mode, overrides: look.overrides };
-      if (look.preset) {
-        blob.preset = look.preset;
-        blob.edits = look.edits;
-      }
-      if (look.saved) blob.saved = look.saved;
       localStorage.setItem(LS_THEME, JSON.stringify(blob));
     } catch {
       /* ignore */
     }
+    onChangeRef.current?.(blob);
   }, []);
 
   const baseOf = (cssVar: string) => (mode === "light" ? LIGHT : DARK)[cssVar];

@@ -11,7 +11,7 @@ import assert from "node:assert/strict";
 import { act } from "react";
 import { Window } from "happy-dom";
 
-import type { ThemePreset } from "../theming";
+import type { StoredTheme, ThemePreset } from "../theming";
 
 // ── DOM globals (must exist before react-dom/client loads, hence the dynamic
 // imports below — static imports would hoist above this setup) ─────────────────
@@ -57,11 +57,13 @@ let mounts: Array<{ root: Root; container: HTMLElement }> = [];
 
 /** Mount the panel. It opens on the preset gallery; `customize` switches to the
  *  token rows first, for tests that read or edit individual values. */
-async function renderPanel(opts: { customize?: boolean; presets?: ThemePreset[] } = {}): Promise<HTMLElement> {
+async function renderPanel(
+  opts: { customize?: boolean; presets?: ThemePreset[]; onChange?: (theme: StoredTheme) => void } = {},
+): Promise<HTMLElement> {
   const container = document.createElement("div");
   document.body.appendChild(container);
   const root = createRoot(container);
-  await act(async () => root.render(<ThemePanel presets={opts.presets} />));
+  await act(async () => root.render(<ThemePanel presets={opts.presets} onChange={opts.onChange} />));
   mounts.push({ root, container });
   if (opts.customize) await click(buttonByText("customize"));
   return container;
@@ -1053,5 +1055,159 @@ describe("ThemePanel preset gallery", () => {
     await typeInto(valueInputFor("--pl-color-accent-fg"), "#123456");
     await click(buttonByText("Copy DTCG"));
     assert.equal(JSON.parse(clip).light.color.accent.accentFg.$value, "#123456");
+  });
+});
+
+describe("ThemePanel onChange", () => {
+  const stored = () => JSON.parse(win.localStorage.getItem("pl-theme")!);
+  /** A recording `onChange`: every blob the panel reported, in order. */
+  const recorder = () => {
+    const calls: StoredTheme[] = [];
+    return { calls, onChange: (t: StoredTheme) => void calls.push(t), last: () => calls[calls.length - 1] };
+  };
+  const presetNameInput = (container: HTMLElement) =>
+    container.querySelector('input[aria-label="Preset name"]') as HTMLInputElement;
+
+  it("does not fire on mount — with nothing stored, or with a stored theme to read", async () => {
+    const empty = recorder();
+    await renderPanel({ onChange: empty.onChange });
+    assert.equal(empty.calls.length, 0);
+
+    win.localStorage.setItem("pl-theme", JSON.stringify(themeFamilyBlob("walnut", "light")));
+    const restored = recorder();
+    await renderPanel({ onChange: restored.onChange });
+    assert.equal(restored.calls.length, 0);
+  });
+
+  it("applying a family tile fires once with the persisted blob", async () => {
+    const rec = recorder();
+    await renderPanel({ onChange: rec.onChange });
+    const f = THEME_FAMILIES.find((x) => x.id === "claudia")!;
+    await chooseFamily("claudia");
+    assert.equal(rec.calls.length, 1);
+    assert.deepEqual(rec.calls[0], stored());
+    assert.deepEqual(rec.calls[0], { mode: "dark", overrides: f.dark, preset: "claudia", edits: [] });
+  });
+
+  it("editing a token fires with the new overrides including that token", async () => {
+    const rec = recorder();
+    await renderPanel({ customize: true, onChange: rec.onChange });
+    assert.equal(rec.calls.length, 0, "switching views is not a change");
+    await typeInto(valueInputFor("--pl-color-accent"), "#123456");
+    assert.equal(rec.calls.length, 1);
+    assert.equal(rec.calls[0].overrides["--pl-color-accent"], "#123456");
+    assert.deepEqual(rec.calls[0], stored());
+    assert.deepEqual(rec.calls[0], { mode: "dark", overrides: { "--pl-color-accent": "#123456" } });
+  });
+
+  it("the light/dark toggle fires with the persisted blob — within a family and without one", async () => {
+    const rec = recorder();
+    await renderPanel({ onChange: rec.onChange });
+    // No family: only the base flips.
+    await click(buttonByText("light"));
+    assert.equal(rec.calls.length, 1);
+    assert.deepEqual(rec.last(), stored());
+    assert.deepEqual(rec.last(), { mode: "light", overrides: {} });
+
+    // Within a family: moves to the family's other variant.
+    const f = THEME_FAMILIES.find((x) => x.id === "amber")!;
+    await chooseFamily("amber");
+    await click(buttonByText("dark"));
+    assert.equal(rec.calls.length, 3);
+    assert.deepEqual(rec.last(), stored());
+    assert.deepEqual(rec.last(), { mode: "dark", overrides: f.dark, preset: "amber", edits: [] });
+
+    // Picking the mode already active changes nothing, so nothing fires.
+    await click(buttonByText("dark"));
+    assert.equal(rec.calls.length, 3);
+  });
+
+  it("Reset fires with the persisted (cleared) blob", async () => {
+    const rec = recorder();
+    await renderPanel({ onChange: rec.onChange });
+    const f = THEME_FAMILIES.find((x) => x.id === "amber")!;
+    await chooseFamily("amber");
+    await click(buttonByText(`Reset (${Object.keys(f.dark).length})`));
+    assert.equal(rec.calls.length, 2);
+    assert.deepEqual(rec.last(), stored());
+    assert.deepEqual(rec.last(), { mode: "dark", overrides: {} });
+  });
+
+  it("applying a saved/host preset fires with the persisted blob", async () => {
+    const host: ThemePreset = { id: "host-look", name: "Host look", mode: "light", overrides: { "--pl-color-accent": "#ff8800" } };
+    const rec = recorder();
+    const container = await renderPanel({ presets: [host], onChange: rec.onChange });
+    await click(container.querySelector('button[data-preset="host-look"]')!);
+    assert.equal(rec.calls.length, 1);
+    assert.deepEqual(rec.last(), stored());
+    assert.deepEqual(rec.last(), { mode: "light", overrides: host.overrides, saved: "host-look" });
+  });
+
+  it("applying an imported palette fires with the persisted blob; previewing does not", async () => {
+    const rec = recorder();
+    await renderPanel({ onChange: rec.onChange });
+    const overrides = { "--pl-color-accent": "#f59e0b", "--pl-color-bg": "#101014" };
+    await click(buttonByText("Import"));
+    await typeIntoArea(importTextarea(), JSON.stringify({ mode: "dark", overrides }));
+    await click(buttonByText("Preview"));
+    assert.equal(rec.calls.length, 0, "a preview saves nothing");
+    await click(buttonByText("Apply"));
+    assert.equal(rec.calls.length, 1);
+    assert.deepEqual(rec.last(), stored());
+    assert.deepEqual(rec.last(), { mode: "dark", overrides });
+  });
+
+  it("saving a preset fires with the persisted blob, marked as that preset", async () => {
+    const rec = recorder();
+    const container = await renderPanel({ onChange: rec.onChange });
+    const f = THEME_FAMILIES.find((x) => x.id === "plum")!;
+    await chooseFamily("plum");
+    await typeInto(presetNameInput(container), "Mine");
+    assert.equal(rec.calls.length, 1, "typing a preset name is not a change");
+    await click(buttonByText("Save"));
+    assert.equal(rec.calls.length, 2);
+    assert.deepEqual(rec.last(), stored());
+    assert.deepEqual(rec.last(), { mode: "dark", overrides: f.dark, preset: "plum", edits: [], saved: "user-mine" });
+  });
+
+  it("still fires with the blob when localStorage.setItem throws", async () => {
+    const rec = recorder();
+    await renderPanel({ onChange: rec.onChange });
+    const f = THEME_FAMILIES.find((x) => x.id === "claudia")!;
+    const storage = g.localStorage;
+    // The panel reads the bare `localStorage` global; swap in one whose writes fail.
+    g.localStorage = {
+      getItem: (k: string) => storage.getItem(k),
+      setItem: () => {
+        throw new Error("QuotaExceededError");
+      },
+    };
+    try {
+      await chooseFamily("claudia");
+    } finally {
+      g.localStorage = storage;
+    }
+    assert.equal(win.localStorage.getItem("pl-theme"), null, "the write really failed");
+    assert.equal(rec.calls.length, 1);
+    assert.deepEqual(rec.calls[0], { mode: "dark", overrides: f.dark, preset: "claudia", edits: [] });
+  });
+
+  it("calls the newest onChange after the host re-renders with a new function", async () => {
+    const first = recorder();
+    const second = recorder();
+    const container = await renderPanel({ onChange: first.onChange });
+    const { root } = mounts.find((m) => m.container === container)!;
+    await act(async () => root.render(<ThemePanel onChange={second.onChange} />));
+    await chooseFamily("claudia");
+    assert.equal(first.calls.length, 0, "the first callback is never called");
+    assert.equal(second.calls.length, 1);
+    assert.deepEqual(second.calls[0], stored());
+  });
+
+  it("without onChange the panel still persists as before", async () => {
+    await renderPanel();
+    const f = THEME_FAMILIES.find((x) => x.id === "claudia")!;
+    await chooseFamily("claudia");
+    assert.deepEqual(stored(), { mode: "dark", overrides: f.dark, preset: "claudia", edits: [] });
   });
 });
