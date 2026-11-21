@@ -1,5 +1,15 @@
 # @protolabsai/ui
 
+## 0.76.0
+
+### Minor Changes
+
+- 844d059: ThemePanel: `onChange(theme)` callback fires with the saved theme blob after every change, so hosts can track unsaved state.
+
+### Patch Changes
+
+- @protolabsai/ui-css@0.76.0
+
 ## 0.75.1
 
 ### Patch Changes
