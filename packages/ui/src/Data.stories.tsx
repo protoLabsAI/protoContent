@@ -1,9 +1,12 @@
 import type { Meta, StoryObj } from "@storybook/react";
+import type { CSSProperties } from "react";
 import { useState } from "react";
 import { Badge, Button } from "./primitives";
 import { Grid as LayoutGrid } from "./layout";
 import {
   Alert,
+  FlowNode,
+  FlowPort,
   ImageThumb,
   Progress,
   ScrollArea,
@@ -17,7 +20,8 @@ import {
   ThumbnailStrip,
   Tr,
 } from "./data";
-import type { ThumbnailStripItem } from "./data";
+import type { FlowNodeStatus, ThumbnailStripItem } from "./data";
+import { flatten, light, tokens } from "@protolabsai/design/tokens";
 
 const meta: Meta = { title: "Components/Data" };
 export default meta;
@@ -331,4 +335,127 @@ export const LoadingAndPruned: Story = {
     }
     return <Demo />;
   },
+};
+
+// ── FlowNode (graph-node card for node editors) ─────────────────────────────────
+const FLOW_STATUSES: FlowNodeStatus[] = ["queued", "running", "done", "failed", "gated", "cancelled", "skipped"];
+
+/** All three kinds, every status, and text / json / branch / control ports. */
+function FlowNodeGallery() {
+  const [selected, setSelected] = useState("draft");
+  return (
+    <div style={{ display: "grid", gap: "var(--pl-space-6)" }}>
+      <div style={{ display: "flex", flexWrap: "wrap", gap: "var(--pl-space-6)", alignItems: "flex-start" }}>
+        <FlowNode
+          title="Draft release notes"
+          kind="agent"
+          meta="claude-sonnet · writer"
+          status="running"
+          selected={selected === "draft"}
+          onClick={() => setSelected("draft")}
+          ports={
+            <>
+              <FlowPort side="in" name="trigger" control />
+              <FlowPort side="in" name="changelog" type="text" />
+              <FlowPort side="out" name="draft" type="text" />
+            </>
+          }
+          footer={{ text: "streaming…", timing: "12.4s" }}
+        />
+        <FlowNode
+          title="parse_changesets.ts"
+          kind="code"
+          meta="return changesets.map(toEntry)"
+          status="done"
+          selected={selected === "parse"}
+          onClick={() => setSelected("parse")}
+          ports={[
+            { side: "in", name: "files", type: "json" },
+            { side: "out", name: "entries", type: "json" },
+          ]}
+          footer={{ text: "done", timing: "0.8s" }}
+        />
+        <FlowNode
+          title="Has breaking change?"
+          kind="condition"
+          kindLabel="if"
+          meta="entries.some(e => e.major)"
+          status="gated"
+          gated
+          selected={selected === "cond"}
+          onClick={() => setSelected("cond")}
+          ports={[
+            { side: "in", name: "entries", type: "json" },
+            { side: "out", name: "yes", type: "branch" },
+            { side: "out", name: "no", type: "branch" },
+          ]}
+          footer={{ text: "awaiting approval" }}
+        />
+      </div>
+      <div style={{ display: "flex", flexWrap: "wrap", gap: "var(--pl-space-4)", alignItems: "flex-start" }}>
+        {FLOW_STATUSES.map((status) => (
+          <FlowNode
+            key={status}
+            title={`Step ${status}`}
+            kind="agent"
+            meta="status border"
+            status={status}
+            ports={<FlowPort side="out" name="out" type="text" />}
+            footer={{ text: status }}
+          />
+        ))}
+      </div>
+    </div>
+  );
+}
+
+// Theme vars from the design package's plain-ESM tokens module (not the
+// tokens.json-backed ./themes/base, which node's story-render tests can't import
+// without a JSON import attribute).
+const FLOW_DARK = flatten({ color: tokens.color }, "--pl", {});
+const FLOW_LIGHT = { ...FLOW_DARK, ...flatten({ color: light.color }, "--pl", {}) };
+
+function FlowThemeColumn({ mode }: { mode: "light" | "dark" }) {
+  const vars = (mode === "light" ? FLOW_LIGHT : FLOW_DARK) as unknown as CSSProperties;
+  return (
+    <div
+      data-theme={mode}
+      style={{
+        ...vars,
+        padding: "var(--pl-space-6)",
+        background: "var(--pl-color-bg)",
+        color: "var(--pl-color-fg)",
+        border: "var(--pl-border-width) solid var(--pl-color-border)",
+        borderRadius: "var(--pl-radius-lg)",
+        display: "grid",
+        gap: "var(--pl-space-3)",
+      }}
+    >
+      <span style={{ fontSize: "var(--pl-font-size-sm)", color: "var(--pl-color-fg-muted)" }}>{mode}</span>
+      <FlowNodeGallery />
+    </div>
+  );
+}
+
+/** FlowNode in dark AND light at once: each column re-scopes the tokens. */
+export const FlowNodes: Story = {
+  render: () => (
+    <div style={{ display: "grid", gap: "var(--pl-space-4)" }}>
+      <FlowThemeColumn mode="dark" />
+      <FlowThemeColumn mode="light" />
+    </div>
+  ),
+};
+
+/** Width is a custom property: `--pl-flownode-width`. */
+export const FlowNodeWide: Story = {
+  render: () => (
+    <FlowNode
+      title="A much longer step title that still ellipsizes at the wider width"
+      kind="agent"
+      meta="claude-opus · planner"
+      style={{ "--pl-flownode-width": "calc(var(--pl-space-12) * 6)" } as CSSProperties}
+      ports={[{ side: "out", name: "plan", type: "json" }]}
+    />
+  ),
 };
