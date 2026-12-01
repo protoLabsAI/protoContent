@@ -471,3 +471,231 @@
   font-size: var(--pl-font-size-sm);
   user-select: none;
 }
+
+/* ── FlowNode (presentational graph node for node editors) ───────────────────── */
+/* Renderer-agnostic: the consumer wraps it in its own graph-library node and puts
+   Handles on [data-port-anchor]. Every size is token arithmetic:
+   width 184px = space-2 × 23, header 30px = space-3 × 2.5, meta 22px = space-1 × 5.5,
+   port row 20px = space-5. Override the width with --pl-flownode-width. */
+.pl-flownode {
+  --pl-flownode-width: calc(var(--pl-space-2) * 23);
+  --pl-flownode-border: var(--pl-color-border-strong);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  width: var(--pl-flownode-width);
+  margin: 0;
+  padding: 0;
+  font-family: inherit;
+  font-size: var(--pl-font-size-xs);
+  line-height: 1.3;
+  text-align: left;
+  color: var(--pl-color-fg);
+  background: var(--pl-color-bg-raised);
+  border: var(--pl-border-width) solid var(--pl-flownode-border);
+  border-radius: var(--pl-radius-md);
+  transition:
+    border-color var(--pl-motion-fast) var(--pl-motion-ease),
+    box-shadow var(--pl-motion-fast) var(--pl-motion-ease);
+}
+.pl-flownode--interactive {
+  appearance: none;
+  cursor: pointer;
+}
+.pl-flownode--interactive:focus-visible {
+  outline: 2px solid var(--pl-color-focus);
+  outline-offset: 2px;
+}
+
+/* Status borders. skipped is dashed + muted, deliberately NOT an error treatment;
+   queued / cancelled keep the default border. */
+.pl-flownode--running {
+  --pl-flownode-border: var(--pl-color-status-info);
+}
+.pl-flownode--gated {
+  --pl-flownode-border: var(--pl-color-status-warning);
+}
+.pl-flownode--failed {
+  --pl-flownode-border: var(--pl-color-status-error);
+}
+.pl-flownode--done {
+  --pl-flownode-border: color-mix(in oklch, var(--pl-color-status-success) 55%, transparent);
+}
+.pl-flownode--skipped {
+  border-style: dashed;
+  background: var(--pl-color-bg);
+}
+.pl-flownode--skipped .pl-flownode__title {
+  color: var(--pl-color-fg-muted);
+}
+/* Selected: accent border + a 1px accent ring (after status so it wins). */
+.pl-flownode--selected {
+  --pl-flownode-border: var(--pl-color-accent);
+  box-shadow: 0 0 0 var(--pl-border-width) var(--pl-color-accent);
+}
+
+.pl-flownode__header {
+  display: flex;
+  align-items: center;
+  gap: var(--pl-space-2);
+  height: calc(var(--pl-space-3) * 2.5);
+  padding: 0 var(--pl-space-2);
+  border-radius: var(--pl-radius-md) var(--pl-radius-md) 0 0;
+}
+.pl-flownode__kind {
+  flex: none;
+  padding: 0 var(--pl-space-1);
+  font-family: var(--pl-font-mono);
+  font-size: var(--pl-font-size-2xs);
+  line-height: var(--pl-space-4);
+  color: var(--pl-color-fg-muted);
+  border: var(--pl-border-width) solid transparent;
+  border-radius: var(--pl-radius-md);
+}
+.pl-flownode__title {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-weight: 600;
+}
+.pl-flownode__gate {
+  flex: none;
+  padding: 0 var(--pl-space-1);
+  font-family: var(--pl-font-mono);
+  font-size: var(--pl-font-size-2xs);
+  line-height: var(--pl-space-4);
+  color: var(--pl-color-fg);
+  border: var(--pl-border-width) solid var(--pl-color-status-warning);
+  border-radius: var(--pl-radius-md);
+}
+
+/* kind: code → subtle header + mono title; condition → stronger kind tag. */
+.pl-flownode--kind-code .pl-flownode__header {
+  background: var(--pl-color-bg-subtle);
+}
+.pl-flownode--kind-code .pl-flownode__title {
+  font-family: var(--pl-font-mono);
+  font-weight: 500;
+}
+.pl-flownode--kind-condition .pl-flownode__kind {
+  font-weight: 600;
+  color: var(--pl-color-fg);
+  background: var(--pl-color-bg-subtle);
+  border-color: var(--pl-color-border-strong);
+}
+
+.pl-flownode__meta {
+  display: block;
+  height: calc(var(--pl-space-1) * 5.5);
+  padding: 0 var(--pl-space-2);
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: var(--pl-font-size-2xs);
+  line-height: calc(var(--pl-space-1) * 5.5);
+  color: var(--pl-color-fg-muted);
+  border-top: var(--pl-border-width) solid var(--pl-color-border);
+}
+.pl-flownode__meta--mono {
+  font-family: var(--pl-font-mono);
+}
+
+/* Sections below the header each draw their own top rule, so any combination of
+   meta / ports / footer gets exactly one divider between neighbours. */
+.pl-flownode__ports {
+  display: flex;
+  flex-direction: column;
+  padding: var(--pl-space-1) 0;
+  border-top: var(--pl-border-width) solid var(--pl-color-border);
+}
+
+.pl-flownode__footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--pl-space-2);
+  padding: var(--pl-space-1) var(--pl-space-2);
+  font-size: var(--pl-font-size-2xs);
+  color: var(--pl-color-fg-muted);
+  border-top: var(--pl-border-width) solid var(--pl-color-border);
+}
+.pl-flownode__timing {
+  margin-left: auto;
+  font-family: var(--pl-font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── FlowPort (one 20px port row + its edge anchor) ──────────────────────────── */
+/* Type is a SHAPE, never colour alone: text = hollow circle, json = filled diamond,
+   branch = outward triangle, control = dashed circle. */
+.pl-flowport {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--pl-space-2);
+  box-sizing: border-box;
+  height: var(--pl-space-5);
+  padding: 0 var(--pl-space-3);
+  font-size: var(--pl-font-size-2xs);
+  color: var(--pl-color-fg);
+}
+.pl-flowport--out {
+  flex-direction: row-reverse;
+}
+.pl-flowport__name {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.pl-flowport__type {
+  margin-inline-start: auto;
+  font-family: var(--pl-font-mono);
+  color: var(--pl-color-fg-subtle);
+}
+.pl-flowport--out .pl-flowport__type {
+  margin-inline-start: 0;
+  margin-inline-end: auto;
+}
+/* The anchor straddles the node edge so a renderer's Handle centres on the border. */
+.pl-flowport__anchor {
+  position: absolute;
+  top: 50%;
+  box-sizing: border-box;
+  width: var(--pl-space-2);
+  height: var(--pl-space-2);
+  transform: translate(-50%, -50%);
+}
+.pl-flowport--in .pl-flowport__anchor {
+  left: 0;
+}
+.pl-flowport--out .pl-flowport__anchor {
+  left: 100%;
+}
+.pl-flowport__anchor--text {
+  background: var(--pl-color-bg-raised);
+  border: var(--pl-border-width) solid var(--pl-color-fg-muted);
+  border-radius: 50%;
+}
+.pl-flowport__anchor--json {
+  width: calc(var(--pl-space-2) * 0.75);
+  height: calc(var(--pl-space-2) * 0.75);
+  background: var(--pl-color-fg-muted);
+  transform: translate(-50%, -50%) rotate(45deg);
+}
+.pl-flowport__anchor--branch {
+  background: var(--pl-color-fg-muted);
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
+}
+.pl-flowport__anchor--control {
+  width: var(--pl-space-2);
+  height: var(--pl-space-2);
+  background: var(--pl-color-bg-raised);
+  border: var(--pl-border-width) dashed var(--pl-color-fg-muted);
+  border-radius: 50%;
+  clip-path: none;
+  transform: translate(-50%, -50%);
+}

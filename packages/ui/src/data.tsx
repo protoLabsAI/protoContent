@@ -1,12 +1,14 @@
 import type {
+  CSSProperties,
   HTMLAttributes,
   KeyboardEvent as ReactKeyboardEvent,
+  MouseEvent as ReactMouseEvent,
   ReactNode,
   TableHTMLAttributes,
   TdHTMLAttributes,
   ThHTMLAttributes,
 } from "react";
-import { createContext, Fragment, useContext, useRef, useState } from "react";
+import { createContext, Fragment, isValidElement, useContext, useRef, useState } from "react";
 import { cx } from "./internal";
 import type { Status } from "./internal";
 
@@ -507,6 +509,219 @@ export function ThumbnailStrip({
           </Fragment>
         );
       })}
+    </div>
+  );
+}
+
+// ── FlowNode + FlowPort (presentational graph node for node editors) ────────────
+
+/** Step kind. The three built-ins get distinct treatments (code: subtle header +
+ *  mono title; condition: stronger kind tag); any other string renders as a plain
+ *  agent-style node. The kind tag TEXT always carries the difference, never colour
+ *  alone. */
+export type FlowNodeKind = "agent" | "code" | "condition" | (string & {});
+export type FlowNodeStatus = "queued" | "running" | "done" | "failed" | "gated" | "cancelled" | "skipped";
+export type FlowPortType = "text" | "json" | "branch";
+export type FlowPortSide = "in" | "out";
+
+export type FlowPortProps = {
+  /** Port name, shown on the row and exposed as `data-port-anchor` on the anchor. */
+  name: string;
+  /** Data type — drawn as a SHAPE: text = hollow circle, json = filled diamond,
+   *  branch = outward triangle. */
+  type?: FlowPortType;
+  /** `in` anchors sit on the node's left edge, `out` on its right edge. */
+  side: FlowPortSide;
+  /** Control (sequencing) port — a dashed circle regardless of `type`. */
+  control?: boolean;
+  className?: string;
+};
+
+/** One 20px port row with an edge anchor. The anchor (`[data-port-anchor]`) is
+ *  the element a renderer (e.g. React Flow) positions its Handle on; it carries
+ *  `data-port-anchor=<name>`, `data-port-side`, `data-port-type`. No graph-library
+ *  dependency — FlowPort only draws. */
+export function FlowPort({ name, type = "text", side, control, className }: FlowPortProps) {
+  return (
+    <span
+      className={cx("pl-flowport", `pl-flowport--${side}`, className)}
+      data-port-side={side}
+      data-port-type={type}
+    >
+      <span
+        className={cx(
+          "pl-flowport__anchor",
+          `pl-flowport__anchor--${type}`,
+          control && "pl-flowport__anchor--control",
+        )}
+        data-port-anchor={name}
+        data-port-side={side}
+        data-port-type={type}
+        data-port-control={control ? "" : undefined}
+        aria-hidden
+      />
+      <span className="pl-flowport__name">{name}</span>
+      <span className="pl-flowport__type">{control ? "control" : type}</span>
+    </span>
+  );
+}
+
+/** Structured footer: status text on the left, timing (mono) on the right. */
+export type FlowNodeFooter = { text?: ReactNode; timing?: ReactNode };
+
+export type FlowNodeProps = {
+  title: string;
+  kind: FlowNodeKind;
+  /** Visible kind-tag text; defaults to `kind`. */
+  kindLabel?: ReactNode;
+  /** One-line summary under the header (model, expression, snippet…). */
+  meta?: ReactNode;
+  /** Render `meta` in the mono face. Defaults to true for `code` and `condition`
+   *  (code / expressions), false otherwise. */
+  metaMono?: boolean;
+  status?: FlowNodeStatus;
+  /** Human-in-the-loop gate: shows a "gate" mark and adds "human gate" to the name. */
+  gated?: boolean;
+  selected?: boolean;
+  /** `<FlowPort>` elements, or an array of FlowPort props. */
+  ports?: ReactNode | FlowPortProps[];
+  /** Free-form footer, or `{ text, timing }`. */
+  footer?: ReactNode | FlowNodeFooter;
+  /** When set, the node renders as a native `<button type="button">` with
+   *  `aria-pressed={selected}`. */
+  onClick?: (event: ReactMouseEvent<HTMLButtonElement>) => void;
+  className?: string;
+  style?: CSSProperties;
+};
+
+const FLOW_STATUS_DOT: Record<FlowNodeStatus, { status: Status; pulse?: boolean }> = {
+  queued: { status: "neutral" },
+  running: { status: "info", pulse: true },
+  done: { status: "success" },
+  failed: { status: "error" },
+  gated: { status: "warning" },
+  cancelled: { status: "neutral" },
+  skipped: { status: "neutral" },
+};
+
+/** Accessible name: "<title>, <kind> step[, human gate][, <status>]". */
+export function flowNodeLabel({
+  title,
+  kind,
+  gated,
+  status,
+}: Pick<FlowNodeProps, "title" | "kind" | "gated" | "status">): string {
+  let label = `${title}, ${kind} step`;
+  if (gated) label += ", human gate";
+  if (status) label += `, ${status}`;
+  return label;
+}
+
+function isPortPropsArray(ports: unknown): ports is FlowPortProps[] {
+  return (
+    Array.isArray(ports) &&
+    ports.length > 0 &&
+    ports.every((p) => p != null && typeof p === "object" && !isValidElement(p) && "name" in p && "side" in p)
+  );
+}
+
+function isFooterObject(footer: unknown): footer is FlowNodeFooter {
+  return (
+    footer != null &&
+    typeof footer === "object" &&
+    !Array.isArray(footer) &&
+    !isValidElement(footer) &&
+    ("text" in footer || "timing" in footer)
+  );
+}
+
+/** Presentational graph-node card for node editors (Workflows Studio). Renderer-
+ *  agnostic: wrap it in your own React Flow node and place Handles on the
+ *  `[data-port-anchor]` elements. Width defaults to 184px; override with the
+ *  `--pl-flownode-width` custom property. A `<div role="group">` by default, a
+ *  native toggle `<button>` when `onClick` is passed. Every child is a `<span>` so
+ *  the button variant stays valid phrasing content. */
+export function FlowNode({
+  title,
+  kind,
+  kindLabel,
+  meta,
+  metaMono,
+  status,
+  gated,
+  selected,
+  ports,
+  footer,
+  onClick,
+  className,
+  style,
+}: FlowNodeProps) {
+  const label = flowNodeLabel({ title, kind, gated, status });
+  const mono = metaMono ?? (kind === "code" || kind === "condition");
+  const dot = status ? FLOW_STATUS_DOT[status] : null;
+
+  const portNodes = isPortPropsArray(ports)
+    ? ports.map((p) => <FlowPort key={`${p.side}:${p.name}`} {...p} />)
+    : ports;
+
+  const footerNode = isFooterObject(footer) ? (
+    <>
+      {footer.text != null && <span className="pl-flownode__footer-text">{footer.text}</span>}
+      {footer.timing != null && <span className="pl-flownode__timing">{footer.timing}</span>}
+    </>
+  ) : (
+    footer
+  );
+
+  const inner = (
+    <>
+      <span className="pl-flownode__header">
+        <span className="pl-flownode__kind">{kindLabel ?? kind}</span>
+        <span className="pl-flownode__title" title={title}>
+          {title}
+        </span>
+        {gated && <span className="pl-flownode__gate">gate</span>}
+        {dot && <StatusDot status={dot.status} pulse={dot.pulse} />}
+      </span>
+      {meta != null && (
+        <span className={cx("pl-flownode__meta", mono && "pl-flownode__meta--mono")}>{meta}</span>
+      )}
+      {portNodes != null && portNodes !== false && (!Array.isArray(portNodes) || portNodes.length > 0) && (
+        <span className="pl-flownode__ports">{portNodes}</span>
+      )}
+      {footerNode != null && footerNode !== false && <span className="pl-flownode__footer">{footerNode}</span>}
+    </>
+  );
+
+  const classes = cx(
+    "pl-flownode",
+    `pl-flownode--kind-${kind.replace(/[^a-z0-9-]/gi, "-").toLowerCase()}`,
+    status && `pl-flownode--${status}`,
+    gated && "pl-flownode--has-gate",
+    selected && "pl-flownode--selected",
+    onClick && "pl-flownode--interactive",
+    className,
+  );
+  const data = { "data-kind": kind, "data-status": status };
+
+  if (onClick) {
+    return (
+      <button
+        type="button"
+        className={classes}
+        style={style}
+        aria-pressed={!!selected}
+        aria-label={label}
+        onClick={onClick}
+        {...data}
+      >
+        {inner}
+      </button>
+    );
+  }
+  return (
+    <div className={classes} style={style} role="group" aria-label={label} {...data}>
+      {inner}
     </div>
   );
 }
