@@ -31,6 +31,7 @@
   --pl-color-focus: #9b87f2;
   --pl-color-status-success: oklch(0.72 0.13 145);
   --pl-color-status-warning: oklch(0.78 0.12 75);
+  --pl-color-status-warning-fg: oklch(0.78 0.12 75);
   --pl-color-status-error: oklch(0.64 0.16 25);
   --pl-color-status-info: oklch(0.68 0.12 230);
   --pl-color-chart-series1: oklch(0.72 0.14 290);
@@ -119,6 +120,7 @@
     --pl-color-focus: #6164ef;
     --pl-color-status-success: oklch(0.62 0.15 150);
     --pl-color-status-warning: oklch(0.645 0.132 94);
+    --pl-color-status-warning-fg: oklch(0.52 0.11 94);
     --pl-color-status-error: oklch(0.58 0.20 25);
     --pl-color-status-info: oklch(0.58 0.133 240);
     --pl-color-chart-series1: oklch(0.52 0.16 290);
@@ -158,6 +160,7 @@
   --pl-color-focus: #6164ef;
   --pl-color-status-success: oklch(0.62 0.15 150);
   --pl-color-status-warning: oklch(0.645 0.132 94);
+  --pl-color-status-warning-fg: oklch(0.52 0.11 94);
   --pl-color-status-error: oklch(0.58 0.20 25);
   --pl-color-status-info: oklch(0.58 0.133 240);
   --pl-color-chart-series1: oklch(0.52 0.16 290);
@@ -194,6 +197,7 @@
   --pl-color-focus: #9b87f2;
   --pl-color-status-success: oklch(0.72 0.13 145);
   --pl-color-status-warning: oklch(0.78 0.12 75);
+  --pl-color-status-warning-fg: oklch(0.78 0.12 75);
   --pl-color-status-error: oklch(0.64 0.16 25);
   --pl-color-status-info: oklch(0.68 0.12 230);
   --pl-color-chart-series1: oklch(0.72 0.14 290);
@@ -418,8 +422,8 @@ a:hover {
 .pl-empty {
   color: var(--pl-color-fg-muted);
   font-family: var(--pl-font-mono);
-  font-size: 13px;
-  padding: 1rem 0;
+  font-size: var(--pl-font-size-sm);
+  padding: var(--pl-space-4) 0;
 }
 
 /* Slotted form (icon/title/description/action) — centered scaffold. */
@@ -432,6 +436,13 @@ a:hover {
   padding: var(--pl-space-6) var(--pl-space-4);
   text-align: center;
 }
+/* Start-aligned, in-list empty state. Declared after --slotted so it wins
+   when both classes are present; text-align: start keeps RTL correct. */
+.pl-empty--start {
+  align-items: flex-start;
+  text-align: start;
+  padding-block: var(--pl-space-4);
+}
 .pl-empty__icon {
   display: inline-flex;
   margin-bottom: var(--pl-space-1);
@@ -443,14 +454,14 @@ a:hover {
 }
 .pl-empty__title {
   font-family: var(--pl-font-sans);
-  font-size: 14px;
+  font-size: var(--pl-font-size-base);
   font-weight: var(--pl-font-weight-medium);
   color: var(--pl-color-fg);
 }
 .pl-empty__desc {
   max-width: 44ch;
   font-family: var(--pl-font-sans);
-  font-size: 13px;
+  font-size: var(--pl-font-size-sm);
   line-height: 1.6;
   color: var(--pl-color-fg-muted);
 }
@@ -1974,6 +1985,15 @@ a.pl-changelog__version:hover {
   width: 14px;
   height: 14px;
   color: var(--pl-color-fg-muted);
+}
+/* Fit to content (opt-in via SideNav `fit="content"`): the SideNav ghost trigger hugs its label
+   instead of stretching across the container — in a wide header the chevron stays beside the
+   label. `min-width: 0` is kept so the label still ellipsizes when the container is narrower than
+   it. SideNav only; the shared block above keeps its `flex: 1` fill default. */
+.pl-sidenav-wrap--fit-content .pl-sidenav__switcher {
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 100%;
 }
 /* Collapsed-only lock glyph (SVG) for a locked row — the menu uses the SVG, never the expanded
    strip/rail's 🔒 emoji. Sits in the row's trailing (aria-hidden) badge slot. */

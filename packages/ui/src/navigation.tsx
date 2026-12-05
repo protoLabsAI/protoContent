@@ -319,6 +319,7 @@ export function SideNav({
   header,
   responsive = false,
   collapsed = false,
+  fit = "fill",
   ariaLabel,
   className,
 }: {
@@ -337,6 +338,12 @@ export function SideNav({
   /** Always show the compact picker (ghost trigger + radio Menu), regardless of container
    *  width. For layouts with no section rail. Wins over `responsive` when both are set. */
   collapsed?: boolean;
+  /** How the collapsed switcher trigger sizes itself. `"fill"` (default) stretches the ghost
+   *  trigger across its container — today's behaviour. `"content"` makes it hug its label (icon ·
+   *  label · chevron), for wide headers where a full-width bar would push the chevron far from the
+   *  label; the label still ellipsizes when the container is narrower than it. Only affects the
+   *  collapsed picker (`collapsed`, or `responsive` below its threshold). */
+  fit?: "fill" | "content";
   /** Accessible name for the rail + the collapsed switcher. Required: SideNav is
    *  primary section navigation, so the tablist must always be named (stricter
    *  than `Tabs`' optional label, which often sits in an already-labeled panel). */
@@ -405,6 +412,7 @@ export function SideNav({
         // responsive container query (so the two modifiers are mutually exclusive on the wrap).
         collapsed && "pl-sidenav-wrap--collapsed",
         responsive && !collapsed && "pl-sidenav-wrap--responsive",
+        fit === "content" && "pl-sidenav-wrap--fit-content",
         className,
       )}
     >

@@ -461,3 +461,99 @@ describe("resolveTokenVars resolves underscore-bearing var names", () => {
     );
   });
 });
+
+// ── status.warningFg — the text-tone warning (protoContent#696, slice 1) ──
+// status.warning is tuned for non-text use (3:1, SC 1.4.11); warningFg is the tone for
+// warning TEXT and must clear body-text AA (4.5:1, SC 1.4.3) on bg AND bgRaised.
+
+/** OKLCH → linear sRGB (Björn Ottosson's matrices), clamped to gamut. */
+function oklchToLinearSrgb({ l, c, h }) {
+  const a = c * Math.cos((h * Math.PI) / 180);
+  const b = c * Math.sin((h * Math.PI) / 180);
+  const l_ = (l + 0.3963377774 * a + 0.2158037573 * b) ** 3;
+  const m_ = (l - 0.1055613458 * a - 0.0638541728 * b) ** 3;
+  const s_ = (l - 0.0894841775 * a - 1.291485548 * b) ** 3;
+  const clamp = (v) => Math.min(1, Math.max(0, v));
+  return [
+    clamp(4.0767416621 * l_ - 3.3077115913 * m_ + 0.2309699292 * s_),
+    clamp(-1.2684380046 * l_ + 2.6097574011 * m_ - 0.3413193965 * s_),
+    clamp(-0.0041960863 * l_ - 0.7034186147 * m_ + 1.707614701 * s_),
+  ];
+}
+
+function hexToLinearSrgb(hex) {
+  const n = parseInt(hex.slice(1), 16);
+  return [(n >> 16) & 255, (n >> 8) & 255, n & 255].map((v) => {
+    const s = v / 255;
+    return s <= 0.04045 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
+  });
+}
+
+const luminance = ([r, g, b]) => 0.2126 * r + 0.7152 * g + 0.0722 * b;
+
+function contrast(fgOklch, bgHex, label) {
+  const lf = luminance(oklchToLinearSrgb(parseOklch(fgOklch, label)));
+  const lb = luminance(hexToLinearSrgb(bgHex));
+  return (Math.max(lf, lb) + 0.05) / (Math.min(lf, lb) + 0.05);
+}
+
+describe("status.warningFg (text-tone warning)", () => {
+  it("leaves status.warning unchanged in both themes (dots/borders depend on it)", () => {
+    assert.equal(tokens.color.status.warning, "oklch(0.78 0.12 75)");
+    assert.equal(light.color.status.warning, "oklch(0.645 0.132 94)");
+  });
+
+  it("dark warningFg is the current dark warning", () => {
+    assert.equal(tokens.color.status.warningFg, "oklch(0.78 0.12 75)");
+  });
+
+  it("light warningFg keeps the warning hue (same gold, darker)", () => {
+    const fg = parseOklch(light.color.status.warningFg, "light.status.warningFg");
+    const base = parseOklch(light.color.status.warning, "light.status.warning");
+    assert.equal(fg.h, base.h);
+    assert.ok(fg.l < base.l, "warningFg must be darker than warning on the light ground");
+  });
+
+  for (const [theme, set] of [["dark", tokens], ["light", light]]) {
+    for (const ground of ["bg", "bgRaised"]) {
+      it(`${theme} warningFg clears 4.5:1 on ${ground} (${set.color[ground]})`, () => {
+        const ratio = contrast(set.color.status.warningFg, set.color[ground], `${theme}.warningFg`);
+        assert.ok(ratio >= 4.5, `${theme} warningFg on ${ground} is ${ratio.toFixed(2)}:1, needs ≥ 4.5:1`);
+      });
+    }
+  }
+
+  it("is emitted as --pl-color-status-warning-fg in :root and both light blocks", () => {
+    const rootStart = tokensCss.indexOf(":root");
+    const rootBody = extractBlock(tokensCss.slice(rootStart), ":root");
+    assert.equal(cssVar(rootBody, "--pl-color-status-warning-fg"), tokens.color.status.warningFg);
+    for (const selector of [
+      "@media (prefers-color-scheme: light)",
+      ':root[data-theme="light"]',
+    ]) {
+      const body = extractBlock(tokensCss, selector);
+      assert.equal(
+        cssVar(body, "--pl-color-status-warning-fg"),
+        light.color.status.warningFg,
+        `${selector} must define the light warningFg`,
+      );
+    }
+    const darkBody = extractBlock(tokensCss, ':root[data-theme="dark"]');
+    assert.equal(cssVar(darkBody, "--pl-color-status-warning-fg"), tokens.color.status.warningFg);
+  });
+
+  it("vitepress-theme brand.css mirrors the token in both theme blocks", () => {
+    const brandCss = readFileSync(
+      new URL("../../vitepress-theme/theme/brand.css", import.meta.url),
+      "utf8",
+    );
+    const values = [...brandCss.matchAll(/--pl-color-status-warning-fg:\s*([^;]+);/g)].map((m) =>
+      m[1].trim(),
+    );
+    assert.deepEqual(values, [tokens.color.status.warningFg, light.color.status.warningFg]);
+    const warnings = [...brandCss.matchAll(/--pl-color-status-warning:\s*([^;]+);/g)].map((m) =>
+      m[1].trim(),
+    );
+    assert.deepEqual(warnings, [tokens.color.status.warning, light.color.status.warning]);
+  });
+});

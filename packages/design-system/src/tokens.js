@@ -59,6 +59,7 @@ export const tokens = {
     status: {
       success: "oklch(0.72 0.13 145)",
       warning: "oklch(0.78 0.12 75)",
+      warningFg: "oklch(0.78 0.12 75)", // warning as text — already 9.12:1 on bgRaised
       error: "oklch(0.64 0.16 25)",
       info: "oklch(0.68 0.12 230)",
     },
@@ -197,10 +198,12 @@ export const light = {
     // yellow gold that does: a brighter yellow can't reach 3:1 on a near-white
     // ground (the old oklch(.74 .16 92) was 2.15:1). Info sits at h240 — 37° clear of
     // the indigo accent (h277; the old h255 was 22° away at the same lightness) and in
-    // line with the dark-mode info hue.
+    // line with the dark-mode info hue. warningFg is the text tone (like accent/accentFg):
+    // the same-hue gold darkened to clear body-text AA (≥4.5:1 on bg and bg-raised).
     status: {
       success: "oklch(0.62 0.15 150)",
       warning: "oklch(0.645 0.132 94)",
+      warningFg: "oklch(0.52 0.11 94)", // warning as text (5.50:1 raised, 5.13:1 bg)
       error: "oklch(0.58 0.20 25)",
       info: "oklch(0.58 0.133 240)",
     },

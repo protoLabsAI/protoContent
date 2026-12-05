@@ -2904,7 +2904,7 @@ const SIDENAV_GROUPS = [
   { label: "Workspace", items: [{ id: "members", label: "Members", badge: 12 }, { id: "audit", label: "Audit log", locked: true }, { id: "danger", label: "Danger zone", disabled: true }] },
 ];
 
-async function mountSideNav({ items, groups, initialActive, ariaLabel = "Workspace sections", header, responsive = true, collapsed = false } = {}) {
+async function mountSideNav({ items, groups, initialActive, ariaLabel = "Workspace sections", header, responsive = true, collapsed = false, fit } = {}) {
   const calls = { select: [] };
   const container = document.createElement("div");
   document.body.appendChild(container);
@@ -2914,6 +2914,7 @@ async function mountSideNav({ items, groups, initialActive, ariaLabel = "Workspa
     return h(SideNav, {
       responsive,
       collapsed,
+      ...(fit !== undefined ? { fit } : {}),
       ariaLabel,
       items,
       groups,
@@ -3249,6 +3250,64 @@ describe("collapsed SideNav (forced picker) — tokenized CSS (navigation.css)",
     assert.ok(block, "the .pl-sidenav-wrap--collapsed > .pl-sidenav__collapsed rule exists");
     assert.match(block, /display:\s*flex/, "the collapsed switcher is display:flex");
     assert.doesNotMatch(block, /\d/, "the rule carries no hardcoded numeric values");
+  });
+});
+
+// ── Collapsed SideNav — fit="content" hugs its label in a wide header ─────────────────────────
+// `fit="content"` only adds the `pl-sidenav-wrap--fit-content` modifier to the wrap; the CSS
+// scoped to it makes the ghost trigger hug its label instead of the shared `flex: 1` fill. Omitted
+// or `fit="fill"` must render exactly today's markup. The menu contract is untouched.
+describe('collapsed SideNav — fit="content" (navigation)', () => {
+  it('fit="content" adds the fit-content modifier to the wrap and keeps the menu working', async () => {
+    const m = await mountSideNav({ items: SIDENAV_ITEMS, initialActive: "identity", collapsed: true, responsive: false, fit: "content" });
+    const wrap = m.container.querySelector(".pl-sidenav-wrap");
+    assert.equal(wrap.classList.contains("pl-sidenav-wrap--fit-content"), true, "the wrap carries the fit-content modifier");
+    assert.equal(wrap.classList.contains("pl-sidenav-wrap--collapsed"), true, "the collapsed modifier is still applied");
+    assert.ok(m.container.querySelector(".pl-sidenav__collapsed .pl-sidenav__switcher"), "the ghost trigger renders");
+    await m.openMenu();
+    assert.ok(m.menu(), "the menu still opens");
+    await clickEl(m.radios()[1]); // Tools
+    await flush();
+    assert.deepEqual(m.calls.select, ["tools"], "selecting a radio row still switches the section");
+  });
+
+  it('fit omitted and fit="fill" render identical markup with no fit-content modifier', async () => {
+    const omitted = await mountSideNav({ items: SIDENAV_ITEMS, initialActive: "identity", collapsed: true, responsive: false });
+    const fill = await mountSideNav({ items: SIDENAV_ITEMS, initialActive: "identity", collapsed: true, responsive: false, fit: "fill" });
+    const omittedWrap = omitted.container.querySelector(".pl-sidenav-wrap");
+    const fillWrap = fill.container.querySelector(".pl-sidenav-wrap");
+    assert.equal(omittedWrap.classList.contains("pl-sidenav-wrap--fit-content"), false, "no modifier when fit is omitted");
+    assert.equal(fillWrap.classList.contains("pl-sidenav-wrap--fit-content"), false, 'no modifier for fit="fill"');
+    assert.equal(omittedWrap.className, "pl-sidenav-wrap pl-sidenav-wrap--collapsed", "the default wrap classes are unchanged");
+    // Radix/useId ids differ per mount — normalize them before comparing the full markup.
+    const norm = (html) => html.replace(/(id|aria-labelledby|aria-controls)="[^"]*"/g, '$1=""');
+    assert.equal(norm(fill.container.innerHTML), norm(omitted.container.innerHTML), 'fit="fill" markup equals the default markup');
+  });
+
+  it('fit="content" on the (non-collapsed) responsive rail only adds the modifier', async () => {
+    const m = await mountSideNav({ items: SIDENAV_ITEMS, initialActive: "identity", responsive: true, fit: "content" });
+    const wrap = m.container.querySelector(".pl-sidenav-wrap");
+    assert.equal(wrap.className, "pl-sidenav-wrap pl-sidenav-wrap--responsive pl-sidenav-wrap--fit-content");
+    assert.ok(m.container.querySelector(".pl-sidenav[role='tablist']"), "the rail still renders");
+  });
+});
+
+describe('collapsed SideNav — fit="content" tokenized CSS (navigation.css)', () => {
+  const css = readFileSync(resolve(__dirname, "../../ui-css/styles/navigation.css"), "utf8");
+  const block = css.match(/\.pl-sidenav-wrap--fit-content \.pl-sidenav__switcher \{([^}]*)\}/)?.[1] ?? "";
+  const shared = css.match(/\.pl-tabs__switcher,\s*\.pl-sidenav__switcher \{([^}]*)\}/)?.[1] ?? "";
+  it("hugs the label (flex: 0 1 auto; max-width: 100%) and keeps min-width: 0 for the ellipsis", () => {
+    assert.ok(block, "the .pl-sidenav-wrap--fit-content .pl-sidenav__switcher rule exists");
+    assert.match(block, /flex:\s*0 1 auto;/, "the trigger sizes to its content");
+    assert.match(block, /max-width:\s*100%;/, "the trigger never overflows its container");
+    assert.match(block, /min-width:\s*0;/, "min-width: 0 is kept so the label can ellipsize");
+    assert.doesNotMatch(block.replace(/flex:\s*0 1 auto;|max-width:\s*100%;|min-width:\s*0;/g, ""), /\d/, "no other hardcoded numeric values");
+    assert.doesNotMatch(block, /px|rem/, "no hardcoded lengths");
+  });
+  it("leaves the shared Tabs/SideNav switcher fill default alone", () => {
+    assert.ok(shared, "the shared switcher block exists");
+    assert.match(shared, /flex:\s*1;/, "the shared block still fills with flex: 1");
+    assert.doesNotMatch(css, /pl-tabs[\w-]*--fit-content/, "Tabs gets no fit-content modifier");
   });
 });
 

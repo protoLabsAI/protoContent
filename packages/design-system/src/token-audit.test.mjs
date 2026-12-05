@@ -33,7 +33,8 @@ const vars = Object.keys(flat);
 // 81 → 82: added the opt-in display size for single-value readouts.
 // 82 → 85: added the video-bookend motion tokens --pl-motion-{duration-shot,
 //          duration-bumper-fade,ease-video} (#606 slice 1).
-const EXPECTED_VAR_COUNT = 85;
+// 85 → 86: added the text-tone warning --pl-color-status-warning-fg (#696 slice 1).
+const EXPECTED_VAR_COUNT = 86;
 
 // §A — orphaned at the "no live consumer" level (catalog/dist-only). Locking
 // the names keeps §A truthful; feature ds_tokens_prune_orphans updates this.
