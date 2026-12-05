@@ -62,6 +62,16 @@ test("EMBED_TOKENS is a superset of the protoAgent shell.js THEME_TOKENS", () =>
   assert.ok(EMBED_TOKENS.length > SHELL_THEME_TOKENS.length);
 });
 
+// ── derived tokens beyond the shell's list flow through automatically (protoContent#696) ──────
+test("EMBED_TOKENS carries the text-tone --pl-color-status-warning-fg alongside the status set", () => {
+  for (const name of [
+    "--pl-color-status-success", "--pl-color-status-warning", "--pl-color-status-warning-fg",
+    "--pl-color-status-error", "--pl-color-status-info",
+  ]) {
+    assert.ok(EMBED_TOKENS.includes(name), `EMBED_TOKENS is missing ${name}`);
+  }
+});
+
 // ── every name is a valid --pl-* custom property; frozen + sorted ─────────────────────────────
 test("EMBED_TOKENS is frozen, sorted, and every name is a valid --pl-* custom property", () => {
   assert.ok(Object.isFrozen(EMBED_TOKENS));
