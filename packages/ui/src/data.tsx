@@ -8,7 +8,7 @@ import type {
   TdHTMLAttributes,
   ThHTMLAttributes,
 } from "react";
-import { createContext, Fragment, isValidElement, useContext, useRef, useState } from "react";
+import { createContext, Fragment, isValidElement, useContext, useId, useRef, useState } from "react";
 import { cx } from "./internal";
 import type { Status } from "./internal";
 
@@ -159,8 +159,21 @@ export function SkeletonGroup({ className, ...rest }: HTMLAttributes<HTMLDivElem
   return <div className={cx("pl-skel-group", className)} {...rest} />;
 }
 
+/** One threshold tick on a Progress track (e.g. a notice limit). */
+export type ProgressMark = { value: number; label: string };
+
 /** Determinate or indeterminate progress bar. `status` tints the fill; pass
- *  `label` / `showValue` for a caption row. */
+ *  `label` / `showValue` for a caption row.
+ *
+ *  `role="meter"` turns it into a meter — a value measured against a limit
+ *  (spend vs a daily cap), not task completion. The track is then labelled by
+ *  the visible `label` (aria-labelledby), `aria-valuenow` is clamped to
+ *  [0, max] and the real value is carried by `aria-valuetext` (default
+ *  "{value} of {max}" plus ", {label} at {value}" per mark; `valueText` always
+ *  wins). `indeterminate` is ignored for a meter. `marks` draw aria-hidden
+ *  threshold ticks — their meaning reaches AT through the value text, never by
+ *  colour alone. With none of `role` / `valueText` / `marks` the markup is
+ *  unchanged. */
 export function Progress({
   value = 0,
   max = 100,
@@ -168,6 +181,9 @@ export function Progress({
   label,
   showValue,
   indeterminate,
+  role = "progressbar",
+  valueText,
+  marks,
   className,
 }: {
   value?: number;
@@ -176,32 +192,57 @@ export function Progress({
   label?: ReactNode;
   showValue?: boolean;
   indeterminate?: boolean;
+  /** `"meter"` for a value against a limit (WCAG 4.1.2). Default `"progressbar"`. */
+  role?: "progressbar" | "meter";
+  /** Human-readable value → `aria-valuetext` on the track. */
+  valueText?: string;
+  /** Threshold ticks drawn on the track at `value / max`. */
+  marks?: ProgressMark[];
   className?: string;
 }) {
+  const labelId = useId();
+  const meter = role === "meter";
+  const busy = indeterminate && !meter;
   const pct = Math.max(0, Math.min(100, (value / max) * 100));
+  const labelled = meter && label != null;
+  const text =
+    valueText ??
+    (meter
+      ? `${value} of ${max}` + (marks ?? []).map((m) => `, ${m.label} at ${m.value}`).join("")
+      : undefined);
   return (
     <div className={cx("pl-progress", className)}>
       {(label != null || showValue) && (
         <div className="pl-progress__caption">
-          {label != null && <span>{label}</span>}
-          {showValue && !indeterminate && <span className="pl-progress__value">{Math.round(pct)}%</span>}
+          {label != null && <span id={labelled ? labelId : undefined}>{label}</span>}
+          {showValue && !busy && <span className="pl-progress__value">{Math.round(pct)}%</span>}
         </div>
       )}
       <div
         className="pl-progress__track"
-        role="progressbar"
+        role={role}
+        aria-labelledby={labelled ? labelId : undefined}
         aria-valuemin={0}
         aria-valuemax={max}
-        aria-valuenow={indeterminate ? undefined : value}
+        aria-valuenow={busy ? undefined : meter ? Math.max(0, Math.min(max, value)) : value}
+        aria-valuetext={text}
       >
         <div
           className={cx(
             "pl-progress__fill",
             status !== "neutral" && `pl-progress__fill--${status}`,
-            indeterminate && "pl-progress__fill--indeterminate",
+            busy && "pl-progress__fill--indeterminate",
           )}
-          style={indeterminate ? undefined : { width: `${pct}%` }}
+          style={busy ? undefined : { width: `${pct}%` }}
         />
+        {marks?.map((m, i) => (
+          <span
+            key={i}
+            className="pl-progress__mark"
+            aria-hidden="true"
+            style={{ left: `${Math.max(0, Math.min(100, (m.value / max) * 100))}%` }}
+          />
+        ))}
       </div>
     </div>
   );
