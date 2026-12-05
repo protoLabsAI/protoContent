@@ -178,6 +178,66 @@ export const Progresses: Story = {
   ),
 };
 
+// Meter mode: a value against a limit (spend vs a daily cap), not task
+// completion. The notice-limit tick is aria-hidden; its meaning reaches AT via
+// the value text. Rendered in both themes, each column re-scoping the tokens.
+function MeterGallery() {
+  return (
+    <div style={{ display: "grid", gap: 20, maxWidth: 360 }}>
+      <Progress
+        role="meter"
+        value={6.35}
+        max={10}
+        status="warning"
+        label="Cost"
+        valueText="$6.35 of $10.00 daily limit, past the notice limit of $5.00"
+        marks={[{ value: 5, label: "notice limit" }]}
+      />
+      <Progress
+        role="meter"
+        value={420000}
+        max={1000000}
+        label="Tokens"
+        valueText="420,000 of 1,000,000 daily tokens, under the notice limit of 800,000"
+        marks={[{ value: 800000, label: "notice limit" }]}
+      />
+    </div>
+  );
+}
+
+function MeterThemeColumn({ mode }: { mode: "light" | "dark" }) {
+  const vars = (mode === "light" ? FLOW_LIGHT : FLOW_DARK) as unknown as CSSProperties;
+  return (
+    <div
+      data-theme={mode}
+      style={{
+        ...vars,
+        padding: "var(--pl-space-6)",
+        background: "var(--pl-color-bg)",
+        color: "var(--pl-color-fg)",
+        border: "var(--pl-border-width) solid var(--pl-color-border)",
+        borderRadius: "var(--pl-radius-lg)",
+        display: "grid",
+        gap: "var(--pl-space-3)",
+      }}
+    >
+      <span style={{ fontSize: "var(--pl-font-size-sm)", color: "var(--pl-color-fg-muted)" }}>{mode}</span>
+      <MeterGallery />
+    </div>
+  );
+}
+
+/** Progress as a meter (`role="meter"`): labelled by its caption, with value
+ *  text and a notice-limit mark — light and dark side by side. */
+export const Meters: Story = {
+  render: () => (
+    <div style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: "var(--pl-space-4)" }}>
+      <MeterThemeColumn mode="light" />
+      <MeterThemeColumn mode="dark" />
+    </div>
+  ),
+};
+
 export const Alerts: Story = {
   render: () => {
     function Demo() {
