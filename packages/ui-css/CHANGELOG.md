@@ -1,5 +1,21 @@
 # @protolabsai/ui-css
 
+## 0.78.0
+
+### Minor Changes
+
+- aa5f33b: `Empty` gets an `align?: "center" | "start"` prop (default `"center"`). `align="start"` adds the `.pl-empty--start` class for start-aligned, in-list empty states that sit where list rows would be. The default markup is unchanged, and `align` never reaches the DOM.
+- 5d97e6e: Add the `.pl-empty--start` modifier: a start-aligned, in-list empty-state layout (`align-items: flex-start`, `text-align: start`, `padding-block: var(--pl-space-4)`) that overrides the centred `.pl-empty--slotted` scaffold when both classes are present. The `.pl-empty`, `.pl-empty__title` and `.pl-empty__desc` font sizes and the `.pl-empty` padding now use type-scale and spacing tokens (`--pl-font-size-sm`, `--pl-font-size-base`, `--pl-space-4`) instead of px/rem literals. Computed values are unchanged. Ships in the ui-css primitives partial and the no-build plugin kit.
+- 8f3dc23: Progress gains a meter mode: `role="meter"` labels the track by its visible caption (`aria-labelledby`), clamps `aria-valuenow` to `[0, max]` and carries the real value in `aria-valuetext` (`valueText`, defaulting to "{value} of {max}" plus each mark). New `marks` draw aria-hidden `.pl-progress__mark` threshold ticks (token-coloured, 2px). Default Progress markup is unchanged.
+- affb25b: SideNav: add `fit?: "fill" | "content"` (default `"fill"`, unchanged markup). `fit="content"` adds `pl-sidenav-wrap--fit-content`, so the collapsed ghost trigger hugs its label (`flex: 0 1 auto; max-width: 100%`) instead of stretching across a wide header, and still ellipsizes the label when the container is narrower. Tabs is unchanged.
+
+### Patch Changes
+
+- 9869e1a: Light-theme warning progress fill (`.pl-progress__fill--warning`) now uses `--pl-color-status-warning-fg`, so it clears WCAG 1.4.11 non-text contrast (3:1) on the progress track (4.82:1 on light `--pl-color-bg-inset`, up from 2.89:1; dark unchanged at 9.96:1). The progress caption now uses `--pl-font-size-xs` instead of a `12px` literal (value-equal). `@protolabsai/ui`'s regenerated `plugin-kit.css` carries the change.
+- 2ec1d9d: Warning-coloured text now uses `--pl-color-status-warning-fg`, so light-theme warning text clears WCAG AA body-text contrast (SC 1.4.3; 5.50:1 on bg-raised, 5.13:1 on bg — up from 3.30:1 / 3.08:1). Applies to `.pl-badge--warning`, `.pl-changelog__tag--changed` and `.pl-toolcard__status--running`. Non-text uses (the badge/tag border tint, alert borders, dots, icons) stay on `--pl-color-status-warning`. `@protolabsai/ui`'s regenerated `plugin-kit.css` carries the change.
+- Updated dependencies [46e61dc]
+  - @protolabsai/design@0.14.2
+
 ## 0.77.0
 
 ### Minor Changes
