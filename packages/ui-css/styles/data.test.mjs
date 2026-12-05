@@ -83,3 +83,42 @@ describe("data.css progress track radius (#525)", () => {
     });
   }
 });
+
+/* #690: the light warning fill (--pl-color-status-warning) measured 2.89:1 on the
+   bg-inset track, failing WCAG 1.4.11 (3:1). It now reads the text-tone
+   --pl-color-status-warning-fg (light 4.82:1 on bg-inset; dark value-equal to the
+   old fill, 9.96:1). The caption size moved off the 12px literal onto
+   --pl-font-size-xs (value-equal). Checked in the source partial AND the generated
+   plugin-kit.css so the two can't drift. */
+describe("data.css progress warning fill + caption size (#690)", () => {
+  const files = [
+    { name: "@protolabsai/ui-css/styles/data.css", css: readCss("data.css") },
+    { name: "@protolabsai/ui/dist/plugin-kit.css", css: readCss("../../ui/dist/plugin-kit.css") },
+  ];
+
+  for (const { name, css } of files) {
+    describe(name, () => {
+      it("the warning fill uses --pl-color-status-warning-fg", () => {
+        const body = findRuleBody(css, ".pl-progress__fill--warning");
+        assert.ok(body, ".pl-progress__fill--warning rule not found");
+        assert.match(body, /background:\s*var\(--pl-color-status-warning-fg\)/,
+          "the warning fill must read the -fg tone to clear 3:1 on the light track");
+        assert.doesNotMatch(body, /--pl-color-status-warning\s*\)/,
+          "the base warning token fails 3:1 on the light track");
+      });
+
+      it("the progress caption uses the --pl-font-size-xs token", () => {
+        const body = findRuleBody(css, ".pl-progress__caption");
+        assert.ok(body, ".pl-progress__caption rule not found");
+        assert.match(body, /font-size:\s*var\(--pl-font-size-xs\)/,
+          "the caption must read --pl-font-size-xs");
+        assert.doesNotMatch(body, /12px/, "the 12px literal must be gone");
+      });
+
+      it("no new token is defined for the fill", () => {
+        assert.doesNotMatch(css, /--pl-color-progress[\w-]*\s*:/,
+          "reuse --pl-color-status-warning-fg; do not invent a progress token");
+      });
+    });
+  }
+});
