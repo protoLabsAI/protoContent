@@ -3819,6 +3819,20 @@ a.pl-changelog__version:hover {
 .pl-progress__fill--info {
   background: var(--pl-color-status-info);
 }
+/* Threshold tick (e.g. a notice limit). Sits above the fill. The fg core reaches
+   ≥3:1 against bg-inset in both themes; the 1px bg halo keeps it ≥3:1 against the
+   light dark-theme fills, where fg alone does not (WCAG 1.4.11). Decorative — its
+   meaning is carried by the track's aria-valuetext. */
+.pl-progress__mark {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  transform: translateX(-50%);
+  background: var(--pl-color-fg);
+  box-shadow: 0 0 0 1px var(--pl-color-bg);
+  pointer-events: none;
+}
 .pl-progress__fill--indeterminate {
   width: 40%;
   animation: pl-progress-slide 1.1s var(--pl-motion-ease-in-out) infinite;
