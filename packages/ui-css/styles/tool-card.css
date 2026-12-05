@@ -110,7 +110,7 @@
   color: var(--pl-color-status-error);
 }
 .pl-toolcard__status--running {
-  color: var(--pl-color-status-warning);
+  color: var(--pl-color-status-warning-fg);
 }
 /* reuses the shared `pl-spin` keyframe (data.css) */
 .pl-toolcard__spin {
