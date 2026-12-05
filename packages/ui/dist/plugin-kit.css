@@ -384,7 +384,7 @@ a:hover {
 }
 
 .pl-badge--warning {
-  color: var(--pl-color-status-warning);
+  color: var(--pl-color-status-warning-fg);
   border-color: color-mix(in oklch, var(--pl-color-status-warning) 35%, transparent);
 }
 
@@ -1584,7 +1584,7 @@ a.pl-changelog__version:hover {
   border-color: color-mix(in oklch, var(--pl-color-status-info) 35%, transparent);
 }
 .pl-changelog__tag--changed {
-  color: var(--pl-color-status-warning);
+  color: var(--pl-color-status-warning-fg);
   border-color: color-mix(in oklch, var(--pl-color-status-warning) 35%, transparent);
 }
 .pl-changelog__tag--removed {
@@ -5478,7 +5478,7 @@ a.pl-changelog__version:hover {
   color: var(--pl-color-status-error);
 }
 .pl-toolcard__status--running {
-  color: var(--pl-color-status-warning);
+  color: var(--pl-color-status-warning-fg);
 }
 /* reuses the shared `pl-spin` keyframe (data.css) */
 .pl-toolcard__spin {

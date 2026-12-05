@@ -423,7 +423,7 @@ a.pl-changelog__version:hover {
   border-color: color-mix(in oklch, var(--pl-color-status-info) 35%, transparent);
 }
 .pl-changelog__tag--changed {
-  color: var(--pl-color-status-warning);
+  color: var(--pl-color-status-warning-fg);
   border-color: color-mix(in oklch, var(--pl-color-status-warning) 35%, transparent);
 }
 .pl-changelog__tag--removed {
