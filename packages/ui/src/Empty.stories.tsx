@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react";
-import { Empty, Button } from "./primitives";
+import { Empty, Button, Card, Eyebrow } from "./primitives";
 
 const meta: Meta<typeof Empty> = { title: "Components/Primitives/Empty" };
 export default meta;
@@ -29,4 +29,20 @@ export const Slotted: Story = {
 /** Bare form still works unchanged (back-compat). */
 export const Bare: Story = {
   render: () => <Empty>no open contracts</Empty>,
+};
+
+/** Start-aligned (`align="start"`): an in-list empty state that sits in the flow
+ *  where rows would be, left-aligned under the list heading — for narrow list
+ *  columns such as a Work view's Watches list. */
+export const StartAligned: Story = {
+  render: () => (
+    <Card style={{ maxWidth: "calc(var(--pl-space-12) * 6)" }}>
+      <Eyebrow>Watches</Eyebrow>
+      <Empty
+        align="start"
+        title="No watches"
+        description="The agent sets one when it needs to wait for something."
+      />
+    </Card>
+  ),
 };

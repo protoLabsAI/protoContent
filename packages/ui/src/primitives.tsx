@@ -72,12 +72,15 @@ export function Eyebrow({ children }: { children: ReactNode }) {
 
 /** Empty state. Bare `<Empty>body</Empty>` still works; pass any of the slots
  *  (icon / title / description / action) for the standard centered scaffold so
- *  surfaces stop re-composing it around the wrapper. */
+ *  surfaces stop re-composing it around the wrapper. `align="start"` lays the
+ *  state out start-aligned in the flow where list rows would sit (in-list empty
+ *  states); the default `"center"` markup is unchanged. */
 export function Empty({
   icon,
   title,
   description,
   action,
+  align = "center",
   className,
   children,
   ...rest
@@ -86,10 +89,15 @@ export function Empty({
   title?: ReactNode;
   description?: ReactNode;
   action?: ReactNode;
+  /** `"start"` adds `.pl-empty--start` for in-list, start-aligned empty states. */
+  align?: "center" | "start";
 }) {
   const slotted = icon != null || title != null || description != null || action != null;
   return (
-    <div className={cx("pl-empty", slotted && "pl-empty--slotted", className)} {...rest}>
+    <div
+      className={cx("pl-empty", slotted && "pl-empty--slotted", align === "start" && "pl-empty--start", className)}
+      {...rest}
+    >
       {icon != null && (
         <div className="pl-empty__icon" aria-hidden>
           {icon}
