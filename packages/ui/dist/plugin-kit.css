@@ -3787,7 +3787,7 @@ a.pl-changelog__version:hover {
   align-items: center;
   justify-content: space-between;
   gap: var(--pl-space-2);
-  font-size: 12px;
+  font-size: var(--pl-font-size-xs);
   color: var(--pl-color-fg-muted);
 }
 .pl-progress__value {
@@ -3811,7 +3811,7 @@ a.pl-changelog__version:hover {
   background: var(--pl-color-status-success);
 }
 .pl-progress__fill--warning {
-  background: var(--pl-color-status-warning);
+  background: var(--pl-color-status-warning-fg);
 }
 .pl-progress__fill--error {
   background: var(--pl-color-status-error);
