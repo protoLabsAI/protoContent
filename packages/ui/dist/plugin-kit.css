@@ -422,8 +422,8 @@ a:hover {
 .pl-empty {
   color: var(--pl-color-fg-muted);
   font-family: var(--pl-font-mono);
-  font-size: 13px;
-  padding: 1rem 0;
+  font-size: var(--pl-font-size-sm);
+  padding: var(--pl-space-4) 0;
 }
 
 /* Slotted form (icon/title/description/action) — centered scaffold. */
@@ -436,6 +436,13 @@ a:hover {
   padding: var(--pl-space-6) var(--pl-space-4);
   text-align: center;
 }
+/* Start-aligned, in-list empty state. Declared after --slotted so it wins
+   when both classes are present; text-align: start keeps RTL correct. */
+.pl-empty--start {
+  align-items: flex-start;
+  text-align: start;
+  padding-block: var(--pl-space-4);
+}
 .pl-empty__icon {
   display: inline-flex;
   margin-bottom: var(--pl-space-1);
@@ -447,14 +454,14 @@ a:hover {
 }
 .pl-empty__title {
   font-family: var(--pl-font-sans);
-  font-size: 14px;
+  font-size: var(--pl-font-size-base);
   font-weight: var(--pl-font-weight-medium);
   color: var(--pl-color-fg);
 }
 .pl-empty__desc {
   max-width: 44ch;
   font-family: var(--pl-font-sans);
-  font-size: 13px;
+  font-size: var(--pl-font-size-sm);
   line-height: 1.6;
   color: var(--pl-color-fg-muted);
 }
