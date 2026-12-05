@@ -1979,6 +1979,15 @@ a.pl-changelog__version:hover {
   height: 14px;
   color: var(--pl-color-fg-muted);
 }
+/* Fit to content (opt-in via SideNav `fit="content"`): the SideNav ghost trigger hugs its label
+   instead of stretching across the container — in a wide header the chevron stays beside the
+   label. `min-width: 0` is kept so the label still ellipsizes when the container is narrower than
+   it. SideNav only; the shared block above keeps its `flex: 1` fill default. */
+.pl-sidenav-wrap--fit-content .pl-sidenav__switcher {
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 100%;
+}
 /* Collapsed-only lock glyph (SVG) for a locked row — the menu uses the SVG, never the expanded
    strip/rail's 🔒 emoji. Sits in the row's trailing (aria-hidden) badge slot. */
 .pl-nav-switcher__lock {

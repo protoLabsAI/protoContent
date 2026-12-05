@@ -219,3 +219,53 @@ export const Collapsed: Story = {
     return <Demo />;
   },
 };
+
+/** Collapsed — fit content in a wide header. `fit="content"` makes the collapsed ghost trigger hug
+ *  its label (icon · label · chevron) instead of stretching into one full-width bar, so in a wide
+ *  header (~1,400px, e.g. a wide dialog) the chevron stays beside the label. In the narrow 12rem
+ *  container below, the trigger is capped at the container width and the long label truncates
+ *  with an ellipsis. */
+export const CollapsedFitContent: Story = {
+  name: "Collapsed — fit content in a wide header",
+  render: () => {
+    function Demo() {
+      const [active, setActive] = useState("identity");
+      const [narrowActive, setNarrowActive] = useState("long");
+      return (
+        <div style={{ display: "flex", flexDirection: "column", gap: "var(--pl-space-4)" }}>
+          <div
+            style={{
+              width: 1400,
+              display: "flex",
+              alignItems: "center",
+              padding: "var(--pl-space-2) var(--pl-space-4)",
+              border: "var(--pl-border-width) dashed var(--pl-color-border)",
+              borderRadius: "var(--pl-radius)",
+            }}
+          >
+            <div style={{ flex: 1, minWidth: 0 }}>
+              <SideNav collapsed fit="content" ariaLabel="Workspace sections" items={WORKSPACE} active={active} onSelect={setActive} />
+            </div>
+          </div>
+          <div style={{ width: "12rem", border: "var(--pl-border-width) dashed var(--pl-color-border)", borderRadius: "var(--pl-radius)" }}>
+            <SideNav
+              collapsed
+              fit="content"
+              ariaLabel="Workspace sections"
+              active={narrowActive}
+              onSelect={setNarrowActive}
+              items={[
+                { id: "long", label: "Integrations and connected services", icon: <Dot /> },
+                { id: "short", label: "Profile", icon: <Square /> },
+              ]}
+            />
+          </div>
+          <div style={{ color: "var(--pl-color-fg-muted)", fontSize: "var(--pl-font-size-sm)" }}>
+            top: the trigger hugs its label in a 1,400px header · bottom: a 12rem container truncates the label
+          </div>
+        </div>
+      );
+    }
+    return <Demo />;
+  },
+};
