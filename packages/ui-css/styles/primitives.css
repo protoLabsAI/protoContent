@@ -74,7 +74,7 @@
 }
 
 .pl-badge--warning {
-  color: var(--pl-color-status-warning);
+  color: var(--pl-color-status-warning-fg);
   border-color: color-mix(in oklch, var(--pl-color-status-warning) 35%, transparent);
 }
 
