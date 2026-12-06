@@ -42,7 +42,7 @@ buildSync({
 const React = (await import("react")).default;
 const { act } = await import("react");
 const { createRoot } = await import("react-dom/client");
-const { Typography, Geometry } = await import(outfile);
+const { Typography, Geometry, Colors } = await import(outfile);
 
 // The eight type-scale steps, in ladder order, with their px values.
 const STEPS = [
@@ -211,5 +211,50 @@ describe("Foundations > Geometry — tokens only (ds_check)", () => {
       if (!css) continue;
       assert.doesNotMatch(css, /\d+px/, `inline style "${css}" must not contain a literal px value`);
     }
+  });
+});
+
+// ── Colors story — status swatches ─────────────────────────────────────────────
+// The warning text-tone token (--pl-color-status-warning-fg) gets its own swatch,
+// directly after the Warning fill swatch, reading the var like its neighbours.
+
+let colorsRoot;
+let colorsContainer;
+
+before(async () => {
+  colorsContainer = document.createElement("div");
+  document.body.appendChild(colorsContainer);
+  colorsRoot = createRoot(colorsContainer);
+  await act(async () => colorsRoot.render(Colors.render()));
+});
+
+after(async () => {
+  await act(async () => colorsRoot.unmount());
+});
+
+describe("Foundations > Colors — status swatches", () => {
+  const swatchLabels = () =>
+    [...colorsContainer.firstElementChild.children]
+      .map((cell) => cell.children[2] && cell.children[2].textContent)
+      .filter(Boolean);
+
+  it("renders a 'Warning text' swatch backed by var(--pl-color-status-warning-fg)", () => {
+    const cell = [...colorsContainer.firstElementChild.children].find(
+      (c) => c.children[2] && c.children[2].textContent === "--pl-color-status-warning-fg",
+    );
+    assert.ok(cell, "a swatch cell names --pl-color-status-warning-fg");
+    assert.equal(cell.children[1].textContent, "Warning text");
+    assert.equal(cell.children[0].style.background, "var(--pl-color-status-warning-fg)");
+  });
+
+  it("places Warning text directly after Warning, keeping the status order", () => {
+    const labels = swatchLabels().filter((v) => v.startsWith("--pl-color-status-"));
+    assert.deepEqual(labels, [
+      "--pl-color-status-success",
+      "--pl-color-status-warning",
+      "--pl-color-status-warning-fg",
+      "--pl-color-status-error",
+      "--pl-color-status-info",
+    ]);
   });
 });

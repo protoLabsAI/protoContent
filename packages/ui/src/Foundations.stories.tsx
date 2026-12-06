@@ -28,6 +28,7 @@ const COLORS: Array<[string, string]> = [
   ["Border strong", "--pl-color-border-strong"],
   ["Success", "--pl-color-status-success"],
   ["Warning", "--pl-color-status-warning"],
+  ["Warning text", "--pl-color-status-warning-fg"],
   ["Error", "--pl-color-status-error"],
   ["Info", "--pl-color-status-info"],
 ];
