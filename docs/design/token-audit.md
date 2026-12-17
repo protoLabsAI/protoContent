@@ -10,7 +10,7 @@ and every downstream consumer in `apps/*`, `packages/ui`, and
 `packages/vitepress-theme`.
 
 **Method.** The build's own `flatten()` + `kebab()` logic (`build.mjs:25-34`)
-emits **86** `--pl-*` variables from `tokens` (plus the light overrides) — the
+emits **89** `--pl-*` variables from `tokens` (plus the light overrides) — the
 original 67, the 7-step `--pl-font-size-*` type scale (`3xs`..`xl` = 10..18px)
 added in #527 plus the opt-in `display` readout step (28px, #534), the 4-step radius scale `--pl-radius-{md,lg,xl,pill}`
 (6/8/12/999px, base `--pl-radius` unchanged) added in #525 (see the "Not orphaned"
@@ -22,7 +22,9 @@ have no hand-written consumer yet **by design** — the renderer lands in a late
 slice — so they are intentionally-pending foundation, not catalogued as §A
 accumulated-cruft orphans. The text-tone warning `--pl-color-status-warning-fg`
 (#696 slice 1) is likewise pending foundation: its ui-css consumers move onto it
-in slice 2. That set
+in slice 2. The 3 measure (width) tokens `--pl-measure-{narrow,base,wide}`
+(288/480/720px) added in #706 are also pending foundation: slice 2 adds their
+first consumer. That set
 was enumerated and cross-referenced against every `--pl-*` and raw-literal
 occurrence in **hand-written** source (`apps`, `packages/ui/src`,
 `packages/ui-css/styles`, `packages/vitepress-theme`, `docs`); generated `dist/` output is excluded because

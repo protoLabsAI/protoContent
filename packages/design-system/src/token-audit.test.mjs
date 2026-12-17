@@ -34,7 +34,8 @@ const vars = Object.keys(flat);
 // 82 → 85: added the video-bookend motion tokens --pl-motion-{duration-shot,
 //          duration-bumper-fade,ease-video} (#606 slice 1).
 // 85 → 86: added the text-tone warning --pl-color-status-warning-fg (#696 slice 1).
-const EXPECTED_VAR_COUNT = 86;
+// 86 → 89: added the measure (width) tokens --pl-measure-{narrow,base,wide} (#706).
+const EXPECTED_VAR_COUNT = 89;
 
 // §A — orphaned at the "no live consumer" level (catalog/dist-only). Locking
 // the names keeps §A truthful; feature ds_tokens_prune_orphans updates this.
@@ -171,6 +172,37 @@ describe("token vocabulary — audit invariants", () => {
         lightVars.filter((v) => v.startsWith("--pl-font-size-")),
         [],
         "font sizes must not be emitted under light",
+      );
+    });
+  });
+
+  describe("§D measure (width) tokens (--pl-measure-*)", () => {
+    const EXPECTED_MEASURE = {
+      "--pl-measure-narrow": "288px",
+      "--pl-measure-base": "480px",
+      "--pl-measure-wide": "720px",
+    };
+
+    for (const [name, value] of Object.entries(EXPECTED_MEASURE)) {
+      it(`emits ${name} = ${value}`, () => {
+        assert.equal(flat[name], value, `${name} missing or wrong value`);
+      });
+    }
+
+    it("emits exactly the three measure steps", () => {
+      assert.deepEqual(
+        vars.filter((v) => v.startsWith("--pl-measure-")).sort(),
+        Object.keys(EXPECTED_MEASURE).sort(),
+      );
+    });
+
+    it("the scale is theme-invariant — no measure lands in `light`", () => {
+      assert.ok(!("measure" in light), "light must not define measure tokens");
+      const lightVars = Object.keys(flatten(light, "--pl", {}));
+      assert.deepEqual(
+        lightVars.filter((v) => v.startsWith("--pl-measure-")),
+        [],
+        "measure tokens must not be emitted under light",
       );
     });
   });
