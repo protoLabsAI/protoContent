@@ -7,7 +7,7 @@ const config: StorybookConfig = {
   addons: [],
   framework: { name: "@storybook/react-vite", options: {} },
   // Vite 6 rejects any Host header that isn't localhost/IP. The dev box (ava)
-  // is reachable over the tailnet at ava.taild25506.ts.net, so allow the
+  // is reachable over the tailnet at ava.<tailnet>.ts.net, so allow the
   // MagicDNS domain + the bare hostname. Leading dot matches subdomains.
   viteFinal: async (cfg) => {
     cfg.server = {

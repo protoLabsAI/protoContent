@@ -96,3 +96,10 @@ docs/.vitepress/dist/
 # auto-mode runtime lock — must never be committed (its tracking causes
 # every concurrent auto-mode PR to conflict on it; cf. protoMaker #4109/#4120)
 .automaker-lock
+
+# Public repo: keep local-only working material out of git.
+.beads/issues.jsonl
+.claude/scheduled_tasks.lock
+docs/research/
+reports/
+research_notes/

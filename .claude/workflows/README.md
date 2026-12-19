@@ -38,7 +38,7 @@ The **built-in, runtime-independent** version is a **LangGraph** graph at `apps/
 
 ```bash
 cd apps/payload
-infisical run --projectId <f96a624e> --env=prod --domain https://secrets.proto-labs.ai/api -- \
+infisical run --projectId <infisical-project-id> --env=prod --domain https://secrets.proto-labs.ai/api -- \
   tsx src/scripts/research.ts "your question"
 ```
 
@@ -80,7 +80,7 @@ Pass `surface` and it pulls that surface's `voice_context` (via the brand MCP se
 >
 > ```bash
 > cd apps/payload
-> infisical run --projectId <f96a624e> --env=prod --domain https://secrets.proto-labs.ai/api -- \
+> infisical run --projectId <infisical-project-id> --env=prod --domain https://secrets.proto-labs.ai/api -- \
 >   tsx src/scripts/claim-check.ts <draft.md> --gate   # exits non-zero on any unsupported/contradicted claim
 > ```
 >

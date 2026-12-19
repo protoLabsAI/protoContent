@@ -49,7 +49,7 @@ export default defineConfig(({ mode }) => {
       port: 5180,
       // Bind to all interfaces + allow any Host so the cockpit is reachable over
       // Tailscale MagicDNS by either the bare name ("ava") or the full name
-      // ("ava.taild25506.ts.net"). Vite 6 blocks unknown Host headers otherwise;
+      // ("ava.<tailnet>.ts.net"). Vite 6 blocks unknown Host headers otherwise;
       // it's a dev server on a private tailnet, so allow-all is fine here.
       host: true,
       allowedHosts: true,

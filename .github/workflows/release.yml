@@ -11,7 +11,7 @@ name: Release → Discord + GitHub Release
 #   4. Post a single Discord embed to DISCORD_RELEASE_WEBHOOK.
 #
 # Required repo secrets (mirrored from Infisical project
-# 54e870e6-9d2e-4f24-a47b-d5f89db5d146 — the studio-brand canonical store):
+# <infisical-project-id> — the studio-brand canonical store):
 #   GATEWAY_API_KEY          — LiteLLM gateway key (api.proto-labs.ai/v1).
 #   DISCORD_RELEASE_WEBHOOK  — Webhook URL for the studio-brand release channel.
 #

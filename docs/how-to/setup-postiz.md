@@ -14,7 +14,7 @@ The compose passthroughs are already in place (`stacks/studio/docker-compose.yml
 
 - The `stacks/studio` stack is live on the ava node; Postiz answers at **`https://postiz.protolabs.studio`** (Cloudflare Access / Tailscale-gated).
 - You have a Postiz user account (registration is locked — `DISABLE_REGISTRATION=true` — so yours is the only one).
-- `infisical` CLI authenticated against the studio project (`54e870e6-9d2e-4f24-a47b-d5f89db5d146`, env `prod`).
+- `infisical` CLI authenticated against the studio project (`<infisical-project-id>`, env `prod`).
 
 ## The callback URL you'll reuse everywhere
 
@@ -82,7 +82,7 @@ The compose never reads a local `.env`; production values come from Infisical (e
 # example — set one (or use the Infisical UI)
 infisical secrets set X_API_KEY=... X_API_SECRET=... \
   --domain https://secrets.proto-labs.ai/api \
-  --projectId 54e870e6-9d2e-4f24-a47b-d5f89db5d146 --env=prod
+  --projectId <infisical-project-id> --env=prod
 ```
 
 ## Step 3 — restart Postiz to load them

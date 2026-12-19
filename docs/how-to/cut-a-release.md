@@ -10,9 +10,9 @@ This is the **first published release** procedure. Once we've cut v0.1.0, follow
 
 protoContent's secrets live in the dedicated Infisical project:
 
-**https://secrets.proto-labs.ai/organizations/057a739c-473c-472e-a778-089e1668bf6b/projects/secret-management/54e870e6-9d2e-4f24-a47b-d5f89db5d146/overview**
+**https://secrets.proto-labs.ai/organizations/<infisical-org-id>/projects/secret-management/<infisical-project-id>/overview**
 
-Project ID: `54e870e6-9d2e-4f24-a47b-d5f89db5d146`. Add and rotate secrets here — never in GitHub directly.
+Project ID: `<infisical-project-id>`. Add and rotate secrets here — never in GitHub directly.
 
 Two secrets are required for this workflow:
 
@@ -33,7 +33,7 @@ Two paths:
 - name: Fetch secrets from Infisical
   uses: Infisical/secrets-action@v1
   with:
-    project-id: 54e870e6-9d2e-4f24-a47b-d5f89db5d146
+    project-id: <infisical-project-id>
     env-slug: prod
     export-type: env
   env:
@@ -51,7 +51,7 @@ In the protoLabs Discord:
 3. Name: `protoContent releases`.
 4. Avatar: paste `docs/assets/brand/protolabs-icon-neon.png` if you want the studio mark (the documented social/webhook-avatar treatment).
 5. Click **Copy Webhook URL**.
-6. Paste the URL into the [protoContent Infisical project](https://secrets.proto-labs.ai/organizations/057a739c-473c-472e-a778-089e1668bf6b/projects/secret-management/54e870e6-9d2e-4f24-a47b-d5f89db5d146/overview) as `DISCORD_RELEASE_WEBHOOK`. Then mirror to GitHub Actions secrets per step 1a.
+6. Paste the URL into the [protoContent Infisical project](https://secrets.proto-labs.ai/organizations/<infisical-org-id>/projects/secret-management/<infisical-project-id>/overview) as `DISCORD_RELEASE_WEBHOOK`. Then mirror to GitHub Actions secrets per step 1a.
 
 The webhook is the only auth — keep it in Infisical, never commit. Don't paste the project URL in public-facing content either.
 

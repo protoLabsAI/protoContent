@@ -68,7 +68,7 @@ All AI-drafted, dialed against the voice live, awaiting outline→cut→publish:
 - **Gateway auth:** the LiteLLM gateway (`api.proto-labs.ai/v1`) needs **`GATEWAY_API_KEY`**, NOT a raw `OPENAI_API_KEY`, and only allows the **`protolabs/*` model aliases** (`smart`/`fast`/`reasoning`) — set `RESEARCH_MODEL`/`NOTES_REWRITE_MODEL=protolabs/smart`.
 - **Miner runs in-container:** `mine-from-digest` / the LangGraph runner need the prod DB + gateway env → run via `docker exec studio-payload` or `infisical run`. `mine-idea.ts` writes to a LOCAL sqlite unless `DATABASE_URI` is set — the ~58 early-mined Ideas were lost this way.
 - **Curation = ownership, not fork-status:** mine repos that are OURS (incl. forks we took over — protoCLI, protoWorkstacean), NOT vendored pkgs (protoPatch = Steinberger's) or upstream forks with zero Josh commits (chatGPT-discord-bot = Zero6992's). 10 mis-mined Ideas were deleted.
-- **Secrets live in Infisical, not env:** `~/.zshrc` no longer hardcodes keys (loads from `f96a624e/prod` at shell start). The CF Pages CI token is `CLOUDFLARE_PAGES_API` in `54e870e6/**dev**`. Shell-env tokens go stale.
+- **Secrets live in Infisical, not env:** `~/.zshrc` no longer hardcodes keys (loads from `<infisical-project-id>/prod` at shell start). The CF Pages CI token is `CLOUDFLARE_PAGES_API` in `54e870e6/**dev**`. Shell-env tokens go stale.
 - **Docker builds don't replicate CI** — confirm image builds on Actions, not locally.
 - **Test the loop, not just the run:** the LangGraph gap-research's first "test" (`maxRounds=1`) never exercised the loop. A proper multi-round test exposed it re-asking reworded gaps; the fix (reflect sees the asked list) makes it self-terminate with `sufficient=true`.
 

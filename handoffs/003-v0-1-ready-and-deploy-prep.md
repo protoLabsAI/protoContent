@@ -155,7 +155,7 @@ ADR 0003 workstream 2 chose **optimistic publish + reconciliation poll** for Pos
 
 ### Memory
 
-User memory (auto-loaded across sessions) at `/Users/kj/.claude/projects/-Users-kj-dev-studio-content/memory/`. New entries from this session: `reference_contact_emails.md` (`hello@protolabs.consulting` is the contact, not `.studio`), `reference_infisical_project.md` (project ID `54e870e6-...`).
+User memory (auto-loaded across sessions) at `/Users/kj/.claude/projects/-Users-kj-dev-studio-content/memory/`. New entries from this session: `reference_contact_emails.md` (`hello@protolabs.consulting` is the contact, not `.studio`), `reference_infisical_project.md` (project ID `<infisical-project-id>`).
 
 ## Acceptance Criteria
 

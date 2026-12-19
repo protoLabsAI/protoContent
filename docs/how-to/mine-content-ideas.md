@@ -103,7 +103,7 @@ The gateway key only allows the aliases, not raw model names. Set the model via 
 - Beyond ingest, `rh` also has `research`, `recall`, and `search` for deeper passes on a source.
 - **YouTube needs `yt-dlp` on PATH.** The job-processor treats a `youtube.com/watch` URL as an HTML page (you get the page chrome, not the talk), so `digest-media.mjs` detects YouTube URLs and pulls the auto-captions + upload date via `yt-dlp` instead. No captions → it tells you to grab the audio (`yt-dlp -f bestaudio -o a.m4a "<url>"`) and run `digest-media` on the file, which `rh` transcribes.
 
-If the miner runs somewhere other than ava, point `RH_JOB_PROCESSOR_URL` at the tailnet address (`http://100.101.189.45:8680`) instead of localhost.
+If the miner runs somewhere other than ava, point `RH_JOB_PROCESSOR_URL` at that host's address on port `8680` instead of localhost.
 
 ---
 

@@ -55,7 +55,7 @@ The Tailscale CIDR in `Caddyfile` is a placeholder (`100.64.0.0/10`); substitute
 
 1. Docker + Compose plugin installed on the ava node.
 2. Tailscale node running, tagged appropriately for ACL routing.
-3. `infisical` CLI installed and authenticated against the studio-brand Infisical project (`54e870e6-9d2e-4f24-a47b-d5f89db5d146`).
+3. `infisical` CLI installed and authenticated against the studio-brand Infisical project (`<infisical-project-id>`).
 4. Cloudflare DNS records:
    - `protolabs.studio` A → ava node's WAN IP
    - `postiz.proto-labs.ai` A → ava node's Tailscale IP
@@ -68,7 +68,7 @@ The Tailscale CIDR in `Caddyfile` is a placeholder (`100.64.0.0/10`); substitute
 cd ~/dev/homelab-iac/stacks/studio
 
 # Verify env coverage from Infisical.
-infisical secrets --env=prod --projectId=54e870e6-9d2e-4f24-a47b-d5f89db5d146 | grep -E 'PAYLOAD|POSTIZ|POSTGRES|MINIO|GATEWAY|CLOUDFLARE'
+infisical secrets --env=prod --projectId=<infisical-project-id> | grep -E 'PAYLOAD|POSTIZ|POSTGRES|MINIO|GATEWAY|CLOUDFLARE'
 
 # Bring it up.
 infisical run --env=prod -- docker compose up -d

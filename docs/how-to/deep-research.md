@@ -21,7 +21,7 @@ query decomposition, reflection, loop detection) are ours now.
 
 ```bash
 cd apps/payload
-infisical run --projectId f96a624e-cacb-4c8d-a1a3-7aeb0203518b --env=prod \
+infisical run --projectId <infisical-project-id> --env=prod \
   --domain https://secrets.proto-labs.ai/api -- \
   tsx src/scripts/research.ts "your research question"
 ```
@@ -54,7 +54,7 @@ topic ─→ gap-research ─→ digest ─→ mine-from-digest.ts ─→ ground
 
 ```bash
 cd apps/payload
-infisical run --projectId f96a624e-cacb-4c8d-a1a3-7aeb0203518b --env=prod \
+infisical run --projectId <infisical-project-id> --env=prod \
   --domain https://secrets.proto-labs.ai/api -- \
   tsx src/scripts/digest-research.ts "your topic" > /tmp/d.json
 # then the usual: docker cp → mine-from-digest.ts → Ideas
