@@ -14,15 +14,6 @@ A content-ops session. Hardened the voice with a `no-pacing-beats` rule, rewrote
   - **Seed source is stale.** `apps/payload/src/seed/a2a-migration.ts` still hardcodes the OLD long version. Live is safe (the seed is skip-if-exists) but a fresh-DB seed would recreate the stale post. Bead **`studio-brand-ldq`**.
 - **Corpus pairs banked** (both `ai-draft-human-edited`): id 3 `corpus-a2a-blog-pacing-beats-20260624` (beats → clean) and id 4 `corpus-a2a-blog-digest-20260624` (844-word draft → 274-word digest).
 
-## How to write to prod Payload (operator-API pattern)
-
-The MCP `corpus_capture` 403s (the studio-brand MCP server has no working operator key — bead **`studio-rck`**). This session wrote to prod Payload directly:
-
-
-
-- Used to PATCH the blog publication (title/excerpt/body — Lexical built from markdown, inline `code` = text node `format:16`) and POST `corpus-entries`.
-- **Proper fix:** use the `/admin` UI, or a working MCP operator key (`studio-rck`). The direct-container path is a workaround; the session's temp operator creds have since been rotated, so use current operator creds.
-
 ## Staged — hold for publish
 
 - **WebMCP / ORBIS release kit.** Five surfaces (blog, X thread, HN Show HN, Reddit, YouTube demo copy) for ORBIS **#532**: agents author orbs over WebMCP. The orb editor exposes its 20-tool authoring surface on `navigator.modelContext` (`@mcp-b/global` polyfill); every shader the agent writes runs the same `validateOrbDefinition` + real WebGL `compileCheck` a human edit does (no separate agent API). Angle: WebMCP is usually pitched as clicking buttons without screenshotting the DOM; this uses it to author a GLSL shader against a live compile loop.

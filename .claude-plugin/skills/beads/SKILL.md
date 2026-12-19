@@ -75,7 +75,7 @@ br create "Set up Discord release channel" \
   -p 1 \
   --type task \
   --labels operational,publish-gate \
-  --description "Create #releases-studio-brand; webhook into Infisical project <infisical-project-id>-...; mirror to GH Actions secrets."
+  --description "Create #releases-studio-brand; webhook into Infisical project <infisical-project-id>; mirror to GH Actions secrets."
 ```
 
 Use `br q "<title>"` for fast quick-capture when you just want the ID and don't need full metadata yet.
@@ -95,9 +95,8 @@ br close studio-brand-001 --reason "Done — webhook is in Infisical and mirrore
 br sync --flush-only           # exports current state to .beads/issues.jsonl
 ```
 
-`.beads/beads.db` is gitignored (SQLite binary, machine-specific). `.beads/issues.jsonl` is committed — that's the git-friendly export. Cross-machine + cross-session bead state stays in sync via normal git pull/push, plus `br sync` to hydrate the local DB after a pull.
+`.beads/beads.db` and `.beads/issues.jsonl` are both gitignored. The repo is public and the tracker holds ops notes, so bead state stays local to the machine. The JSONL is still the portable export if you need to move it by hand.
 
-**Always `br sync --flush-only` before committing.** Otherwise the JSONL drifts from the DB and the next clone reconstructs stale state.
 
 ## Integration with /standup
 
@@ -127,4 +126,4 @@ If `.beads/` is missing locally but tracked in git, just run any `br` command in
 - [beads_rust](https://github.com/Dicklesworthstone/beads_rust) — the project
 - `handoffs/` — technical project state, point-in-time
 - `docs/decisions/` — ADRs
-- `.beads/issues.jsonl` — the committed export
+- `.beads/issues.jsonl` — the local export (gitignored)
