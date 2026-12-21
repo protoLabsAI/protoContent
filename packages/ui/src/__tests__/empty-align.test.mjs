@@ -147,4 +147,9 @@ describe("Empty.stories > StartAligned", () => {
     assert.ok(c.querySelector(".pl-eyebrow"), "expected a list heading above the empty state");
     assert.equal(empty.hasAttribute("align"), false);
   });
+
+  it("sizes its column with --pl-measure-narrow, not a spacing calc (#706)", () => {
+    const card = StartAligned.render();
+    assert.equal(card.props.style.maxWidth, "var(--pl-measure-narrow)");
+  });
 });

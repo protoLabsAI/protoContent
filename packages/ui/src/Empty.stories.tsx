@@ -36,7 +36,7 @@ export const Bare: Story = {
  *  columns such as a Work view's Watches list. */
 export const StartAligned: Story = {
   render: () => (
-    <Card style={{ maxWidth: "calc(var(--pl-space-12) * 6)" }}>
+    <Card style={{ maxWidth: "var(--pl-measure-narrow)" }}>
       <Eyebrow>Watches</Eyebrow>
       <Empty
         align="start"
