@@ -163,6 +163,18 @@ Off-scale radii snap to the nearest token — don't invent a value:
 
 3/5/7/9/14px are ruled out — snap to the nearest step (3→2|4, 5→4|6, 7→6|8, 9→8|10, 14→12|16).
 
+### Measure (widths)
+
+Theme-invariant max-widths for columns and text (`--pl-measure-*`).
+
+| Token | Value | Use |
+|---|---|---|
+| `--pl-measure-narrow` | 288px | Narrow columns: list or sidebar columns, in-list empty states, compact cards. |
+| `--pl-measure-base` | 480px | Readable text column at the 14px base size (about 65 characters), dialogs, form columns. |
+| `--pl-measure-wide` | 720px | Wide reading column, long-form content. |
+
+**Rule:** build column and text max-widths from `--pl-measure-*`, never from `calc()` on a `--pl-space-*` token; padding and gaps stay on the spacing scale.
+
 ### Borders & density
 
 - **Borders:** 1px solid, low contrast. Shadows reserved for popovers, command palette, toasts.
