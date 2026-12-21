@@ -1,5 +1,15 @@
 # @protolabsai/ui
 
+## 0.78.1
+
+### Patch Changes
+
+- bbf00d3: The Empty `StartAligned` story now sizes its column with `--pl-measure-narrow` instead of a `calc()` on `--pl-space-12`.
+- 486b14f: Add theme-invariant measure (width) tokens for max-widths of columns and text: `--pl-measure-narrow` (288px — list/sidebar columns, in-list empty states, compact cards), `--pl-measure-base` (480px — readable ~65ch text column at the 14px base size, dialogs, form columns) and `--pl-measure-wide` (720px — wide reading column, long-form content). `@protolabsai/ui`'s regenerated `plugin-kit.css` carries the new vars.
+- Updated dependencies [486b14f]
+  - @protolabsai/design@0.15.0
+  - @protolabsai/ui-css@0.78.1
+
 ## 0.78.0
 
 ### Minor Changes
