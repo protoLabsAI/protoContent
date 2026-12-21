@@ -140,6 +140,19 @@ export const tokens = {
     "1_5": "6px",
     "2_5": "10px",
   },
+  // Measure (width) scale — max-widths of columns and text, NOT padding or gaps
+  // (use --pl-space-* for those). flatten() emits --pl-measure-narrow/-base/-wide.
+  // Theme-invariant: nothing in `light`.
+  //   narrow (288px) — narrow columns: list or sidebar columns, in-list empty
+  //                    states, compact cards.
+  //   base   (480px) — readable text column at the 14px base size (~65ch),
+  //                    dialogs, form columns.
+  //   wide   (720px) — wide reading column, long-form content.
+  measure: {
+    narrow: "288px",
+    base: "480px",
+    wide: "720px",
+  },
   borderWidth: "1px",
   motion: {
     fast: "120ms", // hover (shipped)

@@ -81,6 +81,9 @@
   --pl-space-0_5: 2px;
   --pl-space-1_5: 6px;
   --pl-space-2_5: 10px;
+  --pl-measure-narrow: 288px;
+  --pl-measure-base: 480px;
+  --pl-measure-wide: 720px;
   --pl-border-width: 1px;
   --pl-motion-fast: 120ms;
   --pl-motion-base: 200ms;
