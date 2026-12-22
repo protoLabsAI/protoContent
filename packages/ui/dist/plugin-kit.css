@@ -7454,6 +7454,9 @@ button.pl-message__origin:focus-visible {
        `:hover`, which a touch device never delivers
      • composer send/attach/stop at 30x30, chip-remove at 18x18, dialog close at
        24x24 -> every one under the 44px HIG minimum
+     • text buttons (`.pl-btn`, incl. `--sm`), segmented tab pills (`.pl-seg`),
+       interactive chips (`button.pl-chip`, `a.pl-chip`) and `.pl-select` /
+       DropdownSelect triggers at 26–32px tall -> also under the 44px minimum
 
    Gated on `@media (hover: none)` — the existing DS idiom for "touch-primary"
    (already used by ai.css for `.pl-msg-actions` and markdown.css for the image
@@ -7484,7 +7487,10 @@ button.pl-message__origin:focus-visible {
   .pl-mobilenav__tab,
   .pl-tabbar__tab,
   .pl-row,
-  .pl-suggestion {
+  .pl-suggestion,
+  .pl-seg,
+  button.pl-chip,
+  a.pl-chip {
     -webkit-tap-highlight-color: transparent;
     touch-action: manipulation;
   }
@@ -7512,16 +7518,26 @@ button.pl-message__origin:focus-visible {
   .pl-tabbar__tab:active,
   .pl-prompt__send:active:not(:disabled),
   .pl-prompt__attach:active:not(:disabled),
-  a.pl-row:active {
+  a.pl-row:active,
+  .pl-seg:active,
+  button.pl-chip:active,
+  a.pl-chip:active {
     opacity: 0.6;
   }
 
   /* ── Hit targets ───────────────────────────────────────────────────────────
      Expanded via an ::after overlay rather than by growing the boxes: the composer
      bar and tab strip are dense by design, and resizing the controls would reflow
-     them on every consumer. The finger gets 44px; the layout doesn't move. */
+     them on every consumer. The finger gets 44px; the layout doesn't move.
+     `.pl-btn` covers text buttons (every size) as well as `.pl-btn--icon`; the
+     icon selector stays in the SAME list so it still matches bare `--icon` use
+     without ever stacking a second overlay rule. */
   .pl-iconbtn,
+  .pl-btn,
   .pl-btn--icon,
+  .pl-seg,
+  button.pl-chip,
+  a.pl-chip,
   .pl-prompt__send,
   .pl-prompt__attach,
   .pl-prompt__stop,
@@ -7532,7 +7548,11 @@ button.pl-message__origin:focus-visible {
     position: relative;
   }
   .pl-iconbtn::after,
+  .pl-btn::after,
   .pl-btn--icon::after,
+  .pl-seg::after,
+  button.pl-chip::after,
+  a.pl-chip::after,
   .pl-prompt__send::after,
   .pl-prompt__attach::after,
   .pl-prompt__stop::after,
@@ -7549,6 +7569,13 @@ button.pl-message__origin:focus-visible {
     min-height: 44px;
     width: 100%;
     height: 100%;
+  }
+
+  /* A native <select> can't carry ::after, so `.pl-select` grows instead — it sits
+     in a form row, where the extra height doesn't crowd anything. DropdownSelect's
+     trigger is a <button> that reuses `.pl-select`, so it gets the same floor. */
+  .pl-select {
+    min-height: 44px;
   }
 
   /* ── Scroll containment ────────────────────────────────────────────────────
