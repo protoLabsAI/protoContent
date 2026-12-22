@@ -5,7 +5,8 @@ import type {
   ReactNode,
   Ref,
 } from "react";
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
+import { restoreFocus } from "./prompt-focus";
 import { cx } from "./internal";
 import { Button } from "./primitives";
 import { Progress, Skeleton } from "./data";
@@ -455,7 +456,14 @@ export function CodeBlock({
 
 /** A pending composer attachment. Presentation only — the host owns the file
  *  object and upload; this just renders the chip. `thumbnail` (a data/object URL)
- *  renders an image preview; otherwise a kind glyph shows. */
+ *  renders an image preview; otherwise a kind glyph shows.
+ *
+ *  Optional extras (all additive — omit them and the chip renders exactly as
+ *  before): `number` leads with a numbered badge (e.g. an element "pick"), `meta`
+ *  adds a trailing mono detail ("Hero.tsx:42"), `tone` + `status` mark a quality
+ *  (dot + border tint, with `status` as visible text — colour is never the only
+ *  signal), `label` names the chip for assistive tech, and `inert` keeps the body
+ *  non-interactive even when the composer has `onOpenAttachment`. */
 export type PromptAttachment = {
   id: string;
   name: string;
@@ -465,11 +473,55 @@ export type PromptAttachment = {
   size?: ReactNode;
   /** Object/data URL for an image preview (kind `"image"`). */
   thumbnail?: string;
-};
+  /** Leading number badge (`.pl-prompt__chip-num`), rendered before the icon. */
+  number?: number;
+  /** Trailing mono detail after the name, e.g. "Hero.tsx:42". */
+  meta?: ReactNode;
+  /** Accessible name for the chip, e.g. "Pick 1, Button, Hero.tsx line 42. Opens
+   *  in Code." Names the open button; on a non-openable chip it labels the chip
+   *  group. Absent = the visible name. */
+  label?: string;
+  /** Keep the chip body non-interactive even when `onOpenAttachment` is set.
+   *  The remove ✕ (if any) stays focusable. */
+  inert?: boolean;
+} & (
+  | { tone?: undefined; status?: string }
+  | {
+      /** Quality tone — a leading dot + border tint. Requires `status`. */
+      tone: "info" | "warning";
+      /** Visible status word shown in the meta, e.g. "approx" / "source unknown". */
+      status: string;
+    }
+);
 
-function AttachmentChip({ a, onRemove }: { a: PromptAttachment; onRemove?: (id: string) => void }) {
-  return (
-    <span className="pl-prompt__chip" title={a.name}>
+const CHIP_REMOVE_KEYS = "Delete Backspace";
+
+function AttachmentChip({
+  a,
+  onRemove,
+  onOpen,
+  removeRef,
+}: {
+  a: PromptAttachment;
+  onRemove?: (id: string) => void;
+  onOpen?: (id: string) => void;
+  removeRef?: (el: HTMLButtonElement | null) => void;
+}) {
+  // Delete / Backspace on a focused chip control removes the chip (advertised via
+  // aria-keyshortcuts, never in the accessible name).
+  const onControlKey = onRemove
+    ? (e: ReactKeyboardEvent<HTMLButtonElement>) => {
+        if (e.key === "Delete" || e.key === "Backspace") {
+          e.preventDefault();
+          onRemove(a.id);
+        }
+      }
+    : undefined;
+  const hasMeta = a.meta != null || (a.tone != null && a.status);
+  const body = (
+    <>
+      {a.number != null && <span className="pl-prompt__chip-num">{a.number}</span>}
+      {a.tone != null && <span className="pl-prompt__chip-dot" aria-hidden />}
       {a.kind === "image" && a.thumbnail ? (
         <img className="pl-prompt__chip-thumb" src={a.thumbnail} alt="" aria-hidden />
       ) : (
@@ -487,12 +539,45 @@ function AttachmentChip({ a, onRemove }: { a: PromptAttachment; onRemove?: (id: 
       )}
       <span className="pl-prompt__chip-name">{a.name}</span>
       {a.size != null && <span className="pl-prompt__chip-size">{a.size}</span>}
+      {hasMeta && (
+        <span className="pl-prompt__chip-meta">
+          {a.tone != null && a.status}
+          {a.tone != null && a.status && a.meta != null && <span aria-hidden>{" · "}</span>}
+          {a.meta}
+        </span>
+      )}
+    </>
+  );
+  const openable = onOpen != null && !a.inert;
+  return (
+    <span
+      className={cx("pl-prompt__chip", a.tone && `pl-prompt__chip--${a.tone}`)}
+      title={a.name}
+      {...(!openable && a.label ? { role: "group", "aria-label": a.label } : null)}
+    >
+      {openable ? (
+        <button
+          type="button"
+          className="pl-prompt__chip-open"
+          aria-label={a.label ?? a.name}
+          aria-keyshortcuts={onRemove ? CHIP_REMOVE_KEYS : undefined}
+          onClick={() => onOpen(a.id)}
+          onKeyDown={onControlKey}
+        >
+          {body}
+        </button>
+      ) : (
+        body
+      )}
       {onRemove && (
         <button
+          ref={removeRef}
           type="button"
           className="pl-iconbtn pl-prompt__chip-remove"
           aria-label={`Remove ${a.name}`}
+          aria-keyshortcuts={CHIP_REMOVE_KEYS}
           onClick={() => onRemove(a.id)}
+          onKeyDown={onControlKey}
         >
           <svg viewBox="0 0 16 16" width="11" height="11" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
             <path d="M4 4l8 8M12 4l-8 8" />
@@ -537,6 +622,7 @@ export function PromptInput({
   disabled = false,
   attachments,
   onRemoveAttachment,
+  onOpenAttachment,
   onAttach,
   actions,
   className,
@@ -566,6 +652,9 @@ export function PromptInput({
   attachments?: PromptAttachment[];
   /** When set, each chip gets a remove ✕ (absence = read-only chips). */
   onRemoveAttachment?: (id: string) => void;
+  /** When set, each non-`inert` chip's body (number, icon, name, meta) becomes a
+   *  button that calls this with the attachment id — e.g. open a pick in Code. */
+  onOpenAttachment?: (id: string) => void;
   /** When set, renders a built-in attach button in the bar (host owns the picker). */
   onAttach?: () => void;
   /** Slot rendered left of the send button (model picker, etc.). */
@@ -585,6 +674,39 @@ export function PromptInput({
   overlay?: ReactNode;
 }) {
   const ref = useRef<HTMLTextAreaElement>(null);
+  const rootRef = useRef<HTMLDivElement>(null);
+  // Each chip's remove ✕, by attachment id — focus targets after a removal.
+  const removeBtns = useRef(new Map<string, HTMLButtonElement>());
+  // Set when a chip is removed; resolved after the host re-renders the row.
+  const pendingFocus = useRef<{ removed: string; next?: string; prev?: string } | null>(null);
+
+  const removeAttachment = onRemoveAttachment
+    ? (id: string) => {
+        const list = attachments ?? [];
+        const i = list.findIndex((x) => x.id === id);
+        pendingFocus.current = { removed: id, next: list[i + 1]?.id, prev: i > 0 ? list[i - 1]?.id : undefined };
+        onRemoveAttachment(id);
+      }
+    : undefined;
+
+  // Focus after removal (WCAG 2.4.3): the next chip's ✕, else the previous chip's
+  // ✕, else the textarea (else the first enabled control when the field is locked)
+  // — never <body>. Runs once per attachments change; if the host declined the
+  // removal (the chip is still there) focus is left alone.
+  useLayoutEffect(() => {
+    const p = pendingFocus.current;
+    if (!p) return;
+    pendingFocus.current = null;
+    if (attachments?.some((x) => x.id === p.removed)) return;
+    restoreFocus(
+      [
+        p.next != null ? removeBtns.current.get(p.next) : undefined,
+        p.prev != null ? removeBtns.current.get(p.prev) : undefined,
+        ref.current,
+      ],
+      rootRef.current,
+    );
+  }, [attachments]);
 
   // Auto-grow up to ~6 lines
   useEffect(() => {
@@ -631,11 +753,20 @@ export function PromptInput({
   const canSend = hasContent && !disabled && !loading;
 
   return (
-    <div className={cx("pl-prompt", disabled && "pl-prompt--disabled", className)}>
+    <div ref={rootRef} className={cx("pl-prompt", disabled && "pl-prompt--disabled", className)}>
       {hasAttachments && (
         <div className="pl-prompt__attachments">
           {attachments.map((a) => (
-            <AttachmentChip key={a.id} a={a} onRemove={onRemoveAttachment} />
+            <AttachmentChip
+              key={a.id}
+              a={a}
+              onRemove={removeAttachment}
+              onOpen={onOpenAttachment}
+              removeRef={(el) => {
+                if (el) removeBtns.current.set(a.id, el);
+                else removeBtns.current.delete(a.id);
+              }}
+            />
           ))}
         </div>
       )}

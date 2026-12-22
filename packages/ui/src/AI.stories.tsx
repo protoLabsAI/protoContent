@@ -14,6 +14,7 @@ import {
   StreamingCursor,
   TypingIndicator,
 } from "./ai";
+import type { PromptAttachment } from "./ai";
 
 const meta: Meta = { title: "Components/AI" };
 export default meta;
@@ -484,6 +485,43 @@ export const ComposerWithAttachments: Story = {
               </select>
             }
           />
+        </div>
+      );
+    }
+    return <Demo />;
+  },
+};
+
+/** Numbered element "picks" in the composer's attachment row. Exact picks open
+ *  (`onOpenAttachment`); an approximate pick carries `tone="info"` + "approx"; an
+ *  unknown-source pick is `tone="warning"` + "source unknown" and `inert` (only its
+ *  ✕ is interactive). Delete/Backspace on a focused chip control removes it; focus
+ *  moves to the next ✕, else the previous ✕, else the field. */
+export const NumberedAttachments: Story = {
+  name: "Numbered attachments",
+  render: () => {
+    function Demo() {
+      const [v, setV] = useState("Make these match the spec");
+      const [opened, setOpened] = useState<string | null>(null);
+      const [picks, setPicks] = useState<PromptAttachment[]>([
+        { id: "p1", number: 1, name: "Button", meta: "Hero.tsx:42", label: "Pick 1, Button, Hero.tsx line 42. Opens in Code." },
+        { id: "p2", number: 2, name: "Heading", meta: "Hero.tsx:~9", tone: "info", status: "approx", label: "Pick 2, Heading, approximately Hero.tsx line 9. Opens in Code." },
+        { id: "p3", number: 3, name: "div", tone: "warning", status: "source unknown", inert: true, label: "Pick 3, div, source unknown." },
+      ]);
+      return (
+        <div style={{ maxWidth: 560, padding: 24, display: "grid", gap: 12 }}>
+          <PromptInput
+            value={v}
+            onChange={setV}
+            onSubmit={() => {}}
+            placeholder="Describe the change…"
+            attachments={picks}
+            onRemoveAttachment={(id) => setPicks((p) => p.filter((x) => x.id !== id))}
+            onOpenAttachment={setOpened}
+          />
+          <div style={{ fontSize: "0.8rem", color: "var(--pl-color-fg-muted)" }}>
+            {opened ? `Opened ${opened} in Code` : "Click an exact or approximate pick to open it."}
+          </div>
         </div>
       );
     }

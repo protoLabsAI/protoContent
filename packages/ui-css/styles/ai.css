@@ -549,6 +549,76 @@ button.pl-message__origin:focus-visible {
   flex-shrink: 0;
   color: var(--pl-color-fg-subtle);
 }
+/* Numbered / toned / openable chips (e.g. element "picks"). All optional — a
+   plain attachment renders none of these. */
+.pl-prompt__chip-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  height: var(--pl-space-4);
+  min-width: var(--pl-space-4);
+  padding: 0 var(--pl-space-1);
+  background: var(--pl-color-accent);
+  color: var(--pl-color-fg-on-accent);
+  border-radius: var(--pl-radius);
+  font-family: var(--pl-font-mono);
+  font-size: var(--pl-font-size-2xs);
+  font-weight: var(--pl-font-weight-medium);
+  line-height: 1;
+  flex-shrink: 0;
+}
+/* Trailing detail — like chip-size, but fg-muted so it passes AA at this size. */
+.pl-prompt__chip-meta {
+  color: var(--pl-color-fg-muted);
+  font-family: var(--pl-font-mono);
+  font-size: 0.72rem;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+/* Tone dot — always paired with the visible status text in chip-meta. */
+.pl-prompt__chip-dot {
+  width: var(--pl-space-1_5);
+  height: var(--pl-space-1_5);
+  border-radius: 50%;
+  background: currentColor;
+  flex-shrink: 0;
+}
+.pl-prompt__chip--info {
+  border-color: color-mix(in srgb, var(--pl-color-status-info) 50%, var(--pl-color-border));
+}
+.pl-prompt__chip--info .pl-prompt__chip-dot {
+  background: var(--pl-color-status-info);
+}
+.pl-prompt__chip--warning {
+  border-color: color-mix(in srgb, var(--pl-color-status-warning) 50%, var(--pl-color-border));
+}
+.pl-prompt__chip--warning .pl-prompt__chip-dot {
+  background: var(--pl-color-status-warning);
+}
+/* Openable chip body — a reset button carrying the chip's own layout. */
+.pl-prompt__chip-open {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--pl-space-1_5);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  background: none;
+  border: none;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.pl-prompt__chip-open:hover .pl-prompt__chip-name {
+  text-decoration: underline;
+}
+.pl-prompt__chip-open:focus-visible {
+  outline: var(--pl-border-width) solid var(--pl-color-focus, var(--pl-color-accent));
+  outline-offset: var(--pl-space-0_5);
+  border-radius: var(--pl-radius);
+}
 
 /* Attach button (shares .pl-iconbtn) */
 .pl-prompt__attach {
