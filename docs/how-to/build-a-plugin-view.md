@@ -88,6 +88,9 @@ loading the module — it is the **entire** correct handshake:
     // Only the console — our parent frame — speaks this protocol. It is same-origin in
     // a browser, but in the desktop app it is tauri://localhost framing a 127.0.0.1 page.
     if (e.source !== window.parent) return;
+    // An opaque ("null") origin is never trusted — not even when our own origin is
+    // also "null" (sandboxed iframe, file://), where "null" === "null" would pass.
+    if (typeof e.origin !== "string" || !e.origin || e.origin === "null") return;
     if (e.origin !== location.origin && !CONSOLE_ORIGIN.test(e.origin)) return;
     const d = e.data || {};
     if (d.type === "protoagent:init") { if (d.token) TOKEN = d.token; applyTheme(d.theme); }
