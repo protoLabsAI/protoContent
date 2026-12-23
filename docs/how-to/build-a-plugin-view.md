@@ -81,9 +81,14 @@ loading the module — it is the **entire** correct handshake:
           !/(url|image|image-set|cross-fade|element|src|expression|paint)\s*\(/i.test(v))
         ((Object.hasOwn(MAP, k) && MAP[k]) || (/^--pl-[a-z0-9-]+$/.test(k) ? [k] : [])).forEach((t) => root.style.setProperty(t, v));
   }
+  // Console origins the protoAgent server allows (CONSOLE_ORIGIN_REGEX): the desktop
+  // app (tauri://localhost, http://tauri.localhost on Windows) and local dev consoles.
+  const CONSOLE_ORIGIN = /^(tauri:\/\/localhost|http:\/\/tauri\.localhost|https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?)$/;
   addEventListener("message", (e) => {
-    // Only the console — our parent frame, same origin — speaks this protocol.
-    if (e.source !== window.parent || e.origin !== location.origin) return;
+    // Only the console — our parent frame — speaks this protocol. It is same-origin in
+    // a browser, but in the desktop app it is tauri://localhost framing a 127.0.0.1 page.
+    if (e.source !== window.parent) return;
+    if (e.origin !== location.origin && !CONSOLE_ORIGIN.test(e.origin)) return;
     const d = e.data || {};
     if (d.type === "protoagent:init") { if (d.token) TOKEN = d.token; applyTheme(d.theme); }
     else if (d.type === "protoagent:theme") applyTheme(d.theme); // live re-theme

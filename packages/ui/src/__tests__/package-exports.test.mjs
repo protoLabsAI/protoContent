@@ -6,7 +6,8 @@
 // the exhaustive map (every prior key + target stays byte-identical).
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readFileSync, existsSync } from "node:fs";
+import { execFileSync } from "node:child_process";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -65,4 +66,31 @@ test("public palette subpath exposes matchCommand through the existing exports e
   const target = import.meta.resolve("@protolabsai/ui/command-palette");
   assert.ok(target.endsWith("/src/command-palette.tsx"));
   assert.match(readFileSync(fileURLToPath(target), "utf8"), /export \{ matchCommand, commandsView/);
+});
+
+// protoPatch finding (release #713): the manifest must declare LICENSE in `files` so it
+// says what npm already does (npm always packs a package-root LICENSE).
+const pkgDir = dirname(manifestPath);
+
+test("\"files\" declares LICENSE and packages/ui/LICENSE exists", () => {
+  assert.ok(Array.isArray(manifest.files), "package.json must declare a \"files\" array");
+  assert.ok(manifest.files.includes("LICENSE"), "\"files\" must include \"LICENSE\"");
+  assert.ok(existsSync(resolve(pkgDir, "LICENSE")), "packages/ui/LICENSE must exist");
+});
+
+test("npm pack --dry-run includes LICENSE in the tarball", (t) => {
+  let out;
+  try {
+    out = execFileSync("npm", ["pack", "--dry-run", "--json", "--ignore-scripts"], {
+      cwd: pkgDir,
+      encoding: "utf8",
+      stdio: ["ignore", "pipe", "ignore"],
+      timeout: 60_000,
+    });
+  } catch (err) {
+    t.skip(`npm pack unavailable here (${err.code ?? err.message}); covered by the "files" test`);
+    return;
+  }
+  const paths = JSON.parse(out)[0].files.map((f) => f.path);
+  assert.ok(paths.includes("LICENSE"), "packed files must include LICENSE");
 });

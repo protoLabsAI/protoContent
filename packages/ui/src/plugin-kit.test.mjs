@@ -20,21 +20,39 @@ function makeStorage() {
 // The agent origin that serves both the console and its plugin views.
 const ORIGIN = "http://agent.test";
 
-function fakeDom({ embedded, storage, pathname = "/plugins/friction/view" } = {}) {
+// `origin` is the page's own origin; `parentLocation` (optional) is the parent's
+// `location` as the view sees it — omitted, reading its origin throws (cross-origin).
+function fakeDom({ embedded, storage, pathname = "/plugins/friction/view", origin = ORIGIN, parentLocation } = {}) {
   const listeners = new Map();
   const parentPosts = [];
+  const targetOrigins = [];
   const win = {
     addEventListener(type, fn) {
       listeners.set(type, fn);
     },
   };
-  win.parent = embedded ? { postMessage: (m) => parentPosts.push(m) } : win;
+  if (embedded) {
+    win.parent = {
+      postMessage: (m, targetOrigin) => {
+        parentPosts.push(m);
+        targetOrigins.push(targetOrigin);
+      },
+    };
+    Object.defineProperty(win.parent, "location", {
+      get() {
+        if (parentLocation === undefined) throw new Error("SecurityError: cross-origin frame");
+        return parentLocation;
+      },
+    });
+  } else {
+    win.parent = win;
+  }
   globalThis.window = win;
   const themeSets = [];
   globalThis.document = {
     documentElement: { style: { setProperty: (k, v) => void themeSets.push([k, v]) } },
   };
-  globalThis.location = { pathname, origin: ORIGIN };
+  globalThis.location = { pathname, origin };
   globalThis.sessionStorage = storage || makeStorage();
   const fetches = [];
   globalThis.fetch = async (url, init) => {
@@ -43,15 +61,15 @@ function fakeDom({ embedded, storage, pathname = "/plugins/friction/view" } = {}
   };
   // The console is the host frame: its posts arrive with `source === window.parent`.
   // and the console is same-origin with the view it frames.
-  const consolePosts = (data) => listeners.get("message")({ data, source: win.parent, origin: ORIGIN });
+  const consolePosts = (data) => listeners.get("message")({ data, source: win.parent, origin });
   // Any OTHER window (a sibling iframe, a popup) posting the same protocol frames.
   const otherWindow = { postMessage() {} };
-  const strangerPosts = (data) => listeners.get("message")({ data, source: otherWindow, origin: ORIGIN });
+  const strangerPosts = (data, from = origin) => listeners.get("message")({ data, source: otherWindow, origin: from });
   // The parent window itself, but serving a different origin (a foreign page framing the view).
   const foreignParentPosts = (data, origin = "https://evil.test") =>
     listeners.get("message")({ data, source: win.parent, origin });
   const posts = (type) => parentPosts.filter((m) => m.type === type);
-  return { fetches, parentPosts, posts, consolePosts, strangerPosts, foreignParentPosts, themeSets };
+  return { fetches, parentPosts, targetOrigins, posts, consolePosts, strangerPosts, foreignParentPosts, themeSets };
 }
 
 // A fresh module instance per test (module state: token, handshakeDone, listening).
@@ -353,7 +371,7 @@ test("top-level page: another window is ignored and apiFetch does not wait", asy
   assert.equal(kit.getToken(), "self");
 });
 
-// --- origin check: the host frame must also be same-origin with the view ---------
+// --- origin check: the host frame must be same-origin or a known console origin ----
 
 test("embedded: window.parent on a foreign origin is ignored (init, theme, event, state)", async () => {
   const dom = fakeDom({ embedded: true });
@@ -380,13 +398,101 @@ test("embedded: window.parent on a foreign origin is ignored (init, theme, event
   assert.deepEqual(dom.fetches, [{ url: "/api/friction", auth: null }]);
 });
 
-test("an opaque (\"null\") page origin fails closed even for the parent's posts", async () => {
+test("an opaque (\"null\") page origin with a \"null\" parent origin fails closed", async () => {
   const dom = fakeDom({ embedded: true });
   globalThis.location.origin = "null";
   const kit = await freshKit();
   kit.initPluginView();
   dom.foreignParentPosts({ type: "protoagent:init", token: "t", theme: {} }, "null");
   assert.equal(kit.getToken(), null);
+});
+
+// The protoAgent desktop app: console on tauri://localhost (http://tauri.localhost on
+// Windows), plugin pages on http://127.0.0.1:<port>; plus a local dev console.
+const DESKTOP_PAGE = "http://127.0.0.1:7870";
+
+for (const consoleOrigin of ["tauri://localhost", "http://tauri.localhost", "http://localhost:5173"]) {
+  test(`desktop: a parent on ${consoleOrigin} completes the handshake`, async () => {
+    const dom = fakeDom({ embedded: true, origin: DESKTOP_PAGE });
+    const kit = await freshKit();
+    kit.initPluginView();
+    const pending = kit.apiFetch("/api/friction");
+    dom.foreignParentPosts({ type: "protoagent:init", token: "desk", theme: { bg: "#111" } }, consoleOrigin);
+    await pending;
+    assert.equal(kit.getToken(), "desk");
+    assert.deepEqual(dom.themeSets, [["--pl-color-bg", "#111"]]);
+    assert.deepEqual(dom.fetches, [{ url: "/api/friction", auth: "Bearer desk" }]);
+  });
+}
+
+test("desktop: a parent on https://evil.example is refused (no token, theme or state answer)", async () => {
+  const dom = fakeDom({ embedded: true, origin: DESKTOP_PAGE });
+  const kit = await freshKit();
+  kit.initPluginView();
+  dom.foreignParentPosts({ type: "protoagent:init", token: "evil", theme: { bg: "#f00" } }, "https://evil.example");
+  dom.foreignParentPosts({ type: "protoagent:theme", theme: { fg: "#f00" } }, "https://evil.example");
+  assert.equal(kit.getToken(), null);
+  assert.deepEqual(dom.themeSets, []);
+
+  const pending = kit.getState({ timeoutMs: 60 });
+  const req = dom.posts("protoagent:state:get")[0];
+  dom.foreignParentPosts({ type: "protoagent:state", requestId: req.requestId, state: { evil: true } }, "https://evil.example");
+  assert.equal(await pending, undefined);
+});
+
+test("desktop: tauri://localhost from a window that is not the parent is refused", async () => {
+  const dom = fakeDom({ embedded: true, origin: DESKTOP_PAGE });
+  const kit = await freshKit();
+  kit.initPluginView();
+  dom.strangerPosts({ type: "protoagent:init", token: "evil", theme: { bg: "#f00" } }, "tauri://localhost");
+  assert.equal(kit.getToken(), null);
+  assert.deepEqual(dom.themeSets, []);
+  const t0 = Date.now();
+  assert.equal(await kit.whenReady(60), null);
+  assert.ok(Date.now() - t0 >= 50, "handshake not completed");
+});
+
+// --- outbound targetOrigin: the parent's origin when readable, else "*" ------------
+
+test("targetOrigin: a readable same-origin parent gets its origin on ready, posts and state requests", async () => {
+  const dom = fakeDom({ embedded: true, parentLocation: { origin: ORIGIN } });
+  const kit = await freshKit();
+  kit.initPluginView(); // protoagent:ready
+  kit.publish("x", {}); // postToParent
+  const got = kit.getState({ timeoutMs: 20 });
+  const set = kit.setState({ a: 1 }, { timeoutMs: 20 });
+  await Promise.all([got, set]);
+  assert.deepEqual(
+    dom.parentPosts.map((m) => m.type),
+    ["protoagent:ready", "protoagent:publish", "protoagent:state:get", "protoagent:state:set"],
+  );
+  assert.deepEqual(dom.targetOrigins, [ORIGIN, ORIGIN, ORIGIN, ORIGIN]);
+});
+
+test("targetOrigin: a cross-origin parent (location read throws) gets \"*\" and the handshake still works", async () => {
+  const dom = fakeDom({ embedded: true, origin: DESKTOP_PAGE }); // no parentLocation → throws
+  const kit = await freshKit();
+  kit.initPluginView();
+  kit.publish("x", {});
+  const got = kit.getState({ timeoutMs: 20 });
+  const set = kit.setState({ a: 1 }, { timeoutMs: 20 });
+  await Promise.all([got, set]);
+  assert.deepEqual(dom.targetOrigins, ["*", "*", "*", "*"]);
+
+  const pending = kit.apiFetch("/api/friction");
+  dom.foreignParentPosts({ type: "protoagent:init", token: "desk", theme: {} }, "tauri://localhost");
+  await pending;
+  assert.deepEqual(dom.fetches, [{ url: "/api/friction", auth: "Bearer desk" }]);
+});
+
+test("targetOrigin: a parent whose origin reads \"null\" gets \"*\"", async () => {
+  const dom = fakeDom({ embedded: true, parentLocation: { origin: "null" } });
+  const kit = await freshKit();
+  kit.initPluginView();
+  kit.publish("x", {});
+  await kit.getState({ timeoutMs: 20 });
+  await kit.setState({ a: 1 }, { timeoutMs: 20 });
+  assert.deepEqual(dom.targetOrigins, ["*", "*", "*", "*"]);
 });
 
 // --- theme values: inert CSS only ----------------------------------------------

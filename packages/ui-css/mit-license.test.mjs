@@ -9,7 +9,8 @@
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readFileSync, existsSync } from "node:fs";
+import { execFileSync } from "node:child_process";
 import { resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -45,5 +46,37 @@ for (const dir of packageDirs) {
       rootLicense.equals(pkgLicense),
       `packages/${dir}/LICENSE must be byte-identical to the root LICENSE`,
     );
+  });
+}
+
+// protoPatch finding (release #713): the manifest must declare LICENSE in `files` so it
+// says what npm already does. Assert the declaration, the file on disk, and — when npm can
+// run here — that `npm pack --dry-run` actually puts LICENSE in the tarball. The ui
+// package carries the same check in src/__tests__/package-exports.test.mjs.
+for (const dir of ["ui-css"]) {
+  const pkgDir = resolve(repoRoot, "packages", dir);
+
+  test(`packages/${dir}/package.json declares LICENSE in "files" and the file exists`, () => {
+    const manifest = JSON.parse(readFileSync(resolve(pkgDir, "package.json"), "utf-8"));
+    assert.ok(Array.isArray(manifest.files), `packages/${dir} must declare a "files" array`);
+    assert.ok(manifest.files.includes("LICENSE"), `packages/${dir} "files" must include "LICENSE"`);
+    assert.ok(existsSync(resolve(pkgDir, "LICENSE")), `packages/${dir}/LICENSE must exist`);
+  });
+
+  test(`npm pack --dry-run for packages/${dir} includes LICENSE`, (t) => {
+    let out;
+    try {
+      out = execFileSync("npm", ["pack", "--dry-run", "--json", "--ignore-scripts"], {
+        cwd: pkgDir,
+        encoding: "utf-8",
+        stdio: ["ignore", "pipe", "ignore"],
+        timeout: 60_000,
+      });
+    } catch (err) {
+      t.skip(`npm pack unavailable here (${err.code ?? err.message}); covered by the "files" test`);
+      return;
+    }
+    const paths = JSON.parse(out)[0].files.map((f) => f.path);
+    assert.ok(paths.includes("LICENSE"), `packed files for packages/${dir} must include LICENSE`);
   });
 }

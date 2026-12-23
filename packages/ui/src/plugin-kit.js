@@ -87,19 +87,44 @@ function applyTheme(theme) {
  *  A top-level page has `window.parent === window`, so only its own posts pass.
  *
  *  The source check alone trusts WHATEVER page is our parent — including a foreign
- *  site that frames the view. The console serves plugin views same-origin (host
- *  window `/plugins/<id>/…` and fleet proxy `/agents/<slug>/plugins/<id>/…` alike —
- *  `apiFetch` relies on it), so the message must also carry our own origin. An
- *  unknown or opaque (`"null"`) origin on either side fails closed. */
+ *  site that frames the view — so the message must also come from a console origin.
+ *  In a browser the console usually serves plugin views same-origin (host window
+ *  `/plugins/<id>/…`, fleet proxy `/agents/<slug>/plugins/<id>/…`). In the protoAgent
+ *  desktop app it does NOT: the console runs on `tauri://localhost`
+ *  (`http://tauri.localhost` on Windows) while plugin pages are served from
+ *  `http://127.0.0.1:<port>` (see protoAgent apps/web/src/app/pluginFrameHandshake.ts).
+ *  So we accept our own origin, or one of the console origins the protoAgent server
+ *  already allows (`CONSOLE_ORIGIN_REGEX`, protoAgent src/a2a_impl/hosts.py) — the
+ *  desktop shell and local dev consoles on localhost / 127.0.0.1. Everything else,
+ *  including an opaque `"null"` origin, is refused. */
+const CONSOLE_ORIGIN = /^(tauri:\/\/localhost|http:\/\/tauri\.localhost|https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?)$/;
+
 function fromHost(e) {
   try {
     if (!e || typeof window === "undefined" || e.source !== window.parent) return false;
+    const origin = e.origin;
+    if (typeof origin !== "string" || !origin || origin === "null") return false;
     const own = typeof location !== "undefined" ? location.origin : undefined;
-    if (typeof own !== "string" || !own || own === "null") return false;
-    return e.origin === own;
+    if (typeof own === "string" && own && own !== "null" && origin === own) return true;
+    return CONSOLE_ORIGIN.test(origin);
   } catch (_) {
     return false; // detached / inaccessible parent — ignore the message
   }
+}
+
+/** The targetOrigin for posts to the host frame: the parent's own origin when we can
+ *  read it (a same-origin console), so a message can never land on a page that has
+ *  navigated elsewhere. A cross-origin parent (the desktop app's `tauri://localhost`
+ *  console framing a `127.0.0.1` view) throws on the read, and an opaque parent reads
+ *  `"null"` — both fall back to `"*"`, which the handshake still needs there. */
+function parentOrigin() {
+  try {
+    const o = window.parent.location.origin;
+    if (typeof o === "string" && o && o !== "null") return o;
+  } catch (_) {
+    /* cross-origin parent — fall through */
+  }
+  return "*";
 }
 
 function onMessage(e) {
@@ -170,7 +195,7 @@ function ensureListening() {
   listening = true;
   window.addEventListener("message", onMessage);
   try {
-    if (embedded()) window.parent.postMessage({ type: "protoagent:ready" }, "*");
+    if (embedded()) window.parent.postMessage({ type: "protoagent:ready" }, parentOrigin());
   } catch (_) {
     /* cross-origin / detached parent — ignore */
   }
@@ -300,7 +325,7 @@ function qualifyTopic(name) {
 function postToParent(msg) {
   ensureListening();
   try {
-    if (embedded()) window.parent.postMessage(msg, "*");
+    if (embedded()) window.parent.postMessage(msg, parentOrigin());
   } catch (_) {
     /* cross-origin / detached parent — best effort */
   }
@@ -443,7 +468,7 @@ function requestState(type, extra, timeoutMs) {
     };
     pendingState.set(requestId, finish);
     try {
-      window.parent.postMessage({ type, key: viewKey(), requestId, ...extra }, "*");
+      window.parent.postMessage({ type, key: viewKey(), requestId, ...extra }, parentOrigin());
     } catch (_) {
       /* detached parent — the timeout below still resolves */
     }

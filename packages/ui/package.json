@@ -1,6 +1,6 @@
 {
   "name": "@protolabsai/ui",
-  "version": "0.78.1",
+  "version": "0.79.0",
   "publishConfig": {
     "access": "public",
     "registry": "https://registry.npmjs.org/"
@@ -44,7 +44,8 @@
   },
   "files": [
     "src",
-    "dist"
+    "dist",
+    "LICENSE"
   ],
   "scripts": {
     "build": "node scripts/build-plugin-kit.mjs && node scripts/build-browser-bundle.mjs",
