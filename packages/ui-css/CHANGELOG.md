@@ -1,5 +1,16 @@
 # @protolabsai/ui-css
 
+## 0.79.0
+
+### Minor Changes
+
+- 9fe666e: PromptInput: numbered, toned, openable attachments. `PromptAttachment` gains optional `number` (a leading `.pl-prompt__chip-num` badge), `meta` (trailing mono detail), `tone: "info" | "warning"` with a required visible `status`, `label` (accessible name) and `inert`. A new `onOpenAttachment(id)` prop turns each non-inert chip body into a `button.pl-prompt__chip-open`. With `onRemoveAttachment`, Delete/Backspace on a focused chip control removes the chip (`aria-keyshortcuts`), and focus moves to the next chip's ✕, else the previous chip's ✕, else the field. Plain attachments render as before (the ✕ now also carries `aria-keyshortcuts`). New CSS: `.pl-prompt__chip-num`, `-meta`, `-dot`, `-open`, `--info`, `--warning`.
+- 713109e: Touch floor for text controls: under `@media (hover: none)`, text buttons (`.pl-btn`, every size), segmented tab pills (`.pl-seg`) and interactive chips (`button.pl-chip`, `a.pl-chip`) get a centred 44×44px `::after` hit area without changing their rendered size, plus transparent tap highlight, `touch-action: manipulation` and an `:active` press state. `.pl-select` (native Select and the DropdownSelect trigger) gets `min-height: 44px`. Hover-capable devices render exactly as before. `@protolabsai/ui`'s regenerated `plugin-kit.css` carries the new rules.
+
+### Patch Changes
+
+- 1b55940: Declare `LICENSE` in the `files` field of `@protolabsai/ui` and `@protolabsai/ui-css`. npm already packed each package's LICENSE, so tarball contents are unchanged; the manifest now states it explicitly.
+
 ## 0.78.1
 
 ### Patch Changes
