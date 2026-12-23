@@ -217,7 +217,12 @@ function PluginViewBody({ ctx, config }: { ctx: PaletteContext; config: PluginVi
   const targetOrigin = srcDoc ? "*" : originOf(url);
   const post = useCallback(
     (type: "protoagent:init" | "protoagent:theme") => {
-      ref.current?.contentWindow?.postMessage({ type, token, theme }, targetOrigin);
+      // The bearer rides only on `init`, and only to a resolved origin: a "*" target
+      // would hand it to whatever document is in the frame. `theme` never carries it —
+      // no receiver (plugin-kit.js, the docs snippet, protoAgent's own handshake) reads
+      // a token off a re-theme.
+      const message = type === "protoagent:init" && targetOrigin !== "*" ? { type, token, theme } : { type, theme };
+      ref.current?.contentWindow?.postMessage(message, targetOrigin);
     },
     [token, theme, targetOrigin],
   );
