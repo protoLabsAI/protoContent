@@ -27,7 +27,10 @@ function fakeDom({ embedded, storage, pathname = "/plugins/friction/view" } = {}
   };
   win.parent = embedded ? { postMessage: (m) => parentPosts.push(m) } : win;
   globalThis.window = win;
-  globalThis.document = { documentElement: { style: { setProperty() {} } } };
+  const themeSets = [];
+  globalThis.document = {
+    documentElement: { style: { setProperty: (k, v) => void themeSets.push([k, v]) } },
+  };
   globalThis.location = { pathname };
   globalThis.sessionStorage = storage || makeStorage();
   const fetches = [];
@@ -35,9 +38,13 @@ function fakeDom({ embedded, storage, pathname = "/plugins/friction/view" } = {}
     fetches.push({ url, auth: init.headers.get("Authorization") });
     return { ok: true };
   };
-  const consolePosts = (data) => listeners.get("message")({ data });
+  // The console is the host frame: its posts arrive with `source === window.parent`.
+  const consolePosts = (data) => listeners.get("message")({ data, source: win.parent });
+  // Any OTHER window (a sibling iframe, a popup) posting the same protocol frames.
+  const otherWindow = { postMessage() {} };
+  const strangerPosts = (data) => listeners.get("message")({ data, source: otherWindow });
   const posts = (type) => parentPosts.filter((m) => m.type === type);
-  return { fetches, parentPosts, posts, consolePosts };
+  return { fetches, parentPosts, posts, consolePosts, strangerPosts, themeSets };
 }
 
 // A fresh module instance per test (module state: token, handshakeDone, listening).
@@ -254,4 +261,88 @@ test("getState/setState on a top-level page (no host) resolve to undefined witho
   assert.equal(await kit.getState(), undefined);
   assert.equal(await kit.setState({ a: 1 }), undefined);
   assert.deepEqual(dom.parentPosts, []);
+});
+
+// --- message source check: only the host frame (window.parent) is trusted -----
+
+test("embedded: protoagent:* frames from another window are ignored", async () => {
+  const dom = fakeDom({ embedded: true });
+  const kit = await freshKit();
+  const events = [];
+  kit.initPluginView();
+  kit.onEvent((ev) => events.push(ev));
+
+  dom.strangerPosts({ type: "protoagent:init", token: "evil", theme: { bg: "#f00" } });
+  dom.strangerPosts({ type: "protoagent:theme", theme: { "--pl-color-bg": "#f00" } });
+  dom.strangerPosts({ type: "protoagent:event", seq: 1, name: "friction:x", data: {}, source: "evil" });
+  assert.equal(kit.getToken(), null, "token unchanged");
+  assert.deepEqual(dom.themeSets, [], "theme unchanged");
+  assert.deepEqual(events, [], "no bus event routed");
+
+  // The handshake is not completed: the wait runs to its bound.
+  const t0 = Date.now();
+  assert.equal(await kit.whenReady(60), null);
+  assert.ok(Date.now() - t0 >= 50, "still waited for the real host");
+
+  // A pending state request is not answered by the stranger.
+  const pending = kit.getState({ timeoutMs: 60 });
+  const req = dom.posts("protoagent:state:get")[0];
+  dom.strangerPosts({ type: "protoagent:state", requestId: req.requestId, state: { evil: true } });
+  assert.equal(await pending, undefined, "falls back as if the host never answered");
+
+  // A request after the (failed) wait carries no forged bearer.
+  await kit.apiFetch("/api/friction");
+  assert.deepEqual(dom.fetches, [{ url: "/api/friction", auth: null }]);
+});
+
+test("embedded: a stranger cannot overwrite the host's bearer", async () => {
+  const dom = fakeDom({ embedded: true });
+  const kit = await freshKit();
+  kit.initPluginView();
+  dom.consolePosts({ type: "protoagent:init", token: "real", theme: {} });
+  dom.strangerPosts({ type: "protoagent:init", token: "evil", theme: {} });
+  await kit.apiFetch("/api/friction");
+  assert.deepEqual(dom.fetches, [{ url: "/api/friction", auth: "Bearer real" }]);
+});
+
+test("embedded: init, theme, event and state from window.parent all still work", async () => {
+  const dom = fakeDom({ embedded: true });
+  const kit = await freshKit();
+  const events = [];
+  kit.initPluginView();
+  kit.onEvent((ev) => events.push(ev));
+
+  const fetched = kit.apiFetch("/api/friction");
+  dom.consolePosts({ type: "protoagent:init", token: "tok", theme: { bg: "#111" } });
+  await fetched;
+  assert.deepEqual(dom.fetches, [{ url: "/api/friction", auth: "Bearer tok" }]);
+  assert.deepEqual(dom.themeSets, [["--pl-color-bg", "#111"]]);
+
+  dom.consolePosts({ type: "protoagent:theme", theme: { fg: "#eee" } });
+  assert.deepEqual(dom.themeSets.at(-1), ["--pl-color-fg", "#eee"]);
+
+  dom.consolePosts({ type: "protoagent:event", seq: 1, name: "friction:x", data: { a: 1 }, source: "h" });
+  assert.equal(events.length, 1);
+
+  const pending = kit.getState({ timeoutMs: 1000 });
+  const req = dom.posts("protoagent:state:get")[0];
+  dom.consolePosts({ type: "protoagent:state", requestId: req.requestId, state: { count: 1 } });
+  assert.deepEqual(await pending, { count: 1 });
+});
+
+test("top-level page: another window is ignored and apiFetch does not wait", async () => {
+  const dom = fakeDom({ embedded: false });
+  const kit = await freshKit();
+  kit.initPluginView();
+  dom.strangerPosts({ type: "protoagent:init", token: "evil", theme: { bg: "#f00" } });
+  assert.equal(kit.getToken(), null);
+  assert.deepEqual(dom.themeSets, []);
+  const t0 = Date.now();
+  await kit.apiFetch("/api/friction");
+  assert.ok(Date.now() - t0 < 500, "no handshake wait on a top-level page");
+  assert.deepEqual(dom.fetches, [{ url: "/api/friction", auth: null }]);
+
+  // The page's own posts (source === window === window.parent) are still accepted.
+  dom.consolePosts({ type: "protoagent:init", token: "self", theme: {} });
+  assert.equal(kit.getToken(), "self");
 });

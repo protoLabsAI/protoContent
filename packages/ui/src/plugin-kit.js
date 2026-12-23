@@ -61,7 +61,20 @@ function applyTheme(theme) {
   }
 }
 
+/** Only the host frame may speak the protoagent:* protocol. Any other window (a
+ *  sibling iframe, a popup, a nested child frame) could otherwise set the bearer
+ *  token, re-theme the view, inject bus events, or answer a pending state request.
+ *  A top-level page has `window.parent === window`, so only its own posts pass. */
+function fromHost(e) {
+  try {
+    return !!e && typeof window !== "undefined" && e.source === window.parent;
+  } catch (_) {
+    return false; // detached / inaccessible parent — ignore the message
+  }
+}
+
 function onMessage(e) {
+  if (!fromHost(e)) return;
   const d = e && e.data;
   if (!d) return;
   // `protoagent:init` carries token + theme (after iframe load); `protoagent:theme`
