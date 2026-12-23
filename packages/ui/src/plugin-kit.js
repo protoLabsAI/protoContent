@@ -42,21 +42,41 @@ const handshake = new Promise((resolve) => {
 let listening = false;
 const HANDSHAKE_WAIT_MS = 2000;
 
+// A theme value is a CSS colour / length / font stack — never anything that can make
+// the page fetch (`url(…)`, `image-set(…)`, `src(…)`, …) or break out of the custom
+// property (`;`, braces, `\` escapes, `<`). Keeps a hostile or compromised host from
+// turning the theme bridge into a tracking / exfiltration beacon.
+const THEME_VALUE_CHARS = /^[#a-zA-Z0-9 .,%()+\-/*'"_]*$/;
+const THEME_VALUE_FETCHERS = /(url|image|image-set|cross-fade|element|src|expression|paint)\s*\(/i;
+// A --pl-* passthrough key must be a plain custom-property name.
+const THEME_PASSTHROUGH_KEY = /^--pl-[a-z0-9-]+$/;
+const THEME_VALUE_MAX = 256;
+
+function safeThemeValue(value) {
+  if (value == null || value === "") return null;
+  if (typeof value !== "string" && typeof value !== "number") return null;
+  const v = String(value).trim();
+  if (!v || v.length > THEME_VALUE_MAX) return null;
+  if (!THEME_VALUE_CHARS.test(v) || THEME_VALUE_FETCHERS.test(v)) return null;
+  return v;
+}
+
 /** Map the console's curated theme onto the DS --pl-* tokens on :root. Also passes
- *  through any key already in --pl-* form, so a future console that sends raw tokens
- *  Just Works. Unknown keys are ignored — a plugin page can never set an arbitrary
- *  CSS property this way. */
+ *  through any key already in plain --pl-* form, so a future console that sends raw
+ *  tokens Just Works. Unknown keys are ignored — a plugin page can never set an
+ *  arbitrary CSS property this way — and every value must be an inert CSS value
+ *  (see `safeThemeValue`); anything else is dropped. */
 function applyTheme(theme) {
   if (!theme || typeof theme !== "object") return;
   const root = document.documentElement;
   for (const [key, value] of Object.entries(theme)) {
-    if (value == null || value === "") continue;
-    const v = String(value);
+    const v = safeThemeValue(value);
+    if (v == null) continue;
     if (key.startsWith("--pl-")) {
-      root.style.setProperty(key, v);
+      if (THEME_PASSTHROUGH_KEY.test(key)) root.style.setProperty(key, v);
       continue;
     }
-    const targets = TOKEN_MAP[key];
+    const targets = Object.prototype.hasOwnProperty.call(TOKEN_MAP, key) ? TOKEN_MAP[key] : null;
     if (targets) for (const cssVar of targets) root.style.setProperty(cssVar, v);
   }
 }
@@ -64,10 +84,19 @@ function applyTheme(theme) {
 /** Only the host frame may speak the protoagent:* protocol. Any other window (a
  *  sibling iframe, a popup, a nested child frame) could otherwise set the bearer
  *  token, re-theme the view, inject bus events, or answer a pending state request.
- *  A top-level page has `window.parent === window`, so only its own posts pass. */
+ *  A top-level page has `window.parent === window`, so only its own posts pass.
+ *
+ *  The source check alone trusts WHATEVER page is our parent — including a foreign
+ *  site that frames the view. The console serves plugin views same-origin (host
+ *  window `/plugins/<id>/…` and fleet proxy `/agents/<slug>/plugins/<id>/…` alike —
+ *  `apiFetch` relies on it), so the message must also carry our own origin. An
+ *  unknown or opaque (`"null"`) origin on either side fails closed. */
 function fromHost(e) {
   try {
-    return !!e && typeof window !== "undefined" && e.source === window.parent;
+    if (!e || typeof window === "undefined" || e.source !== window.parent) return false;
+    const own = typeof location !== "undefined" ? location.origin : undefined;
+    if (typeof own !== "string" || !own || own === "null") return false;
+    return e.origin === own;
   } catch (_) {
     return false; // detached / inaccessible parent — ignore the message
   }

@@ -77,9 +77,13 @@ loading the module — it is the **entire** correct handshake:
   function applyTheme(theme) {
     const root = document.documentElement;
     for (const [k, v] of Object.entries(theme || {}))
-      (MAP[k] || (k.startsWith("--pl-") ? [k] : [])).forEach((t) => v && root.style.setProperty(t, v));
+      if (typeof v === "string" && /^[#a-zA-Z0-9 .,%()+\-/*'"_]{1,256}$/.test(v) &&
+          !/(url|image|image-set|cross-fade|element|src|expression|paint)\s*\(/i.test(v))
+        ((Object.hasOwn(MAP, k) && MAP[k]) || (/^--pl-[a-z0-9-]+$/.test(k) ? [k] : [])).forEach((t) => root.style.setProperty(t, v));
   }
   addEventListener("message", (e) => {
+    // Only the console — our parent frame, same origin — speaks this protocol.
+    if (e.source !== window.parent || e.origin !== location.origin) return;
     const d = e.data || {};
     if (d.type === "protoagent:init") { if (d.token) TOKEN = d.token; applyTheme(d.theme); }
     else if (d.type === "protoagent:theme") applyTheme(d.theme); // live re-theme

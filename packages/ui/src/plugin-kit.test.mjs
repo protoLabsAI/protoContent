@@ -17,6 +17,9 @@ function makeStorage() {
   };
 }
 
+// The agent origin that serves both the console and its plugin views.
+const ORIGIN = "http://agent.test";
+
 function fakeDom({ embedded, storage, pathname = "/plugins/friction/view" } = {}) {
   const listeners = new Map();
   const parentPosts = [];
@@ -31,7 +34,7 @@ function fakeDom({ embedded, storage, pathname = "/plugins/friction/view" } = {}
   globalThis.document = {
     documentElement: { style: { setProperty: (k, v) => void themeSets.push([k, v]) } },
   };
-  globalThis.location = { pathname };
+  globalThis.location = { pathname, origin: ORIGIN };
   globalThis.sessionStorage = storage || makeStorage();
   const fetches = [];
   globalThis.fetch = async (url, init) => {
@@ -39,12 +42,16 @@ function fakeDom({ embedded, storage, pathname = "/plugins/friction/view" } = {}
     return { ok: true };
   };
   // The console is the host frame: its posts arrive with `source === window.parent`.
-  const consolePosts = (data) => listeners.get("message")({ data, source: win.parent });
+  // and the console is same-origin with the view it frames.
+  const consolePosts = (data) => listeners.get("message")({ data, source: win.parent, origin: ORIGIN });
   // Any OTHER window (a sibling iframe, a popup) posting the same protocol frames.
   const otherWindow = { postMessage() {} };
-  const strangerPosts = (data) => listeners.get("message")({ data, source: otherWindow });
+  const strangerPosts = (data) => listeners.get("message")({ data, source: otherWindow, origin: ORIGIN });
+  // The parent window itself, but serving a different origin (a foreign page framing the view).
+  const foreignParentPosts = (data, origin = "https://evil.test") =>
+    listeners.get("message")({ data, source: win.parent, origin });
   const posts = (type) => parentPosts.filter((m) => m.type === type);
-  return { fetches, parentPosts, posts, consolePosts, strangerPosts, themeSets };
+  return { fetches, parentPosts, posts, consolePosts, strangerPosts, foreignParentPosts, themeSets };
 }
 
 // A fresh module instance per test (module state: token, handshakeDone, listening).
@@ -120,8 +127,7 @@ test("top-level page (not embedded): apiFetch does not wait at all", async () =>
 });
 
 test("after the handshake, later calls resolve immediately and still prefix the slug base", async () => {
-  const dom = fakeDom({ embedded: true });
-  globalThis.location = { pathname: "/agents/proto/plugins/friction/view" };
+  const dom = fakeDom({ embedded: true, pathname: "/agents/proto/plugins/friction/view" });
   const kit = await freshKit();
   kit.initPluginView();
   dom.consolePosts({ type: "protoagent:init", token: "tok", theme: {} });
@@ -345,4 +351,91 @@ test("top-level page: another window is ignored and apiFetch does not wait", asy
   // The page's own posts (source === window === window.parent) are still accepted.
   dom.consolePosts({ type: "protoagent:init", token: "self", theme: {} });
   assert.equal(kit.getToken(), "self");
+});
+
+// --- origin check: the host frame must also be same-origin with the view ---------
+
+test("embedded: window.parent on a foreign origin is ignored (init, theme, event, state)", async () => {
+  const dom = fakeDom({ embedded: true });
+  const kit = await freshKit();
+  const events = [];
+  kit.initPluginView();
+  kit.onEvent((ev) => events.push(ev));
+
+  for (const origin of ["https://evil.test", "null", undefined]) {
+    dom.foreignParentPosts({ type: "protoagent:init", token: "evil", theme: { bg: "#f00" } }, origin);
+    dom.foreignParentPosts({ type: "protoagent:theme", theme: { fg: "#f00" } }, origin);
+    dom.foreignParentPosts({ type: "protoagent:event", seq: 1, name: "friction:x", data: {}, source: "e" }, origin);
+  }
+  assert.equal(kit.getToken(), null);
+  assert.deepEqual(dom.themeSets, []);
+  assert.deepEqual(events, []);
+
+  const pending = kit.getState({ timeoutMs: 60 });
+  const req = dom.posts("protoagent:state:get")[0];
+  dom.foreignParentPosts({ type: "protoagent:state", requestId: req.requestId, state: { evil: true } });
+  assert.equal(await pending, undefined);
+
+  await kit.apiFetch("/api/friction", undefined); // waits out the bounded handshake
+  assert.deepEqual(dom.fetches, [{ url: "/api/friction", auth: null }]);
+});
+
+test("an opaque (\"null\") page origin fails closed even for the parent's posts", async () => {
+  const dom = fakeDom({ embedded: true });
+  globalThis.location.origin = "null";
+  const kit = await freshKit();
+  kit.initPluginView();
+  dom.foreignParentPosts({ type: "protoagent:init", token: "t", theme: {} }, "null");
+  assert.equal(kit.getToken(), null);
+});
+
+// --- theme values: inert CSS only ----------------------------------------------
+
+test("theme: curated colours and plain --pl-* passthrough still apply", async () => {
+  const dom = fakeDom({ embedded: true });
+  const kit = await freshKit();
+  kit.initPluginView();
+  dom.consolePosts({
+    type: "protoagent:theme",
+    theme: {
+      bg: "#0b0b10",
+      fg: "rgb(240 240 245 / 90%)",
+      brand: "oklch(0.72 0.14 295)",
+      border: "color-mix(in oklch, #fff 10%, transparent)",
+      "--pl-font-sans": "'Inter', system-ui, sans-serif",
+      "--pl-radius": "6px",
+    },
+  });
+  assert.deepEqual(dom.themeSets, [
+    ["--pl-color-bg", "#0b0b10"],
+    ["--pl-color-fg", "rgb(240 240 245 / 90%)"],
+    ["--pl-color-accent", "oklch(0.72 0.14 295)"],
+    ["--pl-color-border", "color-mix(in oklch, #fff 10%, transparent)"],
+    ["--pl-font-sans", "'Inter', system-ui, sans-serif"],
+    ["--pl-radius", "6px"],
+  ]);
+});
+
+test("theme: values that fetch or escape, and malformed --pl-* keys, are dropped", async () => {
+  const dom = fakeDom({ embedded: true });
+  const kit = await freshKit();
+  kit.initPluginView();
+  dom.consolePosts({
+    type: "protoagent:theme",
+    theme: {
+      bg: "url(https://evil.test/beacon)",
+      bgPanel: "image-set('https://evil.test/a.png' 1x)",
+      fg: "red; background: url(//evil.test)",
+      fgMuted: "u\\rl(//evil.test)",
+      brand: "#fff}body{display:none",
+      border: { toString: () => "#fff" },
+      "--pl-color-bg": "src ( 'https://evil.test' )",
+      "--pl-color-fg": "#" + "f".repeat(300),
+      "--pl-x;color": "#fff",
+      "--PL-bad": "#fff",
+      toString: "#fff",
+      __proto__: "#fff",
+    },
+  });
+  assert.deepEqual(dom.themeSets, []);
 });
