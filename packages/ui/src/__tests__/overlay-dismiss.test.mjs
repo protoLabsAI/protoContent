@@ -381,3 +381,80 @@ test("inline palette leaves Escape from a portalled Dialog to that modal layer",
   await escape();
   assert.deepEqual(calls, ["dialog", "palette"], "focused inline content still owns its next Escape");
 });
+
+
+// ── pluginView handshake: the bearer never goes to targetOrigin "*" ─────────────────
+
+async function pluginFrame(t, config, props, { withLocation = true } = {}) {
+  // originOf() resolves against the global `location`; install happy-dom's for the test.
+  const hadLocation = Object.getOwnPropertyDescriptor(globalThis, "location");
+  if (withLocation) Object.defineProperty(globalThis, "location", { configurable: true, value: window.location });
+  t.after(() => { if (hadLocation) Object.defineProperty(globalThis, "location", hadLocation); else delete globalThis.location; });
+  // Capture what the palette posts into the frame. happy-dom's contentWindow is swapped
+  // for a recorder for the test's lifetime (no `document`, so onLoad's same-origin
+  // Escape wiring is skipped as for a cross-origin page).
+  let proto = window.HTMLIFrameElement.prototype, desc;
+  while (proto && !(desc = Object.getOwnPropertyDescriptor(proto, "contentWindow"))) proto = Object.getPrototypeOf(proto);
+  const posts = [];
+  const recorder = { postMessage: (message, targetOrigin) => posts.push({ message, targetOrigin }) };
+  Object.defineProperty(proto, "contentWindow", { configurable: true, get: () => recorder });
+  t.after(() => Object.defineProperty(proto, "contentWindow", desc));
+  const registry = createPaletteRegistry({ views: [
+    { id: "commands", render: ctx => h("button", { id: "open-plugin", onClick: () => ctx.enter("plugin:t", props) }, "Open") },
+    pluginView({ id: "plugin:t", title: "Plugin", theme: { bg: "#000", fg: "#fff" }, token: "secret-bearer", ...config }),
+  ], commands: [] });
+  const container = document.createElement("div");
+  document.body.appendChild(container);
+  const root = createRoot(container);
+  await act(async () => root.render(h(CommandPalette, { registry, presentation: "inline", open: true, onOpenChange: () => {} })));
+  t.after(async () => { await act(async () => root.unmount()); container.remove(); });
+  await click(document.getElementById("open-plugin"));
+  const frame = document.querySelector(".pl-cmdk-plugin__frame");
+  assert.ok(frame, "plugin iframe rendered");
+  await act(async () => frame.dispatchEvent(new window.Event("load")));
+  return posts;
+}
+
+function assertNoToken(posts) {
+  assert.ok(posts.some(p => p.message.type === "protoagent:init"), "init posted");
+  assert.ok(posts.some(p => p.message.type === "protoagent:theme"), "theme posted");
+  for (const { message, targetOrigin } of posts) {
+    assert.equal(targetOrigin, "*");
+    assert.equal("token" in message, false, `${message.type} must not carry the bearer to "*"`);
+    assert.deepEqual(message.theme, { bg: "#000", fg: "#fff" }, "theme still delivered");
+  }
+}
+
+test("srcDoc pluginView posts init + theme with the theme but no token", async t => {
+  assertNoToken(await pluginFrame(t, { srcDoc: "<p>hi</p>" }));
+});
+
+test("srcDoc override at enter() time also withholds the token", async t => {
+  assertNoToken(await pluginFrame(t, { url: "/plugins/t/" }, { srcDoc: "<p>hi</p>" }));
+});
+
+for (const [label, url] of [["empty", ""], ["missing", undefined], ["unparseable", "http://[::1"]]) {
+  test(`pluginView with an ${label} URL posts no token`, async t => {
+    assertNoToken(await pluginFrame(t, { url }));
+  });
+}
+
+test("pluginView URL with no `location` to resolve against posts no token", async t => {
+  assertNoToken(await pluginFrame(t, { url: "/plugins/t/" }, undefined, { withLocation: false }));
+});
+
+test("pluginView with a real URL posts init with the token to that exact origin; theme carries none", async t => {
+  const posts = await pluginFrame(t, { url: "/plugins/t/index.html" });
+  const init = posts.filter(p => p.message.type === "protoagent:init");
+  assert.deepEqual(init, [{ message: { type: "protoagent:init", token: "secret-bearer", theme: { bg: "#000", fg: "#fff" } }, targetOrigin: "https://ds.test" }]);
+  const themes = posts.filter(p => p.message.type === "protoagent:theme");
+  assert.ok(themes.length > 0);
+  for (const p of themes) assert.deepEqual(p, { message: { type: "protoagent:theme", theme: { bg: "#000", fg: "#fff" } }, targetOrigin: "https://ds.test" });
+});
+
+test("runtime token override reaches a real origin on init", async t => {
+  const posts = await pluginFrame(t, { url: "https://plugins.example/v/" }, { token: "rotated" });
+  const init = posts.find(p => p.message.type === "protoagent:init");
+  assert.equal(init.targetOrigin, "https://plugins.example");
+  assert.equal(init.message.token, "rotated");
+});
