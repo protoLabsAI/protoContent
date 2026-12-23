@@ -17,27 +17,59 @@ function makeStorage() {
   };
 }
 
-function fakeDom({ embedded, storage, pathname = "/plugins/friction/view" } = {}) {
+// The agent origin that serves both the console and its plugin views.
+const ORIGIN = "http://agent.test";
+
+// `origin` is the page's own origin; `parentLocation` (optional) is the parent's
+// `location` as the view sees it — omitted, reading its origin throws (cross-origin).
+function fakeDom({ embedded, storage, pathname = "/plugins/friction/view", origin = ORIGIN, parentLocation } = {}) {
   const listeners = new Map();
   const parentPosts = [];
+  const targetOrigins = [];
   const win = {
     addEventListener(type, fn) {
       listeners.set(type, fn);
     },
   };
-  win.parent = embedded ? { postMessage: (m) => parentPosts.push(m) } : win;
+  if (embedded) {
+    win.parent = {
+      postMessage: (m, targetOrigin) => {
+        parentPosts.push(m);
+        targetOrigins.push(targetOrigin);
+      },
+    };
+    Object.defineProperty(win.parent, "location", {
+      get() {
+        if (parentLocation === undefined) throw new Error("SecurityError: cross-origin frame");
+        return parentLocation;
+      },
+    });
+  } else {
+    win.parent = win;
+  }
   globalThis.window = win;
-  globalThis.document = { documentElement: { style: { setProperty() {} } } };
-  globalThis.location = { pathname };
+  const themeSets = [];
+  globalThis.document = {
+    documentElement: { style: { setProperty: (k, v) => void themeSets.push([k, v]) } },
+  };
+  globalThis.location = { pathname, origin };
   globalThis.sessionStorage = storage || makeStorage();
   const fetches = [];
   globalThis.fetch = async (url, init) => {
     fetches.push({ url, auth: init.headers.get("Authorization") });
     return { ok: true };
   };
-  const consolePosts = (data) => listeners.get("message")({ data });
+  // The console is the host frame: its posts arrive with `source === window.parent`.
+  // and the console is same-origin with the view it frames.
+  const consolePosts = (data) => listeners.get("message")({ data, source: win.parent, origin });
+  // Any OTHER window (a sibling iframe, a popup) posting the same protocol frames.
+  const otherWindow = { postMessage() {} };
+  const strangerPosts = (data, from = origin) => listeners.get("message")({ data, source: otherWindow, origin: from });
+  // The parent window itself, but serving a different origin (a foreign page framing the view).
+  const foreignParentPosts = (data, origin = "https://evil.test") =>
+    listeners.get("message")({ data, source: win.parent, origin });
   const posts = (type) => parentPosts.filter((m) => m.type === type);
-  return { fetches, parentPosts, posts, consolePosts };
+  return { fetches, parentPosts, targetOrigins, posts, consolePosts, strangerPosts, foreignParentPosts, themeSets };
 }
 
 // A fresh module instance per test (module state: token, handshakeDone, listening).
@@ -113,8 +145,7 @@ test("top-level page (not embedded): apiFetch does not wait at all", async () =>
 });
 
 test("after the handshake, later calls resolve immediately and still prefix the slug base", async () => {
-  const dom = fakeDom({ embedded: true });
-  globalThis.location = { pathname: "/agents/proto/plugins/friction/view" };
+  const dom = fakeDom({ embedded: true, pathname: "/agents/proto/plugins/friction/view" });
   const kit = await freshKit();
   kit.initPluginView();
   dom.consolePosts({ type: "protoagent:init", token: "tok", theme: {} });
@@ -254,4 +285,263 @@ test("getState/setState on a top-level page (no host) resolve to undefined witho
   assert.equal(await kit.getState(), undefined);
   assert.equal(await kit.setState({ a: 1 }), undefined);
   assert.deepEqual(dom.parentPosts, []);
+});
+
+// --- message source check: only the host frame (window.parent) is trusted -----
+
+test("embedded: protoagent:* frames from another window are ignored", async () => {
+  const dom = fakeDom({ embedded: true });
+  const kit = await freshKit();
+  const events = [];
+  kit.initPluginView();
+  kit.onEvent((ev) => events.push(ev));
+
+  dom.strangerPosts({ type: "protoagent:init", token: "evil", theme: { bg: "#f00" } });
+  dom.strangerPosts({ type: "protoagent:theme", theme: { "--pl-color-bg": "#f00" } });
+  dom.strangerPosts({ type: "protoagent:event", seq: 1, name: "friction:x", data: {}, source: "evil" });
+  assert.equal(kit.getToken(), null, "token unchanged");
+  assert.deepEqual(dom.themeSets, [], "theme unchanged");
+  assert.deepEqual(events, [], "no bus event routed");
+
+  // The handshake is not completed: the wait runs to its bound.
+  const t0 = Date.now();
+  assert.equal(await kit.whenReady(60), null);
+  assert.ok(Date.now() - t0 >= 50, "still waited for the real host");
+
+  // A pending state request is not answered by the stranger.
+  const pending = kit.getState({ timeoutMs: 60 });
+  const req = dom.posts("protoagent:state:get")[0];
+  dom.strangerPosts({ type: "protoagent:state", requestId: req.requestId, state: { evil: true } });
+  assert.equal(await pending, undefined, "falls back as if the host never answered");
+
+  // A request after the (failed) wait carries no forged bearer.
+  await kit.apiFetch("/api/friction");
+  assert.deepEqual(dom.fetches, [{ url: "/api/friction", auth: null }]);
+});
+
+test("embedded: a stranger cannot overwrite the host's bearer", async () => {
+  const dom = fakeDom({ embedded: true });
+  const kit = await freshKit();
+  kit.initPluginView();
+  dom.consolePosts({ type: "protoagent:init", token: "real", theme: {} });
+  dom.strangerPosts({ type: "protoagent:init", token: "evil", theme: {} });
+  await kit.apiFetch("/api/friction");
+  assert.deepEqual(dom.fetches, [{ url: "/api/friction", auth: "Bearer real" }]);
+});
+
+test("embedded: init, theme, event and state from window.parent all still work", async () => {
+  const dom = fakeDom({ embedded: true });
+  const kit = await freshKit();
+  const events = [];
+  kit.initPluginView();
+  kit.onEvent((ev) => events.push(ev));
+
+  const fetched = kit.apiFetch("/api/friction");
+  dom.consolePosts({ type: "protoagent:init", token: "tok", theme: { bg: "#111" } });
+  await fetched;
+  assert.deepEqual(dom.fetches, [{ url: "/api/friction", auth: "Bearer tok" }]);
+  assert.deepEqual(dom.themeSets, [["--pl-color-bg", "#111"]]);
+
+  dom.consolePosts({ type: "protoagent:theme", theme: { fg: "#eee" } });
+  assert.deepEqual(dom.themeSets.at(-1), ["--pl-color-fg", "#eee"]);
+
+  dom.consolePosts({ type: "protoagent:event", seq: 1, name: "friction:x", data: { a: 1 }, source: "h" });
+  assert.equal(events.length, 1);
+
+  const pending = kit.getState({ timeoutMs: 1000 });
+  const req = dom.posts("protoagent:state:get")[0];
+  dom.consolePosts({ type: "protoagent:state", requestId: req.requestId, state: { count: 1 } });
+  assert.deepEqual(await pending, { count: 1 });
+});
+
+test("top-level page: another window is ignored and apiFetch does not wait", async () => {
+  const dom = fakeDom({ embedded: false });
+  const kit = await freshKit();
+  kit.initPluginView();
+  dom.strangerPosts({ type: "protoagent:init", token: "evil", theme: { bg: "#f00" } });
+  assert.equal(kit.getToken(), null);
+  assert.deepEqual(dom.themeSets, []);
+  const t0 = Date.now();
+  await kit.apiFetch("/api/friction");
+  assert.ok(Date.now() - t0 < 500, "no handshake wait on a top-level page");
+  assert.deepEqual(dom.fetches, [{ url: "/api/friction", auth: null }]);
+
+  // The page's own posts (source === window === window.parent) are still accepted.
+  dom.consolePosts({ type: "protoagent:init", token: "self", theme: {} });
+  assert.equal(kit.getToken(), "self");
+});
+
+// --- origin check: the host frame must be same-origin or a known console origin ----
+
+test("embedded: window.parent on a foreign origin is ignored (init, theme, event, state)", async () => {
+  const dom = fakeDom({ embedded: true });
+  const kit = await freshKit();
+  const events = [];
+  kit.initPluginView();
+  kit.onEvent((ev) => events.push(ev));
+
+  for (const origin of ["https://evil.test", "null", undefined]) {
+    dom.foreignParentPosts({ type: "protoagent:init", token: "evil", theme: { bg: "#f00" } }, origin);
+    dom.foreignParentPosts({ type: "protoagent:theme", theme: { fg: "#f00" } }, origin);
+    dom.foreignParentPosts({ type: "protoagent:event", seq: 1, name: "friction:x", data: {}, source: "e" }, origin);
+  }
+  assert.equal(kit.getToken(), null);
+  assert.deepEqual(dom.themeSets, []);
+  assert.deepEqual(events, []);
+
+  const pending = kit.getState({ timeoutMs: 60 });
+  const req = dom.posts("protoagent:state:get")[0];
+  dom.foreignParentPosts({ type: "protoagent:state", requestId: req.requestId, state: { evil: true } });
+  assert.equal(await pending, undefined);
+
+  await kit.apiFetch("/api/friction", undefined); // waits out the bounded handshake
+  assert.deepEqual(dom.fetches, [{ url: "/api/friction", auth: null }]);
+});
+
+test("an opaque (\"null\") page origin with a \"null\" parent origin fails closed", async () => {
+  const dom = fakeDom({ embedded: true });
+  globalThis.location.origin = "null";
+  const kit = await freshKit();
+  kit.initPluginView();
+  dom.foreignParentPosts({ type: "protoagent:init", token: "t", theme: {} }, "null");
+  assert.equal(kit.getToken(), null);
+});
+
+// The protoAgent desktop app: console on tauri://localhost (http://tauri.localhost on
+// Windows), plugin pages on http://127.0.0.1:<port>; plus a local dev console.
+const DESKTOP_PAGE = "http://127.0.0.1:7870";
+
+for (const consoleOrigin of ["tauri://localhost", "http://tauri.localhost", "http://localhost:5173"]) {
+  test(`desktop: a parent on ${consoleOrigin} completes the handshake`, async () => {
+    const dom = fakeDom({ embedded: true, origin: DESKTOP_PAGE });
+    const kit = await freshKit();
+    kit.initPluginView();
+    const pending = kit.apiFetch("/api/friction");
+    dom.foreignParentPosts({ type: "protoagent:init", token: "desk", theme: { bg: "#111" } }, consoleOrigin);
+    await pending;
+    assert.equal(kit.getToken(), "desk");
+    assert.deepEqual(dom.themeSets, [["--pl-color-bg", "#111"]]);
+    assert.deepEqual(dom.fetches, [{ url: "/api/friction", auth: "Bearer desk" }]);
+  });
+}
+
+test("desktop: a parent on https://evil.example is refused (no token, theme or state answer)", async () => {
+  const dom = fakeDom({ embedded: true, origin: DESKTOP_PAGE });
+  const kit = await freshKit();
+  kit.initPluginView();
+  dom.foreignParentPosts({ type: "protoagent:init", token: "evil", theme: { bg: "#f00" } }, "https://evil.example");
+  dom.foreignParentPosts({ type: "protoagent:theme", theme: { fg: "#f00" } }, "https://evil.example");
+  assert.equal(kit.getToken(), null);
+  assert.deepEqual(dom.themeSets, []);
+
+  const pending = kit.getState({ timeoutMs: 60 });
+  const req = dom.posts("protoagent:state:get")[0];
+  dom.foreignParentPosts({ type: "protoagent:state", requestId: req.requestId, state: { evil: true } }, "https://evil.example");
+  assert.equal(await pending, undefined);
+});
+
+test("desktop: tauri://localhost from a window that is not the parent is refused", async () => {
+  const dom = fakeDom({ embedded: true, origin: DESKTOP_PAGE });
+  const kit = await freshKit();
+  kit.initPluginView();
+  dom.strangerPosts({ type: "protoagent:init", token: "evil", theme: { bg: "#f00" } }, "tauri://localhost");
+  assert.equal(kit.getToken(), null);
+  assert.deepEqual(dom.themeSets, []);
+  const t0 = Date.now();
+  assert.equal(await kit.whenReady(60), null);
+  assert.ok(Date.now() - t0 >= 50, "handshake not completed");
+});
+
+// --- outbound targetOrigin: the parent's origin when readable, else "*" ------------
+
+test("targetOrigin: a readable same-origin parent gets its origin on ready, posts and state requests", async () => {
+  const dom = fakeDom({ embedded: true, parentLocation: { origin: ORIGIN } });
+  const kit = await freshKit();
+  kit.initPluginView(); // protoagent:ready
+  kit.publish("x", {}); // postToParent
+  const got = kit.getState({ timeoutMs: 20 });
+  const set = kit.setState({ a: 1 }, { timeoutMs: 20 });
+  await Promise.all([got, set]);
+  assert.deepEqual(
+    dom.parentPosts.map((m) => m.type),
+    ["protoagent:ready", "protoagent:publish", "protoagent:state:get", "protoagent:state:set"],
+  );
+  assert.deepEqual(dom.targetOrigins, [ORIGIN, ORIGIN, ORIGIN, ORIGIN]);
+});
+
+test("targetOrigin: a cross-origin parent (location read throws) gets \"*\" and the handshake still works", async () => {
+  const dom = fakeDom({ embedded: true, origin: DESKTOP_PAGE }); // no parentLocation → throws
+  const kit = await freshKit();
+  kit.initPluginView();
+  kit.publish("x", {});
+  const got = kit.getState({ timeoutMs: 20 });
+  const set = kit.setState({ a: 1 }, { timeoutMs: 20 });
+  await Promise.all([got, set]);
+  assert.deepEqual(dom.targetOrigins, ["*", "*", "*", "*"]);
+
+  const pending = kit.apiFetch("/api/friction");
+  dom.foreignParentPosts({ type: "protoagent:init", token: "desk", theme: {} }, "tauri://localhost");
+  await pending;
+  assert.deepEqual(dom.fetches, [{ url: "/api/friction", auth: "Bearer desk" }]);
+});
+
+test("targetOrigin: a parent whose origin reads \"null\" gets \"*\"", async () => {
+  const dom = fakeDom({ embedded: true, parentLocation: { origin: "null" } });
+  const kit = await freshKit();
+  kit.initPluginView();
+  kit.publish("x", {});
+  await kit.getState({ timeoutMs: 20 });
+  await kit.setState({ a: 1 }, { timeoutMs: 20 });
+  assert.deepEqual(dom.targetOrigins, ["*", "*", "*", "*"]);
+});
+
+// --- theme values: inert CSS only ----------------------------------------------
+
+test("theme: curated colours and plain --pl-* passthrough still apply", async () => {
+  const dom = fakeDom({ embedded: true });
+  const kit = await freshKit();
+  kit.initPluginView();
+  dom.consolePosts({
+    type: "protoagent:theme",
+    theme: {
+      bg: "#0b0b10",
+      fg: "rgb(240 240 245 / 90%)",
+      brand: "oklch(0.72 0.14 295)",
+      border: "color-mix(in oklch, #fff 10%, transparent)",
+      "--pl-font-sans": "'Inter', system-ui, sans-serif",
+      "--pl-radius": "6px",
+    },
+  });
+  assert.deepEqual(dom.themeSets, [
+    ["--pl-color-bg", "#0b0b10"],
+    ["--pl-color-fg", "rgb(240 240 245 / 90%)"],
+    ["--pl-color-accent", "oklch(0.72 0.14 295)"],
+    ["--pl-color-border", "color-mix(in oklch, #fff 10%, transparent)"],
+    ["--pl-font-sans", "'Inter', system-ui, sans-serif"],
+    ["--pl-radius", "6px"],
+  ]);
+});
+
+test("theme: values that fetch or escape, and malformed --pl-* keys, are dropped", async () => {
+  const dom = fakeDom({ embedded: true });
+  const kit = await freshKit();
+  kit.initPluginView();
+  dom.consolePosts({
+    type: "protoagent:theme",
+    theme: {
+      bg: "url(https://evil.test/beacon)",
+      bgPanel: "image-set('https://evil.test/a.png' 1x)",
+      fg: "red; background: url(//evil.test)",
+      fgMuted: "u\\rl(//evil.test)",
+      brand: "#fff}body{display:none",
+      border: { toString: () => "#fff" },
+      "--pl-color-bg": "src ( 'https://evil.test' )",
+      "--pl-color-fg": "#" + "f".repeat(300),
+      "--pl-x;color": "#fff",
+      "--PL-bad": "#fff",
+      toString: "#fff",
+      __proto__: "#fff",
+    },
+  });
+  assert.deepEqual(dom.themeSets, []);
 });

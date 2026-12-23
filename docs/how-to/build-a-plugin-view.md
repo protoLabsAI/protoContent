@@ -77,9 +77,21 @@ loading the module — it is the **entire** correct handshake:
   function applyTheme(theme) {
     const root = document.documentElement;
     for (const [k, v] of Object.entries(theme || {}))
-      (MAP[k] || (k.startsWith("--pl-") ? [k] : [])).forEach((t) => v && root.style.setProperty(t, v));
+      if (typeof v === "string" && /^[#a-zA-Z0-9 .,%()+\-/*'"_]{1,256}$/.test(v) &&
+          !/(url|image|image-set|cross-fade|element|src|expression|paint)\s*\(/i.test(v))
+        ((Object.hasOwn(MAP, k) && MAP[k]) || (/^--pl-[a-z0-9-]+$/.test(k) ? [k] : [])).forEach((t) => root.style.setProperty(t, v));
   }
+  // Console origins the protoAgent server allows (CONSOLE_ORIGIN_REGEX): the desktop
+  // app (tauri://localhost, http://tauri.localhost on Windows) and local dev consoles.
+  const CONSOLE_ORIGIN = /^(tauri:\/\/localhost|http:\/\/tauri\.localhost|https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?)$/;
   addEventListener("message", (e) => {
+    // Only the console — our parent frame — speaks this protocol. It is same-origin in
+    // a browser, but in the desktop app it is tauri://localhost framing a 127.0.0.1 page.
+    if (e.source !== window.parent) return;
+    // An opaque ("null") origin is never trusted — not even when our own origin is
+    // also "null" (sandboxed iframe, file://), where "null" === "null" would pass.
+    if (typeof e.origin !== "string" || !e.origin || e.origin === "null") return;
+    if (e.origin !== location.origin && !CONSOLE_ORIGIN.test(e.origin)) return;
     const d = e.data || {};
     if (d.type === "protoagent:init") { if (d.token) TOKEN = d.token; applyTheme(d.theme); }
     else if (d.type === "protoagent:theme") applyTheme(d.theme); // live re-theme
