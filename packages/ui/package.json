@@ -44,7 +44,8 @@
   },
   "files": [
     "src",
-    "dist"
+    "dist",
+    "LICENSE"
   ],
   "scripts": {
     "build": "node scripts/build-plugin-kit.mjs && node scripts/build-browser-bundle.mjs",
